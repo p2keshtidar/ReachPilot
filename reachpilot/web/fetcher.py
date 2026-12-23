@@ -1,7 +1,9 @@
 """Polite page fetcher: robots.txt, per-domain delay, size limit, HTML -> text."""
 
 import re
+import threading
 import time
+from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
@@ -9,6 +11,8 @@ from urllib.robotparser import RobotFileParser
 
 import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
+
+from reachpilot.security import is_public
 
 MAX_BYTES = 200_000
 
@@ -93,11 +97,13 @@ class Fetcher:
         delay_s: float = 2.0,
         sleep: Callable[[float], None] = time.sleep,
         now: Callable[[], float] = time.monotonic,
+        check_address: bool = False,
     ) -> None:
         self.client, self.user_agent, self.delay_s = client, user_agent, delay_s
-        self.sleep, self.now = sleep, now
+        self.sleep, self.now, self.check_address = sleep, now, check_address
         self._robots: dict[str, RobotFileParser | None] = {}
         self._last: dict[str, float] = {}
+        self._locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
 
     def _wait(self, host: str) -> None:
         last = self._last.get(host)
@@ -108,8 +114,19 @@ class Fetcher:
         self._last[host] = self.now()
 
     def _request(self, url: str) -> httpx.Response:
-        self._wait(urlsplit(url).hostname or "")
-        return self.client.get(url, headers={"User-Agent": self.user_agent}, timeout=20, follow_redirects=True)
+        host = urlsplit(url).hostname or ""
+        with self._locks[host]:  # several sites are read at the same time, but never one site twice at once
+            for _ in range(6):
+                if self.check_address and not is_public(url):
+                    raise httpx.UnsupportedProtocol("Adresse im eigenen Netz")
+                self._wait(host)
+                r = self.client.get(url, headers={"User-Agent": self.user_agent}, timeout=15, follow_redirects=False)
+                if not r.has_redirect_location:
+                    return r
+                url = str(r.next_request.url)  # every hop is checked, a redirect could lead inside
+                if urlsplit(url).scheme not in ("http", "https"):
+                    raise httpx.UnsupportedProtocol("Weiterleitung auf eine andere Adressart")
+            raise httpx.TooManyRedirects("Zu viele Weiterleitungen", request=r.request)
 
     def allowed(self, url: str) -> bool:
         parts = urlsplit(url)

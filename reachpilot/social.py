@@ -14,6 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, create_model
 from sqlmodel import Session, select
 
+from reachpilot.concepts import get
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import Campaign, Document, Post
@@ -44,10 +45,17 @@ FORMATS = {  # rotated in code: an offer only every fourth time, otherwise a pla
     "Frage": "one honest question to the audience about their everyday life and one sentence that invites them to answer in the comments",
     "Einblick": "a look at how the sender works or what the offer does, using only the facts",
     "Angebot": "the offer itself: what it is, for whom, next step",
+    "Termin": "an invitation to the event: what, when and where, exactly as in the facts",
+    "Stelle": "an open position: what the work is and whom the sender is looking for, only from the facts",
+    "Aufruf": "a call to join in: what for, what people can expect, who is welcome, only from the facts",
 }
+WITH_STEP = ("Angebot", "Termin", "Stelle", "Aufruf")  # these carry the user's own call to action
+COUNTDOWN = (28, 21, 14, 7, 3, 1)  # days before an event
 GIVES = ("Checkliste", "Frage")
 DAYS = {1: [1], 2: [1, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]}
 MAX_POSTS = 24
+WEEKDAYS = "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag".split()
+MONTHS = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
 TONES = ("sachlich", "locker", "persönlich")
 
 
@@ -65,6 +73,8 @@ class Brief(BaseModel):
     per_week: int = 2
     weeks: int = 3
     start: str = ""  # ISO date
+    concept: str = ""
+    event_date: str = ""  # ISO date, only for events
 
 
 PlatformName = Literal[tuple(PLATFORMS)]
@@ -195,6 +205,9 @@ def assemble(text: str, hashtags: list[str], next_step: str, platform: str) -> s
 
 def schedule(brief: Brief, today: date | None = None) -> list[date]:
     today = today or datetime.now().date()
+    if brief.event_date:
+        event = date.fromisoformat(brief.event_date)
+        return [d for d in (event - timedelta(days=n) for n in COUNTDOWN) if d >= today] or ([event] if event >= today else [])
     try:
         first = date.fromisoformat(brief.start)
     except ValueError:
@@ -204,15 +217,19 @@ def schedule(brief: Brief, today: date | None = None) -> list[date]:
     return [d for d in days if d >= first][: brief.per_week * brief.weeks]
 
 
+def _latest(days: list[date], most: int, event: bool) -> list[date]:
+    return days[-most:] if event else days[:most]  # close to an event the last days matter most
+
+
 def slots(brief: Brief, today: date | None = None) -> list[tuple[date, str]]:
     """One date and kind per topic. Every platform gets its own version of the same topic."""
     most = MAX_POSTS // max(len(brief.platforms), 1)
-    kinds = list(FORMATS)
-    return [(day, kinds[i % len(kinds)]) for i, day in enumerate(schedule(brief, today)[:most])]
+    kinds = get(brief.concept, "audience").kinds
+    return [(day, kinds[i % len(kinds)]) for i, day in enumerate(_latest(schedule(brief, today), most, bool(brief.event_date)))]
 
 
-def draft_brief(description: str, llm: LLMProvider) -> Brief:
-    brief = Brief(goal=description.strip())
+def draft_brief(description: str, llm: LLMProvider, concept: str = "") -> Brief:
+    brief = Brief(goal=description.strip(), concept=concept)
     try:
         found = llm.complete(BRIEF_SYSTEM, f"Description:\n{description.strip()}", BriefDraft)
     except LLMError as e:
@@ -226,13 +243,24 @@ def draft_brief(description: str, llm: LLMProvider) -> Brief:
 
 
 def missing(brief: Brief) -> list[str]:
-    return [f for f in ("goal", "audience", "platforms") if not getattr(brief, f)]
+    out = [f for f in ("goal", "audience", "platforms") if not getattr(brief, f)]
+    if brief.concept == "event":
+        try:
+            past = date.fromisoformat(brief.event_date) < datetime.now().date()
+        except ValueError:
+            past = True
+        out += ["event_date"] if past else []
+    return out
 
 
 def facts_for(brief: Brief, documents: str) -> str:
     """Only what belongs to this goal: a restaurant's posts must not draw on somebody's CV."""
     own = about_the_offer(documents, f"{brief.goal} {brief.facts}") if documents and brief.use_documents else ""
-    return "\n".join(x for x in (brief.goal, brief.facts, own) if x.strip())
+    when = ""
+    if brief.event_date:
+        d = date.fromisoformat(brief.event_date)
+        when = f"Der Termin ist am {WEEKDAYS[d.weekday()]}, {d.day}. {MONTHS[d.month - 1]} {d.year} ({d:%d.%m.%Y})."
+    return "\n".join(x for x in (brief.goal, when, brief.facts, own) if x.strip())
 
 
 def fact_topics(brief: Brief, facts: str) -> list[Topic]:
@@ -305,7 +333,7 @@ def write_post(brief: Brief, topic: Topic, kind: str, platform: str, facts: str,
     if len(post.text.split()) < (6 if platform == "X" else 8):
         raise LLMError("Nach dem Streichen unbelegter Aussagen blieb zu wenig Text übrig.")
     tags = [t for t in post.hashtags if not _avoided(t, brief)]
-    return assemble(re.sub(r"[ \t]{2,}", " ", post.text), tags, brief.next_step if kind == "Angebot" else "", platform)
+    return assemble(re.sub(r"[ \t]{2,}", " ", post.text), tags, brief.next_step if kind in WITH_STEP else "", platform)
 
 
 def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Callable[[str], None] | None = None) -> None:
@@ -335,6 +363,10 @@ def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Cal
         given = find_topics(brief, facts, useful, llm) if useful else []
         ours = find_topics(brief, facts, len(plan) - useful, llm, about_us=True) if len(plan) > useful else []
         matched = [(day, kind, (given if kind in GIVES else ours)) for day, kind in plan]
+        first = [t for t in ours if t.point == brief.goal.strip()]  # the invitation itself opens an event, a vacancy or a call
+        if first and plan[0][1] in ("Termin", "Stelle", "Aufruf"):
+            ours.remove(first[0])
+            ours.insert(0, first[0])
         topics = [(day, kind, source.pop(0)) for day, kind, source in matched if source]
         if not topics:
             raise LLMError("Die KI hat keine Themen gefunden. Beschreibe Ziel und Zielgruppe etwas genauer.")

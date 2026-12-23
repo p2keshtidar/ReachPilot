@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     smtp_sender: str = ""
 
     fetch_delay_s: float = 2.0
+    allowed_hosts: str = "localhost,127.0.0.1,testserver"  # names under which the app may be opened
 
 
 @lru_cache

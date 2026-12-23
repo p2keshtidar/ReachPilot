@@ -5,6 +5,7 @@ import re
 from pydantic import BaseModel, Field
 
 from reachpilot.agent.research import OrgFacts
+from reachpilot.concepts import get
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import Chunk
@@ -295,7 +296,11 @@ def opening(pairs: list[Match], profile: TargetProfile, text: str) -> str:
         if 4 <= len(quote.split()) <= 30 and not re.search(
             r"studier|studium|ausbildung|kenntnisse|vorhanden über|ausschließlich|\bkein", quote, re.I
         ):
-            where = "in Ihrer Ausschreibung ist mir ein Punkt besonders aufgefallen" if job else "auf Ihrer Website habe ich gelesen"
+            where = (
+                "in Ihrer Ausschreibung ist mir ein Punkt besonders aufgefallen"
+                if job and not profile.from_map
+                else "auf Ihrer Website habe ich gelesen"
+            )
             return f"{where}: „{quote}“."
     return ""
 
@@ -374,11 +379,11 @@ def finish(letter: Letter, profile: TargetProfile, cand: Candidate, sender: str,
     first = opening(pairs, profile, text)
     if not first:
         first = f"ich interessiere mich für Ihre Stelle „{title}“." if job and title else ""
-    ask_for = {
-        "job_application": "Über eine Einladung zu einem Gespräch freue ich mich.",
-        "sales": "Hätten Sie nächste Woche zehn Minuten für ein kurzes Gespräch?",
-        "inquiry": "Ist das bei Ihnen grundsätzlich möglich? Über eine kurze Antwort freue ich mich.",
-    }[profile.mode]
+    concept = get(profile.concept, profile.mode)
+    ask_for = concept.ask or "Über eine Einladung zu einem Gespräch freue ich mich."
+    if job:  # what the user wrote for this very purpose must not get lost
+        own_words = [x.strip() for x in profile.details.splitlines() if x.strip() and "? " not in x]
+        core = " ".join([core, *(x for x in own_words if len(_tokens(x) & _tokens(core)) < 0.5 * max(len(_tokens(x)), 1))]).strip()
     shown = pairs and len(_tokens(pairs[0].proof) & _tokens(core)) >= 0.7 * len(_tokens(pairs[0].proof))
     if job and pairs and not shown and len(core.split()) < 18:  # too much had to be cut: let the documents speak for themselves
         core = f"{core} Dazu passt aus meinem Lebenslauf: „{pairs[0].proof.rstrip(' .;,')}“.".strip()
@@ -390,18 +395,21 @@ def finish(letter: Letter, profile: TargetProfile, cand: Candidate, sender: str,
     me = f"Guten Tag, hier ist {sender}." if sender else "Guten Tag."
     regards = "Viele Grüße" + (f", {sender}" if sender else "")
     goal = _first_sentence(profile.offer_summary)
-    if job:
+    if job and profile.from_map:
+        call = f"{me} {goal} {concept.call}"
+        note = f"Guten Tag, {goal} Ich freue mich über einen kurzen Austausch. {regards}"
+    elif job:
         about = f"Ihre Stelle „{title}“" if title else f"eine Stelle bei {cand.name}"
         call = f"{me} Ich interessiere mich für {about}. Ist sie noch offen, und an wen darf ich meine Unterlagen schicken?"
         note = f"Guten Tag, {about} passt gut zu dem, was ich suche. Ich freue mich über einen kurzen Austausch. {regards}"
     else:
-        ask = "Sind Sie dafür die richtige Ansprechperson?"
-        if profile.mode == "sales":
-            ask = "Darf ich Ihnen kurz zeigen, wie das bei Ihnen aussehen könnte?"
+        ask = concept.call
         call = f"{me} {goal} {ask}"
         note = f"Guten Tag, {goal} {ask} {regards}"
-    subject = letter.subject.strip()
-    if job and title:
+    subject = letter.subject.strip() or f"{'Eine Idee für' if profile.mode == 'sales' else 'Anfrage an'} {cand.name}"
+    if job and profile.from_map:
+        subject = "Initiativbewerbung"
+    elif job and title:
         subject = f"Bewerbung als {title}"
     form = f"{hello}\n\n{_shorten(core, 520)}\n\n{bye}"
     return Draft(
@@ -440,11 +448,19 @@ def write_message(
 ) -> Draft:
     """text: what was read about the organisation. documents: the user's full documents, to find the best proof in."""
     own = "\n---\n".join([c.text for c in user_chunks] + ([profile.details] if profile.details else []))
-    if profile.mode == "inquiry":  # the request itself is the message; there is nothing to embellish
-        wish = " ".join([profile.offer_summary.strip(), *(d.split("? ", 1)[-1].strip() for d in profile.details.splitlines())]).strip()
-        return finish(Letter(subject=f"Anfrage an {cand.name}", body=wish), profile, cand, sender_name, [], text)
     if profile.mode == "sales":
-        documents = own = about_the_offer(documents or own, profile.offer_summary)
+        documents = own = "\n".join(x for x in (profile.details, about_the_offer(documents or own, profile.offer_summary)) if x.strip())
+    if profile.mode == "inquiry" or (profile.mode == "sales" and len(own.split()) < 8):
+        # the request or the offer itself is the message: with nothing else to go on, a model would only embellish it
+        wish = " ".join([profile.offer_summary.strip(), *(d.split("? ", 1)[-1].strip() for d in profile.details.splitlines())]).strip()
+        return finish(
+            Letter(subject=f"{'Anfrage an' if profile.mode == 'inquiry' else 'Eine Idee für'} {cand.name}", body=wish),
+            profile,
+            cand,
+            sender_name,
+            [],
+            text,
+        )
     everything = f"{own}\n{documents}\n{profile.offer_summary}"
     pairs: list[Match] = []
     if text and (documents or own):

@@ -50,3 +50,7 @@ def test_posting_plan_is_part_of_the_demo(site):
     assert (site / "posts-4.ics").read_text(encoding="utf-8").count("BEGIN:VEVENT") == 8
     form = (site / "form-4.html").read_text(encoding="utf-8")
     assert form.count(" checked>") == 2 and "Spielecke" in form
+
+
+def test_every_page_says_that_it_is_a_demo(site):
+    assert all('class="demo-banner"' in html for html in pages(site).values())

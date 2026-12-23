@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from jinja2 import ChoiceLoader, FileSystemLoader
 
 from reachpilot.app import create_app
+from reachpilot.concepts import BY_ID
 from reachpilot.demo import demo_services
 from reachpilot.i18n import translator
 from reachpilot.llm import make_llm
@@ -30,6 +31,7 @@ RECORDED = SITE / "recorded.json"
 SCENARIOS = [
     {
         "mode": "job_application",
+        "concept": "job",
         "title": {"de": "Stelle suchen", "en": "Find a job"},
         "description": "Ich studiere Informatik und suche eine Werkstudentenstelle in KI, Daten oder Backend im Raum Frankfurt. "
         "Python ist Pflicht, kein Vertrieb.",
@@ -37,18 +39,21 @@ SCENARIOS = [
     },
     {
         "mode": "sales",
+        "concept": "customers",
         "title": {"de": "Kunden finden", "en": "Find customers"},
         "description": "Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt. Ideal sind Betriebe ohne eigene Online-Buchung.",
         "form": {"industries": "Restaurant", "must_have": "Keine Online-Reservierung vorhanden"},
     },
     {
         "mode": "inquiry",
+        "concept": "venue",
         "title": {"de": "Anbieter anfragen", "en": "Ask providers"},
         "description": "Ich suche ein Restaurant in Frankfurt für unsere Weihnachtsfeier mit 40 Personen.",
         "form": {"industries": "Restaurant", "must_have": "Platz für mindestens 40 Personen"},
     },
     {
         "mode": "audience",
+        "concept": "offer",
         "title": {"de": "Bekannter werden", "en": "Become better known"},
         "description": "Ich eröffne im März ein kleines Café mit Kinderecke in Mainz und möchte, dass Eltern in der Umgebung davon erfahren.",
         "form": {
@@ -93,7 +98,7 @@ def wait(client: TestClient, cid: int, done: tuple[str, ...]) -> dict:
 
 def run_scenarios(client: TestClient) -> None:
     for s in SCENARIOS:
-        page = client.post("/campaigns", data={"mode": s["mode"], "description": s["description"]})
+        page = client.post("/campaigns", data={"concept": s["concept"], "description": s["description"]})
         s["id"] = int(page.url.path.rsplit("/", 1)[1])
         wait(client, s["id"], ("intake",))
         # the form is shown the way a user would leave it, so that the recorded search belongs to it
@@ -118,7 +123,7 @@ def run_scenarios(client: TestClient) -> None:
         now = {k: [x.strip() for x in s["values"].get(k, "").split(",") if x.strip()] for k in lists}
         now |= {"offer_summary": s["values"]["offer_summary"], "must_have": [s["form"]["must_have"]], "radius_km": int(s["values"]["radius_km"])}
         s["assist"] = client.post(f"/api/campaigns/{s['id']}/assist", json=now | {"employment_type": s["values"].get("employment_type", "")}).json()
-        client.post(f"/campaigns/{s['id']}/start", data=s["values"] | {"max_drafts": "20"})
+        client.post(f"/campaigns/{s['id']}/start", data=s["values"] | {"max_drafts": "20", "use_documents": "on"})
         s["result"] = wait(client, s["id"], ("ready", "failed"))
         if s["result"]["status"] == "failed" or not s["result"]["organisations"]:
             raise SystemExit(f"Scenario {s['mode']} failed:\n{s['result']['progress']}")
@@ -148,7 +153,9 @@ def static(html: str, lang: str, page: str) -> str:
         "en": "Online demo with invented businesses and recorded answers of a real language model.",
     }[lang]
     banner = f'<div class="demo-banner">{text} <a href="https://github.com/p2keshtidar/ReachPilot">GitHub</a></div>'
-    html = html.replace("<body>", f"<body>\n{banner}").replace("</head>", f'<link rel="stylesheet" href="{up}static/demo.css">\n</head>')
+    html = re.sub(r"<body[^>]*>", lambda m: f"{m.group(0)}\n{banner}", html, count=1).replace(
+        "</head>", f'<link rel="stylesheet" href="{up}static/demo.css">\n</head>'
+    )
     return html.replace('<script src="', f'<script src="{up}static/demo.js"></script>\n<script src="', 1)
 
 
@@ -167,10 +174,11 @@ def write_site(client: TestClient, model: str) -> None:
         (DIST / f"calls-{s['id']}.csv").write_text(client.get(f"/api/campaigns/{s['id']}/calls.csv").text, encoding="utf-8")
     templates.env.loader = ChoiceLoader([templates.env.loader, FileSystemLoader(SITE)])
     start = FileSystemLoader(SITE).load(templates.env, "index.html")
+    shown = [x | {"door": BY_ID[x["concept"]].door} for x in SCENARIOS]
     for lang in ("de", "en"):
         out = DIST if lang == "de" else DIST / "en"
         out.mkdir(exist_ok=True)
-        pages = {"index.html": start.render(lang=lang, t=translator(lang), page="start", scenarios=SCENARIOS, model=model)}
+        pages = {"index.html": start.render(lang=lang, t=translator(lang), page="start", scenarios=shown, model=model)}
         pages["documents.html"] = client.get(f"/documents?lang={lang}").text
         for s in SCENARIOS:
             progress = json.dumps(s["result"]["progress"].splitlines(), ensure_ascii=False).replace("</", "<\\/")

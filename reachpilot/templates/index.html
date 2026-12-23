@@ -1,35 +1,62 @@
 {% extends "base.html" %}
+{% set i = 1 if lang == 'en' else 0 %}
 {% block main %}
 <h1>{{ t('start_title') }}</h1>
 <p class="lead">{{ t('tagline') }}</p>
-<form method="post" action="/campaigns" enctype="multipart/form-data">
-  <fieldset class="modes" style="padding:0;margin:0 0 1.5rem">
-    <legend class="sr-only" style="position:absolute;left:-9999px">Modus</legend>
-    {% for m, hint in [('job_application','mode_job'), ('sales','mode_sales'), ('inquiry','mode_inquiry'), ('audience','mode_audience')] %}
-    <label class="mode">
-      <input type="radio" name="mode" value="{{ m }}" {% if form.mode == m %}checked{% endif %} required>
-      <strong>{{ t(hint) }}</strong>
-      <span>{{ t(hint ~ '_hint') }}</span>
+<form method="post" action="/campaigns" enctype="multipart/form-data" class="start">
+  <fieldset class="doors">
+    <legend class="sr">{{ t('start_title') }}</legend>
+    <label class="door" data-door="firms">
+      <input type="radio" name="door" id="door-firms" value="firms" {% if door == 'firms' %}checked{% endif %}>
+      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+        <g class="go"><path class="line" stroke-dasharray="300" d="M70 128 188 40"/><path class="line" stroke-dasharray="300" d="M70 128 262 104"/><path class="line" stroke-dasharray="300" d="M70 128 330 34"/>
+        <g fill="currentColor" stroke="none"><rect x="186" y="26" width="26" height="26" rx="5"/><rect x="260" y="91" width="26" height="26" rx="5"/><rect x="328" y="20" width="26" height="26" rx="5"/></g></g>
+        <g stroke-width="2" opacity=".35"><rect x="132" y="20" width="20" height="20" rx="4"/><rect x="238" y="44" width="20" height="20" rx="4"/><rect x="196" y="100" width="20" height="20" rx="4"/><rect x="322" y="84" width="20" height="20" rx="4"/><rect x="286" y="16" width="20" height="20" rx="4"/></g>
+        <circle cx="70" cy="128" r="10" fill="currentColor" stroke="none"/>
+      </svg>
+      <strong>{{ t('door_firms') }}</strong><span>{{ t('door_firms_hint') }}</span>
     </label>
-    {% endfor %}
+    <label class="door" data-door="people">
+      <input type="radio" name="door" id="door-people" value="people" {% if door == 'people' %}checked{% endif %}>
+      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
+        <g class="go"><circle class="ring" cx="200" cy="78" r="34"/><circle class="ring" cx="200" cy="78" r="68" opacity=".7"/><circle class="ring" cx="200" cy="78" r="104" opacity=".45"/></g>
+        <g fill="currentColor" stroke="none" opacity=".55"><circle cx="118" cy="46" r="6"/><circle cx="146" cy="112" r="6"/><circle cx="252" cy="32" r="6"/><circle cx="276" cy="98" r="6"/><circle cx="92" cy="96" r="6"/><circle cx="308" cy="58" r="6"/><circle cx="226" cy="126" r="6"/><circle cx="172" cy="18" r="6"/></g>
+        <circle cx="200" cy="78" r="10" fill="currentColor" stroke="none"/>
+      </svg>
+      <strong>{{ t('door_people') }}</strong><span>{{ t('door_people_hint') }}</span>
+    </label>
   </fieldset>
-  <label class="field" for="description">{{ t('describe') }}</label>
-  <textarea id="description" name="description" placeholder="z. B. Ich biete ein Online-Reservierungssystem für Restaurants und Cafés in Frankfurt und Offenbach an. Ideal sind inhabergeführte Betriebe ohne eigene Online-Buchung.">{{ form.description }}</textarea>
-  <p class="hint">{{ t('describe_help') }}</p>
+  {% for d in ['firms', 'people'] %}
+  <fieldset class="concepts {{ d }}">
+    <legend>{{ t('concept_title') }}</legend>
+    <div class="concept-list">
+    {% for c in concepts if c.door == d %}
+      <label class="concept"><input type="radio" name="concept" value="{{ c.id }}" data-example="{{ c.example }}" {% if form.concept == c.id %}checked{% endif %} required>
+        <strong>{{ c.title[i] }}</strong><span>{{ c.hint[i] }}</span></label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <div class="describe">
+    <label class="field" for="description">{{ t('describe') }}</label>
+    <textarea id="description" name="description">{{ form.description }}</textarea>
+    <p class="hint">{{ t('describe_help') }} <button type="button" class="quiet" data-use-example>{{ t('use_example') }}</button></p>
+    <details class="csv"><summary>{{ t('csv') }}</summary>
+      <label class="sr" for="csv">{{ t('csv') }}</label><input id="csv" type="file" name="csv" accept=".csv,text/csv" style="margin-top:.6rem">
+      <p class="hint">{{ t('csv_help') }}</p></details>
+    <div class="actions"><button class="go" type="submit">{{ t('next') }}</button></div>
+  </div>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <label class="field" for="csv">{{ t('csv') }}</label>
-  <input id="csv" type="file" name="csv" accept=".csv,text/csv">
-  <p class="hint">{{ t('csv_help') }}</p>
-  <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div>
 </form>
 
-<h2>{{ t('previous') }}</h2>
 {% if campaigns %}
+<h2>{{ t('previous') }}</h2>
 <ul class="history">
-  {% for c in campaigns %}
-  <li><a href="/campaigns/{{ c.id }}">{{ c.description[:90] }}{% if c.description|length > 90 %}…{% endif %}</a>
-      <span class="muted small">{{ t(c.mode) }}, {{ t(c.status) }}, {{ c.created_at.strftime('%d.%m.%Y') }}</span></li>
+  {% for c, k in campaigns %}
+  <li data-door="{{ k.door }}"><span><span class="dot"></span><a href="/campaigns/{{ c.id }}">{{ c.description[:90] }}{% if c.description|length > 90 %}…{% endif %}</a><br>
+      <span class="muted small">{{ k.title[i] }}, {{ t(c.status) }}, {{ c.created_at.strftime('%d.%m.%Y') }}</span></span>
+      <button class="quiet" data-api="/api/campaigns/{{ c.id }}" data-method="DELETE" data-confirm="{{ t('delete_ask') }}">{{ t('delete') }}</button></li>
   {% endfor %}
 </ul>
-{% else %}<p class="muted">{{ t('empty_campaigns') }}</p>{% endif %}
+{% endif %}
 {% endblock %}

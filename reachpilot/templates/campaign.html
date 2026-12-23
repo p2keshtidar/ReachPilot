@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ c.description[:40] }} – ReachPilot{% endblock %}
 {% block main %}
-<p class="muted small"><a href="/">{{ t('nav_new') }}</a> / {{ t(c.mode) }}</p>
-<h1 style="font-size:clamp(1.6rem,3.2vw,2.3rem);max-width:30ch">{{ c.description }}</h1>
+<h1 class="page">{{ c.description }}</h1>
 {% if c.profile %}
 <div class="profile">
   {% for k in (c.profile.keywords or [])[:6] %}<span class="tag">{{ k }}</span>{% endfor %}
@@ -16,8 +15,8 @@
 {% if 'Prüfung fertig' in c.progress %}<p class="muted">{{ t('writing') }}</p>{% endif %}
 {% endif %}
 {% if c.status not in ['running', 'drafting'] or 'Prüfung fertig' in c.progress %}
-{% if c.mode != 'job_application' %}
-<div class="notice"><strong>{{ t('legal_title') }}</strong>{{ t('legal_text') }}</div>
+{% if c.mode == 'sales' %}
+<details class="panel"><summary>{{ t('legal_title') }}</summary><p style="margin-bottom:0">{{ t('legal_text') }}</p></details>
 {% endif %}
 
 {% if c.status != 'running' %}<div class="actions">
@@ -25,11 +24,13 @@
   <button class="secondary" data-api="/api/campaigns/{{ c.id }}/approve-batch">{{ t('approve_all') }}</button>
   {% endif %}
   <button class="go" data-api="/api/campaigns/{{ c.id }}/send" data-report="#send-report" data-stay="1">{{ t('send') }}</button>
+  <form method="post" action="/campaigns/{{ c.id }}/switch"><input type="hidden" name="to" value="audience"><button class="secondary">{{ t('to_social') }}</button></form>
+  <details class="more"><summary>{{ t('more') }}</summary><div>
   <a class="button secondary" href="/api/campaigns/{{ c.id }}/calls.csv">{{ t('call_list') }}</a>
   <button class="secondary" data-api="/api/campaigns/{{ c.id }}/run">{{ t('rerun') }}</button>
   <a class="button secondary" href="/campaigns/{{ c.id }}/label">{{ t('label_title') }}</a>
-  <form method="post" action="/campaigns/{{ c.id }}/switch"><input type="hidden" name="to" value="audience"><button class="secondary">{{ t('to_social') }}</button></form>
   <form method="post" action="/campaigns/{{ c.id }}/refine"><button class="secondary">{{ t('refine') }}</button></form>
+  </div></details>
 </div>
 {% endif %}
 <p id="send-report" class="muted small" aria-live="polite"></p>
@@ -39,21 +40,25 @@
 {% set hits = c.organisations|reject('in', out)|list %}
 <h2>{{ t('results') }} ({{ hits|length }})</h2>
 {% if hits %}
+<div class="tools">
+  <input type="search" data-filter placeholder="{{ t('filter') }}" aria-label="{{ t('filter') }}">
+  <select data-filter-state aria-label="{{ t('track') }}"><option value="">{{ t('track_all') }}</option>{% for x in tracks %}<option value="{{ x }}">{{ t('track_' ~ x) }}</option>{% endfor %}</select>
+</div>
 <table class="results">
-  <thead><tr><th>#</th><th>Organisation</th><th>{{ t('fit') }}</th><th>{{ t('channel') }}</th><th>{{ t('status') }}</th><th></th></tr></thead>
+  <thead><tr><th>#</th><th>Organisation</th><th>{{ t('fit') }}</th><th>{{ t('channel') }}</th><th>{{ t('track') }}</th><th>{{ t('fit_ask') }}</th></tr></thead>
   <tbody>
   {% for o in hits %}
   {% set bars = ((o.score * 5) | round(0, 'ceil')) | int %}
-  <tr>
+  <tr data-state="{{ o.track }}">
     <td class="rank">{{ loop.index }}</td>
     <td class="org"><a href="/orgs/{{ o.id }}">{{ o.name }}</a>
       <span class="sub">{{ o.title or '' }}{% if o.title and o.city %}, {% endif %}{{ o.city }}</span>
       {% if o.fit and o.fit.criteria %}<ul class="criteria">{% for k in o.fit.criteria %}<li class="{{ k.verdict }}">{{ k.text }} <span class="sr">({{ t(k.verdict) }})</span></li>{% endfor %}</ul>{% endif %}
       <ul class="reasons">{% for r in o.reasons[:2] %}<li>{{ r }}</li>{% endfor %}</ul></td>
     <td><span class="signal" aria-label="{{ (o.score * 100)|round|int }} %">{% for i in range(5) %}<i class="{{ 'on' if i < bars }}"></i>{% endfor %}</span><span class="pct">{{ (o.score * 100)|round|int }}</span></td>
-    <td>{% if o.message %}{{ t(o.message.channel) }}{% endif %}</td>
-    <td>{% if o.message %}<span class="tag {{ o.message.status }}">{{ t(o.message.status) }}</span>{% endif %}
+    <td>{% if o.message %}{{ t(o.message.channel) }}<br><span class="tag {{ o.message.status }}">{{ t(o.message.status) }}</span>{% endif %}
         {% if o.research_status == 'partial' %}<span class="tag partial" title="{{ o.research_reason }}">{{ t('partial') }}</span>{% endif %}</td>
+    <td><select class="track" data-track="{{ o.id }}" aria-label="{{ t('track') }}: {{ o.name }}">{% for x in tracks %}<option value="{{ x }}" {% if x == o.track %}selected{% endif %}>{{ t('track_' ~ x) }}</option>{% endfor %}</select></td>
     <td><div class="thumbs">
       <button aria-label="{{ t('fits') }}" aria-pressed="{{ 'true' if o.feedback == 1 else 'false' }}" data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":1}'>👍</button>
       <button aria-label="{{ t('no_fit') }}" aria-pressed="{{ 'true' if o.feedback == 0 else 'false' }}" data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":0}'>👎</button>

@@ -13,10 +13,11 @@ from fastapi.templating import Jinja2Templates
 from sqlmodel import Session, select
 
 from reachpilot.api import campaign_view, draft_in_background, plan_posts, run_in_background
+from reachpilot.concepts import ALL, BY_ID, get
 from reachpilot.db import get_session
 from reachpilot.i18n import translator
-from reachpilot.models import MODES, BlindRating, Campaign, Document, Organisation
-from reachpilot.profile import QUESTIONS, TargetProfile, missing_fields
+from reachpilot.models import MODES, TRACK_STATES, BlindRating, Campaign, Document, Organisation
+from reachpilot.profile import TargetProfile, missing_fields
 from reachpilot.rag import add_document, extract_text
 from reachpilot.services import user_agent
 from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing
@@ -46,9 +47,10 @@ def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLRespons
 
 def _index(request: Request, session: Session, status: int = 200, error: str = "", form: dict | None = None):
     campaigns = session.exec(select(Campaign).order_by(Campaign.id.desc()).limit(20)).all()
-    return render(
-        request, "index.html", status, page="start", campaigns=campaigns, error=error, form=form or {"mode": "job_application", "description": ""}
-    )
+    form = form or {"concept": request.query_params.get("concept", ""), "description": ""}
+    door = BY_ID[form["concept"]].door if form["concept"] in BY_ID else ""
+    listed = [(c, get(c.concept, c.mode)) for c in campaigns]
+    return render(request, "index.html", status, page="start", campaigns=listed, concepts=ALL, error=error, form=form, door=door)
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -60,16 +62,21 @@ def index(request: Request, session: Session = Depends(get_session)):
 async def create(
     request: Request,
     mode: str = Form("sales"),
+    concept: str = Form(""),
     description: str = Form(""),
     csv: UploadFile | None = File(None),
     session: Session = Depends(get_session),
 ):
+    if concept in BY_ID:
+        mode = BY_ID[concept].mode
     if mode not in MODES or not description.strip():
-        return _index(request, session, 422, "Beschreibe bitte kurz, was du anbietest oder suchst.", {"mode": mode, "description": description})
+        chosen = {"concept": get(concept, mode).id, "description": description}
+        return _index(request, session, 422, "Beschreibe bitte kurz, was du anbietest oder suchst.", chosen)
+    concept = get(concept, mode).id
     csv_text = ""
     if csv is not None and csv.filename:
         csv_text = (await csv.read()).decode("utf-8-sig", errors="replace")
-    camp = Campaign(mode=mode, description=description.strip(), csv_text=csv_text, status="drafting")
+    camp = Campaign(mode=mode, concept=concept, description=description.strip(), csv_text=csv_text, status="drafting")
     session.add(camp)
     session.commit()
     session.refresh(camp)
@@ -86,7 +93,12 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
     view = campaign_view(session, campaign_id)
     if view["status"] == "intake":
         return _intake(request, session, session.get(Campaign, campaign_id))
-    return render(request, "campaign.html", c=view, page="campaign")
+    return render(request, "campaign.html", c=view, page="campaign", tracks=TRACK_STATES, step=2, **_look(camp))
+
+
+def _look(camp: Campaign) -> dict:
+    concept = get(camp.concept, camp.mode)
+    return {"k": concept, "door": concept.door}
 
 
 def _intake(request: Request, session: Session, camp: Campaign, profile: TargetProfile | None = None, answers: dict | None = None, status: int = 200):
@@ -96,9 +108,11 @@ def _intake(request: Request, session: Session, camp: Campaign, profile: TargetP
         "intake.html",
         status,
         page="campaign",
+        step=1,
+        **_look(camp),
         c=camp,
         p=profile,
-        questions=QUESTIONS[camp.mode],
+        questions=get(camp.concept, camp.mode).questions,
         has_docs=session.exec(select(Document)).first() is not None,
         answers=answers or {},
         missing=missing_fields(profile, bool(camp.csv_text)),
@@ -119,10 +133,10 @@ def _audience_page(request: Request, session: Session, camp: Campaign, brief: Br
     if camp.status == "intake":
         has_docs = session.exec(select(Document)).first() is not None
         extra = {"missing": missing(brief), "tried": status != 200, "platforms": PLATFORMS, "tones": TONES, "has_docs": has_docs, "most": MAX_POSTS}
-        return render(request, "brief.html", status, page="campaign", c=camp, b=brief, **extra)
+        return render(request, "brief.html", status, page="campaign", c=camp, b=brief, step=1, **extra, **_look(camp))
     posts = plan_posts(session, camp.id)
     days = [(date.fromisoformat(d), list(group)) for d, group in groupby(posts, key=lambda p: p.day)]
-    return render(request, "plan.html", page="campaign", c=camp, b=brief, days=days, count=len(posts), platforms=PLATFORMS)
+    return render(request, "plan.html", page="campaign", c=camp, b=brief, days=days, count=len(posts), platforms=PLATFORMS, step=2, **_look(camp))
 
 
 def _start_audience(request: Request, session: Session, camp: Campaign, form: dict[str, str], platforms: list[str]):
@@ -139,6 +153,7 @@ def _start_audience(request: Request, session: Session, camp: Campaign, form: di
             "per_week": _number(form.get("per_week", ""), 1, 5, old.per_week),
             "weeks": _number(form.get("weeks", ""), 1, 8, old.weeks),
             "start": form.get("start", ""),
+            "event_date": form.get("event_date", "") if old.concept == "event" else "",
         }
     )
     if missing(brief):
@@ -157,7 +172,7 @@ def switch(campaign_id: int, request: Request, to: str = Form(...), session: Ses
     old = session.get(Campaign, campaign_id)
     if old is None or to not in ("audience", "sales", "inquiry") or to == old.mode:
         raise HTTPException(404)
-    camp = Campaign(mode=to, description=old.description, status="drafting")
+    camp = Campaign(mode=to, concept=get("", to).id, description=old.description, status="drafting")
     session.add(camp)
     session.commit()
     session.refresh(camp)
@@ -179,7 +194,7 @@ async def start(campaign_id: int, request: Request, session: Session = Depends(g
         return _start_audience(request, session, camp, form, [str(p) for p in raw.getlist("platforms")])
     old = TargetProfile.model_validate_json(camp.profile_json)
     answers = {k: v.strip() for k, v in form.items() if k.startswith("answer_") and v.strip()}
-    questions = QUESTIONS[camp.mode]
+    questions = get(camp.concept, camp.mode).questions
     details = [f"{q} {answers[f'answer_{i}']}" for i, q in enumerate(questions) if f"answer_{i}" in answers]
     if form.get("details", "").strip():
         details.append(form["details"].strip())
@@ -191,6 +206,7 @@ async def start(campaign_id: int, request: Request, session: Session = Depends(g
             "must_have": [x.strip(" -•") for x in form.get("must_have", "").splitlines() if x.strip(" -•")],
             "employment_type": form.get("employment_type", ""),
             "remote_ok": "remote_ok" in form,
+            "use_documents": "use_documents" in form,
             "radius_km": _number(form.get("radius_km", ""), 1, 200, old.radius_km),
             "max_results": _number(form.get("max_results", ""), 1, 50, old.max_results),
             "max_drafts": _number(form.get("max_drafts", ""), 0, 50, old.max_drafts),
@@ -215,7 +231,9 @@ def refine(campaign_id: int, request: Request, session: Session = Depends(get_se
     if old is None:
         raise HTTPException(404)
     status = "intake" if old.profile_json else "drafting"
-    camp = Campaign(mode=old.mode, description=old.description, csv_text=old.csv_text, profile_json=old.profile_json, status=status)
+    camp = Campaign(
+        mode=old.mode, concept=old.concept, description=old.description, csv_text=old.csv_text, profile_json=old.profile_json, status=status
+    )
     session.add(camp)
     session.commit()
     session.refresh(camp)
@@ -259,7 +277,8 @@ def org(org_id: int, request: Request, session: Session = Depends(get_session)):
     view = campaign_view(session, o.campaign_id)
     data = next(x for x in view["organisations"] if x["id"] == org_id)
     data["campaign_id"] = o.campaign_id
-    return render(request, "org.html", o=data, m=data["message"], mode=view["mode"], page="org")
+    camp = session.get(Campaign, o.campaign_id)
+    return render(request, "org.html", o=data, m=data["message"], mode=view["mode"], page="org", tracks=TRACK_STATES, **_look(camp))
 
 
 @router.get("/documents", response_class=HTMLResponse)

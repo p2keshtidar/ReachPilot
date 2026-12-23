@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from reachpilot import __version__
 from reachpilot.db import init_db
+from reachpilot.security import LocalOnly
 from reachpilot.services import Services, make_services
 from reachpilot.settings import Settings, get_settings
 
@@ -43,6 +44,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     from reachpilot.api import router as api_router
     from reachpilot.ui import router as ui_router
 
+    app.add_middleware(LocalOnly, hosts={h.strip() for h in settings.allowed_hosts.split(",") if h.strip()})
     app.include_router(api_router)
     app.include_router(ui_router)
     app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")

@@ -147,3 +147,17 @@ def test_guessed_long_form_of_an_abbreviation_is_dropped():
 def test_learned_what_only_the_posting_mentions_is_refused():
     post = "Du bereitest Bilddaten auf."
     assert problems("Im Studium habe ich gelernt, wie man Bilddaten vorbereitet.", CV, CV + post, post)
+
+
+def test_own_words_reach_the_application():
+    p = PROFILE.model_copy(update={"concept": "initiative", "details": "Wie viele Stunden pro Woche? 30\nIch habe fünf Jahre lang Möbel gebaut."})
+    llm = FakeLLM({Letter: lambda u: Letter(subject="", body="Ich bin Tischlerin und arbeite gern mit Massivholz und alten Möbeln.")})
+    d = write_message(p, CAND.model_copy(update={"title": None}), None, [], llm, "Alex")
+    assert "fünf Jahre lang Möbel gebaut." in d.body and d.subject == "Initiativbewerbung" and "Stunden" not in d.body
+
+
+def test_offer_without_further_facts_is_not_embellished():
+    p = TargetProfile(mode="sales", offer_summary="Ich verkaufe Kassensysteme für kleine Läden.")
+    llm = FakeLLM()
+    d = write_message(p, CAND, None, [], llm, "Alex", text="Wir verkaufen Wolle.", documents=CV)
+    assert llm.calls == [] and d.subject == "Eine Idee für Beispiel Software GmbH" and "ich verkaufe Kassensysteme" in d.body

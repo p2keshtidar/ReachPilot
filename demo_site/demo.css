@@ -1,6 +1,6 @@
-.demo-banner { background: var(--ink); color: #fff; font-size: .85rem; padding: .45rem 2rem; }
-.demo-banner a { color: #fff; }
-.demo-card { text-decoration: none; color: var(--ink); grid-template-columns: 1fr; }
-.demo-card:hover, .demo-card:focus-visible { background: var(--route-soft); }
-.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: var(--ink); color: #fff; padding: .7rem 1.2rem; border-radius: 2px; max-width: 90vw; }
+.demo-banner { background: var(--ink); color: var(--bg); font-size: .85rem; padding: .45rem 2rem; }
+.demo-banner a { color: inherit; }
+.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .7rem 1.2rem; border-radius: 2px; max-width: 90vw; }
 [data-off]:is(a), form[data-off]:has(> button.secondary:only-child) { display: none; }
+a.concept { color: var(--ink); text-decoration: none; background: var(--accent-soft); border-color: transparent; padding: 1.2rem 1.3rem; }
+.demo-list { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }

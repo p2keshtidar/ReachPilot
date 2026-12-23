@@ -1,16 +1,14 @@
-<!doctype html>
+{% macro steps(now) %}<ol class="steps">{% for key in ['step_describe', 'step_check', 'step_results'] %}<li class="{{ 'done' if loop.index0 < now else 'now' if loop.index0 == now }}"{% if loop.index0 == now %} aria-current="step"{% endif %}>{{ t(key) }}</li>{% endfor %}</ol>{% endmacro %}<!doctype html>
 <html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}ReachPilot{% endblock %}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/static/app.css">
 </head>
-<body>
+<body data-door="{{ door or 'firms' }}">
 <header class="bar">
-  <a class="brand" href="/">Reach<span>Pilot</span></a>
+  <a class="brand" href="/">ReachPilot</a>
   <nav aria-label="Hauptnavigation">
     <a href="/" {% if page == 'start' %}aria-current="page"{% endif %}>{{ t('nav_new') }}</a>
     <a href="/documents" {% if page == 'docs' %}aria-current="page"{% endif %}>{{ t('nav_docs') }}</a>
@@ -18,7 +16,7 @@
   </nav>
   <a class="lang" href="?lang={{ 'de' if lang == 'en' else 'en' }}">{{ 'Deutsch' if lang == 'en' else 'English' }}</a>
 </header>
-<main>{% block main %}{% endblock %}</main>
+<main>{% if step is defined %}{{ steps(step) }}{% endif %}{% block main %}{% endblock %}</main>
 <script src="/static/app.js" defer></script>
 </body>
 </html>

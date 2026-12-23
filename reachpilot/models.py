@@ -18,6 +18,7 @@ class Campaign(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     created_at: datetime = Field(default_factory=_now)
     mode: str
+    concept: str = ""  # see concepts.py
     description: str
     profile_json: str = ""
     status: str = "new"  # new | drafting | intake | running | ready | failed
@@ -80,6 +81,19 @@ class Post(SQLModel, table=True):
     text: str = ""
     status: str = "draft"  # draft | published | failed
     note: str = ""
+
+
+TRACK_STATES = ("open", "contacted", "answered", "won", "lost")
+
+
+class Track(SQLModel, table=True):
+    """Where the user stands with one organisation, set by hand."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    organisation_id: int = Field(foreign_key="organisation.id", index=True)
+    state: str = "open"
+    note: str = ""
+    updated_at: datetime = Field(default_factory=_now)
 
 
 class FitResult(SQLModel, table=True):

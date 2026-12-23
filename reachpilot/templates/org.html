@@ -2,7 +2,7 @@
 {% block title %}{{ o.name }} – ReachPilot{% endblock %}
 {% block main %}
 <p class="muted small"><a href="/campaigns/{{ o.campaign_id }}">← {{ t('results') }}</a></p>
-<h1 style="font-size:clamp(1.6rem,3.2vw,2.4rem)">{{ o.name }}</h1>
+<h1 class="page">{{ o.name }}</h1>
 <p class="lead">{{ o.title or '' }}{% if o.title %}, {% endif %}{{ o.city }}{% if o.website %}, <a href="{{ o.website|safe_url }}" rel="noopener">{{ o.website }}</a>{% endif %}</p>
 
 <div class="two">
@@ -32,6 +32,9 @@
       <ul class="criteria">{% for k in o.fit.criteria %}<li class="{{ k.verdict }}">{{ k.text }}: {{ t(k.verdict) }}{% if k.evidence %}<br><span class="muted small">„{{ k.evidence }}“</span>{% endif %}</li>{% endfor %}</ul>
     </div>
     {% endif %}
+
+    <label class="field" for="track">{{ t('track') }}</label>
+    <select id="track" class="track" data-track="{{ o.id }}">{% for x in tracks %}<option value="{{ x }}" {% if x == o.track %}selected{% endif %}>{{ t('track_' ~ x) }}</option>{% endfor %}</select>
 
     <h2>{{ t('contacts') }}</h2>
     <div class="panel">
@@ -99,11 +102,4 @@
     {% endif %}
   </section>
 </div>
-<script>
-document.getElementById("save-msg")?.addEventListener("click", async (e) => {
-  e.preventDefault();
-  await api("PATCH", `/api/messages/${e.target.dataset.id}`, { subject: document.getElementById("subject").value, body: document.getElementById("body").value });
-  e.target.textContent = "✓";
-});
-</script>
 {% endblock %}

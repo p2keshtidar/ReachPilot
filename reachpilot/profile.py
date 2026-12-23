@@ -5,6 +5,7 @@ import re
 
 from pydantic import BaseModel, Field
 
+from reachpilot.concepts import get
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import MODES
@@ -39,10 +40,16 @@ class TargetProfile(BaseModel):
     details: str = Field(default="", description="Leave empty.")
     max_results: int = Field(default=30, description="Leave at 30.")
     max_drafts: int = Field(default=30, description="Leave at 30.")
+    concept: str = Field(default="", description="Leave empty.")
+    use_documents: bool = Field(default=True, description="Leave true.")
+
+    @property
+    def from_map(self) -> bool:
+        return get(self.concept, self.mode).from_map
 
     def criteria(self) -> list[str]:
         """Everything a match has to fulfil, in a fixed order. Region is checked by the sources, not by the model."""
-        kind = [f"Anstellungsart: {self.employment_type}"] if self.mode == "job_application" and self.employment_type else []
+        kind = [f"Anstellungsart: {self.employment_type}"] if self.mode == "job_application" and self.employment_type and not self.from_map else []
         return kind + [m for m in self.must_have if m.strip()]
 
     def as_text(self) -> str:
@@ -69,25 +76,6 @@ def build_profile(description: str, mode: str, llm: LLMProvider) -> TargetProfil
 KINDS = ("Werkstudent", "Praktikum", "Praktikant", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob", "Studentenjob")
 
 
-# Fixed questions: a small local model asked about things the user cannot know, these always make sense.
-QUESTIONS = {
-    "job_application": [
-        "Was studierst oder kannst du, und wie weit bist du?",
-        "Wie viele Stunden pro Woche, und ab wann?",
-        "Welche Aufgaben möchtest du am liebsten machen?",
-    ],
-    "sales": [
-        "Welches Problem löst dein Angebot?",
-        "Woran erkennst du einen idealen Kunden?",
-        "Wie groß soll der Betrieb sein?",
-    ],
-    "inquiry": [
-        "Worum geht es genau, in welchem Umfang (z. B. Personen, Menge)?",
-        "Bis wann oder für welches Datum?",
-        "Welches Budget hast du?",
-    ],
-}
-
 DEFAULT_RADIUS = {"job_application": 25, "sales": 10, "inquiry": 25}
 
 
@@ -103,13 +91,19 @@ def grounded(text: str, source: str) -> bool:
     return bool(words) and sum(w in fold(source) for w in words) / len(words) >= 0.5
 
 
-def draft_profile(description: str, mode: str, llm: LLMProvider) -> TargetProfile:
+def _places(guessed: list[str], description: str, usual: list[str]) -> list[str]:
+    """Kinds of businesses the user named win; otherwise the usual ones for this concept."""
+    named = [g for g in guessed if fold(g)[:6] in fold(description)]
+    return (named or usual) if usual else guessed
+
+
+def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = "") -> TargetProfile:
     """First guess for the intake form. The user corrects and completes it before any search."""
     try:
         profile = build_profile(description, mode, llm)
     except LLMError as e:
         logging.getLogger(__name__).warning("profile draft failed: %s", e)
-        return TargetProfile(mode=mode, offer_summary=description.strip())
+        return TargetProfile(mode=mode, offer_summary=description.strip(), concept=concept, industries=get(concept, mode).industries)
     low = fold(description)
     # a guessed place would silently search in the wrong city: keep only places the user wrote
     said = set(re.findall(r"[a-z]+", low))
@@ -132,6 +126,9 @@ def draft_profile(description: str, mode: str, llm: LLMProvider) -> TargetProfil
             "employment_type": kind,
             "radius_km": radius,
             "details": "",
+            "concept": concept,
+            "use_documents": mode == "job_application",  # for anything else they may belong to another project
+            "industries": _places(profile.industries, description, get(concept, mode).industries),
             "max_results": 15,
             "max_drafts": 5,
         }
@@ -143,7 +140,7 @@ def missing_fields(profile: TargetProfile, has_csv: bool = False) -> list[str]:
     out = []
     if not profile.offer_summary.strip():
         out.append("offer_summary")
-    if profile.mode == "job_application":
+    if profile.mode == "job_application" and not profile.from_map:
         if not profile.job_titles:
             out.append("job_titles")
         if not profile.regions and not profile.remote_ok:

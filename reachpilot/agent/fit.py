@@ -57,6 +57,8 @@ Base everything only on the text, never on what you know about the name."""
 
 ROLE = {
     "job_application": "The user is an applicant. The text is a job posting or the employer's website. main_task is the main work of the job.",
+    "initiative": """The user wants to work for this business, which has not advertised a job. main_task is the business's own trade.
+match: "exact" if somebody with the user's profession would work there, "related" if it is a neighbouring trade.""",
     "sales": """The user is a SELLER. The text is the website of a possible CUSTOMER, which will not mention the user's product.
 main_task is the customer's own business (e.g. "italienisches Restaurant"), never the user's product.
 match: "exact" if the customer's business is one of the target industries, "related" if it is close to them, else "different".""",
@@ -139,11 +141,43 @@ def is_excluded(profile: TargetProfile, cand: Candidate) -> str:
     return next((x for x in profile.exclusions if _norm(x) and re.search(rf"\b{re.escape(_norm(x))}", head)), "")
 
 
+_NO_ANSWER = re.compile(r"\b(unknown|unbekannt|exact|related|different|the|text states|no text|not mentioned|n/a)\b", re.I)
+
+
 def _sentence(raw: FitCheck) -> str:
-    """Small models sometimes answer with a single word like 'exact'; the main task then says more."""
-    if len(raw.reason.split()) >= 5:
-        return html.unescape(raw.reason).strip()
-    return f"Schwerpunkt: {raw.main_task.strip()}" if len(raw.main_task.strip()) >= 4 else ""
+    """Small models sometimes answer with a single word or in English; the main task then says more, or nothing is shown."""
+    reason, task = raw.reason.strip(), raw.main_task.strip()
+    if len(reason.split()) >= 5 and not _NO_ANSWER.search(reason):
+        return html.unescape(reason)
+    return f"Schwerpunkt: {html.unescape(task)}" if len(task) >= 4 and not _NO_ANSWER.search(task) else ""
+
+
+def _by_code(criterion: str, body: str) -> dict | None:
+    """Criteria that need no model: capacities, single words and things offered online."""
+    seats = _capacity(criterion, body)
+    if seats:
+        return seats
+    word = criterion.split(":")[-1].strip()
+    if len(word.split()) == 1:
+        denied = re.search(rf"[^.!?\n]*\b(?:kein|keine|keinen|ohne)\s+{re.escape(word)}\b[^.!?\n]*", body, re.I)
+        if denied:
+            return {"verdict": "no", "evidence": denied.group(0).strip()[:200]}
+    direct = _keyword_quote(criterion, body)
+    if direct:
+        return {"verdict": "yes", "evidence": direct}
+    contrary = _online_quote(criterion, body) if _is_absence(criterion) else ""
+    return {"verdict": "no", "evidence": contrary} if contrary else None
+
+
+def _digest(body: str, wishes: list[str], limit: int = 5000) -> str:
+    """Reading is what costs a local model the most time: the beginning, plus every line about the user's criteria."""
+    if len(body) <= limit:
+        return body
+    start = body[: limit // 2]
+    stems = {w[:6] for x in wishes for w in _norm(x).split() if len(w) > 4 and w not in FILLER}
+    rest = [line for line in body[limit // 2 :].splitlines() if any(s in fold(line) for s in stems)]
+    more = "\n".join(rest)[: limit // 2]
+    return f"{start}\n[...]\n{more or body[limit // 2 : limit]}"
 
 
 def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvider) -> Fit:
@@ -153,40 +187,30 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     criteria = profile.criteria()
     tags = "; ".join(f"{k}={v}" for k, v in cand.raw.items() if k in TAGS and isinstance(v, str) and v)
     body = f"{cand.title or ''}\n{cand.name}, {cand.city}\n{tags}\n{text}"
+    known = {c: _by_code(c, body) for c in criteria}
+    failed = next((c for c, found in known.items() if found and found["verdict"] == "no"), None)
+    if failed:  # decided without the model, which saves its slowest step
+        result = [{"text": c} | (known[c] or {"verdict": "unknown", "evidence": ""}) for c in criteria]
+        return Fit(value=0.1, rejected=True, reason=f"Nicht erfüllt: {failed}", criteria=result)
     listing = "\n".join(f"{i}. {c}" for i, c in enumerate(criteria, 1)) or "(none)"
     wishes = ", ".join(profile.nice_to_have) or "-"
     user = (
         f"The user looks for: {profile.offer_summary}\nJob titles: {', '.join(profile.job_titles) or '-'}\n"
         f"Industries: {', '.join(profile.industries) or '-'}\nWishes: {wishes}\nFurther details: {profile.details or '-'}\n\n"
-        f"Criteria:\n{listing}\n\nText:\n{body}"
+        f"Criteria:\n{listing}\n\nText:\n{_digest(body, [*criteria, *profile.nice_to_have])}"
     )
-    raw = llm.complete(SYSTEM.replace("{role}", ROLE[profile.mode]), user, FitCheck)
+    role = ROLE["initiative"] if profile.from_map else ROLE[profile.mode]
+    raw = llm.complete(SYSTEM.replace("{role}", role), user, FitCheck)
     corpus = _norm(body)
     by_number = {c.number: c for c in raw.checks}
     result = []
     for i, text_ in enumerate(criteria, 1):
+        if known[text_]:
+            result.append({"text": text_} | known[text_])
+            continue
         c = by_number.get(i)
         quote = _norm(c.evidence) if c else ""
-        seats = _capacity(text_, body)
-        if seats:
-            result.append({"text": text_} | seats)
-            continue
-        word = text_.split(":")[-1].strip()
-        denied = re.search(rf"[^.!?\n]*\b(?:kein|keine|keinen|ohne)\s+{re.escape(word)}\b[^.!?\n]*", body, re.I) if len(word.split()) == 1 else None
-        if denied:
-            result.append({"text": text_, "verdict": "no", "evidence": denied.group(0).strip()[:200]})
-            continue
-        direct = _keyword_quote(text_, body)
-        if direct:
-            result.append({"text": text_, "verdict": "yes", "evidence": direct})
-            continue
-        contrary = _online_quote(text_, body) if _is_absence(text_) else ""
-        if contrary:
-            result.append({"text": text_, "verdict": "no", "evidence": contrary})
-            continue
-        proven = c is not None and c.verdict != "unknown" and len(quote) >= MIN_QUOTE and quote in corpus
-        if proven and not _mentions(text_, quote):
-            proven = False
+        proven = c is not None and c.verdict != "unknown" and len(quote) >= MIN_QUOTE and quote in corpus and _mentions(text_, quote)
         if not proven and _is_absence(text_):  # nobody writes "we have no online booking": finding nothing is the best evidence there is
             result.append({"text": text_, "verdict": "likely", "evidence": ""})
             continue

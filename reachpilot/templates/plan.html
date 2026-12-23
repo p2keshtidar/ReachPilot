@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ t('plan_title') }} – ReachPilot{% endblock %}
 {% block main %}
-<p class="muted small"><a href="/">{{ t('nav_new') }}</a> / {{ t(c.mode) }}</p>
-<h1 style="font-size:clamp(1.6rem,3.2vw,2.3rem);max-width:30ch">{{ t('plan_title') }}</h1>
+<h1 class="page">{{ t('plan_title') }}</h1>
 <p class="lead">{{ b.goal }}</p>
 <div class="profile">{% if b.audience %}<span class="tag">{{ b.audience }}</span>{% endif %}{% for p in b.platforms %}<span class="tag">{{ p }}</span>{% endfor %}</div>
 {% if c.status in ['running', 'drafting'] %}

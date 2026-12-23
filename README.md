@@ -7,14 +7,20 @@ posting plan for social media. For applicants, sales people, companies, clubs, a
 
 ![ReachPilot demo: describe, check the details, see ranked results with evidence](docs/demo.gif)
 
-*The demo uses invented restaurants. With real sources, ReachPilot searches the German federal job board and OpenStreetMap.*
+*The demo uses invented businesses. With real sources, ReachPilot searches the German federal job board and OpenStreetMap.*
 
-| You want to | ReachPilot |
+| Reach firms, one by one | Reach people, many at once |
 |---|---|
-| find a job | searches the federal job board, checks every posting against your criteria, writes the application |
-| find customers | finds businesses on OpenStreetMap or in your CSV, reads their websites, prepares call, form and LinkedIn texts |
-| ask for something | finds providers, venues or partners and writes the request |
-| become better known | plans posts for LinkedIn, Instagram, Facebook, X, TikTok or a newsletter, ready to copy, with calendar export |
+| find a job | promote an offer |
+| apply on your own initiative | promote an event, with a countdown to the date |
+| win customers | find staff |
+| find partners | get found by employers |
+| find sponsors | win members or helpers |
+| get quotes | become known for a topic |
+| find a venue | be visible locally: places that display your flyer |
+| contact the local press | |
+
+Each of the 15 plans brings its own questions, suggested places, wording and rhythm of posts (`reachpilot/concepts.py`).
 
 One click leads from a search to a posting plan for the same goal and back. Everything runs on your own computer; with a
 local model, your documents stay there.
@@ -29,6 +35,10 @@ local model, your documents stay there.
   Now it first sorts all titles side by side, in batches of ten, and only the right field is read in full.
 - **The model suggests, code checks, you decide.** In the form it proposes search words, each with its live number of postings,
   and skills that really appear in your CV. If a search finds too little, it tries new words by itself.
+- **Fast on a laptop.** Websites are read side by side while the model already judges the first ones, code decides what it can
+  without the model, and long pages are shortened to what matters. On my laptop, 12 restaurants were ranked in 24 seconds.
+- **Closed to strangers.** There is no login, so other websites are kept out: cross-site requests and unknown hosts are refused,
+  the crawler cannot be led into the home network, and deleting a search deletes every contact found.
 - **Works with small models.** Words instead of numeric scores, strict JSON schemas, one repair attempt, and the slow steps
   only for matches worth it.
 - **Posts without made-up claims.** Numbers, weekdays, links, promises and superlatives that are not in your facts are cut in
@@ -127,6 +137,8 @@ flowchart LR
 | `ranking.py`, `scripts/evaluate.py` | Features, rule score, learned model, evaluation. |
 | `rag.py`, `writer.py` | Document store and grounded message writing. |
 | `send/` | Channel choice and the send policy (the legal guard rail), SMTP, call list. |
+| `concepts.py` | The 15 plans behind the two doors. |
+| `security.py` | Keeps other websites and private network addresses out. |
 | `pipeline.py`, `api.py`, `ui.py` | Orchestration, JSON API, server-rendered pages. |
 
 ## Evaluation
@@ -149,7 +161,7 @@ totals only, no names or texts.
 ## Tests
 
 ```bash
-pytest -q        # 221 tests, fully offline (HTTP mocked with respx, fake LLM)
+pytest -q        # 259 tests, fully offline (HTTP mocked with respx, fake LLM)
 ruff check .
 ```
 

@@ -62,6 +62,12 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
     "architekt": ['["office"="architect"]'],
     "reisebuero": ['["shop"="travel_agency"]'],
     "fahrschule": ['["amenity"="driving_school"]'],
+    "zeitung": ['["office"="newspaper"]'],
+    "presse": ['["office"="newspaper"]'],
+    "radio": ['["amenity"="studio"]'],
+    "bibliothek": ['["amenity"="library"]'],
+    "gemeindezentr": ['["amenity"="community_centre"]'],
+    "jugendzentr": ['["amenity"="community_centre"]'],
     "schule": ['["amenity"="school"]'],
     "kita": ['["amenity"="kindergarten"]'],
     "pflege": ['["amenity"="social_facility"]'],
@@ -109,6 +115,10 @@ INDUSTRY_NAMES = (
     "Club",
     "Schule",
     "Kita",
+    "Zeitung",
+    "Radio",
+    "Bibliothek",
+    "Gemeindezentrum",
 )
 
 

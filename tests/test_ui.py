@@ -27,14 +27,14 @@ def seeded(settings):
 def test_start_page(settings):
     with TestClient(create_app(settings, services=make_services())) as client:
         r = client.get("/")
-    assert r.status_code == 200 and "Was möchtest du erreichen?" in r.text
+    assert r.status_code == 200 and "Wen willst du erreichen?" in r.text
 
 
 def test_start_page_english(settings):
     with TestClient(create_app(settings, services=make_services())) as client:
         r = client.get("/?lang=en")
-        assert "What do you want to achieve?" in r.text
-        assert "What do you want to achieve?" in client.get("/").text  # remembered via cookie
+        assert "Who do you want to reach?" in r.text
+        assert "Who do you want to reach?" in client.get("/").text  # remembered via cookie
 
 
 def test_form_creates_campaign_and_redirects(settings):

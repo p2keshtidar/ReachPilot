@@ -104,7 +104,7 @@ class Reading:
         return "\n\n".join(f"### {p.url}\n{p.text}" for p in self.pages)[:MAX_CHARS]
 
 
-def read_pages(cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: LLMProvider, max_pages: int = 4) -> Reading:
+def read_pages(cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: LLMProvider | None, max_pages: int = 4) -> Reading:
     if cand.description:  # the full posting is the best source; no need to crawl a careers portal
         return Reading([PageResult(cand.source_url, ok=True, text=cand.description)])
     start = cand.website or cand.raw.get("job_url")
@@ -125,7 +125,7 @@ def read_pages(cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: L
     # pages about the user's own criteria first (e.g. "Reservierung"), then contact data
     choice = _topic_links(site_links, profile, 1)
     choice += [u for u in _heuristic_links(site_links, max_pages) if u not in choice][: max_pages - 1 - len(choice)]
-    if site_links and len(choice) < min(2, max_pages - 1):  # unusual page names: let the model choose
+    if llm and site_links and len(choice) < min(2, max_pages - 1):  # unusual page names: let the model choose
         listing = "\n".join(f"- {u} ({t})" for u, t in site_links)
         try:
             picked = llm.complete(PICK_SYSTEM, f"User offer: {profile.offer_summary}\n\nLinks:\n{listing}", LinkChoice)

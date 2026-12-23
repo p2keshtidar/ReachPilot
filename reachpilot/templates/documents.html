@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block main %}
-<h1>{{ t('docs_title') }}</h1>
+<h1 class="page">{{ t('docs_title') }}</h1>
 <p class="lead">{{ t('docs_help') }}</p>
 <form method="post" action="/documents" enctype="multipart/form-data" class="panel">
   <label class="field" for="file" style="margin-top:0">Datei (txt, md, pdf, docx)</label>
@@ -12,7 +12,7 @@
 <ul class="history" style="margin-top:2rem">
   {% for d in docs %}
   <li><span><strong>{{ d.name }}</strong> <span class="muted small">{{ d.text|length }} Zeichen{% if d.attach %}, wird angehängt{% endif %}</span></span>
-      <button class="secondary" data-api="/api/documents/{{ d.id }}" data-method="DELETE">{{ t('delete') }}</button></li>
+      <button class="secondary" data-api="/api/documents/{{ d.id }}" data-method="DELETE" data-confirm="{{ t('delete_ask') }}">{{ t('delete') }}</button></li>
   {% else %}<li class="muted">Noch keine Unterlagen. Ohne Unterlagen schreibt ReachPilot nur allgemeine Nachrichten.</li>{% endfor %}
 </ul>
 {% endblock %}

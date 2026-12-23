@@ -42,7 +42,7 @@ def make_services(settings: Settings) -> Services:
         llm=make_llm(settings),
         embedder=make_embedder(settings),
         sources={"arbeitsagentur": BAJobSource(client), "openstreetmap": OSMSource(client, ua)},
-        fetcher=Fetcher(client, ua, settings.fetch_delay_s),
+        fetcher=Fetcher(client, ua, settings.fetch_delay_s, check_address=True),
         email_channel=EmailChannel.from_settings(settings),
         sender_name=settings.sender_name,
     )

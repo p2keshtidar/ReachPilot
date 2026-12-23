@@ -2,8 +2,7 @@
 {% macro need(key) %}{% if key in missing %}<p class="{{ 'error' if tried else 'hint need' }}"{% if tried %} role="alert"{% endif %}>{{ t('f_missing') }}</p>{% endif %}{% endmacro %}
 {% block title %}{{ t('intake_title') }} – ReachPilot{% endblock %}
 {% block main %}
-<p class="muted small"><a href="/">{{ t('nav_new') }}</a> / {{ t(c.mode) }}</p>
-<h1>{{ t('intake_title') }}</h1>
+<h1 class="page">{{ k.title[1 if lang == 'en' else 0] }}: {{ t('intake_title') }}</h1>
 <p class="lead">{{ t('intake_lead') }}</p>
 <form method="post" action="/campaigns/{{ c.id }}/start" class="intake">
   <label class="field" for="goal">{{ t('b_goal') }}</label>
@@ -21,6 +20,9 @@
   <label class="field" for="next_step">{{ t('b_next') }}</label>
   <input type="text" id="next_step" name="next_step" value="{{ b.next_step }}">
   <p class="hint">{{ t('b_next_help') }}</p>
+  {% if b.concept == 'event' %}<label class="field" for="event_date">{{ t('b_event') }}</label>
+  <input type="date" id="event_date" name="event_date" value="{{ b.event_date }}">{{ need('event_date') }}
+  <p class="hint">{{ t('b_event_help') }}</p>{% endif %}
   <div class="pair even">
     <div><label class="field" for="tone">{{ t('b_tone') }}</label>
       <select id="tone" name="tone">{% for x in tones %}<option {% if x == b.tone %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
@@ -28,14 +30,16 @@
       <select id="voice" name="voice">{% for x in ['ich', 'wir'] %}<option {% if x == b.voice %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
     <div><label class="field" for="address">{{ t('b_address') }}</label>
       <select id="address" name="address">{% for x in ['Sie', 'du'] %}<option {% if x == b.address %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+    {% if b.concept != 'event' %}
     <div><label class="field" for="per_week">{{ t('b_per_week') }}</label>
       <input type="number" id="per_week" name="per_week" min="1" max="5" value="{{ b.per_week }}"></div>
     <div><label class="field" for="weeks">{{ t('b_weeks') }}</label>
       <input type="number" id="weeks" name="weeks" min="1" max="8" value="{{ b.weeks }}"></div>
+    {% endif %}
   </div>
-  <label class="field" for="start">{{ t('b_start') }}</label>
+  {% if b.concept != 'event' %}  <label class="field" for="start">{{ t('b_start') }}</label>
   <input type="date" id="start" name="start" value="{{ b.start }}">
-  <p class="hint">{{ t('b_start_help') }}</p>
+  <p class="hint">{{ t('b_start_help') }}</p>{% endif %}
   <label class="field" for="avoid">{{ t('b_avoid') }}</label>
   <input type="text" id="avoid" name="avoid" value="{{ b.avoid|join(', ') }}">
   <div class="actions"><button class="go" type="submit">{{ t('b_go') }}</button></div>

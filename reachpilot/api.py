@@ -2,7 +2,7 @@
 
 import json
 import logging
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -12,8 +12,9 @@ from pydantic import BaseModel
 from sqlmodel import Session, select
 
 from reachpilot.agent.assist import Assist, assist
+from reachpilot.concepts import BY_ID
 from reachpilot.db import get_session
-from reachpilot.models import BlindRating, Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Post, Research, Score
+from reachpilot.models import BlindRating, Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Post, Research, Score, Track
 from reachpilot.pipeline import rescore_campaign, run_campaign, send_campaign, write_up
 from reachpilot.profile import TargetProfile, draft_profile
 from reachpilot.rag import add_document, extract_text
@@ -30,6 +31,7 @@ class CampaignIn(BaseModel):
     mode: Literal["job_application", "sales", "inquiry", "audience"]
     description: str
     csv_text: str = ""
+    concept: str = ""
 
 
 class FeedbackIn(BaseModel):
@@ -51,7 +53,7 @@ def run_in_background(app, campaign_id: int) -> None:
         camp = s.get(Campaign, campaign_id)
         if camp.mode == "audience":
             if not camp.profile_json:
-                camp.profile_json = draft_brief(camp.description, app.state.services.llm).model_dump_json()
+                camp.profile_json = draft_brief(camp.description, app.state.services.llm, camp.concept).model_dump_json()
             run_plan(s, campaign_id, app.state.services.llm)
             return
         run_campaign(s, campaign_id, app.state.services)
@@ -61,14 +63,14 @@ def draft_in_background(app, campaign_id: int) -> None:
     """Prepare the intake form. Whatever happens, the user ends up at the form."""
     with Session(app.state.engine) as s:
         camp = s.get(Campaign, campaign_id)
-        mode, text = camp.mode, camp.description
+        mode, text, concept = camp.mode, camp.description, camp.concept
         s.rollback()  # no open transaction during the slow call
         try:
             llm = app.state.services.llm
-            profile = draft_brief(text, llm) if mode == "audience" else draft_profile(text, mode, llm)
+            profile = draft_brief(text, llm, concept) if mode == "audience" else draft_profile(text, mode, llm, concept)
         except Exception:
             log.exception("intake draft failed")
-            profile = Brief(goal=text) if mode == "audience" else TargetProfile(mode=mode, offer_summary=text)
+            profile = Brief(goal=text, concept=concept) if mode == "audience" else TargetProfile(mode=mode, offer_summary=text, concept=concept)
         camp.profile_json, camp.status = profile.model_dump_json(), "intake"
         s.add(camp)
         s.commit()
@@ -79,6 +81,8 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
     if camp is None:
         raise HTTPException(404, "Kampagne nicht gefunden")
     orgs = []
+    tracked = session.exec(select(Track).join(Organisation, Organisation.id == Track.organisation_id).where(Organisation.campaign_id == campaign_id))
+    tracks = {t.organisation_id: t.state for t in tracked}
     for org in session.exec(select(Organisation).where(Organisation.campaign_id == campaign_id)):
         score = session.exec(select(Score).where(Score.organisation_id == org.id)).first()
         res = session.exec(select(Research).where(Research.organisation_id == org.id)).first()
@@ -97,6 +101,7 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
                 "score": round(score.value, 4) if score else 0.0,
                 "reasons": json.loads(score.reasons_json) if score else [],
                 "fit": json.loads(fit.data_json) if fit and fit.data_json else None,
+                "track": tracks.get(org.id, "open"),
                 "research_status": res.status if res else None,
                 "research_reason": res.reason if res else "",
                 "facts": json.loads(res.facts_json) if res else {},
@@ -114,7 +119,9 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
 def create_campaign(data: CampaignIn, session: Session = Depends(get_session)) -> dict:
     if not data.description.strip():
         raise HTTPException(422, "Beschreibung fehlt")
-    camp = Campaign(mode=data.mode, description=data.description.strip(), csv_text=data.csv_text)
+    if data.concept and (data.concept not in BY_ID or BY_ID[data.concept].mode != data.mode):
+        raise HTTPException(422, "Unbekanntes Vorhaben")
+    camp = Campaign(mode=data.mode, description=data.description.strip(), csv_text=data.csv_text, concept=data.concept)
     session.add(camp)
     session.commit()
     session.refresh(camp)
@@ -213,6 +220,41 @@ def posts_ics(campaign_id: int, session: Session = Depends(get_session)) -> Plai
     name = f'attachment; filename="beitragsplan-{campaign_id}.ics"'
     text = to_ics(plan_posts(session, campaign_id))
     return PlainTextResponse(text, media_type="text/calendar; charset=utf-8", headers={"Content-Disposition": name})
+
+
+class TrackIn(BaseModel):
+    state: Literal["open", "contacted", "answered", "won", "lost"]
+
+
+@router.put("/orgs/{org_id}/track")
+def track(org_id: int, data: TrackIn, session: Session = Depends(get_session)) -> dict:
+    if session.get(Organisation, org_id) is None:
+        raise HTTPException(404)
+    row = session.exec(select(Track).where(Track.organisation_id == org_id)).first() or Track(organisation_id=org_id)
+    row.state, row.updated_at = data.state, datetime.now(UTC)
+    session.add(row)
+    session.commit()
+    return {"state": data.state}
+
+
+@router.delete("/campaigns/{campaign_id}")
+def delete_campaign(campaign_id: int, session: Session = Depends(get_session)) -> dict:
+    """Removes a search with everything found, including all contact data."""
+    camp = session.get(Campaign, campaign_id)
+    if camp is None:
+        raise HTTPException(404)
+    if camp.status in ("running", "drafting"):
+        raise HTTPException(409, "Die Suche läuft noch. Lösche sie, wenn sie fertig ist.")
+    ids = list(session.exec(select(Organisation.id).where(Organisation.campaign_id == campaign_id)))
+    for table in (Contact, Research, Score, FitResult, Feedback, BlindRating, Message, Track):
+        for row in session.exec(select(table).where(table.organisation_id.in_(ids))):
+            session.delete(row)
+    for table in (Post, Organisation):
+        for row in session.exec(select(table).where(table.campaign_id == campaign_id)):
+            session.delete(row)
+    session.delete(camp)
+    session.commit()
+    return {"deleted": campaign_id}
 
 
 @router.post("/orgs/{org_id}/feedback")

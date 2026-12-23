@@ -4,6 +4,7 @@ import json
 import logging
 import re
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -29,6 +30,7 @@ UNPROVEN = 0.7  # a must-have nobody could confirm ranks behind matches where it
 WORTH_WRITING = 0.45  # fit value from which facts and a message are prepared right away
 ORDER = {"exact": 0, "related": 1, "different": 2}
 MAX_TITLES = 60  # titles the model reads per search, about 8 seconds per 10
+READERS = 6  # websites read at the same time
 POOL = 400  # candidates taken from each source before the shortlist
 
 
@@ -41,7 +43,7 @@ def _log(session: Session, camp: Campaign, line: str, progress: Callable[[str], 
 
 
 def _sources_for(camp: Campaign, profile: TargetProfile, services: Services) -> list:
-    if camp.mode == "job_application":
+    if camp.mode == "job_application" and not profile.from_map:
         names = ["arbeitsagentur"]
     else:
         names = ["openstreetmap"] if profile.regions or not camp.csv_text else []
@@ -83,7 +85,8 @@ def _contacts_for(org_id: int, cand: Candidate, facts: OrgFacts | None, mode: st
             add("phone", p, site, "none")
         add("form", facts.contact_form_url, facts.contact_form_url or site, "none")
     if mode == "job_application":  # apply through the posting itself when nothing else is known
-        add("form", cand.raw.get("job_url") or cand.source_url, cand.source_url, "job_posting")
+        if cand.source != "openstreetmap":
+            add("form", cand.raw.get("job_url") or cand.source_url, cand.source_url, "job_posting")
     return list(found.values())
 
 
@@ -133,7 +136,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     existing: set[str] = set()
     for o in session.exec(select(Organisation).where(Organisation.campaign_id == camp.id)):
         existing |= {o.dedupe_key, o.name_key}
-    if camp.mode == "job_application":
+    if camp.mode == "job_application" and not profile.from_map:
         cands = _sort_and_extend(session, camp, profile, cands, services, limit, progress)
     # best first, so that merging keeps the best posting of each employer and the limit cuts the weakest
     kept = [c for c in cands if not is_excluded(profile, c)]
@@ -148,10 +151,12 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         _log(session, camp, f"Vorauswahl: die {len(new)} besten von {len(pool)} werden genau geprüft", progress)
 
     # first check everyone, so that the ranking is visible early; then write, best match first
+    session.commit()
     to_write = []
-    for cand in new:
+    readings = _read_all(new, profile, services)
+    for cand, reading in zip(new, readings, strict=True):
         try:
-            item = _check(session, camp, profile, cand, services)
+            item = _check(session, camp, profile, cand, reading.result(), services)
             if item:
                 to_write.append(item)
             _log(session, camp, f"✓ {cand.name}", progress)
@@ -209,7 +214,7 @@ def _sort_and_extend(
 
 
 def _check(
-    session: Session, camp: Campaign, profile: TargetProfile, cand: Candidate, services: Services
+    session: Session, camp: Campaign, profile: TargetProfile, cand: Candidate, reading: Reading, services: Services
 ) -> tuple[float, Organisation, Candidate, Reading] | None:
     """Read and judge one organisation. Returns what is needed to write to it, or None for a weak match (see write_up)."""
     org = Organisation(
@@ -228,10 +233,6 @@ def _check(
     session.add(org)
     session.commit()
     session.refresh(org)
-    try:
-        reading = _read(cand, profile, services)
-    except Exception as e:
-        reading = Reading(reason=f"{type(e).__name__}: {e}")
     fit: Fit | None = None
     if reading.text:
         try:
@@ -251,14 +252,29 @@ def _check(
     return (fit.value * (UNPROVEN if unproven else 1.0) if fit else 0.0), org, cand, reading
 
 
-def _read(cand: Candidate, profile: TargetProfile, services: Services) -> Reading:
+def _read_all(cands: list[Candidate], profile: TargetProfile, services: Services) -> list[Future[Reading]]:
+    """Loads all pages in the background while the model is already judging the first ones."""
+
+    def work(cand: Candidate) -> Reading:
+        try:
+            return _read(cand, profile, services, ask_model=False)
+        except Exception as e:
+            return Reading(reason=f"{type(e).__name__}: {e}")
+
+    pool = ThreadPoolExecutor(max_workers=READERS)
+    futures = [pool.submit(work, c) for c in cands]
+    pool.shutdown(wait=False)
+    return futures
+
+
+def _read(cand: Candidate, profile: TargetProfile, services: Services, ask_model: bool = True) -> Reading:
     enrich = getattr(services.sources.get(cand.source), "enrich", None)
     if enrich and not cand.description:
         try:
             enrich(cand)
         except Exception as e:  # the short version is still usable
             log.warning("no details for %s: %s", cand.source_url, e)
-    return read_pages(cand, profile, services.fetcher, services.llm)
+    return read_pages(cand, profile, services.fetcher, services.llm if ask_model else None)
 
 
 def _save_features(session: Session, org: Organisation, profile: TargetProfile, cand: Candidate, facts: OrgFacts | None, services: Services) -> None:
@@ -288,9 +304,11 @@ def _write_up(
     session.commit()  # release the write lock before the slow LLM call
     channel = decide_channel(camp.mode, list(session.exec(select(Contact).where(Contact.organisation_id == org.id))))
 
-    chunks = retrieve(session, f"{profile.as_text()} {org_text(cand, res.facts)}", services.embedder, k=4)
+    chunks = []
+    if profile.use_documents:
+        chunks = retrieve(session, f"{profile.as_text()} {org_text(cand, res.facts)}", services.embedder, k=4)
     try:
-        documents = "\n\n".join(d.text for d in session.exec(select(Document)))
+        documents = "\n\n".join(d.text for d in session.exec(select(Document))) if profile.use_documents else ""
         session.rollback()  # no open transaction during the slow calls
         d = write_message(profile, cand, res.facts, chunks, services.llm, services.sender_name or "", text=reading.text, documents=documents)
         msg = Message(

@@ -2,11 +2,14 @@
 {% block main %}
 <h1>{{ 'Erreiche die Menschen, um die es dir geht.' if lang == 'de' else 'Reach the people who matter to you.' }}</h1>
 <p class="lead">{% if lang == 'de' %}Direkt, indem ReachPilot passende Stellen oder Firmen findet, prüft und anschreibt. Oder breit, mit einem Beitragsplan für Social Media. Wähle ein Beispiel:{% else %}Directly: ReachPilot finds matching jobs or businesses, checks them and drafts the message. Or widely, with a posting plan for social media. Pick an example:{% endif %}</p>
-<div class="modes">
-{% for s in scenarios %}
-<a class="mode demo-card" href="/campaigns/{{ s.id }}/form"><strong>{{ s.title[lang] }}</strong><span>„{{ s.description }}“</span></a>
+{% for d, title in [('firms', t('door_firms')), ('people', t('door_people'))] %}
+<h2>{{ title }}</h2>
+<div class="concept-list demo-list" data-door="{{ d }}">
+{% for s in scenarios if s.door == d %}
+<a class="concept" href="/campaigns/{{ s.id }}/form"><strong>{{ s.title[lang] }}</strong><span>„{{ s.description }}“</span></a>
 {% endfor %}
 </div>
+{% endfor %}
 <div class="panel" style="margin-top:2rem;max-width:75ch">
 {% if lang == 'de' %}<strong>Was hier echt ist</strong><p style="margin-bottom:0">Firmen, Webseiten und die Person „Alex Demo“ sind erfunden. Die Bewertungen und Texte stammen von einem echten lokalen Sprachmodell ({{ model }}) und wurden einmal aufgezeichnet. Die Demo speichert nichts und verschickt nichts. Mit echten Daten läuft ReachPilot auf dem eigenen Rechner.</p>
 {% else %}<strong>What is real here</strong><p style="margin-bottom:0">Businesses, websites and the person “Alex Demo” are invented. The ratings and texts come from a real local language model ({{ model }}) and were recorded once. The demo stores nothing and sends nothing. With real data, ReachPilot runs on your own computer. The sample data and messages are in German.</p>{% endif %}

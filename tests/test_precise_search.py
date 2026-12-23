@@ -149,7 +149,7 @@ def test_intake_flow(settings):
         r = client.post(url + "/start", data=form | {"regions": "Mainz, Köln"})
         data = client.get(url.replace("/campaigns", "/api/campaigns")).json()
         assert data["status"] == "ready" and data["profile"]["regions"] == ["Mainz", "Köln"]
-        assert "wie weit bist du? 5." in seen[0]
+        assert "wie weit bist du? 5." in data["profile"]["details"] and not seen  # "kein Python" is decided without the model
         assert data["organisations"][0]["fit"]["rejected"] and data["organisations"][0]["message"] is None
         assert "Aussortiert (1)" in r.text and "kein Python" in r.text
         assert client.post(url + "/start", data=form).status_code == 409
@@ -222,7 +222,8 @@ def test_same_phone_number_in_two_spellings():
 def test_placeholder_in_message_is_refused():
     draft = Draft(subject="s", body="Ich bin Vertreter von [mein Unternehmen].", call_script="", form_text="", linkedin_text="")
     with pytest.raises(LLMError):
-        write_message(NO_BOOKING, POSTING, None, [], FakeLLM({Letter: lambda u: draft}), "Alex")
+        facts = "Das System kostet 29 Euro im Monat und ist an einem Tag eingerichtet."
+        write_message(NO_BOOKING.model_copy(update={"details": facts}), POSTING, None, [], FakeLLM({Letter: lambda u: draft}), "Alex")
 
 
 @respx.mock

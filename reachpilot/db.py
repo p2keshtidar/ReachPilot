@@ -25,7 +25,15 @@ def init_db(url: str) -> Engine:
     else:
         engine = create_engine(url)
     SQLModel.metadata.create_all(engine)
+    _add_new_columns(engine)
     return engine
+
+
+def _add_new_columns(engine: Engine) -> None:
+    """Databases from earlier versions keep their data; only missing text columns are added."""
+    with engine.begin() as conn:
+        if engine.dialect.name == "sqlite" and "concept" not in {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(campaign)")}:
+            conn.exec_driver_sql("ALTER TABLE campaign ADD COLUMN concept VARCHAR NOT NULL DEFAULT ''")
 
 
 def get_session(request: Request) -> Iterator[Session]:

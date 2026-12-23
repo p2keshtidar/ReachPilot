@@ -9,6 +9,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-api]");
   if (b) {
     e.preventDefault();
+    if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
     b.disabled = true;
     try {
       const body = b.dataset.body ? JSON.parse(b.dataset.body) : undefined;
@@ -115,4 +116,40 @@ document.querySelectorAll("[data-post]").forEach((card) => {
     try { await api("PATCH", `/api/posts/${card.dataset.post}`, { text: area.value }); save.textContent = "✓"; } catch (err) { alert(err.message); }
     setTimeout(() => (save.textContent = old), 1500);
   });
+});
+
+// Start page: the example follows the chosen concept.
+document.querySelectorAll('[name="concept"]').forEach((c) => c.addEventListener("change", () => {
+  const box = document.getElementById("description");
+  box.placeholder = c.dataset.example;
+  document.querySelector(".describe details.csv").hidden = !!c.closest(".people");
+}));
+document.querySelector("[data-use-example]")?.addEventListener("click", () => {
+  const box = document.getElementById("description");
+  box.value = document.querySelector('[name="concept"]:checked').dataset.example;
+  box.focus();
+});
+document.querySelector('[name="concept"]:checked')?.dispatchEvent(new Event("change"));
+
+// Results: find in the list, remember where you stand with each organisation.
+const filter = document.querySelector("[data-filter]");
+if (filter) {
+  const state = document.querySelector("[data-filter-state]");
+  const apply = () => document.querySelectorAll(".results tbody tr").forEach((row) => {
+    row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || (state.value && row.dataset.state !== state.value);
+  });
+  filter.addEventListener("input", apply);
+  state.addEventListener("change", apply);
+}
+document.addEventListener("change", async (e) => {
+  const s = e.target.closest("select[data-track]");
+  if (!s) return;
+  await api("PUT", `/api/orgs/${s.dataset.track}/track`, { state: s.value });
+  const row = s.closest("tr");
+  if (row) row.dataset.state = s.value;
+});
+document.getElementById("save-msg")?.addEventListener("click", async (e) => {
+  e.preventDefault();
+  await api("PATCH", `/api/messages/${e.target.dataset.id}`, { subject: document.getElementById("subject").value, body: document.getElementById("body").value });
+  e.target.textContent = "✓";
 });

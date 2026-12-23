@@ -28,7 +28,7 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Erwartet: `221 passed`. Die Tests brauchen kein Internet.
+Erwartet: `259 passed`. Die Tests brauchen kein Internet.
 
 ## 4. Demo starten
 
@@ -36,7 +36,7 @@ Erwartet: `221 passed`. Die Tests brauchen kein Internet.
 REACHPILOT_DEMO=1 uvicorn reachpilot.main:app --reload
 ```
 
-Öffne http://localhost:8000, wähle „Ich verkaufe etwas“ und beschreibe z. B.
+Öffne http://localhost:8000, wähle „Ich will Firmen erreichen“ und „Kunden gewinnen“ und beschreibe z. B.
 „Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt“. Prüfe die Angaben im Formular und klicke auf „Suche starten“. Nach ein paar Sekunden siehst du die Rangliste.
 Beenden mit `Strg+C`.
 

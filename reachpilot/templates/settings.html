@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block main %}
-<h1>{{ t('settings_title') }}</h1>
+<h1 class="page">{{ t('settings_title') }}</h1>
 <p class="lead">Die Einstellungen kommen aus Umgebungsvariablen (Datei <code>.env</code>). Siehe <code>.env.example</code>.</p>
 <div class="panel">
 <dl class="facts">
@@ -12,4 +12,11 @@
   <dt>Demo-Modus</dt><dd>{{ 'an' if s.demo else 'aus' }}</dd>
 </dl>
 </div>
+<h2>Sicherheit</h2>
+<div class="panel"><ul style="margin:0;padding-left:1.2rem">
+  <li>Alle Daten liegen in der Datei hinter <code>REACHPILOT_DB_URL</code> auf diesem Rechner. Mit Ollama verlässt kein Text den Rechner.</li>
+  <li>Andere Webseiten können ReachPilot nicht bedienen: Anfragen von fremden Seiten werden abgelehnt.</li>
+  <li>Beim Lesen von Firmen-Websites sind Adressen im eigenen Netz gesperrt.</li>
+  <li>Eine gelöschte Suche entfernt auch alle gefundenen Kontaktdaten.</li>
+</ul></div>
 {% endblock %}
