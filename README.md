@@ -42,7 +42,8 @@ local model, your documents stay there.
 - **Works with small models.** Words instead of numeric scores, strict JSON schemas, one repair attempt, and the slow steps
   only for matches worth it.
 - **Posts without made-up claims.** Numbers, weekdays, links, promises and superlatives that are not in your facts are cut in
-  code. Half of a plan does not advertise at all. "Tips" are left out on purpose: the model invented harmful ones.
+  code. Part of every plan does not advertise at all. Those question posts are hand-written frames, because the 8B model
+  produced questions like "How do you attend a concert if you are not in the choir?". The model writes only what it can do well.
 - **Legal by design.** German law forbids cold advertising emails (§ 7 UWG). The block is in the code, not in a hint.
 
 ## What it does
@@ -161,7 +162,7 @@ totals only, no names or texts.
 ## Tests
 
 ```bash
-pytest -q        # 259 tests, fully offline (HTTP mocked with respx, fake LLM)
+pytest -q        # 277 tests, fully offline (HTTP mocked with respx, fake LLM)
 ruff check .
 ```
 

@@ -47,7 +47,14 @@ def test_every_concept_leads_to_a_result(tmp_path, concept):
         assert c.title[0] in page.text and all(q in page.text for q in c.questions)
         form = {"offer_summary": c.example, "job_titles": "Python", "industries": "Restaurant", "regions": "Frankfurt am Main"}
         if c.mode == "audience":
-            form = {"goal": c.example, "audience": "Leute", "platforms": "Facebook", "facts": "Es gibt drei neue Räume.", "event_date": SOON}
+            form = {
+                "goal": c.example,
+                "subject": "Kurse",
+                "audience": "Leute",
+                "platforms": "Facebook",
+                "facts": "Es gibt drei neue Räume.",
+                "event_date": SOON,
+            }
         result = client.post(f"{page.url}/start", data=form).text
     assert ("data-post=" if c.mode == "audience" else 'class="rank"') in result
 
@@ -179,3 +186,12 @@ def test_failed_criterion_costs_no_model_call():
     p = TargetProfile(mode="inquiry", offer_summary="Feier", must_have=["Platz für mindestens 40 Personen"])
     fit = check_fit(p, Candidate(name="A", source="s", source_url="u"), "Wir haben 20 Plätze.", llm)
     assert fit.rejected and llm.calls == []
+
+
+def test_deleting_a_document_removes_the_file(tmp_path):
+    s = Settings(_env_file=None, db_url="sqlite://", data_dir=str(tmp_path / "user"))
+    with TestClient(create_app(s, services=make_services())) as client:
+        doc = client.post("/api/documents", files={"file": ("cv.txt", b"Lebenslauf mit Python")}).json()
+        assert (tmp_path / "user/cv.txt").exists()
+        client.delete(f"/api/documents/{doc['id']}")
+        assert not (tmp_path / "user/cv.txt").exists()

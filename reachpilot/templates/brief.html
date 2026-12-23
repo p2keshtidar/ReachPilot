@@ -7,6 +7,9 @@
 <form method="post" action="/campaigns/{{ c.id }}/start" class="intake">
   <label class="field" for="goal">{{ t('b_goal') }}</label>
   <textarea id="goal" name="goal" class="short">{{ b.goal }}</textarea>{{ need('goal') }}
+  <label class="field" for="subject">{{ t('b_subject') }}</label>
+  <input type="text" id="subject" name="subject" maxlength="60" value="{{ b.subject }}">{{ need('subject') }}
+  <p class="hint">{{ t('b_subject_help') }}</p>
   <label class="field" for="audience">{{ t('b_audience') }}</label>
   <input type="text" id="audience" name="audience" value="{{ b.audience }}">{{ need('audience') }}
   <p class="hint">{{ t('b_audience_help') }}</p>

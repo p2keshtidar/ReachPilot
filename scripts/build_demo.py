@@ -57,6 +57,7 @@ SCENARIOS = [
         "title": {"de": "Bekannter werden", "en": "Become better known"},
         "description": "Ich eröffne im März ein kleines Café mit Kinderecke in Mainz und möchte, dass Eltern in der Umgebung davon erfahren.",
         "form": {
+            "subject": "Café mit Kinderecke",
             "audience": "Eltern mit kleinen Kindern in Mainz",
             "facts": "Kuchen backen wir selbst.\nEs gibt eine Spielecke und einen Wickeltisch.\nGeöffnet Dienstag bis Sonntag.",
             "next_step": "Schreibt uns, was sich eure Kinder wünschen!",

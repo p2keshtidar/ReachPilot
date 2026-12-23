@@ -124,7 +124,7 @@ ALL = [
         title=("Angebot bekannt machen", "Promote an offer"),
         hint=("Beiträge für Produkt, Laden oder Dienstleistung", "Posts for a product, shop or service"),
         example="Ich eröffne im März ein kleines Café mit Kinderecke in Mainz und möchte, dass Eltern in der Umgebung davon erfahren.",
-        kinds=["Checkliste", "Einblick", "Frage", "Angebot"],
+        kinds=["Einblick", "Frage", "Einblick", "Angebot"],
     ),
     Concept(
         id="event",

@@ -142,7 +142,7 @@ def _audience_page(request: Request, session: Session, camp: Campaign, brief: Br
 def _start_audience(request: Request, session: Session, camp: Campaign, form: dict[str, str], platforms: list[str]):
     old = Brief.model_validate_json(camp.profile_json)
     brief = old.model_copy(
-        update={k: form.get(k, "").strip() for k in ("goal", "audience", "facts", "next_step")}
+        update={k: form.get(k, "").strip() for k in ("goal", "subject", "audience", "facts", "next_step")}
         | {
             "platforms": [p for p in PLATFORMS if p in platforms],
             "tone": form.get("tone") if form.get("tone") in TONES else old.tone,

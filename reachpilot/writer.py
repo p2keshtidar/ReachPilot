@@ -362,6 +362,22 @@ def _shorten(text: str, limit: int) -> str:
     return out
 
 
+_PADDING = re.compile(
+    r"\b(geeignet für|bereit, (meine|mindestens)|mit (diesen|meinen|meiner) (fähigkeiten|kenntnissen|erfahrung) (kann|bin)|"
+    r"meine fähigkeiten (bei|in|auf|zu)|komplexe probleme|wertvolle erkenntnisse|ermöglich\w* (es )?mir)\b",
+    re.I,
+)
+
+
+def tighten(body: str) -> str:
+    """Cuts empty phrases and bare lists of skills, as long as something concrete remains."""
+    parts = [x.strip() for x in _SENTENCE.split(body) if x.strip()]
+    solid = [x for x in parts if not _PADDING.search(x)]
+    solid = solid if len(" ".join(solid).split()) >= 8 else parts
+    told = [x for x in solid if x.count(",") < 5]
+    return " ".join(told if len(" ".join(told).split()) >= 12 else solid)
+
+
 def _drop_guessed_expansions(body: str, own: str) -> str:
     """'Reaktions-Antwort-Gerät (RAG)': the document only says RAG, the long form was made up."""
 
@@ -488,4 +504,6 @@ def write_message(
         elif len(letter.body.split()) < 8:
             raise LLMError("Nach dem Streichen unbelegter Aussagen blieb zu wenig Text übrig.")
     letter.body = _drop_guessed_expansions(letter.body, everything)
+    if profile.mode == "job_application":
+        letter.body = tighten(_SIGN_OFF.sub("", _GREETING.sub("", letter.body.strip())))
     return finish(letter, profile, cand, sender_name, pairs, text)

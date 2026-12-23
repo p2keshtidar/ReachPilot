@@ -7,7 +7,7 @@ from reachpilot.llm.fake import FakeLLM
 from reachpilot.models import Chunk
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
-from reachpilot.writer import Draft, Letter, _drop_guessed_expansions, clean_title, find_pairs, problems, write_message
+from reachpilot.writer import Draft, Letter, _drop_guessed_expansions, clean_title, find_pairs, problems, tighten, write_message
 
 PROFILE = TargetProfile(mode="job_application", offer_summary="Werkstudent Backend-Entwicklung")
 CAND = Candidate(name="Beispiel Software GmbH", city="Frankfurt", title="Werkstudent Python (m/w/d)", source="t", source_url="u")
@@ -161,3 +161,10 @@ def test_offer_without_further_facts_is_not_embellished():
     llm = FakeLLM()
     d = write_message(p, CAND, None, [], llm, "Alex", text="Wir verkaufen Wolle.", documents=CV)
     assert llm.calls == [] and d.subject == "Eine Idee für Beispiel Software GmbH" and "ich verkaufe Kassensysteme" in d.body
+
+
+def test_padding_and_skill_lists_are_cut_if_something_concrete_remains():
+    story = "Im Studium habe ich eine Bibliotheks-App mit Spring Boot gebaut und an zwei Hochschulen eingeführt."
+    skills = "Ich kenne Python, Java, SQL, Git, Docker, Scikit-learn und Linux."
+    assert tighten(f"{story} {skills} Ich bin daher geeignet für die Stelle.") == story
+    assert tighten(skills) == skills

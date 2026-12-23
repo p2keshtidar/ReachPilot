@@ -43,6 +43,12 @@ def test_demo_posting_plan_works_offline(tmp_path):
     s = Settings(db_url="sqlite://", demo=True, data_dir=str(tmp_path), fetch_delay_s=0)
     with TestClient(create_app(s)) as client:
         page = client.post("/campaigns", data={"mode": "audience", "description": "Wir bieten Schwimmkurse für Kinder in Hanau an."})
-        form = {"goal": "Wir bieten Schwimmkurse für Kinder in Hanau an.", "audience": "Eltern in Hanau", "platforms": "Facebook", "weeks": "2"}
+        form = {
+            "goal": "Wir bieten Schwimmkurse für Kinder in Hanau an.",
+            "audience": "Eltern in Hanau",
+            "subject": "Schwimmkurse",
+            "platforms": "Facebook",
+            "weeks": "2",
+        }
         plan = client.post(f"{page.url}/start", data=form | {"facts": "Die Kurse finden im Hallenbad statt."}).text
     assert plan.count("data-post=") >= 3 and "Schwimmkurse" in plan

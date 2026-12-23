@@ -16,6 +16,7 @@ from sqlmodel import Session, select
 
 from reachpilot.concepts import get
 from reachpilot.embed import fold
+from reachpilot.frames import frames
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import Campaign, Document, Post
 from reachpilot.writer import _LINK, _PLACEHOLDER, _SENTENCE, about_the_offer, unsupported_body_sentences
@@ -61,6 +62,7 @@ TONES = ("sachlich", "locker", "persönlich")
 
 class Brief(BaseModel):
     goal: str = ""
+    subject: str = ""  # one to four words, for questions such as "Stichwort ...:"
     audience: str = ""
     facts: str = ""  # what may be stated about the sender, in the user's own words
     platforms: list[str] = Field(default_factory=list)
@@ -125,7 +127,8 @@ GIVE_FIRST = "This post does not advertise. Do not mention the sender, an offer,
 
 _HYPE = re.compile(
     r"\b(garantier\w*|einzigartig\w*|weltweit führend\w*|marktführer\w*|nr\. ?1|nummer (1|eins)|revolution\w*|risikofrei\w*|"
-    r"d(?:ie|as|er) beste[nrsm]?|100 ?%|unschlagbar\w*|gesünder|heilt|schmerzfrei|erfahrene[nr]?|perfekte?[nrs]?)\b",
+    r"d(?:ie|as|er) beste[nrsm]?|100 ?%|unschlagbar\w*|gesünder|heilt|schmerzfrei|erfahrene[nr]?|perfekte?[nrs]?|"
+    r"experte?n?|expertin|flexib(?:el|le[nrs]?)|innovativ\w*|qualifizierte?[nrs]?|umweltfreundlich\w*)\b",
     re.I,
 )
 _HEARSAY = re.compile(
@@ -150,6 +153,25 @@ def _unproven_promise(sentence: str, facts: str) -> bool:
     common = {"ihnen", "sowie", "gerne", "koennen", "moechten", "unsere", "unserem", "unserer", "unseren", "bieten", "uebernehmen", "haben", "damit"}
     words = [w[:6] for w in re.findall(r"[a-z]{6,}", fold(sentence)) if w not in common]
     return bool(words) and sum(w in fold(facts) for w in words) / len(words) < 0.5
+
+
+_FORMAL = re.compile(r"(?<![.!?:•\n]\s)(?<!^)\b(Sie|Ihnen|Ihre?[nmrs]?)\b")  # not at the start, where "Sie" can also mean "they"
+_CASUAL = re.compile(r"\b(du|dir|dich|deine?[nmrs]?|euch|euer|eure?[nmrs]?)\b", re.I)
+_GOAL_LEAK = re.compile(
+    r"\b(möchten?|wollen?|will)\b[^.!?]*\b(erreichen|erfahren|gesehen werden|bekannter?|kennt|kennen|gewinnen|verkaufen|anbieten)\b", re.I
+)
+_DATE_TWICE = re.compile(r"\s*\((?:\d\d\.){2}\d{4}\)")
+_CLICHE = re.compile(
+    r"\bzögern? (Sie )?(bitte )?nicht\b|auf (Ihre|deine|eure) (Anwesenheit|Teilnahme)|mit uns in Kontakt|auf der Suche nach neuen Herausforderungen|"
+    r"^(hey|hallo) (du|sie)\b|nach dir!",
+    re.I,
+)
+
+
+def clumsy_sentences(text: str, address: str) -> list[str]:
+    """True, but it reads badly: wrong form of address, the user's own aim told to the readers, empty phrases."""
+    wrong = _CASUAL if address == "Sie" else _FORMAL
+    return [x.strip() for x in _SENTENCE.split(text) if x.strip() and (wrong.search(x) or _GOAL_LEAK.search(x) or _CLICHE.search(x))]
 
 
 def bad_sentences(text: str, facts: str) -> list[str]:
@@ -236,14 +258,34 @@ def draft_brief(description: str, llm: LLMProvider, concept: str = "") -> Brief:
         log.warning("brief draft failed: %s", e)
         return brief
     # an invented age group would steer every post: better leave it empty and ask
+    brief.subject = find_subject(brief.goal, llm)
     brief.audience = "" if bad_sentences(found.audience, description) else found.audience.strip()
     brief.platforms = list(dict.fromkeys(found.platforms))
     brief.voice = "wir" if re.search(r"\b(wir|uns|unsere?[nmrs]?)\b", description, re.I) else "ich"
     return brief
 
 
+class Subject(BaseModel):
+    subject: str = Field(default="", description="German, 1 to 4 words from the text, no article: 'Schwimmkurse für Kinder'.")
+
+
+def find_subject(goal: str, llm: LLMProvider) -> str:
+    """What it is about, in the user's own words. Anything the model adds is refused."""
+    try:
+        found = llm.complete("Name in 1 to 4 words what the text is about. Use words from the text only.", goal, Subject).subject.strip(" .\"'„“")
+    except LLMError:
+        return ""
+    words = re.findall(r"[a-z0-9]+", fold(found))
+    known = fold(goal)
+    small = {"fuer", "mit", "in", "im", "und", "am", "von", "der", "die", "das", "den", "zu", "zum", "zur"}
+    proven = all(w in small or w[:8] in known for w in words)
+    return found if words and len(words) <= 5 and proven and found[:1].isupper() else ""
+
+
 def missing(brief: Brief) -> list[str]:
     out = [f for f in ("goal", "audience", "platforms") if not getattr(brief, f)]
+    if brief.concept in ("offer", "members", "topic") and not brief.subject:
+        out.append("subject")
     if brief.concept == "event":
         try:
             past = date.fromisoformat(brief.event_date) < datetime.now().date()
@@ -291,6 +333,11 @@ def find_topics(brief: Brief, facts: str, n: int, llm: LLMProvider, about_us: bo
     return out[:n]
 
 
+def _title(text: str) -> str:
+    first = _SENTENCE.split(text)[0].rstrip(":")
+    return first if len(first) <= 70 else first[:70].rsplit(" ", 1)[0] + " …"
+
+
 def _avoided(text: str, brief: Brief) -> bool:
     return any(fold(a) in fold(text) for a in brief.avoid if a.strip())
 
@@ -319,13 +366,15 @@ def write_post(brief: Brief, topic: Topic, kind: str, platform: str, facts: str,
     about = GIVE_FIRST if kind in GIVES else f"Facts about the sender and the offer:\n{facts[:5000]}"
     user = f"Audience: {brief.audience}\nTopic: {topic.title}\nMessage: {topic.point}\n\n{about}"
     post = llm.complete(system, user, PostText)
-    bad = bad_sentences(post.text, facts)
-    if bad or _avoided(post.text, brief):
-        listing = "\n- ".join(bad + [f"(the word) {a}" for a in brief.avoid if fold(a) in fold(post.text)])
-        post = llm.complete(system, f"{user}\n\nDo not write any of this, it is not proven or not wanted:\n- {listing}", PostText)
-        for sentence in bad_sentences(post.text, facts):
+    wrong = bad_sentences(post.text, facts) + clumsy_sentences(post.text, brief.address)
+    if wrong or _avoided(post.text, brief):
+        listing = "\n- ".join(wrong + [f"(the word) {a}" for a in brief.avoid if fold(a) in fold(post.text)])
+        rule = f"Write it again. These sentences are not proven, not wanted or address the reader wrongly (it must be '{brief.address}')"
+        post = llm.complete(system, f"{user}\n\n{rule}:\n- {listing}", PostText)
+        for sentence in bad_sentences(post.text, facts) + clumsy_sentences(post.text, brief.address):
             post.text = post.text.replace(sentence, "").strip()
         post.text = " ".join(x for x in _SENTENCE.split(post.text) if not _avoided(x, brief)) if _avoided(post.text, brief) else post.text
+    post.text = _DATE_TWICE.sub("", post.text)
     if kind in GIVES:
         post.text = _only_for_them(post.text, questions_only=kind == "Checkliste")
     post.text = _CAPITAL.sub(lambda m: m.group(0).upper(), _HELLO.sub("", post.text.strip()))
@@ -334,6 +383,31 @@ def write_post(brief: Brief, topic: Topic, kind: str, platform: str, facts: str,
         raise LLMError("Nach dem Streichen unbelegter Aussagen blieb zu wenig Text übrig.")
     tags = [t for t in post.hashtags if not _avoided(t, brief)]
     return assemble(re.sub(r"[ \t]{2,}", " ", post.text), tags, brief.next_step if kind in WITH_STEP else "", platform)
+
+
+def plain_facts(brief: Brief, topic: Topic, kind: str, platform: str) -> str:
+    """If nothing the model wrote could stay, the user's own sentences are still true and usable."""
+    lines = [x.strip(" -•*") for x in brief.facts.splitlines() if len(x.split()) >= 3]
+    first = [topic.point] if topic.point in lines else []
+    text = " ".join(x if x[-1] in ".!?" else f"{x}." for x in dict.fromkeys(first + lines))
+    if not text:
+        raise LLMError("Dafür fehlen Fakten. Trage im Formular ein paar Aussagen ein.")
+    return assemble(text, [], brief.next_step if kind in WITH_STEP else "", platform)
+
+
+class Frames:
+    """Hands out each ready-made text once per plan."""
+
+    def __init__(self, brief: Brief) -> None:
+        self.brief, self.left = brief, {k: frames(brief.concept, k, brief.subject, brief.address) for k in GIVES}
+        for texts in self.left.values():
+            texts[:] = [x for x in texts if not _avoided(x, brief)]
+
+    def take(self, kind: str) -> str:
+        for k in (kind, *GIVES):
+            if self.left[k]:
+                return self.left[k].pop(0)
+        return ""
 
 
 def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Callable[[str], None] | None = None) -> None:
@@ -359,15 +433,23 @@ def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Cal
             camp.status = "ready"
             note("Fertig")
             return
-        useful = sum(kind in GIVES for _, kind in plan)
-        given = find_topics(brief, facts, useful, llm) if useful else []
-        ours = find_topics(brief, facts, len(plan) - useful, llm, about_us=True) if len(plan) > useful else []
-        matched = [(day, kind, (given if kind in GIVES else ours)) for day, kind in plan]
+        ready = Frames(brief)
+        given = {i: text for i, (_, kind) in enumerate(plan) if kind in GIVES and (text := ready.take(kind))}
+        useful = sum(kind in GIVES for _, kind in plan) - len(given)
+        free = find_topics(brief, facts, useful, llm) if useful else []
+        about = sum(kind not in GIVES for _, kind in plan)
+        ours = find_topics(brief, facts, about, llm, about_us=True) if about else []
         first = [t for t in ours if t.point == brief.goal.strip()]  # the invitation itself opens an event, a vacancy or a call
         if first and plan[0][1] in ("Termin", "Stelle", "Aufruf"):
             ours.remove(first[0])
             ours.insert(0, first[0])
-        topics = [(day, kind, source.pop(0)) for day, kind, source in matched if source]
+        topics = []
+        for i, (day, kind) in enumerate(plan):
+            if i in given:
+                kind = "Checkliste" if "•" in given[i] else "Frage"
+                topics.append((day, kind, Topic(title=_title(given[i]), point=given[i])))
+            elif source := (free if kind in GIVES else ours):
+                topics.append((day, kind, source.pop(0)))
         if not topics:
             raise LLMError("Die KI hat keine Themen gefunden. Beschreibe Ziel und Zielgruppe etwas genauer.")
         note(f"{len(topics)} Themen gefunden")
@@ -376,8 +458,18 @@ def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Cal
                 post = Post(campaign_id=campaign_id, platform=platform, day=day.isoformat(), kind=kind, topic=topic.title)
                 try:
                     try:
+                        if topic.point in given.values():
+                            post.text = assemble(topic.point, [], "", platform)
+                            session.add(post)
+                            note(f"✓ {platform}: {topic.title}")
+                            continue
                         post.text = write_post(brief, topic, kind, platform, facts, llm)
                     except LLMError:
+                        if kind not in GIVES and brief.facts.strip():
+                            post.text = plain_facts(brief, topic, kind, platform)
+                            session.add(post)
+                            note(f"✓ {platform}: {topic.title}")
+                            continue
                         if kind != "Checkliste":
                             raise
                         post.kind = "Frage"  # a checklist needs several usable questions, a question post only one

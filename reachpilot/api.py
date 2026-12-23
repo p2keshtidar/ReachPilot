@@ -392,6 +392,9 @@ def delete_document(doc_id: int, session: Session = Depends(get_session)) -> dic
         raise HTTPException(404)
     for c in session.exec(select(Chunk).where(Chunk.document_id == doc_id)):
         session.delete(c)
+    path = Path(doc.path) if doc.path else None
     session.delete(doc)
     session.commit()
+    if path and session.exec(select(Document).where(Document.path == str(path))).first() is None:
+        path.unlink(missing_ok=True)  # "delete" must also remove the original file
     return {"deleted": doc_id}

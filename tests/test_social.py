@@ -7,6 +7,8 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from reachpilot.app import create_app
+from reachpilot.concepts import ALL
+from reachpilot.frames import frames
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.models import Post
 from reachpilot.social import (
@@ -16,12 +18,15 @@ from reachpilot.social import (
     Brief,
     BriefDraft,
     PostText,
+    Subject,
     Topic,
     Topics,
     assemble,
     bad_sentences,
+    clumsy_sentences,
     draft_brief,
     facts_for,
+    find_subject,
     schedule,
     slots,
     to_csv,
@@ -89,7 +94,7 @@ def test_documents_about_something_else_stay_out():
 def test_useful_posts_talk_about_the_reader_only():
     answer = PostText(text="Wer kennt das nicht. Ich spiele seit Jahren. Hast du Zeit? Magst du Teams? Kauf Schuhe.", hashtags=["Sport"])
     llm = FakeLLM({PostText: lambda u: answer.model_copy()})
-    text = write_post(Brief(audience="x"), Topic(title="t", point="p"), GIVES[0], "Instagram", FACTS, llm)
+    text = write_post(Brief(audience="x", address="du"), Topic(title="t", point="p"), GIVES[0], "Instagram", FACTS, llm)
     assert text == "Wer kennt das nicht.\n• Hast du Zeit?\n• Magst du Teams?\n\n#Sport"
     assert "Training" not in llm.calls[0][1]  # the offer is not even shown to the model
 
@@ -115,7 +120,8 @@ def test_whole_way_from_description_to_plan(settings):
         page = client.post("/campaigns", data={"mode": "audience", "description": "Unser Verein sucht Mitglieder"})
         url = str(page.url)
         assert "Wen möchtest du erreichen?" in page.text and "Sportbegeisterte" in page.text
-        form = {"goal": "Unser Verein sucht Mitglieder", "audience": "", "platforms": ["Instagram"], "per_week": "2", "weeks": "2"}
+        form = {"goal": "Unser Verein sucht Mitglieder", "audience": "", "platforms": ["Instagram"], "subject": "Volleyball", "address": "du"}
+        form |= {"per_week": "2", "weeks": "2"}
         assert client.post(url + "/start", data=form).status_code == 422
         r = client.post(
             url + "/start", data=form | {"audience": "Sportbegeisterte", "platforms": ["Instagram", "X"], "facts": FACTS, "next_step": "Schreib uns!"}
@@ -140,3 +146,54 @@ def test_sales_page_offers_the_way_to_social_media(settings):
         assert "Dazu Beiträge planen" in client.get(f"/campaigns/{cid}").text
         r = client.post(f"/campaigns/{cid}/switch", data={"to": "audience"})
         assert "Wen möchtest du erreichen?" in r.text and "Software für Praxen" in r.text
+
+
+@pytest.mark.parametrize("address", ["Sie", "du"])
+@pytest.mark.parametrize("concept", [c.id for c in ALL if c.mode == "audience"])
+def test_ready_made_questions_are_clean(concept, address):
+    texts = [x for kind in GIVES for x in frames(concept, kind, "Schwimmkurse für Kinder", address)]
+    assert len(texts) >= 4 and len(set(texts)) == len(texts)
+    for x in texts:
+        assert "{" not in x and "?" in x and len(x) <= 400 and clumsy_sentences(x, address) == []
+        assert bad_sentences(x, "Schwimmkurse für Kinder") == [], x
+    assert not any("Stichwort" in x or "Thema " in x for x in frames(concept, "Frage", "", address))
+
+
+def test_plan_never_repeats_a_question(settings):
+    services = make_services()
+    services.llm.builders |= {
+        BriefDraft: lambda u: BriefDraft(audience="Eltern", platforms=["Facebook"]),
+        Subject: lambda u: Subject(subject="Schwimmkurse"),
+        PostText: lambda u: PostText(text="Die Schwimmkurse finden im Hallenbad in Hanau statt, immer am Nachmittag."),
+    }
+    with TestClient(create_app(settings, services=services)) as client:
+        page = client.post("/campaigns", data={"concept": "topic", "description": "Wir geben Schwimmkurse in Hanau."})
+        assert 'value="Schwimmkurse"' in page.text
+        form = {"goal": "Wir geben Schwimmkurse in Hanau.", "subject": "Schwimmkurse", "audience": "Eltern", "platforms": "Facebook"}
+        client.post(f"{page.url}/start", data=form | {"weeks": "6", "facts": "Die Kurse sind im Hallenbad.\nDie Kurse sind am Nachmittag."})
+        with Session(client.app.state.engine) as s:
+            asked = [p.text for p in s.exec(select(Post)) if p.kind in GIVES]
+    assert len(asked) >= 5 and len(set(asked)) == len(asked) and sum("Schwimmkurse" in x for x in asked) >= 4
+
+
+def test_subject_must_come_from_the_user():
+    def say(word):
+        return find_subject("Wir geben Schwimmkurse für Kinder in Hanau.", FakeLLM({Subject: lambda u: Subject(subject=word)}))
+
+    assert say("Schwimmkurse für Kinder") == "Schwimmkurse für Kinder" and say("Wasserspaß Akademie") == "" and say("geben") == ""
+
+
+def test_clumsy_sentences():
+    assert clumsy_sentences("Wir laden dich ein. Kommen Sie vorbei, wenn Sie Zeit haben.", "du") == ["Kommen Sie vorbei, wenn Sie Zeit haben."]
+    assert clumsy_sentences("Kommst du?", "Sie") and clumsy_sentences("Wir möchten viele Gäste erreichen.", "Sie")
+    assert clumsy_sentences("Kommen Sie vorbei. Sie finden uns am Markt.", "Sie") == []
+
+
+def test_own_facts_stand_in_when_the_model_fails(settings):
+    services = make_services()
+    services.llm.builders[PostText] = lambda u: PostText(text="Studien zeigen, dass 90 Prozent begeistert sind.")
+    with TestClient(create_app(settings, services=services)) as client:
+        page = client.post("/campaigns", data={"concept": "offer", "description": "Wir vermieten Zelte."})
+        form = {"goal": "Wir vermieten Zelte.", "subject": "Zelte", "audience": "Vereine", "platforms": "Facebook", "weeks": "2"}
+        plan = client.post(f"{page.url}/start", data=form | {"facts": "Ein Zelt kostet 40 Euro\nWir liefern in Trier", "next_step": "Ruf an!"}).text
+    assert "Ein Zelt kostet 40 Euro. Wir liefern in Trier." in plan and "Ruf an!" in plan and "90 Prozent" not in plan

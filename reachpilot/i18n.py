@@ -9,6 +9,11 @@ STRINGS: dict[str, tuple[str, str]] = {
     "to_social": ("Dazu Beiträge planen", "Plan posts for this"),
     "to_sales": ("Dazu passende Firmen suchen", "Find matching businesses"),
     "b_goal": ("Was möchtest du bekannt machen?", "What do you want to make known?"),
+    "b_subject": ("Worum geht es, in ein bis vier Wörtern?", "What is it about, in one to four words?"),
+    "b_subject_help": (
+        "Für Fragen wie „Stichwort Schwimmkurse für Kinder: Was wäre Ihnen am wichtigsten?“",
+        "For questions such as “Stichwort Schwimmkurse für Kinder: …”",
+    ),
     "b_audience": ("Wen möchtest du erreichen?", "Who do you want to reach?"),
     "b_audience_help": (
         "z. B. Inhaber kleiner Restaurants, Eltern in Mainz, Recruiter in der IT",
