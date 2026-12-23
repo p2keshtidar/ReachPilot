@@ -19,6 +19,10 @@ documents stay there.
   Every verdict needs a quote that literally appears in the source; code checks that, not the model. Unproven stays "unclear".
 - **Rules where rules are better.** Embedded booking tools, reservation forms and single skills such as "Python" are
   detected in code, because the model overlooked them too often. The model does what rules cannot: judge the main task.
+- **Compare, don't judge alone.** Asked about one posting at a time, the model called a cashier job a match for "AI or software".
+  Now it first sorts all titles side by side, in batches of ten, and only the right field is read in full.
+- **The model suggests, code checks, you decide.** In the form it proposes search words, each with its live number of postings,
+  and skills that really appear in your CV. If a search finds too little, it tries new words by itself.
 - **Works with small models.** Words instead of numeric scores, strict JSON schemas, one repair attempt, and the slow steps
   only for matches worth it.
 - **Legal by design.** German law forbids cold advertising emails (§ 7 UWG). The block is in the code, not in a hint.
@@ -27,7 +31,8 @@ documents stay there.
 
 1. **Describe:** in your own words ("I sell an online reservation system to restaurants in Frankfurt…").
    An LLM turns that into a target profile. You check it in a form, answer a few questions and add must-have criteria.
-   The search does not start while a necessary detail such as the place is missing.
+   The search does not start while a necessary detail such as the place is missing. The model suggests more search words
+   and warns about words that currently find nothing.
 2. **Find:** public sources only. Jobs come from the job board of the Bundesagentur für Arbeit, organisations from
    OpenStreetMap or your own CSV. Every job title and place is searched on its own; duplicates are merged.
 3. **Read:** the full job posting, or the organisation's website (homepage, pages about your criteria, contact, imprint),
@@ -102,6 +107,7 @@ flowchart LR
 | `embed.py` | Embeddings: offline hashing embedder, Ollama or OpenAI. |
 | `sources/`, `dedupe.py` | Job board, OpenStreetMap, CSV; identity by registrable domain (ignoring shared ATS domains) or name and city. |
 | `web/fetcher.py`, `agent/research.py` | Polite fetching (robots.txt, per-domain delay), choice of pages, facts that must appear on the page. |
+| `agent/triage.py`, `agent/assist.py` | Sorting titles side by side, new search words, checked suggestions for the form. |
 | `agent/fit.py` | Verdict per criterion with a verified quote, sorting out, relevance. |
 | `ranking.py`, `scripts/evaluate.py` | Features, rule score, learned model, evaluation. |
 | `rag.py`, `writer.py` | Document store and grounded message writing. |
@@ -128,7 +134,7 @@ totals only, no names or texts.
 ## Tests
 
 ```bash
-pytest -q        # 124 tests, fully offline (HTTP mocked with respx, fake LLM)
+pytest -q        # 172 tests, fully offline (HTTP mocked with respx, fake LLM)
 ruff check .
 ```
 

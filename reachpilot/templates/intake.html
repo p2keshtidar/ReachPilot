@@ -12,6 +12,14 @@
 <h1>{{ t('intake_title') }}</h1>
 <p class="lead">{{ t('intake_lead') }}</p>
 {% if not has_docs %}<div class="notice">{{ t('no_docs') }} <a href="/documents">{{ t('nav_docs') }}</a></div>{% endif %}
+<div class="panel assist" data-assist="/api/campaigns/{{ c.id }}/assist" aria-live="polite">
+  <strong>{{ t('ai_title') }}</strong>
+  <p class="muted small" data-state>{{ t('ai_wait') }}</p>
+  <ul data-warnings></ul><div data-chips></div>
+  <button type="button" class="secondary" data-again hidden>{{ t('ai_again') }}</button>
+  <template data-text data-none="{{ t('ai_none') }}" data-done="{{ t('ai_help') }}" data-wait="{{ t('ai_wait') }}" data-failed="{{ t('ai_failed') }}"
+    data-job_titles="{{ t('f_job_titles') }}" data-industries="{{ t('f_industries') }}" data-nice_to_have="{{ t('f_nice') }}"></template>
+</div>
 {% set job = c.mode == 'job_application' %}
 <form method="post" action="/campaigns/{{ c.id }}/start" class="intake">
   <label class="field" for="offer_summary">{{ t('f_goal_job' if job else 'f_goal') }}</label>
@@ -48,6 +56,7 @@
   <label class="field" for="details">{{ t('f_details') }}</label>
   <textarea id="details" name="details" class="short">{{ p.details }}</textarea>
   {{ text('max_results', 'f_max', p.max_results, 'f_max_help') }}
+  {{ text('max_drafts', 'f_drafts', p.max_drafts, 'f_drafts_help') }}
   <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div>
 </form>
 {% endblock %}

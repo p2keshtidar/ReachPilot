@@ -82,6 +82,14 @@ class Feedback(SQLModel, table=True):
     label: int  # 1 = fits, 0 = does not fit
 
 
+class BlindRating(SQLModel, table=True):
+    """From the "Treffer bewerten" page only: random order, score hidden. Thumbs on the result list are not blind."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    organisation_id: int = Field(foreign_key="organisation.id", index=True)
+    label: int
+
+
 class Message(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     organisation_id: int = Field(foreign_key="organisation.id", index=True)

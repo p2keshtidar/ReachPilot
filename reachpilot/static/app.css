@@ -135,3 +135,9 @@ dl.facts dd { margin: 0; }
   .results td.rank { grid-row: span 4; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.assist { max-width: 46rem; margin-bottom: 1rem; }
+.assist ul { margin: 0; padding: 0; list-style: none; color: var(--amber); font-size: .9rem; }
+.assist .group { margin: .6rem 0; }
+button.chip { background: var(--route-soft); color: var(--ink); font-weight: 600; font-size: .9rem; padding: .3rem .7rem; border-radius: 999px; margin: .25rem .35rem .25rem 0; }
+button.chip small { color: var(--muted); font-weight: 400; }

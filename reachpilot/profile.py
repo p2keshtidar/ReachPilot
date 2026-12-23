@@ -1,6 +1,7 @@
 """Turn the user's free-text description into a structured target profile."""
 
 import logging
+import re
 
 from pydantic import BaseModel, Field
 
@@ -37,6 +38,7 @@ class TargetProfile(BaseModel):
     nice_to_have: list[str] = Field(default_factory=list, description="Wishes that are not strictly required.")
     details: str = Field(default="", description="Leave empty.")
     max_results: int = Field(default=30, description="Leave at 30.")
+    max_drafts: int = Field(default=30, description="Leave at 30.")
 
     def criteria(self) -> list[str]:
         """Everything a match has to fulfil, in a fixed order. Region is checked by the sources, not by the model."""
@@ -64,6 +66,9 @@ def build_profile(description: str, mode: str, llm: LLMProvider) -> TargetProfil
     return profile.model_copy(update={"mode": mode})
 
 
+KINDS = ("Werkstudent", "Praktikum", "Praktikant", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob", "Studentenjob")
+
+
 # Fixed questions: a small local model asked about things the user cannot know, these always make sense.
 QUESTIONS = {
     "job_application": [
@@ -86,6 +91,18 @@ QUESTIONS = {
 DEFAULT_RADIUS = {"job_application": 25, "sales": 10, "inquiry": 25}
 
 
+def strip_kind(title: str) -> str:
+    """'Marketing-Praktikant' gives 'Marketing': the employment type is searched separately."""
+    words = [w for w in re.split(r"[\s\-]+", title) if w and fold(w)[:7] not in {fold(k)[:7] for k in KINDS}]
+    return title.strip() if len(words) == len(re.split(r"[\s\-]+", title.strip())) else " ".join(words)
+
+
+def grounded(text: str, source: str) -> bool:
+    """Most words of a requirement must come from the user (compared by word stem)."""
+    words = [w[:5] for w in re.findall(r"[a-z0-9+#]+", fold(text)) if len(w) > 3 or w.isdigit()] or re.findall(r"[a-z0-9+#]+", fold(text))
+    return bool(words) and sum(w in fold(source) for w in words) / len(words) >= 0.5
+
+
 def draft_profile(description: str, mode: str, llm: LLMProvider) -> TargetProfile:
     """First guess for the intake form. The user corrects and completes it before any search."""
     try:
@@ -95,21 +112,28 @@ def draft_profile(description: str, mode: str, llm: LLMProvider) -> TargetProfil
         return TargetProfile(mode=mode, offer_summary=description.strip())
     low = fold(description)
     # a guessed place would silently search in the wrong city: keep only places the user wrote
-    regions = [r for r in profile.regions if r.split() and fold(r.split()[0]).strip(",") in low]
+    said = set(re.findall(r"[a-z]+", low))
+    regions = [r for r in profile.regions if r[:1].isupper() and (re.findall(r"[a-z]+", fold(r)) or [""])[0] in said]
+    exclusions = [x for x in profile.exclusions if fold(x)[:6] in low]  # "no freelancers" was invented, not asked for
+    must = [m for m in profile.must_have if grounded(m, low)]
     known = ("Werkstudent", "Praktikum", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob")
     kind = next((k for k in known if fold(k)[:7] in low), "") if mode == "job_application" else ""
     radius = profile.radius_km if "km" in low or "umkreis" in low else DEFAULT_RADIUS[mode]
-    titles = [t for t in profile.job_titles if fold(t) != fold(kind)] if mode == "job_application" else []
+    titles = [strip_kind(t) for t in profile.job_titles] if mode == "job_application" else []
+    titles = list(dict.fromkeys(t for t in titles if t))
     goal = description.strip() if len(description) <= 600 else profile.offer_summary  # the user's own words lose nothing
     return profile.model_copy(
         update={
             "offer_summary": goal,
             "job_titles": titles,
             "regions": regions,
+            "exclusions": exclusions,
+            "must_have": must,
             "employment_type": kind,
             "radius_km": radius,
             "details": "",
             "max_results": 15,
+            "max_drafts": 5,
         }
     )
 

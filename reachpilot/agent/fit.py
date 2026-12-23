@@ -163,10 +163,12 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
             continue
         result.append({"text": text_, "verdict": c.verdict if proven else "unknown", "evidence": c.evidence.strip() if proven else ""})
     relevance = RELEVANCE[raw.match]
+    if cand.match:  # second opinion from sorting the titles side by side
+        relevance = (relevance + RELEVANCE[cand.match]) / 2
     if result:
         share = sum({"yes": 1.0, "likely": 0.7, "unknown": UNKNOWN_SHARE, "no": 0.0}[r["verdict"]] for r in result) / len(result)
         value = 0.6 * relevance + 0.4 * share
-        if raw.match == "different":  # criteria cannot rescue a different profession or industry
+        if relevance < 0.4:  # criteria cannot rescue a different profession or industry
             value = min(value, 0.3)
     else:
         value = relevance

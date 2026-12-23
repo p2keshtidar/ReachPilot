@@ -33,6 +33,7 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
     "versicher": ['["office"="insurance"]'],
     "software": ['["office"="it"]', '["office"="company"]["name"~"soft",i]'],
     "it": ['["office"="it"]'],
+    "werbeagentur": ['["office"="advertising_agency"]'],
     "agentur": ['["office"="advertising_agency"]', '["office"="it"]'],
     "marketing": ['["office"="advertising_agency"]'],
     "fitness": ['["leisure"="fitness_centre"]'],
@@ -46,16 +47,74 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
     "elektri": ['["craft"="electrician"]'],
     "schreiner": ['["craft"="carpenter"]'],
     "event": ['["amenity"="events_venue"]', '["amenity"="nightclub"]'],
+    "eventlocation": ['["amenity"="events_venue"]'],
     "location": ['["amenity"="events_venue"]'],
     "partylocation": ['["amenity"="events_venue"]', '["amenity"="nightclub"]'],
     "veranstalt": ['["amenity"="events_venue"]'],
     "club": ['["amenity"="nightclub"]'],
+    "sportgesch": ['["shop"="sports"]'],
+    "kosmetik": ['["shop"="beauty"]'],
+    "supermarkt": ['["shop"="supermarket"]'],
+    "blumen": ['["shop"="florist"]'],
+    "catering": ['["craft"="caterer"]'],
+    "bank": ['["amenity"="bank"]'],
+    "physio": ['["healthcare"="physiotherapist"]'],
+    "architekt": ['["office"="architect"]'],
+    "reisebuero": ['["shop"="travel_agency"]'],
+    "fahrschule": ['["amenity"="driving_school"]'],
     "schule": ['["amenity"="school"]'],
     "kita": ['["amenity"="kindergarten"]'],
     "pflege": ['["amenity"="social_facility"]'],
     "einzelhandel": ['["shop"]'],
     "laden": ['["shop"]'],
 }
+
+
+# Names offered in the form. Each one leads to real map categories (checked by a test).
+INDUSTRY_NAMES = (
+    "Restaurant",
+    "Cafe",
+    "Bar",
+    "Hotel",
+    "Bäckerei",
+    "Catering",
+    "Friseur",
+    "Kosmetikstudio",
+    "Fitnessstudio",
+    "Arztpraxis",
+    "Zahnarzt",
+    "Physiotherapie",
+    "Apotheke",
+    "Pflegeeinrichtung",
+    "Anwalt",
+    "Steuerberater",
+    "Architekt",
+    "Immobilienmakler",
+    "Versicherung",
+    "Bank",
+    "Software",
+    "Werbeagentur",
+    "Autohaus",
+    "Werkstatt",
+    "Fahrschule",
+    "Handwerk",
+    "Elektriker",
+    "Schreiner",
+    "Einzelhandel",
+    "Supermarkt",
+    "Sportgeschäft",
+    "Blumenladen",
+    "Reisebüro",
+    "Eventlocation",
+    "Club",
+    "Schule",
+    "Kita",
+)
+
+
+def is_known_industry(name: str) -> bool:
+    words = fold(name).replace("/", " ").replace("-", " ").split()
+    return any(_matches(w, key) for w in words for key in INDUSTRY_TAGS)
 
 
 def _matches(word: str, key: str) -> bool:

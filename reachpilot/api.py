@@ -10,13 +10,15 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
+from reachpilot.agent.assist import Assist, assist
 from reachpilot.db import get_session
-from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
+from reachpilot.models import BlindRating, Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
 from reachpilot.pipeline import rescore_campaign, run_campaign, send_campaign, write_up
 from reachpilot.profile import TargetProfile, draft_profile
 from reachpilot.rag import add_document, extract_text
 from reachpilot.send.channels import export_call_list
 from reachpilot.send.policy import decide_channel
+from reachpilot.sources.ba_jobs import BAJobSource
 
 router = APIRouter(prefix="/api")
 log = logging.getLogger(__name__)
@@ -30,6 +32,7 @@ class CampaignIn(BaseModel):
 
 class FeedbackIn(BaseModel):
     label: Literal[0, 1]
+    blind: bool = False
 
 
 class ContactPatch(BaseModel):
@@ -109,6 +112,34 @@ def create_campaign(data: CampaignIn, session: Session = Depends(get_session)) -
     return {"id": camp.id}
 
 
+class AssistIn(BaseModel):
+    """The form as it is right now, also when half filled."""
+
+    offer_summary: str = ""
+    job_titles: list[str] = []
+    industries: list[str] = []
+    regions: list[str] = []
+    must_have: list[str] = []
+    nice_to_have: list[str] = []
+    keywords: list[str] = []
+    employment_type: str = ""
+    radius_km: int = 25
+    details: str = ""
+
+
+@router.post("/campaigns/{campaign_id}/assist")
+def assist_form(campaign_id: int, data: AssistIn, request: Request, session: Session = Depends(get_session)) -> Assist:
+    camp = session.get(Campaign, campaign_id)
+    if camp is None:
+        raise HTTPException(404)
+    profile = TargetProfile(mode=camp.mode, **data.model_dump())
+    documents = "\n\n".join(d.text for d in session.exec(select(Document)))
+    session.rollback()  # no open transaction during the slow calls
+    services = request.app.state.services
+    jobs = services.sources.get("arbeitsagentur")
+    return assist(profile, documents, services.llm, jobs if isinstance(jobs, BAJobSource) else None)
+
+
 @router.post("/campaigns/{campaign_id}/run", status_code=202)
 def run(campaign_id: int, request: Request, tasks: BackgroundTasks, session: Session = Depends(get_session)) -> dict:
     camp = session.get(Campaign, campaign_id)
@@ -135,6 +166,8 @@ def feedback(org_id: int, data: FeedbackIn, session: Session = Depends(get_sessi
     if org is None:
         raise HTTPException(404)
     session.add(Feedback(organisation_id=org_id, label=data.label))
+    if data.blind:
+        session.add(BlindRating(organisation_id=org_id, label=data.label))
     session.commit()
     return {"learned": rescore_campaign(session, org.campaign_id)}
 

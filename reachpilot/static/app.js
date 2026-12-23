@@ -50,7 +50,57 @@ if (poll) {
     const c = await api("GET", poll.dataset.poll);
     poll.textContent = c.progress;
     poll.scrollTop = poll.scrollHeight;
+    const written = c.organisations.filter((o) => o.message).length;
+    if (c.status === "running" && c.progress.includes("Prüfung fertig") && (poll.dataset.checked === "0" || written > Number(poll.dataset.seen))) {
+      location.reload();
+      return;
+    }
     if (c.status === "running" || c.status === "drafting") setTimeout(tick, 2000); else location.reload();
   };
   setTimeout(tick, 1500);
+}
+
+// Intake form: suggestions from the model. A click adds one to its field; nothing is added on its own.
+const box = document.querySelector("[data-assist]");
+if (box) {
+  const form = document.querySelector("form.intake");
+  const text = box.querySelector("[data-text]").dataset;
+  const state = box.querySelector("[data-state]");
+  const again = box.querySelector("[data-again]");
+  const list = (name, sep = /[,;\n]/) => (form.elements[name]?.value || "").split(sep).map((x) => x.trim()).filter(Boolean);
+  const load = async () => {
+    state.textContent = text.wait;
+    again.hidden = true;
+    box.querySelector("[data-chips]").replaceChildren();
+    box.querySelector("[data-warnings]").replaceChildren();
+    let r;
+    try {
+      r = await api("POST", box.dataset.assist, {
+        offer_summary: form.elements.offer_summary.value, job_titles: list("job_titles"), industries: list("industries"), regions: list("regions"),
+        must_have: list("must_have", /\n/), nice_to_have: list("nice_to_have"), keywords: list("keywords"),
+        employment_type: form.elements.employment_type?.value || "", radius_km: parseInt(form.elements.radius_km.value) || 25, details: form.elements.details.value,
+      });
+    } catch { state.textContent = text.failed; again.hidden = false; return; }
+    again.hidden = false;
+    state.textContent = r.suggestions.length || r.warnings.length ? text.done : text.none;
+    for (const w of r.warnings) box.querySelector("[data-warnings]").append(Object.assign(document.createElement("li"), { textContent: w }));
+    const groups = {};
+    for (const s of r.suggestions) {
+      if (!groups[s.field]) {
+        groups[s.field] = Object.assign(document.createElement("div"), { className: "group" });
+        groups[s.field].append(Object.assign(document.createElement("div"), { className: "small muted", textContent: text[s.field] || s.field }));
+        box.querySelector("[data-chips]").append(groups[s.field]);
+      }
+      const chip = Object.assign(document.createElement("button"), { type: "button", className: "chip", textContent: "+ " + s.value + " " });
+      if (s.note) chip.append(Object.assign(document.createElement("small"), { textContent: s.note }));
+      chip.addEventListener("click", () => {
+        const input = form.elements[s.field];
+        input.value = [...list(s.field), s.value].join(", ");
+        chip.remove();
+      });
+      groups[s.field].append(chip);
+    }
+  };
+  again.addEventListener("click", load);
+  load();
 }

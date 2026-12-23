@@ -12,13 +12,15 @@
 
 {% if c.status in ['running', 'drafting'] %}
 <h2>{{ t('drafting' if c.status == 'drafting' else 'running') }}</h2>
-<div class="progress" data-poll="/api/campaigns/{{ c.id }}" aria-live="polite">{{ c.progress }}</div>
-{% else %}
+<div class="progress" data-poll="/api/campaigns/{{ c.id }}" aria-live="polite" data-seen="{{ c.organisations|selectattr('message')|list|length }}" data-checked="{{ 1 if 'Prüfung fertig' in c.progress else 0 }}">{{ c.progress }}</div>
+{% if 'Prüfung fertig' in c.progress %}<p class="muted">{{ t('writing') }}</p>{% endif %}
+{% endif %}
+{% if c.status not in ['running', 'drafting'] or 'Prüfung fertig' in c.progress %}
 {% if c.mode != 'job_application' %}
 <div class="notice"><strong>{{ t('legal_title') }}</strong>{{ t('legal_text') }}</div>
 {% endif %}
 
-<div class="actions">
+{% if c.status != 'running' %}<div class="actions">
   {% if c.mode == 'job_application' and not c.batch_approved %}
   <button class="secondary" data-api="/api/campaigns/{{ c.id }}/approve-batch">{{ t('approve_all') }}</button>
   {% endif %}
@@ -28,6 +30,7 @@
   <a class="button secondary" href="/campaigns/{{ c.id }}/label">{{ t('label_title') }}</a>
   <form method="post" action="/campaigns/{{ c.id }}/refine"><button class="secondary">{{ t('refine') }}</button></form>
 </div>
+{% endif %}
 <p id="send-report" class="muted small" aria-live="polite"></p>
 
 {% if ': Fehler (' in c.progress %}<div class="notice"><strong>{{ t('source_failed') }}</strong>{{ t('source_failed_help') }}</div>{% endif %}

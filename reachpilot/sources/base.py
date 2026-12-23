@@ -19,6 +19,7 @@ class Candidate(BaseModel):
     source_url: str
     description: str = ""  # full text of the posting, when the source has one
     distance_km: float | None = None  # from the searched place, when the source knows it
+    match: str = ""  # exact | related | different, see agent/triage.py
     raw: dict = Field(default_factory=dict)
     extra_contacts: list[dict] = Field(default_factory=list)  # further contacts merged from other sources, each with its own basis
 

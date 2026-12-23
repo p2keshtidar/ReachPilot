@@ -12,6 +12,7 @@ from sqlmodel import Session, select
 
 from reachpilot.agent.fit import Fit, check_fit, is_excluded
 from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, extract_facts, read_pages
+from reachpilot.agent.triage import sort_titles, suggest_terms
 from reachpilot.dedupe import SHARED_DOMAINS, all_keys, dedupe_key, merge_candidates, name_key, registrable_domain
 from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
 from reachpilot.profile import TargetProfile, build_profile
@@ -26,6 +27,8 @@ from reachpilot.writer import write_message
 log = logging.getLogger(__name__)
 UNPROVEN = 0.7  # a must-have nobody could confirm ranks behind matches where it is proven
 WORTH_WRITING = 0.45  # fit value from which facts and a message are prepared right away
+ORDER = {"exact": 0, "related": 1, "different": 2}
+MAX_TITLES = 60  # titles the model reads per search, about 8 seconds per 10
 POOL = 400  # candidates taken from each source before the shortlist
 
 
@@ -130,30 +133,85 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     existing: set[str] = set()
     for o in session.exec(select(Organisation).where(Organisation.campaign_id == camp.id)):
         existing |= {o.dedupe_key, o.name_key}
+    if camp.mode == "job_application":
+        cands = _sort_and_extend(session, camp, profile, cands, services, limit, progress)
     # best first, so that merging keeps the best posting of each employer and the limit cuts the weakest
     kept = [c for c in cands if not is_excluded(profile, c)]
     if len(kept) < len(cands):
         _log(session, camp, f"{len(cands) - len(kept)} Treffer durch deine Ausschlüsse entfernt", progress)
     cands = kept
-    cands.sort(key=lambda c: (c.source != "csv", -prefilter_score(profile, c, services.embedder)))
+    cands.sort(key=lambda c: (c.source != "csv", ORDER.get(c.match, 1), -prefilter_score(profile, c, services.embedder)))
     pool = [c for c in merge_candidates(cands) if not (all_keys(c) & existing)]
     new = pool[:limit]
     _log(session, camp, f"{len(new)} neue Organisationen", progress)
     if len(pool) > len(new):
         _log(session, camp, f"Vorauswahl: die {len(new)} besten von {len(pool)} werden genau geprüft", progress)
 
+    # first check everyone, so that the ranking is visible early; then write, best match first
+    to_write = []
     for cand in new:
         try:
-            _process(session, camp, profile, cand, services)
+            item = _check(session, camp, profile, cand, services)
+            if item:
+                to_write.append(item)
             _log(session, camp, f"✓ {cand.name}", progress)
         except Exception as e:  # one organisation must not stop the run
             session.rollback()
             _log(session, camp, f"✗ {cand.name}: {type(e).__name__}: {e}", progress)
+    rescore_campaign(session, camp.id)
 
+    to_write = sorted(to_write, key=lambda x: -x[0])[: profile.max_drafts]
+    if to_write:
+        _log(session, camp, f"Prüfung fertig. Jetzt schreibt die KI {len(to_write)} Nachrichten, die besten Treffer zuerst", progress)
+    for _, org, cand, reading in to_write:
+        try:
+            _write_up(session, camp, org, profile, cand, reading, services)
+            _log(session, camp, f"✉ {cand.name}", progress)
+        except Exception as e:
+            session.rollback()
+            _log(session, camp, f"✗ {cand.name}: {type(e).__name__}: {e}", progress)
     rescore_campaign(session, camp.id)
 
 
-def _process(session: Session, camp: Campaign, profile: TargetProfile, cand: Candidate, services: Services) -> None:
+def _sort_and_extend(
+    session: Session, camp: Campaign, profile: TargetProfile, cands: list[Candidate], services: Services, limit: int, progress
+) -> list[Candidate]:
+    """The model sorts out titles from other fields. If too few fit, it suggests new search words and searches once more."""
+
+    def sort(items: list[Candidate], most: int) -> list[Candidate]:
+        items = sorted(items, key=lambda c: -prefilter_score(profile, c, services.embedder))[:most]
+        sort_titles(profile, items, services.llm)
+        return [c for c in items if c.match != "different"]
+
+    if not cands:
+        kept: list[Candidate] = []
+    else:
+        kept = sort(cands, MAX_TITLES)
+        exact = sum(c.match == "exact" for c in kept)
+        read = min(len(cands), MAX_TITLES)
+        _log(session, camp, f"KI-Vorauswahl: {read} Titel gelesen, {exact} passen genau, {read - len(kept)} aus anderen Bereichen entfernt", progress)
+    if sum(c.match == "exact" for c in kept) >= limit:
+        return kept
+    try:
+        terms = suggest_terms(profile, services.llm, [c.title or "" for c in kept if c.match == "exact"])
+        if not terms:
+            return kept
+        more = profile.model_copy(update={"job_titles": terms[:4], "keywords": [], "industries": []})
+        known = {c.source_url for c in cands}
+        found = [c for src in _sources_for(camp, profile, services) for c in src.search(more, POOL) if c.source_url not in known]
+        found = [c for c in found if not is_excluded(profile, c)]
+        extra = sort(found, MAX_TITLES // 2)
+        _log(session, camp, f"Neue Suchwörter von der KI: {', '.join(terms[:4])} ({len(extra)} weitere passende Stellen)", progress)
+        return kept + extra
+    except Exception as e:  # the first round is good enough to go on
+        log.warning("extended search failed: %s", e)
+        return kept
+
+
+def _check(
+    session: Session, camp: Campaign, profile: TargetProfile, cand: Candidate, services: Services
+) -> tuple[float, Organisation, Candidate, Reading] | None:
+    """Read and judge one organisation. Returns what is needed to write to it, or None for a weak match (see write_up)."""
     org = Organisation(
         campaign_id=camp.id,
         name=cand.name,
@@ -181,16 +239,16 @@ def _process(session: Session, camp: Campaign, profile: TargetProfile, cand: Can
         except Exception as e:
             log.warning("fit check failed for %s: %s", cand.name, e)
     session.add(FitResult(organisation_id=org.id, data_json=fit.model_dump_json() if fit else ""))
-    if fit and (fit.rejected or fit.value < WORTH_WRITING):
-        # facts and a message take the longest; weak matches get them only on request (see write_up)
-        sources = json.dumps([p.url for p in reading.pages])
-        session.add(Research(organisation_id=org.id, status="ok", reason=reading.reason, facts_json="{}", sources_json=sources))
-        session.add_all(_contacts_for(org.id, cand, None, camp.mode, []))
-        _save_features(session, org, profile, cand, None, services)
-        session.commit()
-        return
+    sources = json.dumps([p.url for p in reading.pages])
+    status = "ok" if reading.pages else "partial"
+    session.add(Research(organisation_id=org.id, status=status, reason=reading.reason, facts_json="{}", sources_json=sources))
+    session.add_all(_contacts_for(org.id, cand, None, camp.mode, []))
+    _save_features(session, org, profile, cand, None, services)
     session.commit()
-    _write_up(session, camp, org, profile, cand, reading, services)
+    if fit and (fit.rejected or fit.value < WORTH_WRITING):
+        return None
+    unproven = fit is not None and any(c["verdict"] == "unknown" for c in fit.criteria)
+    return (fit.value * (UNPROVEN if unproven else 1.0) if fit else 0.0), org, cand, reading
 
 
 def _read(cand: Candidate, profile: TargetProfile, services: Services) -> Reading:

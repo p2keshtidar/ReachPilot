@@ -87,6 +87,13 @@ class BAJobSource:
                 )
         return list(found.values())[:limit]
 
+    def count(self, profile: TargetProfile, term: str) -> int:
+        """How many postings a search word would bring, with the user's place and employment type."""
+        one = profile.model_copy(update={"job_titles": [term], "keywords": [], "industries": [], "remote_ok": False, "regions": profile.regions[:1]})
+        r = self.client.get(self.URL, params=self._queries(one)[0] | {"size": "1"}, headers=HEADERS, timeout=15)
+        r.raise_for_status()
+        return int(r.json().get("maxErgebnisse") or 0)
+
     def enrich(self, cand: Candidate) -> None:
         """Load the full posting text: the title alone does not tell whether a job fits."""
         key = base64.b64encode(cand.raw["refnr"].encode()).decode()

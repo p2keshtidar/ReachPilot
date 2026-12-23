@@ -13,7 +13,7 @@ from sqlmodel import Session, select
 from reachpilot.api import campaign_view, draft_in_background, run_in_background
 from reachpilot.db import get_session
 from reachpilot.i18n import translator
-from reachpilot.models import MODES, Campaign, Document, Feedback, Organisation
+from reachpilot.models import MODES, BlindRating, Campaign, Document, Organisation
 from reachpilot.profile import QUESTIONS, TargetProfile, missing_fields
 from reachpilot.rag import add_document, extract_text
 from reachpilot.services import user_agent
@@ -132,6 +132,7 @@ async def start(campaign_id: int, request: Request, session: Session = Depends(g
             "remote_ok": "remote_ok" in form,
             "radius_km": _number(form.get("radius_km", ""), 1, 200, old.radius_km),
             "max_results": _number(form.get("max_results", ""), 1, 50, old.max_results),
+            "max_drafts": _number(form.get("max_drafts", ""), 0, 50, old.max_drafts),
             "details": "\n".join(details),
         }
     )
@@ -171,7 +172,7 @@ def label(campaign_id: int, request: Request, session: Session = Depends(get_ses
         raise HTTPException(404)
     orgs = list(session.exec(select(Organisation).where(Organisation.campaign_id == campaign_id).order_by(Organisation.id)))
     random.Random(campaign_id).shuffle(orgs)
-    done = set(session.exec(select(Feedback.organisation_id).where(Feedback.organisation_id.in_([o.id for o in orgs]))))
+    done = set(session.exec(select(BlindRating.organisation_id).where(BlindRating.organisation_id.in_([o.id for o in orgs]))))
     open_ = [o for o in orgs if o.id not in done]
     skipped = {int(x) for x in request.query_params.get("skip", "").split(",") if x.isdigit()}
     org = next((o for o in open_ if o.id not in skipped), None)

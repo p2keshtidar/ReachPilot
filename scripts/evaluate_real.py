@@ -15,7 +15,7 @@ from sklearn.metrics import roc_auc_score
 from sqlmodel import Session, select
 
 from reachpilot.db import init_db
-from reachpilot.models import Campaign, Feedback, FitResult, Organisation, Score
+from reachpilot.models import BlindRating, Campaign, FitResult, Organisation, Score
 from reachpilot.pipeline import _blend
 from reachpilot.ranking import Ranker, rule_score
 from reachpilot.settings import Settings
@@ -35,7 +35,7 @@ def precision_at_k(y: np.ndarray, scores: np.ndarray, k: int) -> float:
 def load(session: Session, campaign_id: int) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     labels, feats, fits, positions = [], [], [], []
     for org in session.exec(select(Organisation).where(Organisation.campaign_id == campaign_id).order_by(Organisation.id)):
-        fb = session.exec(select(Feedback).where(Feedback.organisation_id == org.id).order_by(Feedback.id.desc())).first()
+        fb = session.exec(select(BlindRating).where(BlindRating.organisation_id == org.id).order_by(BlindRating.id.desc())).first()
         score = session.exec(select(Score).where(Score.organisation_id == org.id)).first()
         if fb is None or score is None:
             continue

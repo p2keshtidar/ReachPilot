@@ -12,8 +12,8 @@
   {% if text %}<div class="progress" style="max-height:24rem">{{ text }}</div>{% endif %}
 </div>
 <div class="actions">
-  <button class="go" data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":1}'>👍 {{ t('fits') }}</button>
-  <button data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":0}'>👎 {{ t('no_fit') }}</button>
+  <button class="go" data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":1,"blind":true}'>👍 {{ t('fits') }}</button>
+  <button data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":0,"blind":true}'>👎 {{ t('no_fit') }}</button>
   <a class="button secondary" href="?skip={{ skip }}">{{ t('skip') }}</a>
 </div>
 {% else %}<p>{{ t('label_done') }}</p>{% endif %}
