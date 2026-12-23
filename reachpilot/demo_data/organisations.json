@@ -1,0 +1,160 @@
+{
+ "openstreetmap": [
+  {
+   "name": "Trattoria Sole",
+   "city": "Frankfurt am Main",
+   "website": "https://www.trattoria-sole.example",
+   "phone": "+49 69 4711 001",
+   "source": "openstreetmap",
+   "source_url": "https://www.openstreetmap.org/node/9000",
+   "raw": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "name": "Grüne Soße Stube",
+   "city": "Frankfurt am Main",
+   "website": "https://www.gruene-sosse-stube.example",
+   "phone": "+49 69 4711 002",
+   "source": "openstreetmap",
+   "source_url": "https://www.openstreetmap.org/node/9001",
+   "raw": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "name": "Café Mainblick",
+   "city": "Offenbach am Main",
+   "website": "https://www.cafe-mainblick.example",
+   "phone": "+49 69 4711 003",
+   "source": "openstreetmap",
+   "source_url": "https://www.openstreetmap.org/node/9002",
+   "raw": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "name": "Ramen Ichiban",
+   "city": "Frankfurt am Main",
+   "website": "https://www.ramen-ichiban.example",
+   "phone": "+49 69 4711 004",
+   "source": "openstreetmap",
+   "source_url": "https://www.openstreetmap.org/node/9003",
+   "raw": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "name": "Bistro Zeil 12",
+   "city": "Frankfurt am Main",
+   "website": "https://www.bistro-zeil12.example",
+   "phone": "+49 69 4711 005",
+   "source": "openstreetmap",
+   "source_url": "https://www.openstreetmap.org/node/9004",
+   "raw": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "name": "Weinstube Römerberg",
+   "city": "Frankfurt am Main",
+   "website": "https://www.weinstube-roemerberg.example",
+   "phone": "+49 69 4711 006",
+   "source": "openstreetmap",
+   "source_url": "https://www.openstreetmap.org/node/9005",
+   "raw": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "name": "Burger Werk Bockenheim",
+   "city": "Frankfurt am Main",
+   "website": "https://www.burgerwerk.example",
+   "phone": "+49 69 4711 007",
+   "source": "openstreetmap",
+   "source_url": "https://www.openstreetmap.org/node/9006",
+   "raw": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "name": "Taverna Olympia",
+   "city": "Hanau",
+   "website": "https://www.taverna-olympia.example",
+   "phone": "+49 6181 4711 008",
+   "source": "openstreetmap",
+   "source_url": "https://www.openstreetmap.org/node/9007",
+   "raw": {
+    "amenity": "restaurant"
+   }
+  }
+ ],
+ "arbeitsagentur": [
+  {
+   "name": "Nordlicht Software GmbH",
+   "city": "Frankfurt am Main",
+   "title": "Werkstudent Python Backend (m/w/d)",
+   "legal_basis": "job_posting",
+   "source": "arbeitsagentur",
+   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-0",
+   "raw": {
+    "job_url": "https://www.nordlicht-software.example/karriere"
+   }
+  },
+  {
+   "name": "MainData Labs GmbH",
+   "city": "Eschborn",
+   "title": "Werkstudent KI & Automatisierung (m/w/d)",
+   "legal_basis": "job_posting",
+   "source": "arbeitsagentur",
+   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-1",
+   "raw": {
+    "job_url": "https://www.maindata-labs.example/karriere"
+   }
+  },
+  {
+   "name": "Kernwerk Analytics AG",
+   "city": "Darmstadt",
+   "title": "Werkstudent Data Engineering (m/w/d)",
+   "legal_basis": "job_posting",
+   "source": "arbeitsagentur",
+   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-2",
+   "raw": {
+    "job_url": "https://www.kernwerk-analytics.example/karriere"
+   }
+  },
+  {
+   "name": "Blau Systems GmbH",
+   "city": "Offenbach am Main",
+   "title": "Werkstudent IT-Support (m/w/d)",
+   "legal_basis": "job_posting",
+   "source": "arbeitsagentur",
+   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-3",
+   "raw": {
+    "job_url": "https://www.blau-systems.example/karriere"
+   }
+  },
+  {
+   "name": "Rheinkraft Digital GmbH",
+   "city": "Wiesbaden",
+   "title": "Werkstudent Java Spring Boot (m/w/d)",
+   "legal_basis": "job_posting",
+   "source": "arbeitsagentur",
+   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-4",
+   "raw": {
+    "job_url": "https://www.rheinkraft-digital.example/karriere"
+   }
+  },
+  {
+   "name": "Sternlogic GmbH",
+   "city": "Frankfurt am Main",
+   "title": "Werkstudent Inside Sales Software (m/w/d)",
+   "legal_basis": "job_posting",
+   "source": "arbeitsagentur",
+   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-5",
+   "raw": {
+    "job_url": "https://www.sternlogic.example/karriere"
+   }
+  }
+ ]
+}

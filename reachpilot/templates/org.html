@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ o.name }} – ReachPilot{% endblock %}
+{% block main %}
+<p class="muted small"><a href="/campaigns/{{ o.campaign_id }}">← {{ t('results') }}</a></p>
+<h1 style="font-size:clamp(1.6rem,3.2vw,2.4rem)">{{ o.name }}</h1>
+<p class="lead">{{ o.title or '' }}{% if o.title %}, {% endif %}{{ o.city }}{% if o.website %}, <a href="{{ o.website|safe_url }}" rel="noopener">{{ o.website }}</a>{% endif %}</p>
+
+<div class="two">
+  <section>
+    <h2 style="margin-top:0">{{ t('facts') }}</h2>
+    <div class="panel">
+      {% if o.facts and o.facts.summary %}
+      <p style="margin-top:0">{{ o.facts.summary }}</p>
+      <dl class="facts">
+        {% if o.facts.products_or_services %}<dt>Angebot</dt><dd>{{ o.facts.products_or_services|join(', ') }}</dd>{% endif %}
+        {% if o.facts.open_roles %}<dt>Offene Stellen</dt><dd>{{ o.facts.open_roles|join(', ') }}</dd>{% endif %}
+        {% if o.facts.size_hint %}<dt>Größe</dt><dd>{{ o.facts.size_hint }}</dd>{% endif %}
+        {% if o.facts.hiring is not none %}<dt>Stellt ein</dt><dd>{{ 'ja' if o.facts.hiring else 'nein' }}</dd>{% endif %}
+      </dl>
+      {% for q in o.facts.relevant_quotes %}<blockquote class="muted">„{{ q }}“</blockquote>{% endfor %}
+      {% else %}<p class="muted" style="margin:0">{{ o.research_reason or 'Keine Recherche verfügbar.' }}</p>{% endif %}
+      {% if o.research_sources %}
+      <p class="small muted">{{ t('sources') }}: {% for s in o.research_sources %}<a href="{{ s|safe_url }}" rel="noopener">{{ loop.index }}</a> {% endfor %}
+        , Fundstelle: <a href="{{ o.source_url|safe_url }}" rel="noopener">{{ o.source }}</a></p>
+      {% endif %}
+    </div>
+
+    {% if o.fit %}
+    <h2>{{ t('criteria') }}</h2>
+    <div class="panel">
+      {% if o.fit.reason %}<p style="margin-top:0">{{ o.fit.reason }}</p>{% endif %}
+      <ul class="criteria">{% for k in o.fit.criteria %}<li class="{{ k.verdict }}">{{ k.text }}: {{ t(k.verdict) }}{% if k.evidence %}<br><span class="muted small">„{{ k.evidence }}“</span>{% endif %}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    <h2>{{ t('contacts') }}</h2>
+    <div class="panel">
+      {% for ct in o.contacts %}
+      <div class="contact">
+        <span>{{ t(ct.kind) if ct.kind != 'phone' else 'Telefon' }}: {% if ct.kind == 'form' %}<a href="{{ ct.value|safe_url }}" rel="noopener"><strong>{{ 'Zur Ausschreibung / zum Formular' }}</strong></a>{% else %}<strong>{{ ct.value }}</strong>{% endif %}
+          <span class="small muted">(<a href="{{ ct.source_url|safe_url }}" rel="noopener">Quelle</a>)</span></span>
+        {% if ct.kind == 'email' and mode != 'job_application' %}
+        <select data-contact="{{ ct.id }}" aria-label="Rechtsgrundlage">
+          {% for b in ['none','consent','existing_customer'] + (['inquiry_request'] if mode == 'inquiry' else []) %}
+          <option value="{{ b }}" {% if ct.legal_basis == b %}selected{% endif %}>{{ t(b) }}</option>
+          {% endfor %}
+        </select>
+        {% else %}<span></span>{% endif %}
+      </div>
+      {% else %}<p class="muted" style="margin:0">Keine Kontaktdaten gefunden.</p>{% endfor %}
+    </div>
+    <div class="thumbs" style="margin-top:1rem">
+      <button data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":1}' aria-pressed="{{ 'true' if o.feedback == 1 else 'false' }}">👍 {{ t('fits') }}</button>
+      <button data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":0}' aria-pressed="{{ 'true' if o.feedback == 0 else 'false' }}">👎 {{ t('no_fit') }}</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin-top:0">{{ t('message') }} <span class="tag {{ m.status if m }}">{{ t(m.status) if m }}</span></h2>
+    {% if m %}
+    {% if m.block_reason %}<p class="blocked-reason">{{ m.block_reason }}</p>{% endif %}
+    {% set tabs = [('email','E-Mail'), ('call','Anruf'), ('form','Kontaktformular'), ('linkedin','LinkedIn')] %}
+    <div class="tabs" role="tablist">
+      {% for key, label in tabs %}
+      <button type="button" role="tab" aria-controls="tab-{{ key }}" aria-selected="{{ 'true' if key == m.channel else 'false' }}">{{ label }}{% if key == m.channel %} ✓{% endif %}</button>
+      {% endfor %}
+    </div>
+    <div class="tabpanel panel" id="tab-email" {% if m.channel != 'email' %}hidden{% endif %}>
+      <form id="msg-form">
+        <label class="field" for="subject" style="margin-top:0">Betreff</label>
+        <input type="text" id="subject" value="{{ m.subject }}">
+        <label class="field" for="body">Text</label>
+        <textarea id="body" style="min-height:16rem">{{ m.body }}</textarea>
+      </form>
+      <div class="actions">
+        <button class="secondary" id="save-msg" data-id="{{ m.id }}">{{ t('save') }}</button>
+        <button class="secondary" data-copy="#body" data-done="{{ t('copied') }}">{{ t('copy') }}</button>
+      </div>
+    </div>
+    <div class="tabpanel panel" id="tab-call" {% if m.channel != 'call' %}hidden{% endif %}>
+      <p style="white-space:pre-wrap;margin-top:0" id="call">{{ m.call_script }}</p>
+      <button class="secondary" data-copy="#call" data-done="{{ t('copied') }}">{{ t('copy') }}</button>
+    </div>
+    <div class="tabpanel panel" id="tab-form" {% if m.channel != 'form' %}hidden{% endif %}>
+      <p style="white-space:pre-wrap;margin-top:0" id="formtext">{{ m.form_text }}</p>
+      <button class="secondary" data-copy="#formtext" data-done="{{ t('copied') }}">{{ t('copy') }}</button>
+    </div>
+    <div class="tabpanel panel" id="tab-linkedin" {% if m.channel != 'linkedin' %}hidden{% endif %}>
+      <p style="white-space:pre-wrap;margin-top:0" id="li">{{ m.linkedin_text }}</p>
+      <p class="small muted">{{ m.linkedin_text|length }}/300</p>
+      <button class="secondary" data-copy="#li" data-done="{{ t('copied') }}">{{ t('copy') }}</button>
+    </div>
+    {% if m.status in ['draft', 'blocked'] %}
+    <div class="actions"><button class="go" data-api="/api/messages/{{ m.id }}/approve">{{ t('approve') }}</button></div>
+    {% endif %}
+    {% else %}
+    <p class="muted">{{ t('no_draft') }}</p>
+    <button class="go" data-api="/api/orgs/{{ o.id }}/draft">{{ t('write_draft') }}</button>
+    {% endif %}
+  </section>
+</div>
+<script>
+document.getElementById("save-msg")?.addEventListener("click", async (e) => {
+  e.preventDefault();
+  await api("PATCH", `/api/messages/${e.target.dataset.id}`, { subject: document.getElementById("subject").value, body: document.getElementById("body").value });
+  e.target.textContent = "✓";
+});
+</script>
+{% endblock %}

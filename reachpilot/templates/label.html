@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('label_title') }} – ReachPilot{% endblock %}
+{% block main %}
+<p class="muted small"><a href="/campaigns/{{ c.id }}">← {{ t('results') }}</a></p>
+<h1 style="font-size:clamp(1.6rem,3.2vw,2.3rem);max-width:30ch">{{ t('label_title') }}</h1>
+<p class="lead">{{ t('label_help') }}</p>
+<p><strong>{{ done }} / {{ total }}</strong> <progress value="{{ done }}" max="{{ total }}"></progress></p>
+{% if o %}
+<div class="panel">
+  <h2 style="margin-top:0">{{ o.title or o.name }}</h2>
+  <p class="muted">{{ o.name }}{% if o.city %}, {{ o.city }}{% endif %} · <a href="{{ (o.website or o.source_url)|safe_url }}" target="_blank" rel="noopener">{{ t('open_source') }}</a></p>
+  {% if text %}<div class="progress" style="max-height:24rem">{{ text }}</div>{% endif %}
+</div>
+<div class="actions">
+  <button class="go" data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":1}'>👍 {{ t('fits') }}</button>
+  <button data-api="/api/orgs/{{ o.id }}/feedback" data-body='{"label":0}'>👎 {{ t('no_fit') }}</button>
+  <a class="button secondary" href="?skip={{ skip }}">{{ t('skip') }}</a>
+</div>
+{% else %}<p>{{ t('label_done') }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """All configuration comes from environment variables with prefix REACHPILOT_ (or a .env file)."""
+
+    model_config = SettingsConfigDict(env_prefix="REACHPILOT_", env_file=".env", extra="ignore")
+
+    llm: str = "fake"  # fake | anthropic | openai | ollama
+    embed: str = "hash"  # hash | openai | ollama
+    db_url: str = "sqlite:///./reachpilot.db"
+    demo: bool = False
+    data_dir: str = "./data/user"
+
+    contact_email: str = ""  # used in the crawler User-Agent
+    sender_name: str = ""
+
+    anthropic_api_key: str = ""
+    anthropic_model: str = "claude-sonnet-4-5"
+    openai_api_key: str = ""
+    openai_model: str = "gpt-4o-mini"
+    openai_embed_model: str = "text-embedding-3-small"
+    ollama_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.1"
+    ollama_embed_model: str = "nomic-embed-text"
+
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_sender: str = ""
+
+    fetch_delay_s: float = 2.0
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

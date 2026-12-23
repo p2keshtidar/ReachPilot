@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ t('start_title') }}</h1>
+<p class="lead">{{ t('tagline') }}</p>
+<form method="post" action="/campaigns" enctype="multipart/form-data">
+  <fieldset class="modes" style="padding:0;margin:0 0 1.5rem">
+    <legend class="sr-only" style="position:absolute;left:-9999px">Modus</legend>
+    {% for m, hint in [('job_application','mode_job'), ('sales','mode_sales'), ('inquiry','mode_inquiry')] %}
+    <label class="mode">
+      <input type="radio" name="mode" value="{{ m }}" {% if form.mode == m %}checked{% endif %} required>
+      <strong>{{ t(hint) }}</strong>
+      <span>{{ t(hint ~ '_hint') }}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <label class="field" for="description">{{ t('describe') }}</label>
+  <textarea id="description" name="description" placeholder="z. B. Ich biete ein Online-Reservierungssystem für Restaurants und Cafés in Frankfurt und Offenbach an. Ideal sind inhabergeführte Betriebe ohne eigene Online-Buchung.">{{ form.description }}</textarea>
+  <p class="hint">{{ t('describe_help') }}</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <label class="field" for="csv">{{ t('csv') }}</label>
+  <input id="csv" type="file" name="csv" accept=".csv,text/csv">
+  <p class="hint">{{ t('csv_help') }}</p>
+  <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div>
+</form>
+
+<h2>{{ t('previous') }}</h2>
+{% if campaigns %}
+<ul class="history">
+  {% for c in campaigns %}
+  <li><a href="/campaigns/{{ c.id }}">{{ c.description[:90] }}{% if c.description|length > 90 %}…{% endif %}</a>
+      <span class="muted small">{{ t(c.mode) }}, {{ t(c.status) }}, {{ c.created_at.strftime('%d.%m.%Y') }}</span></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="muted">{{ t('empty_campaigns') }}</p>{% endif %}
+{% endblock %}

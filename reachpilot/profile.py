@@ -1,0 +1,129 @@
+"""Turn the user's free-text description into a structured target profile."""
+
+import logging
+
+from pydantic import BaseModel, Field
+
+from reachpilot.embed import fold
+from reachpilot.llm.base import LLMError, LLMProvider
+from reachpilot.models import MODES
+
+
+class TargetProfile(BaseModel):
+    mode: str = "sales"
+    offer_summary: str = Field(description="One sentence: what the user offers or asks for.")
+    keywords: list[str] = Field(
+        default_factory=list, description="Topics and skills from the description to search for, 1-2 words each, most important first."
+    )
+    industries: list[str] = Field(
+        default_factory=list, description="Kinds of organisations to contact, e.g. 'Restaurant', 'Hotel', 'Software'. Never the user's own product."
+    )
+    regions: list[str] = Field(default_factory=list, description="Cities or regions, e.g. 'Frankfurt am Main'.")
+    radius_km: int = 50
+    company_size: str | None = Field(default=None, description="e.g. '10-200 Mitarbeitende' or null")
+    signals: list[str] = Field(default_factory=list, description="Signals of a good fit, e.g. 'stellt ein'.")
+    roles_to_address: list[str] = Field(default_factory=list, description="Who to address, e.g. 'Inhaber'.")
+    job_titles: list[str] = Field(
+        default_factory=list,
+        description="Only for job applications: 2 to 4 short search phrases for the wanted field, e.g. 'Datenanalyse', 'Softwareentwicklung'.",
+    )
+    exclusions: list[str] = Field(default_factory=list, description="Single words for what the user does not want: 'kein Vertrieb' gives 'Vertrieb'.")
+    employment_type: str = Field(default="", description="Only for job applications, e.g. Werkstudent, Praktikum, Vollzeit, Teilzeit.")
+    remote_ok: bool = Field(default=False, description="Only for job applications: true if the description accepts remote work.")
+    must_have: list[str] = Field(
+        default_factory=list,
+        description="Requirements the user stated ('muss', 'ohne', 'maximal', ...), one per entry, in German, close to the user's words.",
+    )
+    nice_to_have: list[str] = Field(default_factory=list, description="Wishes that are not strictly required.")
+    details: str = Field(default="", description="Leave empty.")
+    max_results: int = Field(default=30, description="Leave at 30.")
+
+    def criteria(self) -> list[str]:
+        """Everything a match has to fulfil, in a fixed order. Region is checked by the sources, not by the model."""
+        kind = [f"Anstellungsart: {self.employment_type}"] if self.mode == "job_application" and self.employment_type else []
+        return kind + [m for m in self.must_have if m.strip()]
+
+    def as_text(self) -> str:
+        parts = [self.offer_summary, " ".join(self.keywords), " ".join(self.industries), " ".join(self.job_titles)]
+        return " ".join(p for p in parts if p)
+
+
+SYSTEM = """You help people reach the right organisations. Read the user's description and fill the
+target profile. Be concrete and conservative: only use what the description says or clearly implies.
+Write keywords, industries and job titles in the language of the description. Regions are city names.
+Mode meanings: job_application = the user looks for a job and wants to apply; sales = the user sells a
+product or service; inquiry = the user asks organisations for something (a quote, a cooperation, a venue)."""
+
+
+def build_profile(description: str, mode: str, llm: LLMProvider) -> TargetProfile:
+    if not description.strip():
+        raise ValueError("Bitte beschreibe, was du anbietest oder suchst.")
+    if mode not in MODES:
+        raise ValueError(f"Unknown mode {mode!r}")
+    profile = llm.complete(SYSTEM, f"Mode: {mode}\n\nDescription:\n{description.strip()}", TargetProfile)
+    return profile.model_copy(update={"mode": mode})
+
+
+# Fixed questions: a small local model asked about things the user cannot know, these always make sense.
+QUESTIONS = {
+    "job_application": [
+        "Was studierst oder kannst du, und wie weit bist du?",
+        "Wie viele Stunden pro Woche, und ab wann?",
+        "Welche Aufgaben möchtest du am liebsten machen?",
+    ],
+    "sales": [
+        "Welches Problem löst dein Angebot?",
+        "Woran erkennst du einen idealen Kunden?",
+        "Wie groß soll der Betrieb sein?",
+    ],
+    "inquiry": [
+        "Worum geht es genau, in welchem Umfang (z. B. Personen, Menge)?",
+        "Bis wann oder für welches Datum?",
+        "Welches Budget hast du?",
+    ],
+}
+
+DEFAULT_RADIUS = {"job_application": 25, "sales": 10, "inquiry": 25}
+
+
+def draft_profile(description: str, mode: str, llm: LLMProvider) -> TargetProfile:
+    """First guess for the intake form. The user corrects and completes it before any search."""
+    try:
+        profile = build_profile(description, mode, llm)
+    except LLMError as e:
+        logging.getLogger(__name__).warning("profile draft failed: %s", e)
+        return TargetProfile(mode=mode, offer_summary=description.strip())
+    low = fold(description)
+    # a guessed place would silently search in the wrong city: keep only places the user wrote
+    regions = [r for r in profile.regions if r.split() and fold(r.split()[0]).strip(",") in low]
+    known = ("Werkstudent", "Praktikum", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob")
+    kind = next((k for k in known if fold(k)[:7] in low), "") if mode == "job_application" else ""
+    radius = profile.radius_km if "km" in low or "umkreis" in low else DEFAULT_RADIUS[mode]
+    titles = [t for t in profile.job_titles if fold(t) != fold(kind)] if mode == "job_application" else []
+    goal = description.strip() if len(description) <= 600 else profile.offer_summary  # the user's own words lose nothing
+    return profile.model_copy(
+        update={
+            "offer_summary": goal,
+            "job_titles": titles,
+            "regions": regions,
+            "employment_type": kind,
+            "radius_km": radius,
+            "details": "",
+            "max_results": 15,
+        }
+    )
+
+
+def missing_fields(profile: TargetProfile, has_csv: bool = False) -> list[str]:
+    """Fields without which a search cannot be precise. The search does not start while one of them is empty."""
+    out = []
+    if not profile.offer_summary.strip():
+        out.append("offer_summary")
+    if profile.mode == "job_application":
+        if not profile.job_titles:
+            out.append("job_titles")
+        if not profile.regions and not profile.remote_ok:
+            out.append("regions")
+    elif not has_csv:
+        out += [f for f in ("industries", "regions") if not getattr(profile, f)]
+    return out

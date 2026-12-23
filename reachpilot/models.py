@@ -1,0 +1,111 @@
+"""Database tables. JSON payloads are stored as text columns to keep SQLite simple."""
+
+from datetime import UTC, datetime
+
+from sqlmodel import Field, SQLModel
+
+MODES = ("job_application", "sales", "inquiry")
+LEGAL_BASES = ("none", "consent", "existing_customer", "inquiry_request", "job_posting")
+CONTACT_KINDS = ("email", "phone", "form", "linkedin")
+MESSAGE_STATUSES = ("draft", "approved", "sent", "blocked", "failed")
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+class Campaign(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: datetime = Field(default_factory=_now)
+    mode: str
+    description: str
+    profile_json: str = ""
+    status: str = "new"  # new | drafting | intake | running | ready | failed
+    progress: str = ""
+    batch_approved: bool = False
+    csv_text: str = ""  # optional own list of organisations (sales / inquiry)
+
+
+class Organisation(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    campaign_id: int = Field(foreign_key="campaign.id", index=True)
+    name: str
+    city: str = ""
+    domain: str = ""
+    website: str = ""
+    title: str = ""  # job title in job_application mode
+    source: str = ""
+    source_url: str = ""
+    raw_json: str = "{}"
+    dedupe_key: str = Field(index=True)
+    name_key: str = Field(default="", index=True)
+    error: str = ""
+
+
+class Contact(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    organisation_id: int = Field(foreign_key="organisation.id", index=True)
+    kind: str  # email | phone | form | linkedin
+    value: str
+    source_url: str = ""
+    legal_basis: str = "none"
+
+
+class Research(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    organisation_id: int = Field(foreign_key="organisation.id", index=True)
+    status: str  # ok | partial | failed
+    facts_json: str = "{}"
+    sources_json: str = "[]"
+    reason: str = ""
+
+
+class Score(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    organisation_id: int = Field(foreign_key="organisation.id", index=True)
+    value: float
+    features_json: str = "[]"
+    reasons_json: str = "[]"
+
+
+class FitResult(SQLModel, table=True):
+    """Check against the user's criteria, see agent/fit.py. data_json is empty if there was no text to check."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    organisation_id: int = Field(foreign_key="organisation.id", index=True)
+    data_json: str = ""
+
+
+class Feedback(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    organisation_id: int = Field(foreign_key="organisation.id", index=True)
+    label: int  # 1 = fits, 0 = does not fit
+
+
+class Message(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    organisation_id: int = Field(foreign_key="organisation.id", index=True)
+    channel: str  # email | form | call | linkedin
+    subject: str = ""
+    body: str = ""
+    call_script: str = ""
+    form_text: str = ""
+    linkedin_text: str = ""
+    status: str = "draft"
+    block_reason: str = ""
+    sent_at: datetime | None = None
+
+
+class Document(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    name: str
+    text: str
+    path: str = ""  # stored original file
+    attach: bool = False  # send as attachment with emails (e.g. CV in job applications)
+
+
+class Chunk(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    document_id: int = Field(foreign_key="document.id", index=True)
+    text: str
+    vector_json: str = "[]"

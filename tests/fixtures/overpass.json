@@ -1,0 +1,7 @@
+{"elements": [
+  {"type": "node", "id": 1, "lat": 50.11, "lon": 8.68, "tags": {"amenity": "restaurant", "name": "Trattoria Sole",
+    "addr:city": "Frankfurt am Main", "website": "https://www.trattoria-sole.de", "phone": "+49 69 123456"}},
+  {"type": "way", "id": 2, "center": {"lat": 50.12, "lon": 8.69}, "tags": {"amenity": "restaurant", "name": "Grüne Soße Stube",
+    "addr:city": "Frankfurt am Main", "contact:email": "info@gruene-sosse.example"}},
+  {"type": "node", "id": 3, "tags": {"amenity": "restaurant"}}
+]}

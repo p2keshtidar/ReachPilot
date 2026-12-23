@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.db
+.env
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+data/user/
+data/*.db
+
+# SQLite side files hold the same private data as the database itself
+*.db-*
+*.sqlite*
+.vscode/
+.idea/

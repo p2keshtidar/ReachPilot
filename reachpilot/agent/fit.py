@@ -1,0 +1,174 @@
+"""Checks one organisation against the user's criteria. Every yes/no needs a quote that really is in the text."""
+
+import html
+import re
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from reachpilot.embed import fold
+from reachpilot.llm.base import LLMProvider
+from reachpilot.profile import TargetProfile
+from reachpilot.sources.base import Candidate
+
+MIN_QUOTE = 4
+TAGS = ("cuisine", "description", "operator", "brand")  # OpenStreetMap facts worth reading
+UNKNOWN_SHARE = 0.35  # an unproven criterion counts a little, a proven one fully
+
+
+class Check(BaseModel):
+    number: int = Field(description="Number of the criterion.")
+    evidence: str = Field(default="", description="Exact quote from the text that proves the verdict, or empty.")
+    verdict: Literal["yes", "no", "unknown"]
+
+
+Match = Literal["exact", "related", "different"]
+RELEVANCE = {"exact": 1.0, "related": 0.6, "different": 0.15}  # small models judge words far better than numbers
+
+
+class FitCheck(BaseModel):
+    main_task: str = Field(default="", description="German, up to 12 words: main work of the job, or main business of the organisation.")
+    reason: str = Field(description="One full German sentence of 8 to 25 words: why it fits or does not fit what the user looks for.")
+    match: Match = Field(description="How well main_task fits what the user looks for.")
+    checks: list[Check] = Field(default_factory=list, json_schema_extra={"maxItems": 8}, description="One entry per numbered criterion.")
+
+
+class Fit(BaseModel):
+    """Verified result, stored and shown to the user."""
+
+    value: float
+    rejected: bool = False
+    reason: str = ""
+    criteria: list[dict] = Field(default_factory=list)  # {text, verdict, evidence}
+
+
+SYSTEM = """You check strictly whether an organisation or job posting fits what the user looks for.
+Go through every numbered criterion:
+- "yes" only if the text proves it. "no" only if the text contradicts it. Otherwise "unknown".
+- evidence: copy the proving words exactly from the text. Without a quote the verdict is "unknown".
+- A criterion about something missing (e.g. "ohne Online-Buchung") is "no" if the text shows that thing.
+match: compare main_task with what the user looks for.
+- "exact": the main task or line of business is what the user looks for.
+- "related": same field, but the main task differs, or the wanted topic is only a part of it.
+- "different": another field, even if the employment type, place or single words fit.
+{role}
+Base everything only on the text, never on what you know about the name."""
+
+
+ROLE = {
+    "job_application": "The user is an applicant. The text is a job posting or the employer's website. main_task is the main work of the job.",
+    "sales": """The user is a SELLER. The text is the website of a possible CUSTOMER, which will not mention the user's product.
+main_task is the customer's own business (e.g. "italienisches Restaurant"), never the user's product.
+match: "exact" if the customer's business is one of the target industries, "related" if it is close to them, else "different".""",
+    "inquiry": """The user needs something. The text is the website of an organisation that might provide it.
+main_task is that organisation's own business. match: "exact" if it can provide what the user needs.""",
+}
+
+
+def _norm(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9+#]+", fold(text)))
+
+
+def _keyword_quote(criterion: str, body: str) -> str:
+    """A one-word criterion such as 'Python' is looked up directly; returns the words around it."""
+    word = criterion.split(":")[-1].strip()
+    if len(word.split()) != 1 or len(word) < 2:
+        return ""
+    m = re.search(rf"(?<!\w)(?<!kein )(?<!keine ){re.escape(word)}(?!\w)", body, re.I)
+    if not m:
+        return ""
+    line_start, line_end = body.rfind("\n", 0, m.start()) + 1, body.find("\n", m.end())
+    line_end = len(body) if line_end < 0 else line_end
+    return body[max(line_start, m.start() - 60) : min(line_end, m.end() + 60)].strip()
+
+
+FILLER = {"kein", "keine", "keinen", "keiner", "ohne", "nicht", "eigene", "eigenes", "eigener", "online", "vorhanden", "haben", "noch"}
+
+
+def _is_absence(criterion: str) -> bool:
+    return bool(re.match(r"(kein|keine|keinen|keiner|ohne|noch kein\w*|nicht)\b", _norm(criterion)))
+
+
+def _online_quote(criterion: str, body: str) -> str:
+    """For 'keine Online-X': a line that offers X online. Looked up directly, a small model overlooks it too often."""
+    stems = [w[:7] for w in _norm(criterion).split() if len(w) > 5 and w not in FILLER]
+    if "online" not in _norm(criterion) or not stems:
+        return ""
+    for line in body.splitlines():
+        for part in re.split(r"(?<=[.!?])\s+", line):
+            low = fold(part)
+            if "online" in low and any(s in low for s in stems) and not re.search(r"\b(kein\w*|nicht|nur telefonisch)\b", low):
+                return part.strip()[:200]
+    return ""
+
+
+def _mentions(criterion: str, quote: str) -> bool:
+    """For one-word criteria only ('Nur Vollzeit' does contradict 'Teilzeit möglich'). The quote must
+    talk about the criterion itself: asking for Java does not prove that Python is unwanted, nor does 'KI' prove Python."""
+    if len(_norm(criterion.split(":")[-1]).split()) > 1 and not _is_absence(criterion):
+        return True
+    if "online" in _norm(criterion) and "online" not in quote:
+        return False  # a phone reservation is no online booking
+    words = [w[:6] for w in _norm(criterion.split(":")[-1]).split() if (len(w) > 3 or w.isdigit()) and w not in FILLER] or _norm(criterion).split()
+    return any(w in quote for w in words)
+
+
+def is_excluded(profile: TargetProfile, cand: Candidate) -> str:
+    """Exclusion words count in the name and title only: 'kein Vertrieb' in a long text must not rule a job out."""
+    head = f" {_norm(cand.name + ' ' + (cand.title or ''))} "
+    return next((x for x in profile.exclusions if _norm(x) and re.search(rf"\b{re.escape(_norm(x))}", head)), "")
+
+
+def _sentence(raw: FitCheck) -> str:
+    """Small models sometimes answer with a single word like 'exact'; the main task then says more."""
+    if len(raw.reason.split()) >= 5:
+        return html.unescape(raw.reason).strip()
+    return f"Schwerpunkt: {raw.main_task.strip()}" if len(raw.main_task.strip()) >= 4 else ""
+
+
+def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvider) -> Fit:
+    word = is_excluded(profile, cand)
+    if word:
+        return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {word}")
+    criteria = profile.criteria()
+    tags = "; ".join(f"{k}={v}" for k, v in cand.raw.items() if k in TAGS and isinstance(v, str))
+    body = f"{cand.title or ''}\n{cand.name}, {cand.city}\n{tags}\n{text}"
+    listing = "\n".join(f"{i}. {c}" for i, c in enumerate(criteria, 1)) or "(none)"
+    wishes = ", ".join(profile.nice_to_have) or "-"
+    user = (
+        f"The user looks for: {profile.offer_summary}\nJob titles: {', '.join(profile.job_titles) or '-'}\n"
+        f"Industries: {', '.join(profile.industries) or '-'}\nWishes: {wishes}\nFurther details: {profile.details or '-'}\n\n"
+        f"Criteria:\n{listing}\n\nText:\n{body}"
+    )
+    raw = llm.complete(SYSTEM.replace("{role}", ROLE[profile.mode]), user, FitCheck)
+    corpus = _norm(body)
+    by_number = {c.number: c for c in raw.checks}
+    result = []
+    for i, text_ in enumerate(criteria, 1):
+        c = by_number.get(i)
+        quote = _norm(c.evidence) if c else ""
+        direct = _keyword_quote(text_, body)
+        if direct:
+            result.append({"text": text_, "verdict": "yes", "evidence": direct})
+            continue
+        contrary = _online_quote(text_, body) if _is_absence(text_) else ""
+        if contrary:
+            result.append({"text": text_, "verdict": "no", "evidence": contrary})
+            continue
+        proven = c is not None and c.verdict != "unknown" and len(quote) >= MIN_QUOTE and quote in corpus
+        if proven and not _mentions(text_, quote):
+            proven = False
+        if not proven and _is_absence(text_):  # nobody writes "we have no online booking": finding nothing is the best evidence there is
+            result.append({"text": text_, "verdict": "likely", "evidence": ""})
+            continue
+        result.append({"text": text_, "verdict": c.verdict if proven else "unknown", "evidence": c.evidence.strip() if proven else ""})
+    relevance = RELEVANCE[raw.match]
+    if result:
+        share = sum({"yes": 1.0, "likely": 0.7, "unknown": UNKNOWN_SHARE, "no": 0.0}[r["verdict"]] for r in result) / len(result)
+        value = 0.6 * relevance + 0.4 * share
+        if raw.match == "different":  # criteria cannot rescue a different profession or industry
+            value = min(value, 0.3)
+    else:
+        value = relevance
+    rejected = any(r["verdict"] == "no" for r in result)
+    return Fit(value=min(value, 0.25) if rejected else value, rejected=rejected, reason=_sentence(raw), criteria=result)

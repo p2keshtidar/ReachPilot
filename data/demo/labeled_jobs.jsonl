@@ -1,0 +1,110 @@
+{"id": 0, "company": "AlphaSystems GmbH", "city": "Remote", "title": "Werkstudent Marketing Analytics (m/w/d)", "description": "Google Analytics, Kampagnen, Excel", "label": 0}
+{"id": 1, "company": "BlauWerk GmbH", "city": "Bad Homburg", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 0}
+{"id": 2, "company": "FlussData GmbH", "city": "Bad Homburg", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 1}
+{"id": 3, "company": "MainLogic GmbH", "city": "Köln", "title": "Werkstudent Marketing Analytics (m/w/d)", "description": "Google Analytics, Kampagnen, Excel", "label": 0}
+{"id": 4, "company": "NeoWerk GmbH", "city": "München", "title": "Werkstudent Backend-Entwicklung (Python) (m/w/d)", "description": "Python, FastAPI, PostgreSQL, REST-APIs", "label": 0}
+{"id": 5, "company": "BlauSoft GmbH", "city": "Offenbach", "title": "Werkstudent KI & Automatisierung (m/w/d)", "description": "LLMs, Python, Agenten, Prozessautomatisierung", "label": 1}
+{"id": 6, "company": "AlphaData GmbH", "city": "Leipzig", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 0}
+{"id": 7, "company": "BlauDigital GmbH", "city": "Darmstadt", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 8, "company": "FlussSystems GmbH", "city": "Berlin", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 0}
+{"id": 9, "company": "BlauSystems GmbH", "city": "Offenbach", "title": "Werkstudent Backend-Entwicklung (Python) (m/w/d)", "description": "Python, FastAPI, PostgreSQL, REST-APIs", "label": 1}
+{"id": 10, "company": "KernTech GmbH", "city": "Remote", "title": "Werkstudent IT-Support (Python-Skripte) (m/w/d)", "description": "Helpdesk, Tickets, Windows, etwas Python-Scripting", "label": 0}
+{"id": 11, "company": "KraftSoft GmbH", "city": "Remote", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 1}
+{"id": 12, "company": "RheinLogic GmbH", "city": "Eschborn", "title": "Werkstudent KI & Automatisierung (m/w/d)", "description": "LLMs, Python, Agenten, Prozessautomatisierung", "label": 1}
+{"id": 13, "company": "KraftLabs GmbH", "city": "Eschborn", "title": "Werkstudent Marketing Analytics (m/w/d)", "description": "Google Analytics, Kampagnen, Excel", "label": 0}
+{"id": 14, "company": "KernWerk GmbH", "city": "Frankfurt am Main", "title": "Werkstudent Backend-Entwicklung (Python) (m/w/d)", "description": "Python, FastAPI, PostgreSQL, REST-APIs", "label": 1}
+{"id": 15, "company": "NeoLabs GmbH", "city": "Leipzig", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 0}
+{"id": 16, "company": "SternTech GmbH", "city": "Remote", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 17, "company": "AlphaWerk GmbH", "city": "Leipzig", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 0}
+{"id": 18, "company": "WaldLogic GmbH", "city": "Eschborn", "title": "Werkstudent IT-Support (Python-Skripte) (m/w/d)", "description": "Helpdesk, Tickets, Windows, etwas Python-Scripting", "label": 0}
+{"id": 19, "company": "KraftTech GmbH", "city": "München", "title": "Werkstudent Backend-Entwicklung (Python) (m/w/d)", "description": "Python, FastAPI, PostgreSQL, REST-APIs", "label": 0}
+{"id": 20, "company": "LichtLogic GmbH", "city": "Darmstadt", "title": "Werkstudent IT-Support (Python-Skripte) (m/w/d)", "description": "Helpdesk, Tickets, Windows, etwas Python-Scripting", "label": 0}
+{"id": 21, "company": "KraftSoft GmbH", "city": "Hamburg", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 22, "company": "BlauDigital GmbH", "city": "Berlin", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 23, "company": "NeoDigital GmbH", "city": "Remote", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 24, "company": "KraftDigital GmbH", "city": "Frankfurt am Main", "title": "Werkstudent KI & Automatisierung (m/w/d)", "description": "LLMs, Python, Agenten, Prozessautomatisierung", "label": 1}
+{"id": 25, "company": "KernTech GmbH", "city": "Eschborn", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 26, "company": "KernLogic GmbH", "city": "Leipzig", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 1}
+{"id": 27, "company": "MainData GmbH", "city": "Berlin", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 0}
+{"id": 28, "company": "NeoLogic GmbH", "city": "Hamburg", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 0}
+{"id": 29, "company": "KraftLogic GmbH", "city": "München", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 30, "company": "LichtSystems GmbH", "city": "Bad Homburg", "title": "Werkstudent KI & Automatisierung (m/w/d)", "description": "LLMs, Python, Agenten, Prozessautomatisierung", "label": 1}
+{"id": 31, "company": "KraftLabs GmbH", "city": "Köln", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 0}
+{"id": 32, "company": "MainSoft GmbH", "city": "Eschborn", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 33, "company": "MainData GmbH", "city": "Bad Homburg", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 0}
+{"id": 34, "company": "NordLabs GmbH", "city": "Frankfurt am Main", "title": "Werkstudent Marketing Analytics (m/w/d)", "description": "Google Analytics, Kampagnen, Excel", "label": 0}
+{"id": 35, "company": "MainTech GmbH", "city": "Darmstadt", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 1}
+{"id": 36, "company": "SternWerk GmbH", "city": "Eschborn", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 0}
+{"id": 37, "company": "LichtWerk GmbH", "city": "Offenbach", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 1}
+{"id": 38, "company": "BlauData GmbH", "city": "Remote", "title": "Werkstudent Backend-Entwicklung (Python) (m/w/d)", "description": "Python, FastAPI, PostgreSQL, REST-APIs", "label": 1}
+{"id": 39, "company": "MainSystems GmbH", "city": "Hamburg", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 0}
+{"id": 40, "company": "AlphaLogic GmbH", "city": "Eschborn", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 41, "company": "BlauData GmbH", "city": "Bad Homburg", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 1}
+{"id": 42, "company": "MainTech GmbH", "city": "Hamburg", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 43, "company": "NordTech GmbH", "city": "Darmstadt", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 44, "company": "AlphaWerk GmbH", "city": "Darmstadt", "title": "Werkstudent IT-Support (Python-Skripte) (m/w/d)", "description": "Helpdesk, Tickets, Windows, etwas Python-Scripting", "label": 0}
+{"id": 45, "company": "RheinSystems GmbH", "city": "Darmstadt", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 46, "company": "NordLabs GmbH", "city": "Bad Homburg", "title": "Werkstudent Backend-Entwicklung (Python) (m/w/d)", "description": "Python, FastAPI, PostgreSQL, REST-APIs", "label": 0}
+{"id": 47, "company": "RheinData GmbH", "city": "Bad Homburg", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 0}
+{"id": 48, "company": "FlussSoft GmbH", "city": "Hamburg", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 0}
+{"id": 49, "company": "MainData GmbH", "city": "Bad Homburg", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 1}
+{"id": 50, "company": "WaldLabs GmbH", "city": "Bad Homburg", "title": "Werkstudent IT-Support (Python-Skripte) (m/w/d)", "description": "Helpdesk, Tickets, Windows, etwas Python-Scripting", "label": 0}
+{"id": 51, "company": "MainDigital GmbH", "city": "Offenbach", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 1}
+{"id": 52, "company": "KernSoft GmbH", "city": "Darmstadt", "title": "Werkstudent Marketing Analytics (m/w/d)", "description": "Google Analytics, Kampagnen, Excel", "label": 1}
+{"id": 53, "company": "BlauSystems GmbH", "city": "Hamburg", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 0}
+{"id": 54, "company": "MainLabs GmbH", "city": "Hamburg", "title": "Werkstudent KI & Automatisierung (m/w/d)", "description": "LLMs, Python, Agenten, Prozessautomatisierung", "label": 0}
+{"id": 55, "company": "FlussData GmbH", "city": "Berlin", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 56, "company": "BlauTech GmbH", "city": "Remote", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 57, "company": "AlphaDigital GmbH", "city": "München", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 0}
+{"id": 58, "company": "AlphaLogic GmbH", "city": "Remote", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 1}
+{"id": 59, "company": "AlphaData GmbH", "city": "Darmstadt", "title": "Werkstudent Backend-Entwicklung (Python) (m/w/d)", "description": "Python, FastAPI, PostgreSQL, REST-APIs", "label": 0}
+{"id": 60, "company": "RheinLogic GmbH", "city": "Offenbach", "title": "Werkstudent KI & Automatisierung (m/w/d)", "description": "LLMs, Python, Agenten, Prozessautomatisierung", "label": 1}
+{"id": 61, "company": "BlauTech GmbH", "city": "Frankfurt am Main", "title": "Werkstudent IT-Support (Python-Skripte) (m/w/d)", "description": "Helpdesk, Tickets, Windows, etwas Python-Scripting", "label": 0}
+{"id": 62, "company": "LichtTech GmbH", "city": "Eschborn", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 0}
+{"id": 63, "company": "KernSystems GmbH", "city": "Hamburg", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 0}
+{"id": 64, "company": "LichtTech GmbH", "city": "Bad Homburg", "title": "Werkstudent Marketing Analytics (m/w/d)", "description": "Google Analytics, Kampagnen, Excel", "label": 0}
+{"id": 65, "company": "LichtData GmbH", "city": "München", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 0}
+{"id": 66, "company": "KraftSystems GmbH", "city": "Köln", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 0}
+{"id": 67, "company": "SternSystems GmbH", "city": "Frankfurt am Main", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 1}
+{"id": 68, "company": "MainData GmbH", "city": "Eschborn", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 69, "company": "AlphaLabs GmbH", "city": "Frankfurt am Main", "title": "Werkstudent IT-Support (Python-Skripte) (m/w/d)", "description": "Helpdesk, Tickets, Windows, etwas Python-Scripting", "label": 0}
+{"id": 70, "company": "KernData GmbH", "city": "Bad Homburg", "title": "Werkstudent IT-Support (Python-Skripte) (m/w/d)", "description": "Helpdesk, Tickets, Windows, etwas Python-Scripting", "label": 0}
+{"id": 71, "company": "NordSoft GmbH", "city": "Offenbach", "title": "Werkstudent Data Analytics / BI (m/w/d)", "description": "Power BI, SQL, Excel, Reporting", "label": 1}
+{"id": 72, "company": "LichtSoft GmbH", "city": "Berlin", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 0}
+{"id": 73, "company": "NeoWerk GmbH", "city": "Frankfurt am Main", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 1}
+{"id": 74, "company": "NeoSystems GmbH", "city": "Remote", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 75, "company": "FlussLabs GmbH", "city": "Berlin", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 0}
+{"id": 76, "company": "WaldDigital GmbH", "city": "Berlin", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 0}
+{"id": 77, "company": "WaldTech GmbH", "city": "Offenbach", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 1}
+{"id": 78, "company": "FlussDigital GmbH", "city": "München", "title": "Werkstudent Marketing Analytics (m/w/d)", "description": "Google Analytics, Kampagnen, Excel", "label": 0}
+{"id": 79, "company": "LichtLabs GmbH", "city": "Eschborn", "title": "Werkstudent Backend-Entwicklung (Python) (m/w/d)", "description": "Python, FastAPI, PostgreSQL, REST-APIs", "label": 1}
+{"id": 80, "company": "SternTech GmbH", "city": "Bad Homburg", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 81, "company": "FlussLabs GmbH", "city": "Remote", "title": "Werkstudent Data Analytics / BI (m/w/d)", "description": "Power BI, SQL, Excel, Reporting", "label": 1}
+{"id": 82, "company": "MainTech GmbH", "city": "Eschborn", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 0}
+{"id": 83, "company": "BlauLogic GmbH", "city": "Leipzig", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 0}
+{"id": 84, "company": "NeoWerk GmbH", "city": "Remote", "title": "Werkstudent Marketing Analytics (m/w/d)", "description": "Google Analytics, Kampagnen, Excel", "label": 0}
+{"id": 85, "company": "NordSoft GmbH", "city": "Remote", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 1}
+{"id": 86, "company": "WaldLogic GmbH", "city": "Remote", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 0}
+{"id": 87, "company": "SternTech GmbH", "city": "Hamburg", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 0}
+{"id": 88, "company": "FlussLabs GmbH", "city": "Bad Homburg", "title": "Werkstudent Marketing Analytics (m/w/d)", "description": "Google Analytics, Kampagnen, Excel", "label": 0}
+{"id": 89, "company": "WaldWerk GmbH", "city": "Remote", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 90, "company": "NeoLogic GmbH", "city": "Eschborn", "title": "Werkstudent SAP-Beratung (m/w/d)", "description": "SAP S/4HANA, Customizing, Beratung", "label": 0}
+{"id": 91, "company": "WaldLogic GmbH", "city": "Berlin", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 0}
+{"id": 92, "company": "AlphaSystems GmbH", "city": "Remote", "title": "Werkstudent Data Analytics / BI (m/w/d)", "description": "Power BI, SQL, Excel, Reporting", "label": 1}
+{"id": 93, "company": "RheinTech GmbH", "city": "Hamburg", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 0}
+{"id": 94, "company": "LichtWerk GmbH", "city": "Hamburg", "title": "Werkstudent KI & Automatisierung (m/w/d)", "description": "LLMs, Python, Agenten, Prozessautomatisierung", "label": 0}
+{"id": 95, "company": "LichtWerk GmbH", "city": "Eschborn", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 96, "company": "FlussWerk GmbH", "city": "Hamburg", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 0}
+{"id": 97, "company": "LichtSystems GmbH", "city": "Darmstadt", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 1}
+{"id": 98, "company": "LichtLabs GmbH", "city": "Frankfurt am Main", "title": "Werkstudent Data Analytics / BI (m/w/d)", "description": "Power BI, SQL, Excel, Reporting", "label": 1}
+{"id": 99, "company": "RheinData GmbH", "city": "Köln", "title": "Werkstudent IT-Support (Python-Skripte) (m/w/d)", "description": "Helpdesk, Tickets, Windows, etwas Python-Scripting", "label": 0}
+{"id": 100, "company": "BlauWerk GmbH", "city": "Frankfurt am Main", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 0}
+{"id": 101, "company": "LichtLabs GmbH", "city": "Offenbach", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 102, "company": "AlphaWerk GmbH", "city": "Darmstadt", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 1}
+{"id": 103, "company": "WaldData GmbH", "city": "Remote", "title": "Werkstudent Backend-Entwicklung (Java/Spring) (m/w/d)", "description": "Java, Spring Boot, Microservices", "label": 1}
+{"id": 104, "company": "KraftData GmbH", "city": "Frankfurt am Main", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 1}
+{"id": 105, "company": "FlussTech GmbH", "city": "Frankfurt am Main", "title": "Werkstudent Data Engineering (m/w/d)", "description": "SQL, Python, ETL-Pipelines, Data Warehouse", "label": 1}
+{"id": 106, "company": "MainLogic GmbH", "city": "Bad Homburg", "title": "Werkstudent IT-Vertrieb / Inside Sales Software (m/w/d)", "description": "Kundengewinnung, CRM, Software-Lösungen, Python-Grundkenntnisse von Vorteil", "label": 0}
+{"id": 107, "company": "NeoSoft GmbH", "city": "Bad Homburg", "title": "Werkstudent DevOps & Cloud (m/w/d)", "description": "Docker, Kubernetes, CI/CD, Linux", "label": 1}
+{"id": 108, "company": "FlussData GmbH", "city": "Hamburg", "title": "Werkstudent KI & Automatisierung (m/w/d)", "description": "LLMs, Python, Agenten, Prozessautomatisierung", "label": 0}
+{"id": 109, "company": "LichtSystems GmbH", "city": "Darmstadt", "title": "Werkstudent Frontend (React) (m/w/d)", "description": "React, TypeScript, CSS", "label": 0}

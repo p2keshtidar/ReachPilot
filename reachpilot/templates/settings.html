@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ t('settings_title') }}</h1>
+<p class="lead">Die Einstellungen kommen aus Umgebungsvariablen (Datei <code>.env</code>). Siehe <code>.env.example</code>.</p>
+<div class="panel">
+<dl class="facts">
+  <dt>KI-Modell</dt><dd>{{ s.llm }}{% if s.llm == 'anthropic' %} ({{ s.anthropic_model }}){% elif s.llm == 'openai' %} ({{ s.openai_model }}){% elif s.llm == 'ollama' %} ({{ s.ollama_model }}){% endif %}</dd>
+  <dt>Embeddings</dt><dd>{{ s.embed }}</dd>
+  <dt>Kosten bisher</dt><dd>{{ '%.4f'|format(usage.cost_eur) }} € ({{ usage.input_tokens }} / {{ usage.output_tokens }} Tokens)</dd>
+  <dt>E-Mail-Versand</dt><dd>{{ 'eingerichtet (' ~ s.smtp_sender ~ ')' if s.smtp_host else 'nicht eingerichtet' }}</dd>
+  <dt>Crawler-Kennung</dt><dd>{{ ua }}</dd>
+  <dt>Demo-Modus</dt><dd>{{ 'an' if s.demo else 'aus' }}</dd>
+</dl>
+</div>
+{% endblock %}

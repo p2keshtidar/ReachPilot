@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    env_file: [.env]
+    environment:
+      REACHPILOT_OLLAMA_URL: http://ollama:11434
+      REACHPILOT_DB_URL: sqlite:////app/data/reachpilot.db
+      REACHPILOT_DATA_DIR: /app/data/user
+    volumes: ["./data:/app/data"]
+
+  # optional local model: docker compose --profile ollama up
+  ollama:
+    image: ollama/ollama
+    profiles: ["ollama"]
+    ports: ["11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+
+volumes:
+  ollama:

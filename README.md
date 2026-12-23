@@ -1,0 +1,157 @@
+# ReachPilot
+
+**Describe what you offer or need. ReachPilot finds the right organisations, researches each one, ranks them
+and writes a personal message, and sends it only through channels that are legal.**
+
+[![CI](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml)
+
+![ReachPilot demo: describe, check the details, see ranked results with evidence](docs/demo.gif)
+
+*The demo uses invented restaurants. With real sources, ReachPilot searches the German federal job board and OpenStreetMap.*
+
+ReachPilot grew out of my own job search with several hundred applications. The same steps, finding, researching, judging
+and writing, also cost sales people and founders their time. It runs on your own computer: with a local model, your
+documents stay there.
+
+## What makes it interesting
+
+- **Evidence or it does not count.** A small local model (Llama 3.1 8B) judges each match against your must-have criteria.
+  Every verdict needs a quote that literally appears in the source; code checks that, not the model. Unproven stays "unclear".
+- **Rules where rules are better.** Embedded booking tools, reservation forms and single skills such as "Python" are
+  detected in code, because the model overlooked them too often. The model does what rules cannot: judge the main task.
+- **Works with small models.** Words instead of numeric scores, strict JSON schemas, one repair attempt, and the slow steps
+  only for matches worth it.
+- **Legal by design.** German law forbids cold advertising emails (§ 7 UWG). The block is in the code, not in a hint.
+
+## What it does
+
+1. **Describe:** in your own words ("I sell an online reservation system to restaurants in Frankfurt…").
+   An LLM turns that into a target profile. You check it in a form, answer a few questions and add must-have criteria.
+   The search does not start while a necessary detail such as the place is missing.
+2. **Find:** public sources only. Jobs come from the job board of the Bundesagentur für Arbeit, organisations from
+   OpenStreetMap or your own CSV. Every job title and place is searched on its own; duplicates are merged.
+3. **Read:** the full job posting, or the organisation's website (homepage, pages about your criteria, contact, imprint),
+   respecting `robots.txt` and waiting between requests.
+4. **Check:** each must-have criterion gets a verdict with a quote. Whoever fails one is sorted out, with the reason shown.
+5. **Rank:** criteria check plus a transparent rule score (similarity, keywords, region), plus a logistic regression that
+   learns from your 👍/👎. Every score comes with reasons.
+6. **Write:** one message in four variants (email, phone script, contact form, LinkedIn note). Statements about you may only
+   come from your uploaded documents (RAG); unsupported claims trigger a rewrite.
+7. **Send, legally:** applications go out by email after you approve the batch. For sales and requests you get call lists and
+   texts instead; email only goes to contacts you marked as consenting or existing customers, one approval each.
+
+| Check the details first | Every match with evidence |
+|---|---|
+| ![Form with must-have criteria](docs/screenshot-criteria.png) | ![Result page of one organisation](docs/screenshot-organisation.png) |
+
+## Quick start (demo, no API key, no internet)
+
+```bash
+git clone https://github.com/p2keshtidar/ReachPilot.git && cd ReachPilot
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+REACHPILOT_DEMO=1 uvicorn reachpilot.main:app
+# open http://localhost:8000
+```
+
+The demo uses invented organisations and websites and a rule-based stand-in for the LLM.
+
+### With a real model
+
+```bash
+cp .env.example .env        # choose REACHPILOT_LLM=ollama | anthropic | openai
+uvicorn reachpilot.main:app
+```
+
+or with Docker (optionally with a local Ollama model):
+
+```bash
+cp .env.example .env
+docker compose --profile ollama up --build
+docker compose exec ollama ollama pull llama3.1
+```
+
+A step-by-step guide in German is in [docs/setup-local.md](docs/setup-local.md), the design with its decisions in
+[docs/design.md](docs/design.md) (German).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Description] --> P[Profile builder<br/>LLM → TargetProfile]
+  P --> S{Sources}
+  S --> BA[BA job board API]
+  S --> OSM[OpenStreetMap]
+  S --> CSV[Own CSV]
+  BA & OSM & CSV --> D[Dedupe / merge]
+  P -.-> F[Form: user checks<br/>and completes]
+  F -.-> S
+  D --> R[Research<br/>polite fetcher]
+  R --> C[Criteria check<br/>LLM verdicts, quotes verified in code]
+  C --> K[Ranker<br/>rules + learned model]
+  R --> W[Writer<br/>RAG over your documents]
+  K --> UI[Web UI + feedback]
+  W --> UI
+  UI --> G[Send policy<br/>§ 7 UWG guard]
+  G --> E[SMTP / call list / copy]
+```
+
+| Module | Responsibility |
+|---|---|
+| `llm/` | One interface, four providers (Anthropic, OpenAI, Ollama, Fake). JSON-schema output, one repair retry, cost meter. |
+| `embed.py` | Embeddings: offline hashing embedder, Ollama or OpenAI. |
+| `sources/`, `dedupe.py` | Job board, OpenStreetMap, CSV; identity by registrable domain (ignoring shared ATS domains) or name and city. |
+| `web/fetcher.py`, `agent/research.py` | Polite fetching (robots.txt, per-domain delay), choice of pages, facts that must appear on the page. |
+| `agent/fit.py` | Verdict per criterion with a verified quote, sorting out, relevance. |
+| `ranking.py`, `scripts/evaluate.py` | Features, rule score, learned model, evaluation. |
+| `rag.py`, `writer.py` | Document store and grounded message writing. |
+| `send/` | Channel choice and the send policy (the legal guard rail), SMTP, call list. |
+| `pipeline.py`, `api.py`, `ui.py` | Orchestration, JSON API, server-rendered pages. |
+
+## Evaluation
+
+**Synthetic set** (110 invented postings, runs in CI, see [docs/eval.md](docs/eval.md)):
+
+| Method | Precision@10 | ROC-AUC |
+|---|---|---|
+| Random | 0.30 | 0.50 |
+| Rule score | 0.70 | 0.85 |
+| Rule + learned from feedback | 0.60 | 0.90 |
+
+Learning improves the overall ranking (AUC), because it picks up a preference the rules cannot express. The top ten alone
+do not get better on this small, deliberately noisy set.
+
+**Real results:** open a finished search, click "Treffer bewerten" and rate the matches in random order with the score hidden.
+`python scripts/evaluate_real.py <search id>` then compares ReachPilot with the order of the job board itself and writes
+totals only, no names or texts.
+
+## Tests
+
+```bash
+pytest -q        # 124 tests, fully offline (HTTP mocked with respx, fake LLM)
+ruff check .
+```
+
+## Known limits
+
+- One user, no login: made for your own computer, not for a public server.
+- Messages from an 8B model need editing. Larger models write better.
+- "No online booking" means that none was found on the pages read. A tool that is not known yet can be missed.
+- Many postings on the Bundesagentur job board have no employer website. ReachPilot then links you to the posting
+  (apply through the portal) instead of guessing an address. Addresses on job boards and applicant-tracking systems
+  are never used as employer contacts.
+- The sender-claim check is a heuristic: it catches invented skills, degrees, roles and numbers in sentences about you,
+  not every possible exaggeration. Read each message before you approve it.
+
+## Responsible use
+
+- Only public business contact data, each with its source URL. No scraping of LinkedIn, Xing or other platforms that forbid it.
+- `robots.txt` is respected, at least 2 seconds between requests to the same site, a User-Agent with your contact address.
+- No automatic advertising emails without consent (§ 7 UWG). This is enforced in `send/policy.py` and covered by tests.
+- Messages only state facts from your own documents.
+
+This is not legal advice. Check the rules that apply to you before contacting people.
+
+## License
+
+MIT

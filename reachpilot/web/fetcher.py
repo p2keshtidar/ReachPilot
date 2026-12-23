@@ -1,0 +1,144 @@
+"""Polite page fetcher: robots.txt, per-domain delay, size limit, HTML -> text."""
+
+import re
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from urllib.parse import urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
+
+import httpx
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
+
+MAX_BYTES = 200_000
+
+
+@dataclass
+class PageResult:
+    url: str
+    ok: bool
+    text: str = ""
+    links: list[tuple[str, str]] = field(default_factory=list)
+    reason: str | None = None
+
+
+# Embedded booking tools leave no words in the page text, yet they answer "does it already have online booking?"
+BOOKING = {
+    "foodbooking": "GloriaFood",
+    "opentable": "OpenTable",
+    "resmio": "resmio",
+    "quandoo": "Quandoo",
+    "thefork": "TheFork",
+    "gastronovi": "gastronovi",
+    "aleno": "aleno",
+    "sevenrooms": "SevenRooms",
+    "resy.com": "Resy",
+    "bookatable": "Bookatable",
+    "dish.co": "DISH",
+    "dish-digital": "DISH",
+    "formitable": "Zenchef",
+    "zenchef": "Zenchef",
+    "teburio": "Teburio",
+    "yovite": "yovite",
+    "lunchgate": "Lunchgate",
+    "simplybook": "SimplyBook",
+    "calendly": "Calendly",
+    "treatwell": "Treatwell",
+    "shore.com": "Shore",
+    "doctolib": "Doctolib",
+    "booking.com": "Booking.com",
+    "dirs21": "DIRS21",
+    "tisch.reservieren": "Tischreservierung",
+}
+
+
+def booking_tools(tree: HTMLParser) -> list[str]:
+    urls = [n.attributes.get(a) or "" for sel, a in (("a", "href"), ("iframe", "src"), ("script", "src"), ("form", "action")) for n in tree.css(sel)]
+    found = [name for key, name in BOOKING.items() if any(re.search(rf"(^|[/.-]){re.escape(key)}", u.lower()) for u in urls)]
+    for form in tree.css("form"):  # the site's own form: a date plus a time or a number of guests
+        names = " ".join(f"{n.attributes.get('name') or ''} {n.attributes.get('type') or ''}" for n in form.css("input, select")).lower()
+        if re.search(r"dat(e|um)", names) and re.search(r"time|zeit|person|guest|gaest|gäst", names):
+            found.append("eigenes Formular")
+    return list(dict.fromkeys(found))
+
+
+def html_to_text(html: str, base_url: str) -> tuple[str, list[tuple[str, str]]]:
+    tree = HTMLParser(html)
+    links: list[tuple[str, str]] = []
+    mails: list[str] = []
+    for a in tree.css("a[href]"):
+        href = (a.attributes.get("href") or "").strip()
+        if href.lower().startswith("mailto:"):
+            mails.append(href[7:].split("?")[0])
+        elif href and not href.startswith(("#", "javascript:", "tel:")):
+            links.append((urljoin(base_url, href).split("#")[0], a.text(strip=True)))
+    tools = booking_tools(tree)
+    for node in tree.css("script, style, noscript, svg, template"):
+        node.decompose()
+    body = tree.body or tree.root
+    text = body.text(separator="\n", strip=True) if body else ""
+    text = "\n".join(line for line in (raw.strip() for raw in text.splitlines()) if line)  # blank lines would eat the length limit
+    if mails:
+        text += "\n" + "\n".join(f"E-Mail: {m}" for m in mails)
+    if tools:
+        text = f"Online-Buchung / Online-Reservierung vorhanden über: {', '.join(tools)}\n" + text  # first, so no length limit cuts it
+    return text, links
+
+
+class Fetcher:
+    def __init__(
+        self,
+        client: httpx.Client,
+        user_agent: str,
+        delay_s: float = 2.0,
+        sleep: Callable[[float], None] = time.sleep,
+        now: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self.client, self.user_agent, self.delay_s = client, user_agent, delay_s
+        self.sleep, self.now = sleep, now
+        self._robots: dict[str, RobotFileParser | None] = {}
+        self._last: dict[str, float] = {}
+
+    def _wait(self, host: str) -> None:
+        last = self._last.get(host)
+        if last is not None:
+            wait = self.delay_s - (self.now() - last)
+            if wait > 0:
+                self.sleep(wait)
+        self._last[host] = self.now()
+
+    def _request(self, url: str) -> httpx.Response:
+        self._wait(urlsplit(url).hostname or "")
+        return self.client.get(url, headers={"User-Agent": self.user_agent}, timeout=20, follow_redirects=True)
+
+    def allowed(self, url: str) -> bool:
+        parts = urlsplit(url)
+        base = f"{parts.scheme}://{parts.netloc}"
+        if base not in self._robots:
+            try:
+                r = self._request(base + "/robots.txt")
+                if r.status_code == 200:
+                    rp = RobotFileParser()
+                    rp.parse(r.text.splitlines())
+                    self._robots[base] = rp
+                else:
+                    self._robots[base] = None
+            except httpx.HTTPError:
+                self._robots[base] = None
+        rp = self._robots[base]
+        return True if rp is None else rp.can_fetch(self.user_agent, url)
+
+    def get(self, url: str) -> PageResult:
+        if not self.allowed(url):
+            return PageResult(url, ok=False, reason="robots.txt verbietet den Abruf")
+        try:
+            r = self._request(url)
+        except httpx.HTTPError as e:
+            return PageResult(url, ok=False, reason=f"nicht erreichbar ({type(e).__name__})")
+        if r.status_code >= 400:
+            return PageResult(url, ok=False, reason=f"HTTP {r.status_code}")
+        ctype = r.headers.get("content-type", "text/html")
+        if "html" not in ctype and "text" not in ctype:
+            return PageResult(url, ok=False, reason=f"kein HTML ({ctype})")
+        text, links = html_to_text(r.text[:MAX_BYTES], str(r.url))
+        return PageResult(str(r.url), ok=True, text=text, links=links)

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% macro need(key) %}{% if key in missing %}<p class="{{ 'error' if tried else 'hint need' }}"{% if tried %} role="alert"{% endif %}>{{ t('f_missing') }}</p>{% endif %}{% endmacro %}
+{% macro text(key, label, value, help='') %}
+<label class="field" for="{{ key }}">{{ t(label) }}</label>
+<input type="text" id="{{ key }}" name="{{ key }}" value="{{ value }}">
+{{ need(key) }}
+{% if help %}<p class="hint">{{ t(help) }}</p>{% endif %}
+{% endmacro %}
+{% block title %}{{ t('intake_title') }} – ReachPilot{% endblock %}
+{% block main %}
+<p class="muted small"><a href="/">{{ t('nav_new') }}</a> / {{ t(c.mode) }}</p>
+<h1>{{ t('intake_title') }}</h1>
+<p class="lead">{{ t('intake_lead') }}</p>
+{% if not has_docs %}<div class="notice">{{ t('no_docs') }} <a href="/documents">{{ t('nav_docs') }}</a></div>{% endif %}
+{% set job = c.mode == 'job_application' %}
+<form method="post" action="/campaigns/{{ c.id }}/start" class="intake">
+  <label class="field" for="offer_summary">{{ t('f_goal_job' if job else 'f_goal') }}</label>
+  <textarea id="offer_summary" name="offer_summary" class="short">{{ p.offer_summary }}</textarea>
+  {{ need('offer_summary') }}
+  {% if job %}
+  {{ text('job_titles', 'f_job_titles', p.job_titles|join(', '), 'f_job_titles_help') }}
+  <label class="field" for="employment_type">{{ t('f_employment') }}</label>
+  <select id="employment_type" name="employment_type">
+    <option value="">{{ t('f_any') }}</option>
+    {% for k in ['Werkstudent', 'Praktikum', 'Ausbildung', 'Vollzeit', 'Teilzeit', 'Minijob'] %}<option {% if p.employment_type == k %}selected{% endif %}>{{ k }}</option>{% endfor %}
+  </select>
+  {% else %}
+  {{ text('industries', 'f_industries', p.industries|join(', '), 'f_industries_help') }}
+  {% endif %}
+  <div class="pair">
+    <div>{{ text('regions', 'f_regions', p.regions|join(', ')) }}</div>
+    <div>{{ text('radius_km', 'f_radius', p.radius_km) }}</div>
+  </div>
+  {% if job %}<label class="check"><input type="checkbox" name="remote_ok" {% if p.remote_ok %}checked{% endif %}> {{ t('f_remote') }}</label>{% endif %}
+  <label class="field" for="must_have">{{ t('f_must') }}</label>
+  <textarea id="must_have" name="must_have" class="short">{{ p.must_have|join('\n') }}</textarea>
+  <p class="hint">{{ t('f_must_help') }}</p>
+  {{ text('nice_to_have', 'f_nice', p.nice_to_have|join(', ')) }}
+  {{ text('exclusions', 'f_exclusions', p.exclusions|join(', '), 'f_exclusions_help') }}
+  {{ text('keywords', 'f_keywords', p.keywords|join(', ')) }}
+  {% if questions %}
+  <h2>{{ t('f_questions') }}</h2>
+  {% for q in questions %}
+  <label class="field" for="answer_{{ loop.index0 }}">{{ q }}</label>
+  <input type="text" id="answer_{{ loop.index0 }}" name="answer_{{ loop.index0 }}" value="{{ answers.get('answer_' ~ loop.index0, '') }}">
+  {% endfor %}
+  {% endif %}
+  <label class="field" for="details">{{ t('f_details') }}</label>
+  <textarea id="details" name="details" class="short">{{ p.details }}</textarea>
+  {{ text('max_results', 'f_max', p.max_results, 'f_max_help') }}
+  <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div>
+</form>
+{% endblock %}

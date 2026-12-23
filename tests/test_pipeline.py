@@ -1,0 +1,191 @@
+import httpx
+import respx
+from fastapi.testclient import TestClient
+
+from reachpilot.agent.fit import FitCheck
+from reachpilot.agent.research import OrgFacts
+from reachpilot.app import create_app
+from reachpilot.embed import HashEmbedder
+from reachpilot.llm.fake import FakeLLM
+from reachpilot.profile import TargetProfile
+from reachpilot.services import Services
+from reachpilot.sources.base import Candidate
+from reachpilot.web.fetcher import Fetcher
+from reachpilot.writer import Draft
+
+
+class ListSource:
+    def __init__(self, name, cands):
+        self.name, self.cands = name, cands
+
+    def search(self, profile, limit):
+        return list(self.cands)
+
+
+CANDS = [
+    Candidate(
+        name="Sole GmbH",
+        city="Frankfurt am Main",
+        website="https://sole.example",
+        phone="069 111",
+        source="t",
+        source_url="t#1",
+        title="Werkstudent Python",
+    ),
+    Candidate(name="Sole", city="Frankfurt am Main", website="https://www.sole.example/kontakt", source="t", source_url="t#2"),  # duplicate by domain
+    Candidate(
+        name="Offline AG",
+        city="Frankfurt am Main",
+        website="https://offline.example",
+        email="jobs@offline.example",
+        source="t",
+        source_url="t#3",
+        title="Werkstudent Data",
+    ),
+]
+
+
+class FakeSMTP:
+    sent = []
+
+    def __init__(self, *a, **k):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def starttls(self):
+        pass
+
+    def login(self, *a):
+        pass
+
+    def send_message(self, m):
+        FakeSMTP.sent.append(m)
+
+
+def make_services():
+    from reachpilot.send.channels import EmailChannel
+
+    llm = FakeLLM(
+        {
+            FitCheck: lambda u: FitCheck(match="exact", reason="passt"),
+            TargetProfile: lambda u: TargetProfile(offer_summary="Werkstudent Python", keywords=["Python"], regions=["Frankfurt am Main"]),
+            OrgFacts: lambda u: OrgFacts(summary="Software", hiring=True, emails=["info@sole.example"]),
+            Draft: lambda u: Draft(subject="Hallo", body="Text", call_script="Anruf", form_text="Formular", linkedin_text="Hi", claims_used=[]),
+        }
+    )
+    fetcher = Fetcher(httpx.Client(), user_agent="t", delay_s=0, sleep=lambda s: None)
+    src = ListSource("arbeitsagentur", CANDS)
+    return Services(
+        llm=llm,
+        embedder=HashEmbedder(),
+        sources={"arbeitsagentur": src, "openstreetmap": ListSource("openstreetmap", CANDS)},
+        fetcher=fetcher,
+        email_channel=EmailChannel(FakeSMTP, "me@example.org", "", ""),
+    )
+
+
+def mock_web():
+    respx.get("https://sole.example/robots.txt").mock(return_value=httpx.Response(404))
+    respx.get("https://sole.example/").mock(return_value=httpx.Response(200, html="<p>Sole – Software. info@sole.example</p>"))
+    respx.get("https://offline.example/robots.txt").mock(side_effect=httpx.ConnectError("down"))
+    respx.get("https://offline.example/").mock(side_effect=httpx.ConnectError("down"))
+
+
+def client_and_engine(settings):
+    app = create_app(settings, services=make_services())
+    return app
+
+
+@respx.mock
+def test_end_to_end_job_mode(settings):
+    mock_web()
+    FakeSMTP.sent.clear()
+    app = client_and_engine(settings)
+    with TestClient(app) as client:
+        cid = client.post("/api/campaigns", json={"mode": "job_application", "description": "Werkstudent Python Frankfurt"}).json()["id"]
+        assert client.post(f"/api/campaigns/{cid}/run").status_code == 202
+        data = client.get(f"/api/campaigns/{cid}").json()
+        assert data["status"] == "ready"
+        assert sorted(o["name"] for o in data["organisations"]) == ["Offline AG", "Sole GmbH"]
+        statuses = {o["name"]: o["research_status"] for o in data["organisations"]}
+        assert statuses["Offline AG"] == "partial"
+        assert all(o["message"]["status"] == "draft" for o in data["organisations"])
+        scores = [o["score"] for o in data["organisations"]]
+        assert scores == sorted(scores, reverse=True)
+
+        # nothing is sent before approval
+        r = client.post(f"/api/campaigns/{cid}/send").json()
+        assert r["sent"] == 0 and FakeSMTP.sent == []
+
+        client.post(f"/api/campaigns/{cid}/approve-batch")
+        r = client.post(f"/api/campaigns/{cid}/send").json()
+        assert r["sent"] == 2 and {m["To"] for m in FakeSMTP.sent} == {"info@sole.example", "jobs@offline.example"}
+
+        # re-run adds no duplicates
+        client.post(f"/api/campaigns/{cid}/run")
+        assert len(client.get(f"/api/campaigns/{cid}").json()["organisations"]) == 2
+
+
+@respx.mock
+def test_sales_mode_without_consent_blocked(settings):
+    mock_web()
+    FakeSMTP.sent.clear()
+    app = client_and_engine(settings)
+    with TestClient(app) as client:
+        cid = client.post("/api/campaigns", json={"mode": "sales", "description": "Ich verkaufe Software"}).json()["id"]
+        client.post(f"/api/campaigns/{cid}/run")
+        data = client.get(f"/api/campaigns/{cid}").json()
+        sole = next(o for o in data["organisations"] if o["name"] == "Sole GmbH")
+        assert sole["message"]["channel"] == "call"  # phone known, no consent for email
+        for o in data["organisations"]:
+            client.post(f"/api/messages/{o['message']['id']}/approve")
+        r = client.post(f"/api/campaigns/{cid}/send").json()
+        assert r["sent"] == 0 and FakeSMTP.sent == []
+
+        # user marks consent for Offline AG's address -> email allowed after approval
+        off = next(o for o in data["organisations"] if o["name"] == "Offline AG")
+        contact = next(c for c in off["contacts"] if c["kind"] == "email")
+        client.patch(f"/api/contacts/{contact['id']}", json={"legal_basis": "consent"})
+        client.post(f"/api/messages/{off['message']['id']}/approve")
+        r = client.post(f"/api/campaigns/{cid}/send").json()
+        assert r["sent"] == 1 and FakeSMTP.sent[0]["To"] == "jobs@offline.example"
+
+
+@respx.mock
+def test_feedback_reorders_and_call_list(settings):
+    mock_web()
+    app = client_and_engine(settings)
+    with TestClient(app) as client:
+        cid = client.post("/api/campaigns", json={"mode": "sales", "description": "x"}).json()["id"]
+        client.post(f"/api/campaigns/{cid}/run")
+        orgs = client.get(f"/api/campaigns/{cid}").json()["organisations"]
+        assert client.post(f"/api/orgs/{orgs[0]['id']}/feedback", json={"label": 0}).status_code == 200
+        csv_text = client.get(f"/api/campaigns/{cid}/calls.csv").text
+        assert "Sole GmbH" in csv_text and "069 111" in csv_text
+
+
+def test_failed_source_recorded(settings):
+    class Boom:
+        name = "arbeitsagentur"
+
+        def search(self, p, limit):
+            raise httpx.ConnectError("no network")
+
+    services = make_services()
+    services.sources = {"arbeitsagentur": Boom()}
+    app = create_app(settings, services=services)
+    with TestClient(app) as client:
+        cid = client.post("/api/campaigns", json={"mode": "job_application", "description": "x"}).json()["id"]
+        client.post(f"/api/campaigns/{cid}/run")
+        data = client.get(f"/api/campaigns/{cid}").json()
+        assert data["status"] == "ready" and "arbeitsagentur" in data["progress"] and data["organisations"] == []
+
+
+def test_invalid_mode_rejected(settings):
+    with TestClient(create_app(settings, services=make_services())) as client:
+        assert client.post("/api/campaigns", json={"mode": "spam", "description": "x"}).status_code == 422

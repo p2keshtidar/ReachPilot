@@ -1,0 +1,48 @@
+"""All external dependencies of a run, bundled so tests and demo mode can swap them."""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import httpx
+
+from reachpilot.embed import Embedder, make_embedder
+from reachpilot.llm import LLMProvider, make_llm
+from reachpilot.send.channels import EmailChannel
+from reachpilot.settings import Settings
+from reachpilot.sources.ba_jobs import BAJobSource
+from reachpilot.sources.base import Source
+from reachpilot.sources.osm import OSMSource
+from reachpilot.web.fetcher import Fetcher
+
+
+@dataclass
+class Services:
+    llm: LLMProvider
+    embedder: Embedder
+    sources: dict[str, Source]
+    fetcher: Fetcher
+    email_channel: EmailChannel | None = None
+    sender_name: str = ""
+    attachments: list[Path] = field(default_factory=list)
+
+
+def user_agent(settings: Settings) -> str:
+    contact = settings.contact_email or "no-contact-configured"
+    return f"ReachPilot/0.1 (+contact: {contact})"
+
+
+def make_services(settings: Settings) -> Services:
+    if settings.demo:
+        from reachpilot.demo import demo_services
+
+        return demo_services(settings)
+    client = httpx.Client(timeout=30)
+    ua = user_agent(settings)
+    return Services(
+        llm=make_llm(settings),
+        embedder=make_embedder(settings),
+        sources={"arbeitsagentur": BAJobSource(client), "openstreetmap": OSMSource(client, ua)},
+        fetcher=Fetcher(client, ua, settings.fetch_delay_s),
+        email_channel=EmailChannel.from_settings(settings),
+        sender_name=settings.sender_name,
+    )

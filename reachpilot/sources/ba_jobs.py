@@ -1,0 +1,95 @@
+"""Public job board of the Bundesagentur für Arbeit (no scraping, public REST API)."""
+
+import base64
+
+import httpx
+
+from reachpilot.embed import fold
+from reachpilot.profile import TargetProfile
+from reachpilot.sources.base import Candidate
+
+HEADERS = {"X-API-Key": "jobboerse-jobsuche"}
+WORKING_TIME = {"vollzeit": "vz", "teilzeit": "tz", "minijob": "mj"}
+OFFER_KIND = {"praktikum": "34", "ausbildung": "4"}
+MAX_TITLES, MAX_REGIONS, MAX_KEYWORDS = 4, 3, 3
+
+
+def _clean(text: str | None) -> str:
+    return (text or "").replace("\ufffd", "").strip()
+
+
+class BAJobSource:
+    name = "arbeitsagentur"
+    BASE = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service"
+    URL = f"{BASE}/pc/v6/jobs"
+    DETAIL_API = f"{BASE}/pc/v4/jobdetails/"
+    DETAIL = "https://www.arbeitsagentur.de/jobsuche/jobdetail/{refnr}"
+
+    def __init__(self, client: httpx.Client) -> None:
+        self.client = client
+
+    def _queries(self, profile: TargetProfile) -> list[dict]:
+        """One request per wanted title (plus the main keywords) and place, so no wish depends on a single phrase."""
+        kind = fold(profile.employment_type)
+        titles = profile.job_titles[:MAX_TITLES]
+        words = titles + [k for k in profile.keywords[:MAX_KEYWORDS] + profile.industries[:2] if titles and profile.employment_type]
+        words = words or profile.keywords[:1] or [profile.offer_summary]
+        common = {"page": "1", "size": "50"}
+        if kind in WORKING_TIME:
+            common["arbeitszeit"] = WORKING_TIME[kind]
+        out, seen = [], set()
+        for w in words:
+            if kind and kind not in WORKING_TIME and kind not in fold(w):
+                w = f"{profile.employment_type} {w}"
+            if w in seen:
+                continue
+            seen.add(w)
+            params = common | {"was": w}
+            low = fold(w)
+            for key, code in OFFER_KIND.items():
+                if key[:7] in low:
+                    params["angebotsart"] = code
+            for region in profile.regions[:MAX_REGIONS]:
+                out.append(params | {"wo": region, "umkreis": str(profile.radius_km)})
+            if profile.remote_ok:
+                out.append(params | {"was": f"{w} Homeoffice"})  # the API has no working filter; hits are checked below
+            if not profile.regions and not profile.remote_ok:
+                out.append(params)
+        return out
+
+    def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
+        found: dict[str, Candidate] = {}
+        for params in self._queries(profile):
+            r = self.client.get(self.URL, params=params, headers=HEADERS, timeout=30)
+            r.raise_for_status()
+            for position, job in enumerate(r.json().get("ergebnisliste") or []):
+                employer, refnr = _clean(job.get("firma")), job.get("referenznummer", "")
+                if not employer or refnr in found:
+                    continue
+                if profile.remote_ok and "wo" not in params and not job.get("homeofficemoeglich"):
+                    continue
+                places = [(p.get("adresse") or {}).get("ort", "") for p in job.get("stellenlokationen") or []]
+                found[refnr] = Candidate(
+                    name=employer,
+                    city=places[0] if places else "",
+                    title=_clean(job.get("stellenangebotsTitel")) or job.get("hauptberuf"),
+                    legal_basis="job_posting",
+                    source=self.name,
+                    source_url=self.DETAIL.format(refnr=refnr),
+                    distance_km=job.get("entfernung") if "wo" in params else None,
+                    raw={
+                        "refnr": refnr,
+                        "position": position,  # rank on the job board itself, the baseline in scripts/evaluate_real.py
+                        "job_url": job.get("externeURL"),
+                        "published": job.get("datumErsteVeroeffentlichung"),
+                        "remote": bool(job.get("homeofficemoeglich")),
+                    },
+                )
+        return list(found.values())[:limit]
+
+    def enrich(self, cand: Candidate) -> None:
+        """Load the full posting text: the title alone does not tell whether a job fits."""
+        key = base64.b64encode(cand.raw["refnr"].encode()).decode()
+        r = self.client.get(self.DETAIL_API + key, headers=HEADERS, timeout=30)
+        r.raise_for_status()
+        cand.description = _clean(r.json().get("stellenangebotsBeschreibung"))

@@ -1,0 +1,267 @@
+"""JSON API (also used by the web pages)."""
+
+import json
+import logging
+from pathlib import Path
+from typing import Literal
+
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Request, UploadFile
+from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel
+from sqlmodel import Session, select
+
+from reachpilot.db import get_session
+from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
+from reachpilot.pipeline import rescore_campaign, run_campaign, send_campaign, write_up
+from reachpilot.profile import TargetProfile, draft_profile
+from reachpilot.rag import add_document, extract_text
+from reachpilot.send.channels import export_call_list
+from reachpilot.send.policy import decide_channel
+
+router = APIRouter(prefix="/api")
+log = logging.getLogger(__name__)
+
+
+class CampaignIn(BaseModel):
+    mode: Literal["job_application", "sales", "inquiry"]
+    description: str
+    csv_text: str = ""
+
+
+class FeedbackIn(BaseModel):
+    label: Literal[0, 1]
+
+
+class ContactPatch(BaseModel):
+    legal_basis: Literal["none", "consent", "existing_customer", "inquiry_request", "job_posting"]
+
+
+class MessagePatch(BaseModel):
+    subject: str | None = None
+    body: str | None = None
+
+
+def run_in_background(app, campaign_id: int) -> None:
+    with Session(app.state.engine) as s:
+        run_campaign(s, campaign_id, app.state.services)
+
+
+def draft_in_background(app, campaign_id: int) -> None:
+    """Prepare the intake form. Whatever happens, the user ends up at the form."""
+    with Session(app.state.engine) as s:
+        camp = s.get(Campaign, campaign_id)
+        mode, text = camp.mode, camp.description
+        s.rollback()  # no open transaction during the slow call
+        try:
+            profile = draft_profile(text, mode, app.state.services.llm)
+        except Exception:
+            log.exception("intake draft failed")
+            profile = TargetProfile(mode=mode, offer_summary=text)
+        camp.profile_json, camp.status = profile.model_dump_json(), "intake"
+        s.add(camp)
+        s.commit()
+
+
+def campaign_view(session: Session, campaign_id: int) -> dict:
+    camp = session.get(Campaign, campaign_id)
+    if camp is None:
+        raise HTTPException(404, "Kampagne nicht gefunden")
+    orgs = []
+    for org in session.exec(select(Organisation).where(Organisation.campaign_id == campaign_id)):
+        score = session.exec(select(Score).where(Score.organisation_id == org.id)).first()
+        res = session.exec(select(Research).where(Research.organisation_id == org.id)).first()
+        msg = session.exec(select(Message).where(Message.organisation_id == org.id)).first()
+        fit = session.exec(select(FitResult).where(FitResult.organisation_id == org.id)).first()
+        fb = session.exec(select(Feedback).where(Feedback.organisation_id == org.id).order_by(Feedback.id.desc())).first()
+        orgs.append(
+            {
+                "id": org.id,
+                "name": org.name,
+                "city": org.city,
+                "website": org.website,
+                "title": org.title,
+                "source": org.source,
+                "source_url": org.source_url,
+                "score": round(score.value, 4) if score else 0.0,
+                "reasons": json.loads(score.reasons_json) if score else [],
+                "fit": json.loads(fit.data_json) if fit and fit.data_json else None,
+                "research_status": res.status if res else None,
+                "research_reason": res.reason if res else "",
+                "facts": json.loads(res.facts_json) if res else {},
+                "research_sources": json.loads(res.sources_json) if res else [],
+                "contacts": [c.model_dump() for c in session.exec(select(Contact).where(Contact.organisation_id == org.id))],
+                "message": msg.model_dump(mode="json") if msg else None,
+                "feedback": fb.label if fb else None,
+            }
+        )
+    orgs.sort(key=lambda o: o["score"], reverse=True)
+    return {**camp.model_dump(mode="json", exclude={"csv_text"}), "profile": json.loads(camp.profile_json or "{}"), "organisations": orgs}
+
+
+@router.post("/campaigns", status_code=201)
+def create_campaign(data: CampaignIn, session: Session = Depends(get_session)) -> dict:
+    if not data.description.strip():
+        raise HTTPException(422, "Beschreibung fehlt")
+    camp = Campaign(mode=data.mode, description=data.description.strip(), csv_text=data.csv_text)
+    session.add(camp)
+    session.commit()
+    session.refresh(camp)
+    return {"id": camp.id}
+
+
+@router.post("/campaigns/{campaign_id}/run", status_code=202)
+def run(campaign_id: int, request: Request, tasks: BackgroundTasks, session: Session = Depends(get_session)) -> dict:
+    camp = session.get(Campaign, campaign_id)
+    if camp is None:
+        raise HTTPException(404)
+    if camp.status in ("running", "drafting"):
+        raise HTTPException(409, "Läuft bereits")
+    camp.status, camp.progress = "running", ""
+    camp.batch_approved = False  # new results need a new approval
+    session.add(camp)
+    session.commit()
+    tasks.add_task(run_in_background, request.app, campaign_id)
+    return {"status": "running"}
+
+
+@router.get("/campaigns/{campaign_id}")
+def get_campaign(campaign_id: int, session: Session = Depends(get_session)) -> dict:
+    return campaign_view(session, campaign_id)
+
+
+@router.post("/orgs/{org_id}/feedback")
+def feedback(org_id: int, data: FeedbackIn, session: Session = Depends(get_session)) -> dict:
+    org = session.get(Organisation, org_id)
+    if org is None:
+        raise HTTPException(404)
+    session.add(Feedback(organisation_id=org_id, label=data.label))
+    session.commit()
+    return {"learned": rescore_campaign(session, org.campaign_id)}
+
+
+@router.post("/orgs/{org_id}/draft")
+def draft(org_id: int, request: Request, session: Session = Depends(get_session)) -> dict:
+    if session.get(Organisation, org_id) is None:
+        raise HTTPException(404)
+    write_up(session, org_id, request.app.state.services)
+    return {"status": "ok"}
+
+
+def _recompute_channel(session: Session, org_id: int) -> None:
+    org = session.get(Organisation, org_id)
+    camp = session.get(Campaign, org.campaign_id)
+    msg = session.exec(select(Message).where(Message.organisation_id == org_id)).first()
+    if msg and msg.status not in ("sent",):
+        contacts = list(session.exec(select(Contact).where(Contact.organisation_id == org_id)))
+        new_channel = decide_channel(camp.mode, contacts)
+        if msg.status == "blocked" or (new_channel != msg.channel and msg.status == "approved"):
+            msg.status, msg.block_reason = "draft", ""  # a different channel needs a fresh approval
+        msg.channel = new_channel
+        session.add(msg)
+
+
+@router.patch("/contacts/{contact_id}")
+def patch_contact(contact_id: int, data: ContactPatch, session: Session = Depends(get_session)) -> dict:
+    c = session.get(Contact, contact_id)
+    if c is None:
+        raise HTTPException(404)
+    c.legal_basis = data.legal_basis
+    session.add(c)
+    session.commit()
+    _recompute_channel(session, c.organisation_id)
+    session.commit()
+    return c.model_dump()
+
+
+@router.patch("/messages/{message_id}")
+def patch_message(message_id: int, data: MessagePatch, session: Session = Depends(get_session)) -> dict:
+    m = session.get(Message, message_id)
+    if m is None:
+        raise HTTPException(404)
+    if m.status == "sent":
+        raise HTTPException(409, "Bereits gesendet")
+    for k, v in data.model_dump(exclude_none=True).items():
+        setattr(m, k, v)
+    session.add(m)
+    session.commit()
+    return m.model_dump(mode="json")
+
+
+@router.post("/messages/{message_id}/approve")
+def approve(message_id: int, session: Session = Depends(get_session)) -> dict:
+    m = session.get(Message, message_id)
+    if m is None:
+        raise HTTPException(404)
+    if m.status in ("draft", "blocked"):
+        m.status = "approved"
+        session.add(m)
+        session.commit()
+    return {"status": m.status}
+
+
+@router.post("/campaigns/{campaign_id}/approve-batch")
+def approve_batch(campaign_id: int, session: Session = Depends(get_session)) -> dict:
+    camp = session.get(Campaign, campaign_id)
+    if camp is None:
+        raise HTTPException(404)
+    if camp.mode != "job_application":
+        raise HTTPException(400, "Sammelfreigabe gibt es nur für Bewerbungen. Bei Akquise wird jede Nachricht einzeln freigegeben.")
+    camp.batch_approved = True
+    session.add(camp)
+    session.commit()
+    return {"batch_approved": True}
+
+
+@router.post("/campaigns/{campaign_id}/send")
+def send(campaign_id: int, request: Request, session: Session = Depends(get_session)) -> dict:
+    if session.get(Campaign, campaign_id) is None:
+        raise HTTPException(404)
+    return send_campaign(session, campaign_id, request.app.state.services)
+
+
+@router.get("/campaigns/{campaign_id}/calls.csv", response_class=PlainTextResponse)
+def calls_csv(campaign_id: int, session: Session = Depends(get_session)) -> PlainTextResponse:
+    view = campaign_view(session, campaign_id)
+    rows = []
+    for o in view["organisations"]:
+        phones = [c["value"] for c in o["contacts"] if c["kind"] == "phone"]
+        if phones:
+            rows.append({"name": o["name"], "phone": phones[0], "website": o["website"], "call_script": (o["message"] or {}).get("call_script", "")})
+    return PlainTextResponse(
+        export_call_list(rows),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="anrufliste-{campaign_id}.csv"'},
+    )
+
+
+@router.post("/documents", status_code=201)
+async def upload_document(request: Request, file: UploadFile = File(...), attach: bool = False, session: Session = Depends(get_session)) -> dict:
+    data = await file.read()
+    name = Path(file.filename or "dokument.txt").name
+    try:
+        text = extract_text(name, data)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    folder = Path(request.app.state.settings.data_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / name
+    path.write_bytes(data)
+    doc = add_document(session, name, text, request.app.state.services.embedder)
+    doc.path, doc.attach = str(path), attach
+    session.add(doc)
+    session.commit()
+    return {"id": doc.id, "name": doc.name, "chars": len(text)}
+
+
+@router.delete("/documents/{doc_id}")
+def delete_document(doc_id: int, session: Session = Depends(get_session)) -> dict:
+    from reachpilot.models import Chunk
+
+    doc = session.get(Document, doc_id)
+    if doc is None:
+        raise HTTPException(404)
+    for c in session.exec(select(Chunk).where(Chunk.document_id == doc_id)):
+        session.delete(c)
+    session.delete(doc)
+    session.commit()
+    return {"deleted": doc_id}

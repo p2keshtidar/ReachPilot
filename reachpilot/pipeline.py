@@ -1,0 +1,354 @@
+"""Campaign run: profile -> sources -> dedupe -> research -> score -> drafts. And sending."""
+
+import json
+import logging
+import re
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+
+import numpy as np
+from sqlmodel import Session, select
+
+from reachpilot.agent.fit import Fit, check_fit, is_excluded
+from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, extract_facts, read_pages
+from reachpilot.dedupe import SHARED_DOMAINS, all_keys, dedupe_key, merge_candidates, name_key, registrable_domain
+from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
+from reachpilot.profile import TargetProfile, build_profile
+from reachpilot.rag import retrieve
+from reachpilot.ranking import Ranker, features, org_text, prefilter_score
+from reachpilot.send.policy import ALLOWED_EMAIL_BASIS, check_send, decide_channel
+from reachpilot.services import Services
+from reachpilot.sources.base import Candidate
+from reachpilot.sources.csv_import import CSVSource
+from reachpilot.writer import write_message
+
+log = logging.getLogger(__name__)
+UNPROVEN = 0.7  # a must-have nobody could confirm ranks behind matches where it is proven
+WORTH_WRITING = 0.45  # fit value from which facts and a message are prepared right away
+POOL = 400  # candidates taken from each source before the shortlist
+
+
+def _log(session: Session, camp: Campaign, line: str, progress: Callable[[str], None] | None) -> None:
+    camp.progress = (camp.progress + "\n" + line).strip()[-4000:]
+    session.add(camp)
+    session.commit()
+    if progress:
+        progress(line)
+
+
+def _sources_for(camp: Campaign, profile: TargetProfile, services: Services) -> list:
+    if camp.mode == "job_application":
+        names = ["arbeitsagentur"]
+    else:
+        names = ["openstreetmap"] if profile.regions or not camp.csv_text else []
+    out = [services.sources[n] for n in names if n in services.sources]
+    if camp.csv_text and camp.mode != "job_application":
+        out.append(CSVSource(text=camp.csv_text))
+    return out
+
+
+def _contact_key(kind: str, value: str) -> tuple[str, str]:
+    """'+49 (0) 69 123' and '069 123' are the same number."""
+    if kind != "phone":
+        return kind, value.lower()
+    digits = re.sub(r"\D", "", value.replace("(0)", ""))
+    return kind, re.sub(r"^(0049|49|0)", "", digits)
+
+
+def _contacts_for(org_id: int, cand: Candidate, facts: OrgFacts | None, mode: str, sources: list[str]) -> list[Contact]:
+    job_basis = "job_posting" if mode == "job_application" else None
+    found: dict[tuple[str, str], Contact] = {}
+
+    def add(kind: str, value: str | None, src: str, basis: str) -> None:
+        if not value:
+            return
+        if kind == "email" and registrable_domain(value.split("@")[-1]) in SHARED_DOMAINS:
+            return  # job board / applicant-tracking addresses are not the employer
+        if _contact_key(kind, value) not in found:
+            found[_contact_key(kind, value)] = Contact(organisation_id=org_id, kind=kind, value=value, source_url=src, legal_basis=basis)
+
+    add("email", cand.email, cand.source_url, job_basis or cand.legal_basis)
+    add("phone", cand.phone, cand.source_url, cand.legal_basis)
+    for extra in cand.extra_contacts:
+        add(extra["kind"], extra["value"], extra.get("source_url", ""), job_basis or extra.get("legal_basis", "none"))
+    if facts:
+        site = sources[0] if sources else cand.source_url
+        for e in facts.emails:
+            add("email", e, site, job_basis or "none")
+        for p in facts.phones:
+            add("phone", p, site, "none")
+        add("form", facts.contact_form_url, facts.contact_form_url or site, "none")
+    if mode == "job_application":  # apply through the posting itself when nothing else is known
+        add("form", cand.raw.get("job_url") or cand.source_url, cand.source_url, "job_posting")
+    return list(found.values())
+
+
+def run_campaign(
+    session: Session, campaign_id: int, services: Services, limit: int | None = None, progress: Callable[[str], None] | None = None
+) -> None:
+    """limit: how many organisations are read in full; default is the number chosen in the profile."""
+    camp = session.get(Campaign, campaign_id)
+    camp.status = "running"
+    _log(session, camp, "Start", progress)
+    try:
+        _run(session, camp, services, limit, progress)
+        camp.status = "ready"
+        _log(session, camp, "Fertig", progress)
+    except Exception as e:  # never leave a campaign stuck in "running"
+        session.rollback()
+        camp = session.get(Campaign, campaign_id)
+        camp.status = "failed"
+        _log(session, camp, f"Abgebrochen: {type(e).__name__}: {e}", progress)
+
+
+class _Abort(Exception):
+    pass
+
+
+def _run(session: Session, camp: Campaign, services: Services, limit: int | None, progress) -> None:
+    try:
+        if camp.profile_json:
+            profile = TargetProfile.model_validate_json(camp.profile_json)
+        else:
+            profile = build_profile(camp.description, camp.mode, services.llm)
+            camp.profile_json = profile.model_dump_json()
+        _log(session, camp, f"Zielprofil: {profile.offer_summary}", progress)
+    except Exception as e:
+        raise _Abort(f"Zielprofil fehlgeschlagen: {e}") from e
+
+    limit = limit or profile.max_results
+    cands: list[Candidate] = []
+    for src in _sources_for(camp, profile, services):
+        try:
+            found = src.search(profile, POOL)
+            _log(session, camp, f"{src.name}: {len(found)} Treffer", progress)
+            cands += found
+        except Exception as e:  # one failing source must not stop the run
+            _log(session, camp, f"{src.name}: Fehler ({type(e).__name__}: {e})", progress)
+
+    existing: set[str] = set()
+    for o in session.exec(select(Organisation).where(Organisation.campaign_id == camp.id)):
+        existing |= {o.dedupe_key, o.name_key}
+    # best first, so that merging keeps the best posting of each employer and the limit cuts the weakest
+    kept = [c for c in cands if not is_excluded(profile, c)]
+    if len(kept) < len(cands):
+        _log(session, camp, f"{len(cands) - len(kept)} Treffer durch deine Ausschlüsse entfernt", progress)
+    cands = kept
+    cands.sort(key=lambda c: (c.source != "csv", -prefilter_score(profile, c, services.embedder)))
+    pool = [c for c in merge_candidates(cands) if not (all_keys(c) & existing)]
+    new = pool[:limit]
+    _log(session, camp, f"{len(new)} neue Organisationen", progress)
+    if len(pool) > len(new):
+        _log(session, camp, f"Vorauswahl: die {len(new)} besten von {len(pool)} werden genau geprüft", progress)
+
+    for cand in new:
+        try:
+            _process(session, camp, profile, cand, services)
+            _log(session, camp, f"✓ {cand.name}", progress)
+        except Exception as e:  # one organisation must not stop the run
+            session.rollback()
+            _log(session, camp, f"✗ {cand.name}: {type(e).__name__}: {e}", progress)
+
+    rescore_campaign(session, camp.id)
+
+
+def _process(session: Session, camp: Campaign, profile: TargetProfile, cand: Candidate, services: Services) -> None:
+    org = Organisation(
+        campaign_id=camp.id,
+        name=cand.name,
+        city=cand.city,
+        website=cand.website or "",
+        domain=registrable_domain(cand.website) if cand.website else "",
+        title=cand.title or "",
+        source=cand.source,
+        source_url=cand.source_url,
+        raw_json=json.dumps(cand.raw, ensure_ascii=False, default=str),
+        dedupe_key=dedupe_key(cand),
+        name_key=name_key(cand),
+    )
+    session.add(org)
+    session.commit()
+    session.refresh(org)
+    try:
+        reading = _read(cand, profile, services)
+    except Exception as e:
+        reading = Reading(reason=f"{type(e).__name__}: {e}")
+    fit: Fit | None = None
+    if reading.text:
+        try:
+            fit = check_fit(profile, cand, reading.text, services.llm)
+        except Exception as e:
+            log.warning("fit check failed for %s: %s", cand.name, e)
+    session.add(FitResult(organisation_id=org.id, data_json=fit.model_dump_json() if fit else ""))
+    if fit and (fit.rejected or fit.value < WORTH_WRITING):
+        # facts and a message take the longest; weak matches get them only on request (see write_up)
+        sources = json.dumps([p.url for p in reading.pages])
+        session.add(Research(organisation_id=org.id, status="ok", reason=reading.reason, facts_json="{}", sources_json=sources))
+        session.add_all(_contacts_for(org.id, cand, None, camp.mode, []))
+        _save_features(session, org, profile, cand, None, services)
+        session.commit()
+        return
+    session.commit()
+    _write_up(session, camp, org, profile, cand, reading, services)
+
+
+def _read(cand: Candidate, profile: TargetProfile, services: Services) -> Reading:
+    enrich = getattr(services.sources.get(cand.source), "enrich", None)
+    if enrich and not cand.description:
+        try:
+            enrich(cand)
+        except Exception as e:  # the short version is still usable
+            log.warning("no details for %s: %s", cand.source_url, e)
+    return read_pages(cand, profile, services.fetcher, services.llm)
+
+
+def _save_features(session: Session, org: Organisation, profile: TargetProfile, cand: Candidate, facts: OrgFacts | None, services: Services) -> None:
+    x = features(profile, cand, facts, services.embedder)
+    v = services.embedder.embed([org_text(cand, facts)])[0]
+    score = session.exec(select(Score).where(Score.organisation_id == org.id)).first() or Score(organisation_id=org.id, value=0.0)
+    score.features_json = json.dumps([round(float(f), 5) for f in np.concatenate([x, v])])
+    session.add(score)
+
+
+def _write_up(
+    session: Session, camp: Campaign, org: Organisation, profile: TargetProfile, cand: Candidate, reading: Reading, services: Services
+) -> None:
+    """Facts, contacts and a draft message for one organisation."""
+    try:
+        res = extract_facts(cand, profile, reading, services.llm)
+    except Exception as e:
+        res = ResearchResult("failed", reason=f"{type(e).__name__}: {e}")
+    row = session.exec(select(Research).where(Research.organisation_id == org.id)).first() or Research(organisation_id=org.id, status="")
+    row.status, row.reason = res.status, res.reason
+    row.facts_json = res.facts.model_dump_json() if res.facts else "{}"
+    row.sources_json = json.dumps(res.sources)
+    session.add(row)
+    known = {_contact_key(c.kind, c.value) for c in session.exec(select(Contact).where(Contact.organisation_id == org.id))}
+    session.add_all([c for c in _contacts_for(org.id, cand, res.facts, camp.mode, res.sources) if _contact_key(c.kind, c.value) not in known])
+    _save_features(session, org, profile, cand, res.facts, services)
+    session.commit()  # release the write lock before the slow LLM call
+    channel = decide_channel(camp.mode, list(session.exec(select(Contact).where(Contact.organisation_id == org.id))))
+
+    chunks = retrieve(session, f"{profile.as_text()} {org_text(cand, res.facts)}", services.embedder, k=4)
+    try:
+        d = write_message(profile, cand, res.facts, chunks, services.llm, services.sender_name or "")
+        msg = Message(
+            organisation_id=org.id,
+            channel=channel,
+            subject=d.subject,
+            body=d.body,
+            call_script=d.call_script,
+            form_text=d.form_text,
+            linkedin_text=d.linkedin_text,
+        )
+    except Exception as e:
+        msg = Message(organisation_id=org.id, channel=channel, status="failed", block_reason=f"Nachricht konnte nicht geschrieben werden: {e}")
+    session.add(msg)
+    session.commit()
+
+
+def write_up(session: Session, org_id: int, services: Services) -> None:
+    """On request: message for an organisation that was found but not written to, e.g. because it was a weak match."""
+    org = session.get(Organisation, org_id)
+    if session.exec(select(Message).where(Message.organisation_id == org_id)).first():
+        return
+    camp = session.get(Campaign, org.campaign_id)
+    profile = TargetProfile.model_validate_json(camp.profile_json)
+    contacts = list(session.exec(select(Contact).where(Contact.organisation_id == org_id)))
+    first = {k: next((c for c in contacts if c.kind == k), None) for k in ("email", "phone")}
+    cand = Candidate(
+        name=org.name,
+        city=org.city,
+        website=org.website or None,
+        title=org.title or None,
+        email=first["email"].value if first["email"] else None,
+        phone=first["phone"].value if first["phone"] else None,
+        source=org.source,
+        source_url=org.source_url,
+        raw=json.loads(org.raw_json),
+    )
+    _write_up(session, camp, org, profile, cand, _read(cand, profile, services), services)
+    rescore_campaign(session, camp.id)
+
+
+def _blend(base: float, reasons: list[str], fit_json: str | None) -> tuple[float, list[str]]:
+    if fit_json is None:  # searched with an older version
+        return base, reasons
+    if not fit_json:
+        return min(base, 0.4), ["Nicht überprüfbar: kein lesbarer Text gefunden", *reasons]
+    fit = Fit.model_validate_json(fit_json)
+    if fit.rejected:
+        return min(fit.value, 0.25), [fit.reason, *reasons]
+    value = 0.25 * base + 0.75 * fit.value
+    if any(c["verdict"] == "unknown" for c in fit.criteria):
+        value *= UNPROVEN
+    return value, [r for r in [fit.reason] if r] + reasons
+
+
+def _org_rows(session: Session, campaign_id: int):
+    stmt = select(Organisation, Score).join(Score, Score.organisation_id == Organisation.id).where(Organisation.campaign_id == campaign_id)
+    return session.exec(stmt).all()
+
+
+def rescore_campaign(session: Session, campaign_id: int) -> bool:
+    rows = _org_rows(session, campaign_id)
+    if not rows:
+        return False
+    X = {org.id: np.array(json.loads(score.features_json), dtype=np.float32) for org, score in rows}
+    fb = session.exec(select(Feedback).where(Feedback.organisation_id.in_(list(X)))).all()
+    labels = {f.organisation_id: f.label for f in fb}  # last feedback wins
+    ranker = Ranker()
+    fitted = False
+    if labels:
+        ids = list(labels)
+        fitted = ranker.fit(np.array([X[i] for i in ids]), np.array([labels[i] for i in ids]))
+    for org, score in rows:
+        value, reasons = ranker.score(X[org.id])
+        fit = session.exec(select(FitResult).where(FitResult.organisation_id == org.id)).first()
+        value, reasons = _blend(value, reasons, fit.data_json if fit else None)
+        score.value, score.reasons_json = value, json.dumps(reasons, ensure_ascii=False)
+        session.add(score)
+    session.commit()
+    return fitted
+
+
+def best_email(mode: str, contacts: list[Contact]) -> Contact | None:
+    emails = [c for c in contacts if c.kind == "email"]
+    allowed = ALLOWED_EMAIL_BASIS.get(mode)
+    if allowed:
+        emails.sort(key=lambda c: c.legal_basis not in allowed)
+    return emails[0] if emails else None
+
+
+def send_campaign(session: Session, campaign_id: int, services: Services) -> dict:
+    camp = session.get(Campaign, campaign_id)
+    attachments = [Path(d.path) for d in session.exec(select(Document).where(Document.attach)) if d.path and Path(d.path).exists()]
+    result = {"sent": 0, "blocked": 0, "skipped": 0, "failed": 0}
+    for org, _ in _org_rows(session, campaign_id):
+        msg = session.exec(select(Message).where(Message.organisation_id == org.id)).first()
+        if msg is None or msg.status in ("sent", "failed"):
+            continue
+        contacts = list(session.exec(select(Contact).where(Contact.organisation_id == org.id)))
+        contact = best_email(camp.mode, contacts)
+        ok, reason = check_send(camp.mode, msg, contact, camp.batch_approved)
+        if not ok:
+            if reason == "Nicht freigegeben" or msg.channel != "email":
+                result["skipped"] += 1
+                continue
+            msg.status, msg.block_reason = "blocked", reason or ""
+            result["blocked"] += 1
+        elif services.email_channel is None:
+            msg.block_reason = "E-Mail-Versand ist nicht eingerichtet (SMTP in den Einstellungen)."
+            result["skipped"] += 1
+        else:
+            try:
+                services.email_channel.send(contact.value, msg.subject, msg.body, attachments if camp.mode == "job_application" else [])
+                msg.status, msg.sent_at, msg.block_reason = "sent", datetime.now(UTC), ""
+                result["sent"] += 1
+            except Exception as e:
+                msg.status, msg.block_reason = "failed", f"Versand fehlgeschlagen: {e}"
+                result["failed"] += 1
+        session.add(msg)
+        session.commit()  # persist each result at once: a later error must never cause a second send
+    return result

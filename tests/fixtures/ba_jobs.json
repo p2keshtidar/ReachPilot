@@ -1,0 +1,41 @@
+{
+ "ergebnisliste": [
+  {
+   "hauptberuf": "Informatiker/in",
+   "stellenangebotsTitel": "Werkstudent Softwareentwicklung (m/w/d)",
+   "referenznummer": "10001-1234567890-S",
+   "firma": "Beispiel Software GmbH",
+   "entfernung": 3,
+   "stellenlokationen": [
+    {
+     "adresse": {
+      "plz": "60311",
+      "ort": "Frankfurt am Main",
+      "region": "HESSEN"
+     }
+    }
+   ],
+   "homeofficemoeglich": false,
+   "datumErsteVeroeffentlichung": "2026-12-20",
+   "externeURL": "https://karriere.beispiel-software.de/jobs/42"
+  },
+  {
+   "hauptberuf": "Informatiker/in",
+   "stellenangebotsTitel": "Werkstudent IT-Support",
+   "referenznummer": "10001-999-S",
+   "firma": "Musterdaten AG",
+   "entfernung": 27,
+   "stellenlokationen": [
+    {
+     "adresse": {
+      "plz": "64283",
+      "ort": "Darmstadt"
+     }
+    }
+   ],
+   "homeofficemoeglich": false,
+   "datumErsteVeroeffentlichung": "2026-12-21"
+  }
+ ],
+ "maxErgebnisse": 2
+}
