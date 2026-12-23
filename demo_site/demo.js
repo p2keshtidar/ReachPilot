@@ -20,7 +20,7 @@ window.fetch = async (url, options = {}) => {
 };
 
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-api], #save-msg");
+  const b = e.target.closest("[data-api], #save-msg, [data-save-post]");
   if (!b) return;
   e.preventDefault();
   e.stopImmediatePropagation();

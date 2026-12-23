@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% macro need(key) %}{% if key in missing %}<p class="{{ 'error' if tried else 'hint need' }}"{% if tried %} role="alert"{% endif %}>{{ t('f_missing') }}</p>{% endif %}{% endmacro %}
+{% block title %}{{ t('intake_title') }} – ReachPilot{% endblock %}
+{% block main %}
+<p class="muted small"><a href="/">{{ t('nav_new') }}</a> / {{ t(c.mode) }}</p>
+<h1>{{ t('intake_title') }}</h1>
+<p class="lead">{{ t('intake_lead') }}</p>
+<form method="post" action="/campaigns/{{ c.id }}/start" class="intake">
+  <label class="field" for="goal">{{ t('b_goal') }}</label>
+  <textarea id="goal" name="goal" class="short">{{ b.goal }}</textarea>{{ need('goal') }}
+  <label class="field" for="audience">{{ t('b_audience') }}</label>
+  <input type="text" id="audience" name="audience" value="{{ b.audience }}">{{ need('audience') }}
+  <p class="hint">{{ t('b_audience_help') }}</p>
+  <fieldset class="picks"><legend class="field">{{ t('b_platforms') }}</legend>
+    {% for name in platforms %}<label class="check"><input type="checkbox" name="platforms" value="{{ name }}" {% if name in b.platforms %}checked{% endif %}> {{ name }}</label>{% endfor %}
+  </fieldset>{{ need('platforms') }}
+  <label class="field" for="facts">{{ t('b_facts') }}</label>
+  <textarea id="facts" name="facts">{{ b.facts }}</textarea>
+  <p class="hint">{{ t('b_facts_help') }}</p>
+  {% if has_docs %}<label class="check"><input type="checkbox" name="use_documents" {% if b.use_documents %}checked{% endif %}> {{ t('b_docs') }}</label>{% endif %}
+  <label class="field" for="next_step">{{ t('b_next') }}</label>
+  <input type="text" id="next_step" name="next_step" value="{{ b.next_step }}">
+  <p class="hint">{{ t('b_next_help') }}</p>
+  <div class="pair even">
+    <div><label class="field" for="tone">{{ t('b_tone') }}</label>
+      <select id="tone" name="tone">{% for x in tones %}<option {% if x == b.tone %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+    <div><label class="field" for="voice">{{ t('b_voice') }}</label>
+      <select id="voice" name="voice">{% for x in ['ich', 'wir'] %}<option {% if x == b.voice %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+    <div><label class="field" for="address">{{ t('b_address') }}</label>
+      <select id="address" name="address">{% for x in ['Sie', 'du'] %}<option {% if x == b.address %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+    <div><label class="field" for="per_week">{{ t('b_per_week') }}</label>
+      <input type="number" id="per_week" name="per_week" min="1" max="5" value="{{ b.per_week }}"></div>
+    <div><label class="field" for="weeks">{{ t('b_weeks') }}</label>
+      <input type="number" id="weeks" name="weeks" min="1" max="8" value="{{ b.weeks }}"></div>
+  </div>
+  <label class="field" for="start">{{ t('b_start') }}</label>
+  <input type="date" id="start" name="start" value="{{ b.start }}">
+  <p class="hint">{{ t('b_start_help') }}</p>
+  <label class="field" for="avoid">{{ t('b_avoid') }}</label>
+  <input type="text" id="avoid" name="avoid" value="{{ b.avoid|join(', ') }}">
+  <div class="actions"><button class="go" type="submit">{{ t('b_go') }}</button></div>
+</form>
+{% endblock %}

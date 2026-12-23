@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from sqlmodel import Field, SQLModel
 
-MODES = ("job_application", "sales", "inquiry")
+MODES = ("job_application", "sales", "inquiry", "audience")  # audience = social media, see social.py
 LEGAL_BASES = ("none", "consent", "existing_customer", "inquiry_request", "job_posting")
 CONTACT_KINDS = ("email", "phone", "form", "linkedin")
 MESSAGE_STATUSES = ("draft", "approved", "sent", "blocked", "failed")
@@ -66,6 +66,20 @@ class Score(SQLModel, table=True):
     value: float
     features_json: str = "[]"
     reasons_json: str = "[]"
+
+
+class Post(SQLModel, table=True):
+    """One planned social media post. ReachPilot never publishes; the user copies the text."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    campaign_id: int = Field(foreign_key="campaign.id", index=True)
+    platform: str
+    day: str  # ISO date
+    kind: str = ""
+    topic: str = ""
+    text: str = ""
+    status: str = "draft"  # draft | published | failed
+    note: str = ""
 
 
 class FitResult(SQLModel, table=True):

@@ -3,6 +3,8 @@
 import json
 import random
 import re
+from datetime import date
+from itertools import groupby
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -10,13 +12,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlmodel import Session, select
 
-from reachpilot.api import campaign_view, draft_in_background, run_in_background
+from reachpilot.api import campaign_view, draft_in_background, plan_posts, run_in_background
 from reachpilot.db import get_session
 from reachpilot.i18n import translator
 from reachpilot.models import MODES, BlindRating, Campaign, Document, Organisation
 from reachpilot.profile import QUESTIONS, TargetProfile, missing_fields
 from reachpilot.rag import add_document, extract_text
 from reachpilot.services import user_agent
+from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing
 from reachpilot.sources.base import Candidate
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
@@ -77,6 +80,9 @@ async def create(
 
 @router.get("/campaigns/{campaign_id}", response_class=HTMLResponse)
 def campaign(campaign_id: int, request: Request, session: Session = Depends(get_session)):
+    camp = session.get(Campaign, campaign_id)
+    if camp and camp.mode == "audience":
+        return _audience_page(request, session, camp)
     view = campaign_view(session, campaign_id)
     if view["status"] == "intake":
         return _intake(request, session, session.get(Campaign, campaign_id))
@@ -108,6 +114,58 @@ def _number(value: str, low: int, high: int, default: int) -> int:
     return min(max(int(value), low), high) if value.strip().isdigit() else default
 
 
+def _audience_page(request: Request, session: Session, camp: Campaign, brief: Brief | None = None, status: int = 200):
+    brief = brief or (Brief.model_validate_json(camp.profile_json) if camp.profile_json else Brief(goal=camp.description))
+    if camp.status == "intake":
+        has_docs = session.exec(select(Document)).first() is not None
+        extra = {"missing": missing(brief), "tried": status != 200, "platforms": PLATFORMS, "tones": TONES, "has_docs": has_docs, "most": MAX_POSTS}
+        return render(request, "brief.html", status, page="campaign", c=camp, b=brief, **extra)
+    posts = plan_posts(session, camp.id)
+    days = [(date.fromisoformat(d), list(group)) for d, group in groupby(posts, key=lambda p: p.day)]
+    return render(request, "plan.html", page="campaign", c=camp, b=brief, days=days, count=len(posts), platforms=PLATFORMS)
+
+
+def _start_audience(request: Request, session: Session, camp: Campaign, form: dict[str, str], platforms: list[str]):
+    old = Brief.model_validate_json(camp.profile_json)
+    brief = old.model_copy(
+        update={k: form.get(k, "").strip() for k in ("goal", "audience", "facts", "next_step")}
+        | {
+            "platforms": [p for p in PLATFORMS if p in platforms],
+            "tone": form.get("tone") if form.get("tone") in TONES else old.tone,
+            "voice": "wir" if form.get("voice") == "wir" else "ich",
+            "address": "du" if form.get("address") == "du" else "Sie",
+            "avoid": _items(form.get("avoid", "")),
+            "use_documents": "use_documents" in form,
+            "per_week": _number(form.get("per_week", ""), 1, 5, old.per_week),
+            "weeks": _number(form.get("weeks", ""), 1, 8, old.weeks),
+            "start": form.get("start", ""),
+        }
+    )
+    if missing(brief):
+        return _audience_page(request, session, camp, brief, 422)
+    camp.profile_json, camp.status, camp.progress = brief.model_dump_json(), "running", ""
+    session.add(camp)
+    session.commit()
+    from starlette.background import BackgroundTask
+
+    return RedirectResponse(f"/campaigns/{camp.id}", status_code=303, background=BackgroundTask(run_in_background, request.app, camp.id))
+
+
+@router.post("/campaigns/{campaign_id}/switch")
+def switch(campaign_id: int, request: Request, to: str = Form(...), session: Session = Depends(get_session)):
+    """The same goal on the other way: from research to social media and back."""
+    old = session.get(Campaign, campaign_id)
+    if old is None or to not in ("audience", "sales", "inquiry") or to == old.mode:
+        raise HTTPException(404)
+    camp = Campaign(mode=to, description=old.description, status="drafting")
+    session.add(camp)
+    session.commit()
+    session.refresh(camp)
+    from starlette.background import BackgroundTask
+
+    return RedirectResponse(f"/campaigns/{camp.id}", status_code=303, background=BackgroundTask(draft_in_background, request.app, camp.id))
+
+
 @router.post("/campaigns/{campaign_id}/start")
 async def start(campaign_id: int, request: Request, session: Session = Depends(get_session)):
     camp = session.get(Campaign, campaign_id)
@@ -115,7 +173,10 @@ async def start(campaign_id: int, request: Request, session: Session = Depends(g
         raise HTTPException(404)
     if camp.status != "intake":
         raise HTTPException(409, "Diese Suche wurde schon gestartet.")
-    form = {k: str(v) for k, v in (await request.form()).items()}
+    raw = await request.form()
+    form = {k: str(v) for k, v in raw.items()}
+    if camp.mode == "audience":
+        return _start_audience(request, session, camp, form, [str(p) for p in raw.getlist("platforms")])
     old = TargetProfile.model_validate_json(camp.profile_json)
     answers = {k: v.strip() for k, v in form.items() if k.startswith("answer_") and v.strip()}
     questions = QUESTIONS[camp.mode]

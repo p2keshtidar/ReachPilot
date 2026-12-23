@@ -42,3 +42,11 @@ def test_only_invented_contacts(site):
     text = " ".join(pages(site).values())
     assert all(m.endswith(".example") for m in re.findall(r"[\w.+-]+@([\w.-]+\w)", text))
     assert "fonts.googleapis.com" not in text and "Keshtidar" not in text
+
+
+def test_posting_plan_is_part_of_the_demo(site):
+    plan = (site / "results-4.html").read_text(encoding="utf-8")
+    assert plan.count("data-post=") == 8 and "Instagram" in plan
+    assert (site / "posts-4.ics").read_text(encoding="utf-8").count("BEGIN:VEVENT") == 8
+    form = (site / "form-4.html").read_text(encoding="utf-8")
+    assert form.count(" checked>") == 2 and "Spielecke" in form

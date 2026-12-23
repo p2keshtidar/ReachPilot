@@ -104,3 +104,15 @@ if (box) {
   again.addEventListener("click", load);
   load();
 }
+
+// Posting plan: count characters while typing, save changed texts.
+document.querySelectorAll("[data-post]").forEach((card) => {
+  const area = card.querySelector("textarea");
+  const save = card.querySelector("[data-save-post]");
+  area.addEventListener("input", () => (card.querySelector("[data-count]").textContent = area.value.length));
+  save.addEventListener("click", async () => {
+    const old = save.textContent;
+    try { await api("PATCH", `/api/posts/${card.dataset.post}`, { text: area.value }); save.textContent = "✓"; } catch (err) { alert(err.message); }
+    setTimeout(() => (save.textContent = old), 1500);
+  });
+});

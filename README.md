@@ -1,7 +1,7 @@
 # ReachPilot
 
-**Describe what you offer or need. ReachPilot finds the right organisations, researches each one, ranks them
-and writes a personal message, and sends it only through channels that are legal.**
+**Reach the people who matter to you: directly, by finding and contacting the right jobs or businesses, or widely, with a
+posting plan for social media. For applicants, sales people, companies, clubs, anyone with something to say.**
 
 [![CI](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml)
 
@@ -9,9 +9,15 @@ and writes a personal message, and sends it only through channels that are legal
 
 *The demo uses invented restaurants. With real sources, ReachPilot searches the German federal job board and OpenStreetMap.*
 
-ReachPilot grew out of my own job search with several hundred applications. The same steps, finding, researching, judging
-and writing, also cost sales people and founders their time. It runs on your own computer: with a local model, your
-documents stay there.
+| You want to | ReachPilot |
+|---|---|
+| find a job | searches the federal job board, checks every posting against your criteria, writes the application |
+| find customers | finds businesses on OpenStreetMap or in your CSV, reads their websites, prepares call, form and LinkedIn texts |
+| ask for something | finds providers, venues or partners and writes the request |
+| become better known | plans posts for LinkedIn, Instagram, Facebook, X, TikTok or a newsletter, ready to copy, with calendar export |
+
+One click leads from a search to a posting plan for the same goal and back. Everything runs on your own computer; with a
+local model, your documents stay there.
 
 ## What makes it interesting
 
@@ -25,6 +31,8 @@ documents stay there.
   and skills that really appear in your CV. If a search finds too little, it tries new words by itself.
 - **Works with small models.** Words instead of numeric scores, strict JSON schemas, one repair attempt, and the slow steps
   only for matches worth it.
+- **Posts without made-up claims.** Numbers, weekdays, links, promises and superlatives that are not in your facts are cut in
+  code. Half of a plan does not advertise at all. "Tips" are left out on purpose: the model invented harmful ones.
 - **Legal by design.** German law forbids cold advertising emails (§ 7 UWG). The block is in the code, not in a hint.
 
 ## What it does
@@ -114,6 +122,7 @@ flowchart LR
 | `sources/`, `dedupe.py` | Job board, OpenStreetMap, CSV; identity by registrable domain (ignoring shared ATS domains) or name and city. |
 | `web/fetcher.py`, `agent/research.py` | Polite fetching (robots.txt, per-domain delay), choice of pages, facts that must appear on the page. |
 | `agent/triage.py`, `agent/assist.py` | Sorting titles side by side, new search words, checked suggestions for the form. |
+| `social.py` | Posting plan: topics, posts per platform, limits, claim check, dates, CSV and calendar export. |
 | `agent/fit.py` | Verdict per criterion with a verified quote, sorting out, relevance. |
 | `ranking.py`, `scripts/evaluate.py` | Features, rule score, learned model, evaluation. |
 | `rag.py`, `writer.py` | Document store and grounded message writing. |
@@ -140,12 +149,13 @@ totals only, no names or texts.
 ## Tests
 
 ```bash
-pytest -q        # 196 tests, fully offline (HTTP mocked with respx, fake LLM)
+pytest -q        # 221 tests, fully offline (HTTP mocked with respx, fake LLM)
 ruff check .
 ```
 
 ## Known limits
 
+- ReachPilot does not publish posts or send direct messages on social networks. You copy the text and read it first.
 - One user, no login: made for your own computer, not for a public server.
 - Messages from an 8B model need editing. Larger models write better.
 - "No online booking" means that none was found on the pages read. A tool that is not known yet can be missed.

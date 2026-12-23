@@ -47,6 +47,17 @@ SCENARIOS = [
         "description": "Ich suche ein Restaurant in Frankfurt für unsere Weihnachtsfeier mit 40 Personen.",
         "form": {"industries": "Restaurant", "must_have": "Platz für mindestens 40 Personen"},
     },
+    {
+        "mode": "audience",
+        "title": {"de": "Bekannter werden", "en": "Become better known"},
+        "description": "Ich eröffne im März ein kleines Café mit Kinderecke in Mainz und möchte, dass Eltern in der Umgebung davon erfahren.",
+        "form": {
+            "audience": "Eltern mit kleinen Kindern in Mainz",
+            "facts": "Kuchen backen wir selbst.\nEs gibt eine Spielecke und einen Wickeltisch.\nGeöffnet Dienstag bis Sonntag.",
+            "next_step": "Schreibt uns, was sich eure Kinder wünschen!",
+        },
+        "choices": {"platforms": ["Instagram", "Facebook"], "address": "du", "voice": "wir", "per_week": "2", "weeks": "2"},
+    },
 ]
 
 
@@ -56,6 +67,22 @@ def form_values(page: str) -> dict[str, str]:
     values |= {n: unescape(v) for n, v in re.findall(r'<textarea[^>]*name="(\w+)"[^>]*>(.*?)</textarea>', form, re.S)}
     chosen = re.search(r"<option selected>(\w+)</option>", form)
     return values | ({"employment_type": chosen.group(1)} if chosen else {})
+
+
+def choose(html: str, choices: dict) -> str:
+    """Show the choices of the recorded run in the form."""
+    html = re.sub(
+        r'(<input type="checkbox"[^>]*value="(\w+)"[^>]*?)\s*(?:checked)?>',
+        lambda m: m[1] + (" checked>" if m[2] in choices["platforms"] else ">"),
+        html,
+    )
+    for name in ("address", "voice"):
+        block = re.search(rf'<select id="{name}".*?</select>', html, re.S).group(0)
+        plain = block.replace("<option selected>", "<option >")
+        html = html.replace(block, plain.replace(f"<option >{choices[name]}<", f"<option selected>{choices[name]}<"))
+    for name in ("per_week", "weeks"):
+        html = re.sub(rf'(name="{name}"[^>]*value=")\d+', rf"\g<1>{choices[name]}", html)
+    return html
 
 
 def wait(client: TestClient, cid: int, done: tuple[str, ...]) -> dict:
@@ -79,6 +106,14 @@ def run_scenarios(client: TestClient) -> None:
                 area = rf'(<textarea[^>]*name="{name}"[^>]*>).*?(</textarea>)'
                 html = re.sub(area, lambda m, v=value: m.group(1) + v + m.group(2), html, flags=re.S)
             s["intake"][lang] = html
+        if s["mode"] == "audience":
+            for lang in ("de", "en"):
+                s["intake"][lang] = choose(s["intake"][lang], s["choices"])
+            client.post(f"/campaigns/{s['id']}/start", data={"goal": s["description"], "tone": "locker"} | s["form"] | s["choices"])
+            s["result"] = wait(client, s["id"], ("ready", "failed"))
+            if s["result"]["status"] == "failed":
+                raise SystemExit(f"Scenario audience failed:\n{s['result']['progress']}")
+            continue
         lists = ("job_titles", "industries", "regions", "nice_to_have", "keywords")
         now = {k: [x.strip() for x in s["values"].get(k, "").split(",") if x.strip()] for k in lists}
         now |= {"offer_summary": s["values"]["offer_summary"], "must_have": [s["form"]["must_have"]], "radius_km": int(s["values"]["radius_km"])}
@@ -96,8 +131,9 @@ def static(html: str, lang: str, page: str) -> str:
     html = re.sub(r'<link rel="(?:preconnect|stylesheet)" href="https://fonts[^>]*>\n?', "", html)  # no request to third parties
     html = re.sub(r"\s*<a href=\"/settings\".*?</a>", "", html, flags=re.S)
     html = re.sub(r'href="\?lang=\w+"', f'href="{other}"', html)
-    html = re.sub(r'(?:href|action)="/campaigns/(\d+)/(?:refine|label)"', 'data-off="1"', html)
+    html = re.sub(r'(?:href|action)="/campaigns/(\d+)/(?:refine|label|switch)"', 'data-off="1"', html)
     html = re.sub(r'href="/api/campaigns/(\d+)/calls.csv"', rf'href="{up}calls-\1.csv" download', html)
+    html = re.sub(r'href="/api/campaigns/(\d+)/posts\.(\w+)"', rf'href="{up}posts-\1.\2" download', html)
     html = re.sub(r'href="/campaigns/(\d+)/form"', r'href="form-\1.html"', html)
     html = re.sub(r'href="/campaigns/(\d+)"', r'href="results-\1.html"', html)
     html = re.sub(r'action="/campaigns/(\d+)/start"', r'action="results-\1.html" data-result="results-\1.html"', html)
@@ -123,6 +159,10 @@ def write_site(client: TestClient, model: str) -> None:
         shutil.copy(SITE / name, DIST / "static" / name)
     (DIST / ".nojekyll").touch()
     for s in SCENARIOS:
+        if s["mode"] == "audience":
+            for kind in ("ics", "csv"):
+                (DIST / f"posts-{s['id']}.{kind}").write_text(client.get(f"/api/campaigns/{s['id']}/posts.{kind}").text, encoding="utf-8", newline="")
+            continue
         (DIST / f"assist-{s['id']}.json").write_text(json.dumps(s["assist"], ensure_ascii=False), encoding="utf-8")
         (DIST / f"calls-{s['id']}.csv").write_text(client.get(f"/api/campaigns/{s['id']}/calls.csv").text, encoding="utf-8")
     templates.env.loader = ChoiceLoader([templates.env.loader, FileSystemLoader(SITE)])

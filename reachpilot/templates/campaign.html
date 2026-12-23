@@ -28,6 +28,7 @@
   <a class="button secondary" href="/api/campaigns/{{ c.id }}/calls.csv">{{ t('call_list') }}</a>
   <button class="secondary" data-api="/api/campaigns/{{ c.id }}/run">{{ t('rerun') }}</button>
   <a class="button secondary" href="/campaigns/{{ c.id }}/label">{{ t('label_title') }}</a>
+  <form method="post" action="/campaigns/{{ c.id }}/switch"><input type="hidden" name="to" value="audience"><button class="secondary">{{ t('to_social') }}</button></form>
   <form method="post" action="/campaigns/{{ c.id }}/refine"><button class="secondary">{{ t('refine') }}</button></form>
 </div>
 {% endif %}

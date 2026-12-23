@@ -1,0 +1,142 @@
+"""Posting plan: what may be claimed, platform limits, dates, exports and the whole way through the pages."""
+
+from datetime import UTC, date, datetime
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlmodel import Session, select
+
+from reachpilot.app import create_app
+from reachpilot.llm.fake import FakeLLM
+from reachpilot.models import Post
+from reachpilot.social import (
+    GIVES,
+    MAX_POSTS,
+    PLATFORMS,
+    Brief,
+    BriefDraft,
+    PostText,
+    Topic,
+    Topics,
+    assemble,
+    bad_sentences,
+    draft_brief,
+    facts_for,
+    schedule,
+    slots,
+    to_csv,
+    to_ics,
+    write_post,
+)
+from tests.test_pipeline import make_services
+
+FACTS = "Unser Verein sucht Mitglieder. Training ist mittwochs um 19 Uhr. Wir bieten Training für Anfänger."
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Schon 500 Menschen machen mit.",
+        "Studien zeigen, dass Sport glücklich macht.",
+        "Wir sind der beste Verein der Stadt.",
+        "Mehr unter www.falsch.example/x.",
+        "Komm am Freitag vorbei.",
+        "Wir bieten Physiotherapie, Ernährungsberatung und Massagen.",
+        "Ich persönlich liebe diesen Sport.",
+        "Melde dich bei [Name].",
+    ],
+)
+def test_unproven_statements_are_found(sentence):
+    assert bad_sentences(sentence, FACTS) == [sentence]
+
+
+def test_proven_and_harmless_statements_pass():
+    assert bad_sentences("Unser Training ist mittwochs um 19 Uhr. Hast du Lust? Hier sind 3 Tipps.\n1. Trau dich.", FACTS) == []
+
+
+@pytest.mark.parametrize("name", PLATFORMS)
+def test_every_platform_limit_is_kept_without_cutting_words(name):
+    text = " ".join(f"Das ist der Satz Nummer {i} in einem langen Text." for i in range(200))
+    out = assemble(text, ["Eins", "Zwei zwei", "Drei", "Vier", "Fuenf", "Sechs"], "Mehr: www.a.example", name)
+    assert len(out) <= PLATFORMS[name].limit and "Mehr: www.a.example" in out and out.count("#") <= PLATFORMS[name].hashtags
+    assert out.split("\n\n")[0].endswith("Text.")
+
+
+def test_dates_start_on_monday_and_respect_a_chosen_start():
+    assert schedule(Brief(per_week=2, weeks=2), date(2026, 12, 23)) == [date(2026, 12, 29), date(2026, 12, 31), date(2027, 1, 5), date(2027, 1, 7)]
+    days = schedule(Brief(per_week=3, weeks=1, start="2027-01-06"), date(2026, 12, 23))
+    assert days[0] == date(2027, 1, 6) and len(days) == 3
+
+
+def test_offers_are_rare_and_total_is_capped():
+    plan = slots(Brief(platforms=list(PLATFORMS), per_week=5, weeks=8))
+    assert len(plan) * len(PLATFORMS) <= MAX_POSTS and [k for _, k in plan].count("Angebot") <= len(plan) / 4 + 1
+
+
+def test_draft_does_not_invent_an_age_group():
+    llm = FakeLLM({BriefDraft: lambda u: BriefDraft(audience="Menschen von 18 bis 60 Jahren", platforms=["Facebook"])})
+    b = draft_brief("Unser Verein sucht Mitglieder", llm)
+    assert b.audience == "" and b.voice == "wir" and b.platforms == ["Facebook"]
+
+
+def test_documents_about_something_else_stay_out():
+    cv = "Entwicklung einer App mit Python im Studium.\nUnser Volleyballtraining findet in der Halle Nord statt."
+    facts = facts_for(Brief(goal="Volleyballtraining bekannt machen", use_documents=True), cv)
+    assert "Halle Nord" in facts and "Python" not in facts
+    assert facts_for(Brief(goal="Volleyballtraining"), cv) == "Volleyballtraining"  # only when asked to
+
+
+def test_useful_posts_talk_about_the_reader_only():
+    answer = PostText(text="Wer kennt das nicht. Ich spiele seit Jahren. Hast du Zeit? Magst du Teams? Kauf Schuhe.", hashtags=["Sport"])
+    llm = FakeLLM({PostText: lambda u: answer.model_copy()})
+    text = write_post(Brief(audience="x"), Topic(title="t", point="p"), GIVES[0], "Instagram", FACTS, llm)
+    assert text == "Wer kennt das nicht.\n• Hast du Zeit?\n• Magst du Teams?\n\n#Sport"
+    assert "Training" not in llm.calls[0][1]  # the offer is not even shown to the model
+
+
+def test_exports():
+    p = Post(id=1, campaign_id=2, platform="X", day="2027-01-05", kind="Frage", topic="Zeit, Ort; mehr", text="=1+1\nZeile " + "ä" * 90)
+    ics = to_ics([p], datetime(2026, 12, 23, tzinfo=UTC))
+    assert "DTSTART;VALUE=DATE:20270105" in ics and r"Zeit\, Ort\; mehr" in ics and all(len(x.encode()) <= 75 for x in ics.split("\r\n"))
+    assert "'=1+1" in to_csv([p])
+
+
+def test_whole_way_from_description_to_plan(settings):
+    services = make_services()
+    count = iter(range(1000))
+    names = "Halle Netz Aufschlag Abend Wochenende Schuhe Regeln Teams Freunde Anfang Pause Ziel".split()
+    services.llm.builders |= {
+        BriefDraft: lambda u: BriefDraft(audience="Sportbegeisterte", platforms=["Instagram"]),
+        Topics: lambda u: Topics(topics=[Topic(title=f"Thema {names[next(count) % 12]}", point="Ein Gedanke.") for _ in range(4)]),
+        PostText: lambda u: PostText(text="Hast du mittwochs Zeit für Sport? Magst du Bewegung im Team?", hashtags=["Volleyball"]),
+    }
+    app = create_app(settings, services=services)
+    with TestClient(app) as client:
+        page = client.post("/campaigns", data={"mode": "audience", "description": "Unser Verein sucht Mitglieder"})
+        url = str(page.url)
+        assert "Wen möchtest du erreichen?" in page.text and "Sportbegeisterte" in page.text
+        form = {"goal": "Unser Verein sucht Mitglieder", "audience": "", "platforms": ["Instagram"], "per_week": "2", "weeks": "2"}
+        assert client.post(url + "/start", data=form).status_code == 422
+        r = client.post(
+            url + "/start", data=form | {"audience": "Sportbegeisterte", "platforms": ["Instagram", "X"], "facts": FACTS, "next_step": "Schreib uns!"}
+        )
+        assert r.text.count("data-post=") == 8 and "Dein Beitragsplan" in r.text and "Schreib uns!" in r.text
+        cid = url.rsplit("/", 1)[1]
+        with Session(app.state.engine) as s:
+            ids = {p.platform: p.id for p in s.exec(select(Post))}
+        saved = client.patch(f"/api/posts/{ids['Instagram']}", json={"text": "Neu", "status": "published"})
+        assert saved.status_code == 200 and saved.json()["text"] == "Neu"
+        assert client.patch(f"/api/posts/{ids['X']}", json={"text": "a" * 281}).status_code == 422
+        assert client.get(f"/api/campaigns/{cid}/posts.ics").text.count("BEGIN:VEVENT") == 8
+        assert client.get(f"/api/campaigns/{cid}/posts.csv").text.count("Instagram") == 4
+        assert "Stimmt das so?" in client.post(url + "/refine").text
+        assert "Stimmt das so?" in client.post(url + "/switch", data={"to": "sales"}).text
+
+
+def test_sales_page_offers_the_way_to_social_media(settings):
+    with TestClient(create_app(settings, services=make_services())) as client:
+        cid = client.post("/api/campaigns", json={"mode": "sales", "description": "Software für Praxen"}).json()["id"]
+        client.post(f"/api/campaigns/{cid}/run")
+        assert "Dazu Beiträge planen" in client.get(f"/campaigns/{cid}").text
+        r = client.post(f"/campaigns/{cid}/switch", data={"to": "audience"})
+        assert "Wen möchtest du erreichen?" in r.text and "Software für Praxen" in r.text

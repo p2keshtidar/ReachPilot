@@ -5,7 +5,7 @@
 <form method="post" action="/campaigns" enctype="multipart/form-data">
   <fieldset class="modes" style="padding:0;margin:0 0 1.5rem">
     <legend class="sr-only" style="position:absolute;left:-9999px">Modus</legend>
-    {% for m, hint in [('job_application','mode_job'), ('sales','mode_sales'), ('inquiry','mode_inquiry')] %}
+    {% for m, hint in [('job_application','mode_job'), ('sales','mode_sales'), ('inquiry','mode_inquiry'), ('audience','mode_audience')] %}
     <label class="mode">
       <input type="radio" name="mode" value="{{ m }}" {% if form.mode == m %}checked{% endif %} required>
       <strong>{{ t(hint) }}</strong>

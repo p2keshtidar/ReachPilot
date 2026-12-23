@@ -2,6 +2,7 @@
 
 import json
 import logging
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
@@ -12,12 +13,13 @@ from sqlmodel import Session, select
 
 from reachpilot.agent.assist import Assist, assist
 from reachpilot.db import get_session
-from reachpilot.models import BlindRating, Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
+from reachpilot.models import BlindRating, Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Post, Research, Score
 from reachpilot.pipeline import rescore_campaign, run_campaign, send_campaign, write_up
 from reachpilot.profile import TargetProfile, draft_profile
 from reachpilot.rag import add_document, extract_text
 from reachpilot.send.channels import export_call_list
 from reachpilot.send.policy import decide_channel
+from reachpilot.social import PLATFORMS, Brief, draft_brief, run_plan, to_csv, to_ics
 from reachpilot.sources.ba_jobs import BAJobSource
 
 router = APIRouter(prefix="/api")
@@ -25,7 +27,7 @@ log = logging.getLogger(__name__)
 
 
 class CampaignIn(BaseModel):
-    mode: Literal["job_application", "sales", "inquiry"]
+    mode: Literal["job_application", "sales", "inquiry", "audience"]
     description: str
     csv_text: str = ""
 
@@ -46,6 +48,12 @@ class MessagePatch(BaseModel):
 
 def run_in_background(app, campaign_id: int) -> None:
     with Session(app.state.engine) as s:
+        camp = s.get(Campaign, campaign_id)
+        if camp.mode == "audience":
+            if not camp.profile_json:
+                camp.profile_json = draft_brief(camp.description, app.state.services.llm).model_dump_json()
+            run_plan(s, campaign_id, app.state.services.llm)
+            return
         run_campaign(s, campaign_id, app.state.services)
 
 
@@ -56,10 +64,11 @@ def draft_in_background(app, campaign_id: int) -> None:
         mode, text = camp.mode, camp.description
         s.rollback()  # no open transaction during the slow call
         try:
-            profile = draft_profile(text, mode, app.state.services.llm)
+            llm = app.state.services.llm
+            profile = draft_brief(text, llm) if mode == "audience" else draft_profile(text, mode, llm)
         except Exception:
             log.exception("intake draft failed")
-            profile = TargetProfile(mode=mode, offer_summary=text)
+            profile = Brief(goal=text) if mode == "audience" else TargetProfile(mode=mode, offer_summary=text)
         camp.profile_json, camp.status = profile.model_dump_json(), "intake"
         s.add(camp)
         s.commit()
@@ -158,6 +167,52 @@ def run(campaign_id: int, request: Request, tasks: BackgroundTasks, session: Ses
 @router.get("/campaigns/{campaign_id}")
 def get_campaign(campaign_id: int, session: Session = Depends(get_session)) -> dict:
     return campaign_view(session, campaign_id)
+
+
+class PostPatch(BaseModel):
+    text: str | None = None
+    day: date | None = None
+    status: Literal["draft", "published"] | None = None
+
+
+def plan_posts(session: Session, campaign_id: int) -> list[Post]:
+    return list(session.exec(select(Post).where(Post.campaign_id == campaign_id).order_by(Post.day, Post.id)))
+
+
+@router.patch("/posts/{post_id}")
+def patch_post(post_id: int, data: PostPatch, session: Session = Depends(get_session)) -> dict:
+    post = session.get(Post, post_id)
+    if post is None:
+        raise HTTPException(404)
+    limit = PLATFORMS[post.platform].limit
+    if data.text is not None:
+        if len(data.text) > limit:
+            raise HTTPException(422, f"Zu lang für {post.platform}: {len(data.text)} von {limit} Zeichen.")
+        post.text = data.text
+        if post.status == "failed" and data.text.strip():
+            post.status, post.note = "draft", ""
+    if data.day is not None:
+        post.day = data.day.isoformat()
+    if data.status is not None:
+        post.status = data.status
+    session.add(post)
+    session.commit()
+    session.refresh(post)
+    return post.model_dump()
+
+
+@router.get("/campaigns/{campaign_id}/posts.csv", response_class=PlainTextResponse)
+def posts_csv(campaign_id: int, session: Session = Depends(get_session)) -> PlainTextResponse:
+    name = f'attachment; filename="beitragsplan-{campaign_id}.csv"'
+    text = "\ufeff" + to_csv(plan_posts(session, campaign_id))  # the mark makes Excel read umlauts correctly
+    return PlainTextResponse(text, media_type="text/csv; charset=utf-8", headers={"Content-Disposition": name})
+
+
+@router.get("/campaigns/{campaign_id}/posts.ics", response_class=PlainTextResponse)
+def posts_ics(campaign_id: int, session: Session = Depends(get_session)) -> PlainTextResponse:
+    name = f'attachment; filename="beitragsplan-{campaign_id}.ics"'
+    text = to_ics(plan_posts(session, campaign_id))
+    return PlainTextResponse(text, media_type="text/calendar; charset=utf-8", headers={"Content-Disposition": name})
 
 
 @router.post("/orgs/{org_id}/feedback")

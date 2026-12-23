@@ -16,6 +16,7 @@ from reachpilot.llm.fake import FakeLLM, keywords
 from reachpilot.profile import TargetProfile
 from reachpilot.services import Services, user_agent
 from reachpilot.settings import Settings
+from reachpilot.social import BriefDraft, PostText, Topic, Topics
 from reachpilot.sources.base import Candidate
 from reachpilot.web.fetcher import Fetcher
 from reachpilot.writer import Draft, Letter
@@ -121,6 +122,22 @@ def fit_builder(user: str) -> FitCheck:
     return FitCheck(main_task=first, reason=first, match=match)
 
 
+def topics_builder(user: str) -> Topics:
+    if "Facts:" in user:
+        lines = [x.strip() for x in user.split("Facts:\n", 1)[1].split("\n\n")[0].splitlines() if len(x.split()) >= 3]
+        return Topics(topics=[Topic(title=" ".join(x.rstrip(".").split()[:8]), point=x) for x in lines])
+    subjects = ("Zeit", "Aufwand", "Nutzen", "Alltag", "Erfahrung", "Wünsche", "Planung", "Hürden", "Vergleich", "Vertrauen", "Kosten", "Anfang")
+    return Topics(topics=[Topic(title=f"Frage zum Thema {x}", point=f"Was {x} für die Zielgruppe bedeutet.") for x in subjects])
+
+
+def post_builder(user: str) -> PostText:
+    topic, message = _section(user, "Topic"), _section(user, "Message")
+    if "Facts about" in user:
+        return PostText(text=message)
+    word = topic.rsplit(" ", 1)[-1]
+    return PostText(text=f"Welche Rolle spielt das Thema {word} bei Ihnen? Was wäre Ihnen dabei am wichtigsten? Womit würden Sie anfangen?")
+
+
 def demo_llm() -> FakeLLM:
     return FakeLLM(
         {
@@ -128,6 +145,9 @@ def demo_llm() -> FakeLLM:
             TargetProfile: profile_builder,
             OrgFacts: facts_builder,
             Letter: draft_builder,
+            BriefDraft: lambda u: BriefDraft(platforms=["LinkedIn"]),
+            Topics: topics_builder,
+            PostText: post_builder,
             LinkChoice: lambda u: LinkChoice(urls=[]),
         }
     )

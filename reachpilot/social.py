@@ -1,0 +1,410 @@
+"""Reach through social media: a posting plan with one draft per platform. ReachPilot writes, people publish.
+
+The model finds topics and writes. Code decides dates and formats, keeps the platform limits and cuts what is not proven."""
+
+import csv
+import io
+import json
+import logging
+import re
+from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
+from typing import Literal
+
+from pydantic import BaseModel, Field, create_model
+from sqlmodel import Session, select
+
+from reachpilot.embed import fold
+from reachpilot.llm.base import LLMError, LLMProvider
+from reachpilot.models import Campaign, Document, Post
+from reachpilot.writer import _LINK, _PLACEHOLDER, _SENTENCE, about_the_offer, unsupported_body_sentences
+
+log = logging.getLogger(__name__)
+
+
+class Platform(BaseModel):
+    limit: int  # hard limit of the platform, including hashtags
+    words: str  # what we ask the model for
+    hashtags: int  # most hashtags we add
+    style: str
+
+
+# Limits checked in December 2026. Instagram allows 5 hashtags since December 2025.
+PLATFORMS: dict[str, Platform] = {
+    "LinkedIn": Platform(limit=3000, words="80 to 140 words", hashtags=3, style="professional but personal, short paragraphs"),
+    "Instagram": Platform(limit=2200, words="40 to 80 words", hashtags=5, style="friendly caption, the first sentence carries the message"),
+    "Facebook": Platform(limit=5000, words="40 to 90 words", hashtags=2, style="neighbourly, invites to comment"),
+    "X": Platform(limit=280, words="at most 30 words", hashtags=1, style="one single thought, very short"),
+    "TikTok": Platform(limit=2200, words="60 to 90 words", hashtags=4, style="spoken text for a 30 second video, short sentences"),
+    "Newsletter": Platform(limit=5000, words="100 to 160 words", hashtags=0, style="like a letter to one reader, no hashtags"),
+}
+FORMATS = {  # rotated in code: an offer only every fourth time, otherwise a plan turns into advertising
+    # no "tips": without a source the small model invented harmful ones ("cut branches to protect the roof from the sun")
+    "Checkliste": "one short opening sentence, then 3 or 4 questions the reader should ask themselves before deciding. Only questions, no answers",
+    "Frage": "one honest question to the audience about their everyday life and one sentence that invites them to answer in the comments",
+    "Einblick": "a look at how the sender works or what the offer does, using only the facts",
+    "Angebot": "the offer itself: what it is, for whom, next step",
+}
+GIVES = ("Checkliste", "Frage")
+DAYS = {1: [1], 2: [1, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]}
+MAX_POSTS = 24
+TONES = ("sachlich", "locker", "persönlich")
+
+
+class Brief(BaseModel):
+    goal: str = ""
+    audience: str = ""
+    facts: str = ""  # what may be stated about the sender, in the user's own words
+    platforms: list[str] = Field(default_factory=list)
+    tone: str = "sachlich"
+    voice: str = "ich"  # ich | wir
+    address: str = "Sie"  # Sie | du
+    avoid: list[str] = Field(default_factory=list)
+    use_documents: bool = False  # off by default: the documents may belong to another project
+    next_step: str = ""  # what readers should do, e.g. a link
+    per_week: int = 2
+    weeks: int = 3
+    start: str = ""  # ISO date
+
+
+PlatformName = Literal[tuple(PLATFORMS)]
+BriefDraft = create_model(
+    "BriefDraft",
+    audience=(str, Field(default="", description="German, at most 15 words: who should see it. Only from the description.")),
+    platforms=(
+        list[PlatformName],
+        Field(default_factory=list, json_schema_extra={"maxItems": 2}, description="The 1 or 2 platforms where this audience is most likely to be."),
+    ),
+)
+
+
+class Topic(BaseModel):
+    title: str = Field(description="German, 3 to 8 words, concrete.")
+    point: str = Field(description="German, one sentence: what the reader takes away.")
+
+
+class Topics(BaseModel):
+    topics: list[Topic] = Field(default_factory=list, json_schema_extra={"maxItems": 12})
+
+
+class PostText(BaseModel):
+    text: str = Field(description="The post in German, without hashtags and without a title.")
+    hashtags: list[str] = Field(default_factory=list, json_schema_extra={"maxItems": 5}, description="German or common hashtags, without '#'.")
+
+
+BRIEF_SYSTEM = """You help someone reach a larger audience on social media. Read the description and suggest who should see the posts and
+where these people are. Use only what the description says or clearly implies."""
+
+TOPICS_FOR_THEM = """You plan social media posts in German that people read because they are useful, not because they advertise. Imagine a person
+from the AUDIENCE who is thinking about exactly the SUBJECT for the first time. Which questions and doubts does this person have
+before deciding for or against it? Each topic is one such question, different and concrete. Do not mention any provider, company
+or opening. No topics that need numbers, studies or stories."""
+
+TOPICS_ABOUT_US = """You plan social media posts in German about what someone offers. Suggest topics, each about ONE of the given facts and why
+it matters to the AUDIENCE. Do not add anything that is not in the facts."""
+
+POST_SYSTEM = """You write one social media post in German for {platform}: {style}. Length: {words}.
+Kind of post: {kind}.
+- Write from the view of "{voice}", tone: {tone}. Address the reader as "{address}" throughout.
+- About the sender and the offer state ONLY what is in the facts. Leave out what you do not know.
+- No numbers, prices, percentages, studies, awards, customer quotes or stories unless they are in the facts.
+- No superlatives, no promises of success, no pressure, no placeholders, no emojis in every line.
+- No hashtags, links or contact details. Do not send people to a website: that is added later."""
+
+GIVE_FIRST = "This post does not advertise. Do not mention the sender, an offer, a product or a company. Do not write about yourself."
+
+_HYPE = re.compile(
+    r"\b(garantier\w*|einzigartig\w*|weltweit führend\w*|marktführer\w*|nr\. ?1|nummer (1|eins)|revolution\w*|risikofrei\w*|"
+    r"d(?:ie|as|er) beste[nrsm]?|100 ?%|unschlagbar\w*|gesünder|heilt|schmerzfrei|erfahrene[nr]?|perfekte?[nrs]?)\b",
+    re.I,
+)
+_HEARSAY = re.compile(
+    r"\b(studien? (zeig|beleg|sag)\w*|laut (einer )?studie|unsere kunden sagen|ein kunde (sagte|erzählte|berichtet)\w*|viele kunden berichten|"
+    r"statistiken? zeig\w*|experten sagen)",
+    re.I,
+)
+_DAY_NAMES = "montag dienstag mittwoch donnerstag freitag samstag sonnabend sonntag".split()
+_PRIVATE = re.compile(  # feelings and memories nobody told us about, and openings that have not happened yet
+    r"\b(ich persönlich|(ich|wir) lieben?|liebe ich|warum ich|mein weg|meine geschichte|als ich (noch|zum)|ich erinnere|"
+    r"jetzt geöffnet|ab sofort)\b",
+    re.I,
+)
+_PROMISES = re.compile(r"\b(biete[nt]?|übernehme[nt]?|liefer[ent]+|installier[ent]+|unterstütze[nt]?|kümmer[ent]+|organisier[ent]+|haben)\b", re.I)
+_COUNT_WORDS = r"(?:tipps?|fragen?|schritte?n?|gründe?n?|punkte?n?|ideen?|fehler|minuten?|dinge?n?|wege?n?)"
+
+
+def _unproven_promise(sentence: str, facts: str) -> bool:
+    """'Wir übernehmen den gesamten Prozess': what the sender does must be covered by the facts, mostly word for word."""
+    if not (re.search(r"\b(ich|wir|unser\w*|mein\w*)\b", sentence, re.I) and _PROMISES.search(sentence)):
+        return False
+    common = {"ihnen", "sowie", "gerne", "koennen", "moechten", "unsere", "unserem", "unserer", "unseren", "bieten", "uebernehmen", "haben", "damit"}
+    words = [w[:6] for w in re.findall(r"[a-z]{6,}", fold(sentence)) if w not in common]
+    return bool(words) and sum(w in fold(facts) for w in words) / len(words) < 0.5
+
+
+def bad_sentences(text: str, facts: str) -> list[str]:
+    """Statements that could mislead readers: invented numbers, links, sources, experience or empty superlatives."""
+    low = fold(facts)
+    known = set(re.findall(r"\d+(?:[.,]\d+)?", low))
+    squeezed = re.sub(r"\s", "", facts.lower())
+    bad = unsupported_body_sentences(text, facts)
+    for sentence in _SENTENCE.split(text):
+        plain = re.sub(r"^\s*\d+[.)]\s*", "", sentence)  # numbering of a list
+        plain = re.sub(rf"\b([2-9]|10) (?:\w+ )?{_COUNT_WORDS}\b", "", plain, flags=re.I)  # "3 Tipps"
+        numbers = set(re.findall(r"\d+(?:[.,]\d+)?", plain))
+        links = [re.sub(r"\s", "", m.lower()).rstrip(".,)!") for m in _LINK.findall(sentence)]
+        invented = bool(numbers - known) or bool(links) and any(x not in squeezed for x in links)
+        hype = [m.group(0) for m in _HYPE.finditer(sentence) if fold(m.group(0)) not in low]
+        hearsay = _HEARSAY.search(sentence) and fold(_HEARSAY.search(sentence).group(0)) not in low
+        days = {d for d in _DAY_NAMES if re.search(rf"\b{d}", fold(sentence)) and d not in low}  # "Freitag" when training is on Wednesday
+        private = _PRIVATE.search(sentence) and fold(_PRIVATE.search(sentence).group(0)) not in low
+        if invented or days or hype or private or _unproven_promise(sentence, facts) or hearsay or _PLACEHOLDER.search(sentence):
+            bad.append(sentence.strip())
+    return list(dict.fromkeys(x for x in bad if x))
+
+
+def clean_hashtags(tags: list[str], most: int) -> list[str]:
+    out: list[str] = []
+    for tag in tags:
+        word = re.sub(r"[^\wäöüÄÖÜß]", "", tag)
+        if 2 < len(word) <= 30 and not word.isdigit() and word.lower() not in {x.lower() for x in out}:
+            out.append(word)
+    return out[:most]
+
+
+def assemble(text: str, hashtags: list[str], next_step: str, platform: str) -> str:
+    """Text, the user's own call to action and hashtags, always within the limit. Whole sentences are dropped, never words."""
+    p = PLATFORMS[platform]
+    tail = " ".join(f"#{h}" for h in clean_hashtags(hashtags, p.hashtags))
+    step = next_step.strip()
+    if len(step) > p.limit // 2:
+        step = ""
+    text = re.sub(r"\n{3,}", "\n\n", re.sub(r"(?<!\w)#[\wäöüÄÖÜß]+", "", text)).strip()
+    while True:
+        full = "\n\n".join(x for x in (text, step, tail) if x)
+        if len(full) <= p.limit:
+            return full
+        if tail:
+            tail = tail.rpartition(" ")[0]
+            continue
+        parts = [x for x in _SENTENCE.split(text) if x.strip()]
+        if len(parts) <= 1:
+            raise LLMError(f"Der Text ist zu lang für {platform}.")
+        text = text[: text.rindex(parts[-1])].strip()
+
+
+def schedule(brief: Brief, today: date | None = None) -> list[date]:
+    today = today or datetime.now().date()
+    try:
+        first = date.fromisoformat(brief.start)
+    except ValueError:
+        first = today + timedelta(days=(7 - today.weekday()) % 7 or 7)  # next Monday
+    monday = first - timedelta(days=first.weekday())
+    days = [monday + timedelta(weeks=w, days=d) for w in range(brief.weeks + 1) for d in DAYS[min(max(brief.per_week, 1), 5)]]
+    return [d for d in days if d >= first][: brief.per_week * brief.weeks]
+
+
+def slots(brief: Brief, today: date | None = None) -> list[tuple[date, str]]:
+    """One date and kind per topic. Every platform gets its own version of the same topic."""
+    most = MAX_POSTS // max(len(brief.platforms), 1)
+    kinds = list(FORMATS)
+    return [(day, kinds[i % len(kinds)]) for i, day in enumerate(schedule(brief, today)[:most])]
+
+
+def draft_brief(description: str, llm: LLMProvider) -> Brief:
+    brief = Brief(goal=description.strip())
+    try:
+        found = llm.complete(BRIEF_SYSTEM, f"Description:\n{description.strip()}", BriefDraft)
+    except LLMError as e:
+        log.warning("brief draft failed: %s", e)
+        return brief
+    # an invented age group would steer every post: better leave it empty and ask
+    brief.audience = "" if bad_sentences(found.audience, description) else found.audience.strip()
+    brief.platforms = list(dict.fromkeys(found.platforms))
+    brief.voice = "wir" if re.search(r"\b(wir|uns|unsere?[nmrs]?)\b", description, re.I) else "ich"
+    return brief
+
+
+def missing(brief: Brief) -> list[str]:
+    return [f for f in ("goal", "audience", "platforms") if not getattr(brief, f)]
+
+
+def facts_for(brief: Brief, documents: str) -> str:
+    """Only what belongs to this goal: a restaurant's posts must not draw on somebody's CV."""
+    own = about_the_offer(documents, f"{brief.goal} {brief.facts}") if documents and brief.use_documents else ""
+    return "\n".join(x for x in (brief.goal, brief.facts, own) if x.strip())
+
+
+def fact_topics(brief: Brief, facts: str) -> list[Topic]:
+    """Every fact is a topic of its own: nothing to invent. The goal comes second, where the first offer is planned."""
+    lines = [x.strip(" -•*") for x in facts.splitlines() if len(x.split()) >= 3 and x.strip() != brief.goal.strip()]
+    lines.insert(1, brief.goal.strip())
+    title = [" ".join(x.split()[:9]).rstrip(".,;") + (" …" if len(x.split()) > 9 else "") for x in lines]
+    return [Topic(title=t, point=x) for t, x in zip(title, lines, strict=True)]
+
+
+def find_topics(brief: Brief, facts: str, n: int, llm: LLMProvider, about_us: bool = False) -> list[Topic]:
+    """Two sorts: useful topics are found without the facts, otherwise every tip turns into an advert."""
+    out: list[Topic] = fact_topics(brief, facts)[:n] if about_us else []
+    if about_us and len(out) >= n:
+        return out
+    system = TOPICS_ABOUT_US if about_us else TOPICS_FOR_THEM
+    ask = f"Subject: {brief.goal}\nAudience: {brief.audience}\nAddress the reader as: {brief.address}\nAvoid: {', '.join(brief.avoid) or '-'}"
+    ask += f"\nFacts:\n{facts[:5000]}" if about_us else ""
+    for _ in range(3):
+        extra = "\n\nAlready planned, do not repeat:\n" + "\n".join(f"- {t.title}" for t in out) if out else ""
+        for t in llm.complete(system, f"{ask}\n\nSuggest {n} topics.{extra}", Topics).topics:
+            fresh = fold(t.title) not in {fold(x.title) for x in out}
+            clean = not bad_sentences(f"{t.title}. {t.point}", facts) and not _avoided(t.title + t.point, brief)
+            if t.title.strip() and fresh and clean:
+                out.append(t)
+        if len(out) >= n:
+            break
+    return out[:n]
+
+
+def _avoided(text: str, brief: Brief) -> bool:
+    return any(fold(a) in fold(text) for a in brief.avoid if a.strip())
+
+
+_HELLO = re.compile(r"^(hallo|hi|liebe[rs]?|sehr geehrte[rs]?|guten tag)\b[^,!.?\n]{0,60}[,!.]\s*", re.I)  # "Hallo Sie," is no greeting
+_CAPITAL = re.compile(r"^[a-zäöü]")
+
+
+def _only_for_them(text: str, questions_only: bool) -> str:
+    """Useful posts carry no memories and no advice of their own: both would have to be made up."""
+    parts = [x.strip() for x in _SENTENCE.split(text) if x.strip()]
+    kept = [x for i, x in enumerate(parts) if (x.endswith("?") or not (questions_only and i)) and not re.search(r"\b(ich|mein\w*)\b", x, re.I)]
+    if questions_only:
+        questions = [re.sub(r"^[-•*\d.) ]+", "", x) for x in kept if x.endswith("?")]
+        intro = [x for x in kept if not x.endswith("?")][:1]
+        marked = [f"• {q}" for q in questions[:4]] if len(questions) > 1 else questions
+        return "\n".join([*intro, *marked]) if questions else ""
+    return " ".join(kept)
+
+
+def write_post(brief: Brief, topic: Topic, kind: str, platform: str, facts: str, llm: LLMProvider) -> str:
+    p = PLATFORMS[platform]
+    system = POST_SYSTEM.format(
+        platform=platform, style=p.style, words=p.words, kind=FORMATS[kind], voice=brief.voice, tone=brief.tone, address=brief.address
+    )
+    about = GIVE_FIRST if kind in GIVES else f"Facts about the sender and the offer:\n{facts[:5000]}"
+    user = f"Audience: {brief.audience}\nTopic: {topic.title}\nMessage: {topic.point}\n\n{about}"
+    post = llm.complete(system, user, PostText)
+    bad = bad_sentences(post.text, facts)
+    if bad or _avoided(post.text, brief):
+        listing = "\n- ".join(bad + [f"(the word) {a}" for a in brief.avoid if fold(a) in fold(post.text)])
+        post = llm.complete(system, f"{user}\n\nDo not write any of this, it is not proven or not wanted:\n- {listing}", PostText)
+        for sentence in bad_sentences(post.text, facts):
+            post.text = post.text.replace(sentence, "").strip()
+        post.text = " ".join(x for x in _SENTENCE.split(post.text) if not _avoided(x, brief)) if _avoided(post.text, brief) else post.text
+    if kind in GIVES:
+        post.text = _only_for_them(post.text, questions_only=kind == "Checkliste")
+    post.text = _CAPITAL.sub(lambda m: m.group(0).upper(), _HELLO.sub("", post.text.strip()))
+    post.text = " ".join(x for x in _SENTENCE.split(post.text) if not _LINK.search(x)) if _LINK.search(post.text) else post.text
+    if len(post.text.split()) < (6 if platform == "X" else 8):
+        raise LLMError("Nach dem Streichen unbelegter Aussagen blieb zu wenig Text übrig.")
+    tags = [t for t in post.hashtags if not _avoided(t, brief)]
+    return assemble(re.sub(r"[ \t]{2,}", " ", post.text), tags, brief.next_step if kind == "Angebot" else "", platform)
+
+
+def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Callable[[str], None] | None = None) -> None:
+    camp = session.get(Campaign, campaign_id)
+
+    def note(line: str) -> None:
+        camp.progress = f"{camp.progress}\n{line}".strip()[-4000:]
+        session.add(camp)
+        session.commit()
+        if progress:
+            progress(line)
+
+    camp.status = "running"
+    note("Start")
+    try:
+        brief = Brief.model_validate_json(camp.profile_json)
+        documents = "\n\n".join(d.text for d in session.exec(select(Document)))
+        plan = slots(brief)
+        facts = facts_for(brief, documents)
+        done = session.exec(select(Post).where(Post.campaign_id == campaign_id)).all()
+        session.commit()  # no open transaction during the slow calls
+        if done:
+            camp.status = "ready"
+            note("Fertig")
+            return
+        useful = sum(kind in GIVES for _, kind in plan)
+        given = find_topics(brief, facts, useful, llm) if useful else []
+        ours = find_topics(brief, facts, len(plan) - useful, llm, about_us=True) if len(plan) > useful else []
+        matched = [(day, kind, (given if kind in GIVES else ours)) for day, kind in plan]
+        topics = [(day, kind, source.pop(0)) for day, kind, source in matched if source]
+        if not topics:
+            raise LLMError("Die KI hat keine Themen gefunden. Beschreibe Ziel und Zielgruppe etwas genauer.")
+        note(f"{len(topics)} Themen gefunden")
+        for day, kind, topic in topics:
+            for platform in brief.platforms:
+                post = Post(campaign_id=campaign_id, platform=platform, day=day.isoformat(), kind=kind, topic=topic.title)
+                try:
+                    try:
+                        post.text = write_post(brief, topic, kind, platform, facts, llm)
+                    except LLMError:
+                        if kind != "Checkliste":
+                            raise
+                        post.kind = "Frage"  # a checklist needs several usable questions, a question post only one
+                        post.text = write_post(brief, topic, "Frage", platform, facts, llm)
+                except LLMError as e:
+                    post.status, post.note = "failed", str(e)
+                session.add(post)
+                note(f"{'✗' if post.status == 'failed' else '✓'} {platform}: {topic.title}")
+        camp.status = "ready"
+        note("Fertig")
+    except Exception as e:  # never leave a plan stuck in "running"
+        session.rollback()
+        camp = session.get(Campaign, campaign_id)
+        camp.status = "failed"
+        note(f"Abgebrochen: {e}")
+
+
+def to_csv(posts: list[Post]) -> str:
+    out = io.StringIO()
+    w = csv.writer(out, delimiter=";")
+    w.writerow(["Datum", "Plattform", "Art", "Thema", "Text"])
+    for p in posts:
+        # a leading = + - @ would be run as a formula by spreadsheet programs
+        w.writerow([p.day, p.platform, p.kind, p.topic, f"'{p.text}" if p.text[:1] in "=+-@" else p.text])
+    return out.getvalue()
+
+
+def _ics_text(text: str) -> str:
+    return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def _fold_line(line: str) -> str:
+    """Calendar files allow 75 bytes per line; continuation lines start with a space."""
+    out, current = [], ""
+    for ch in line:
+        if len((current + ch).encode()) > 73:
+            out.append(current)
+            current = ""
+        current += ch
+    return "\r\n ".join([*out, current])
+
+
+def to_ics(posts: list[Post], now: datetime | None = None) -> str:
+    stamp = (now or datetime.now(UTC)).strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ReachPilot//DE"]
+    for p in posts:
+        day = date.fromisoformat(p.day)
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:post-{p.campaign_id}-{p.id}@reachpilot",
+            f"DTSTAMP:{stamp}",
+            f"DTSTART;VALUE=DATE:{day:%Y%m%d}",
+            f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}",
+            f"SUMMARY:{_ics_text(f'{p.platform}: {p.topic}')}",
+            f"DESCRIPTION:{_ics_text(p.text)}",
+            "END:VEVENT",
+        ]
+    return "\r\n".join(_fold_line(x) for x in [*lines, "END:VCALENDAR"]) + "\r\n"
+
+
+def brief_json(brief: Brief) -> str:
+    return json.dumps(brief.model_dump(), ensure_ascii=False)

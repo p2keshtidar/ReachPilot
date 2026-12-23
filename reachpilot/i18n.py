@@ -1,7 +1,10 @@
 """Tiny German/English string table for the web pages."""
 
 STRINGS: dict[str, tuple[str, str]] = {
-    "tagline": ("Finde die Richtigen. Schreib ihnen persönlich.", "Find the right people. Write to them personally."),
+    "tagline": (
+        "Erreiche mehr Menschen: durch gezielte Recherche oder Social Media.",
+        "Reach more people: through targeted research or social media.",
+    ),
     "start_title": ("Was möchtest du erreichen?", "What do you want to achieve?"),
     "mode_job": ("Ich suche eine Stelle", "I'm looking for a job"),
     "mode_job_hint": ("Passende Stellen finden und Bewerbungen schreiben", "Find matching jobs and write applications"),
@@ -9,6 +12,52 @@ STRINGS: dict[str, tuple[str, str]] = {
     "mode_sales_hint": ("Passende Kunden für ein Produkt oder eine Dienstleistung", "Find customers for a product or service"),
     "mode_inquiry": ("Ich habe eine Anfrage", "I have a request"),
     "mode_inquiry_hint": ("Angebote einholen, Kooperationen, Locations, Sponsoren", "Get quotes, partners, venues, sponsors"),
+    "mode_audience": ("Ich will mehr Menschen erreichen", "I want to reach more people"),
+    "mode_audience_hint": (
+        "Beitragsplan für LinkedIn, Instagram, Facebook, X, TikTok oder Newsletter",
+        "Posting plan for LinkedIn, Instagram, Facebook, X, TikTok or a newsletter",
+    ),
+    "to_social": ("Dazu Beiträge planen", "Plan posts for this"),
+    "to_sales": ("Dazu passende Firmen suchen", "Find matching businesses"),
+    "b_goal": ("Was möchtest du bekannt machen?", "What do you want to make known?"),
+    "b_audience": ("Wen möchtest du erreichen?", "Who do you want to reach?"),
+    "b_audience_help": (
+        "z. B. Inhaber kleiner Restaurants, Eltern in Mainz, Recruiter in der IT",
+        "e.g. owners of small restaurants, parents in Mainz, IT recruiters",
+    ),
+    "b_platforms": ("Wo?", "Where?"),
+    "b_facts": ("Welche Fakten dürfen vorkommen?", "Which facts may be used?"),
+    "b_facts_help": (
+        "Eine Aussage pro Zeile, auch Preise und Zahlen. Die KI darf nur behaupten, was hier oder oben steht.",
+        "One statement per line, including prices and numbers. The AI may only claim what is written here or above.",
+    ),
+    "b_docs": ("Passende Stellen aus meinen Unterlagen auch verwenden", "Also use matching passages from my documents"),
+    "b_next": ("Was sollen die Leute tun?", "What should people do?"),
+    "b_next_help": (
+        "Steht wörtlich unter den Angeboten, z. B. „Termin buchen: www.meine-seite.de“",
+        "Is added word for word to offers, e.g. “Book here: www.my-site.com”",
+    ),
+    "b_tone": ("Ton", "Tone"),
+    "b_voice": ("Wer spricht?", "Who is speaking?"),
+    "b_address": ("Anrede", "Form of address"),
+    "b_avoid": ("Was soll nicht vorkommen?", "What must not appear?"),
+    "b_per_week": ("Themen pro Woche", "Topics per week"),
+    "b_weeks": ("Wochen", "Weeks"),
+    "b_start": ("Ab wann?", "Starting when?"),
+    "b_start_help": (
+        "Leer lassen für nächsten Montag. Insgesamt schreibt die KI höchstens 24 Beiträge.",
+        "Leave empty for next Monday. The AI writes 24 posts at most.",
+    ),
+    "b_go": ("Beiträge schreiben", "Write posts"),
+    "plan_title": ("Dein Beitragsplan", "Your posting plan"),
+    "plan_help": (
+        "Lies jeden Beitrag, bevor du ihn veröffentlichst. ReachPilot postet nichts selbst: Du kopierst den Text in die Plattform.",
+        "Read every post before you publish it. ReachPilot does not post anything: you copy the text into the platform.",
+    ),
+    "to_calendar": ("In den Kalender (.ics)", "Add to calendar (.ics)"),
+    "to_table": ("Als Tabelle (.csv)", "As a table (.csv)"),
+    "published": ("veröffentlicht", "published"),
+    "mark_published": ("Ist veröffentlicht", "Is published"),
     "describe": ("Beschreib es in deinen Worten", "Describe it in your own words"),
     "describe_help": (
         "Was bietest oder suchst du, für wen, wo? Je genauer, desto besser die Treffer.",
@@ -162,6 +211,7 @@ STATUS_LABELS = {
     "job_application": ("Bewerbung", "Job application"),
     "sales": ("Verkauf", "Sales"),
     "inquiry": ("Anfrage", "Request"),
+    "audience": ("Reichweite", "Reach"),
     "new": ("neu", "new"),
     "running": ("läuft", "running"),
     "drafting": ("wird gelesen", "being read"),

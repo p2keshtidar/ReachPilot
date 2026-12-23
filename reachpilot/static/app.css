@@ -141,3 +141,13 @@ dl.facts dd { margin: 0; }
 .assist .group { margin: .6rem 0; }
 button.chip { background: var(--route-soft); color: var(--ink); font-weight: 600; font-size: .9rem; padding: .3rem .7rem; border-radius: 999px; margin: .25rem .35rem .25rem 0; }
 button.chip small { color: var(--muted); font-weight: 400; }
+
+/* posting plan */
+input[type=number], input[type=date] { width: 100%; font: inherit; color: inherit; padding: .75rem .9rem; border: 1px solid var(--rule); background: var(--surface); border-radius: 2px; }
+.picks { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.pair.even { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.button.go { background: var(--route); }
+.day h2 .muted { font-weight: 400; }
+.posts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.post textarea { min-height: 13rem; margin-top: .75rem; }
+.post .actions { margin: .75rem 0 0; }

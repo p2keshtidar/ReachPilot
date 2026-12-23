@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block main %}
-<h1>{{ 'Finde die Richtigen. Mit Beleg.' if lang == 'de' else 'Find the right ones. With evidence.' }}</h1>
-<p class="lead">{% if lang == 'de' %}ReachPilot sucht passende Stellen oder Firmen, prüft jeden Treffer gegen deine Kriterien und schreibt die Nachricht dazu. Wähle ein Beispiel:{% else %}ReachPilot finds matching jobs or businesses, checks every match against your criteria and drafts the message. Pick an example:{% endif %}</p>
+<h1>{{ 'Erreiche die Menschen, um die es dir geht.' if lang == 'de' else 'Reach the people who matter to you.' }}</h1>
+<p class="lead">{% if lang == 'de' %}Direkt, indem ReachPilot passende Stellen oder Firmen findet, prüft und anschreibt. Oder breit, mit einem Beitragsplan für Social Media. Wähle ein Beispiel:{% else %}Directly: ReachPilot finds matching jobs or businesses, checks them and drafts the message. Or widely, with a posting plan for social media. Pick an example:{% endif %}</p>
 <div class="modes">
 {% for s in scenarios %}
 <a class="mode demo-card" href="/campaigns/{{ s.id }}/form"><strong>{{ s.title[lang] }}</strong><span>„{{ s.description }}“</span></a>
