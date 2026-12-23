@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ 'Finde die Richtigen. Mit Beleg.' if lang == 'de' else 'Find the right ones. With evidence.' }}</h1>
+<p class="lead">{% if lang == 'de' %}ReachPilot sucht passende Stellen oder Firmen, prüft jeden Treffer gegen deine Kriterien und schreibt die Nachricht dazu. Wähle ein Beispiel:{% else %}ReachPilot finds matching jobs or businesses, checks every match against your criteria and drafts the message. Pick an example:{% endif %}</p>
+<div class="modes">
+{% for s in scenarios %}
+<a class="mode demo-card" href="/campaigns/{{ s.id }}/form"><strong>{{ s.title[lang] }}</strong><span>„{{ s.description }}“</span></a>
+{% endfor %}
+</div>
+<div class="panel" style="margin-top:2rem;max-width:75ch">
+{% if lang == 'de' %}<strong>Was hier echt ist</strong><p style="margin-bottom:0">Firmen, Webseiten und die Person „Alex Demo“ sind erfunden. Die Bewertungen und Texte stammen von einem echten lokalen Sprachmodell ({{ model }}) und wurden einmal aufgezeichnet. Die Demo speichert nichts und verschickt nichts. Mit echten Daten läuft ReachPilot auf dem eigenen Rechner.</p>
+{% else %}<strong>What is real here</strong><p style="margin-bottom:0">Businesses, websites and the person “Alex Demo” are invented. The ratings and texts come from a real local language model ({{ model }}) and were recorded once. The demo stores nothing and sends nothing. With real data, ReachPilot runs on your own computer. The sample data and messages are in German.</p>{% endif %}
+</div>
+<p style="margin-top:2rem"><a class="button" href="https://github.com/p2keshtidar/ReachPilot">{{ 'Code auf GitHub' if lang == 'de' else 'Code on GitHub' }}</a></p>
+{% endblock %}

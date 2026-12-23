@@ -28,7 +28,7 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Erwartet: `172 passed`. Die Tests brauchen kein Internet.
+Erwartet: `196 passed`. Die Tests brauchen kein Internet.
 
 ## 4. Demo starten
 

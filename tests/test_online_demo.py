@@ -1,0 +1,44 @@
+"""The static online demo must build from the recorded answers alone and must not leak or link anything it should not."""
+
+import re
+from pathlib import Path
+
+import pytest
+
+import scripts.build_demo as build
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    build.DIST = tmp_path_factory.mktemp("site") / "dist"
+    import sys
+
+    argv, sys.argv = sys.argv, ["build_demo.py"]
+    try:
+        build.main()  # fails if a prompt or the demo data changed without a new recording
+    finally:
+        sys.argv = argv
+    return build.DIST
+
+
+def pages(site: Path):
+    return {p: p.read_text(encoding="utf-8") for p in site.rglob("*.html")}
+
+
+def test_every_link_leads_somewhere(site):
+    for page, html in pages(site).items():
+        for url in re.findall(r'(?:href|src|action|data-assist|data-result)="([^"#]+)"', html):
+            assert url.startswith("https://github.com/p2keshtidar") or (page.parent / url).exists(), f"{page.name}: {url}"
+
+
+def test_scenarios_have_results_and_messages(site):
+    for i in (1, 2, 3):
+        html = (site / f"results-{i}.html").read_text(encoding="utf-8")
+        assert html.count('class="rank"') >= 4 and "Entwurf" in html
+    assert "Marktfrisch" not in (site / "results-1.html").read_text(encoding="utf-8")  # the cashier job
+
+
+def test_only_invented_contacts(site):
+    text = " ".join(pages(site).values())
+    assert all(m.endswith(".example") for m in re.findall(r"[\w.+-]+@([\w.-]+\w)", text))
+    assert "fonts.googleapis.com" not in text and "Keshtidar" not in text

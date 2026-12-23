@@ -1,0 +1,6 @@
+.demo-banner { background: var(--ink); color: #fff; font-size: .85rem; padding: .45rem 2rem; }
+.demo-banner a { color: #fff; }
+.demo-card { text-decoration: none; color: var(--ink); grid-template-columns: 1fr; }
+.demo-card:hover, .demo-card:focus-visible { background: var(--route-soft); }
+.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: var(--ink); color: #fff; padding: .7rem 1.2rem; border-radius: 2px; max-width: 90vw; }
+[data-off]:is(a), form[data-off]:has(> button.secondary:only-child) { display: none; }

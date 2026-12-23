@@ -18,7 +18,7 @@ from reachpilot.services import Services, user_agent
 from reachpilot.settings import Settings
 from reachpilot.sources.base import Candidate
 from reachpilot.web.fetcher import Fetcher
-from reachpilot.writer import Draft
+from reachpilot.writer import Draft, Letter
 
 DATA = Path(__file__).resolve().parent / "demo_data"
 CITIES = ["Frankfurt am Main", "Offenbach am Main", "Darmstadt", "Wiesbaden", "Mainz", "Hanau", "Eschborn", "Mannheim"]
@@ -94,14 +94,11 @@ def draft_builder(user: str) -> Draft:
     if job:
         body = (
             f"Sehr geehrte Damen und Herren,\n\nIhre Ausschreibung „{title}“ hat mich sofort angesprochen. {summary}\n\n"
-            f"Zu mir: {claim}. Gern bringe ich das bei {org} ein.\n\nÜber eine Einladung zu einem Gespräch freue ich mich.\n\n"
+            f"Zu mir: {claim}. Gern bringe ich das bei {org} ein.\n\n"
             f"Viele Grüße\n{sender}"
         )
     else:
-        body = (
-            f"Guten Tag,\n\nich bin auf {org} aufmerksam geworden: {summary}\n\nMein Angebot: {claim}.\n\n"
-            f"Hätten Sie nächste Woche 10 Minuten für ein kurzes Gespräch?\n\nViele Grüße\n{sender}"
-        )
+        body = f"Guten Tag,\n\nich bin auf {org} aufmerksam geworden: {summary}\n\nMein Angebot: {claim}.\n\nViele Grüße\n{sender}"
     return Draft(
         subject=("Anfrage an " if "Mode: inquiry" in user else "Eine Idee für ") + org,
         body=body,
@@ -130,7 +127,7 @@ def demo_llm() -> FakeLLM:
             FitCheck: fit_builder,
             TargetProfile: profile_builder,
             OrgFacts: facts_builder,
-            Draft: draft_builder,
+            Letter: draft_builder,
             LinkChoice: lambda u: LinkChoice(urls=[]),
         }
     )

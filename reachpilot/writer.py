@@ -15,30 +15,40 @@ GROUNDING_THRESHOLD = 0.6
 _PLACEHOLDER = re.compile(r"\[[^\]\n]{2,40}\]")  # "[mein Unternehmen]" must never reach a recipient
 
 
-class Draft(BaseModel):
+class Match(BaseModel):
+    """One wish of the organisation and the passage from the user's documents that answers it."""
+
+    wanted: str
+    proof: str
+
+
+class Letter(BaseModel):
     subject: str
-    body: str = Field(description="Email/letter body, 120-220 words, ends with the sender name.")
-    call_script: str = Field(description="Short phone opener: who I am, why I call, one question.")
-    form_text: str = Field(description="Text for a contact form, max 600 characters.")
-    linkedin_text: str = Field(max_length=300, description="LinkedIn connection note, max 300 characters.")
+    body: str = Field(description="2 to 4 sentences, 40-90 words, without opening, greeting, question or sign-off.")
     claims_used: list[str] = Field(default_factory=list, description="Every statement about the sender, copied from the sender documents.")
 
 
-SYSTEM = """You write a short, personal first message from the sender to one organisation.
-Rules:
-- Mention something specific about the organisation from the research (no generic flattery).
-- Statements about the sender may ONLY come from the sender documents; list each such statement in claims_used.
-- Never invent numbers, names, references, prices or experience.
-- Never use placeholders in square brackets. Leave out what you do not know.
-- The user has not applied, called or met them before. Without research, do not say you saw their website.
-- Polite, concrete, no hard selling, one clear next step (call, short meeting, reply).
-- Mode job_application: a cover letter for the posting. Mode sales: offer the product/service. Mode inquiry: ask for
-  what the sender needs.
-- Write in {language}."""
+class Draft(Letter):
+    """The finished message. Only the body is written by the model; the short variants are put together in code."""
+
+    call_script: str = ""
+    form_text: str = ""
+    linkedin_text: str = Field(default="", max_length=300)
+
+
+SYSTEM = """You write the middle part of a short, personal message from the sender to one organisation, in {language}.
+The opening about the organisation and the closing are added later, so write neither.
+- 2 to 4 sentences in the first person. For each pair: say what the sender has done (from "Sender") and, only if it is
+  obvious, how it helps with "They". Do not list skills one after another.
+- Statements about the sender may ONLY come from the pairs (or, if there are none, from the sender documents); list each one
+  in claims_used. What THEY want is never something the sender already does or knows.
+- Never invent numbers, names, links, prices or experience. No placeholders in square brackets.
+- Plain and concrete. No "beeindruckt", "begeistert", "überzeugt", "qualifiziert". No greeting, no sign-off, no questions.
+- Mode job_application: what the sender brings along. Mode sales: what the product does for them. Mode inquiry: what the sender needs."""
 
 _TOKEN = re.compile(r"[a-z0-9äöüß+#]{4,}")
 _FIRST_PERSON = re.compile(r"\b(ich|mein\w*|mir|mich|wir|unser\w*|i|my|we|our)\b", re.I)
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE = re.compile(r"(?<=[.!?])(?<!\b[A-ZÄÖÜ]\.)(?<!\b[A-ZÄÖÜ]{2}\.)(?<!\bz\. B\.)(?<!\bca\.)\s+|\n+")  # not after "ED." or "z. B."
 _WORD = re.compile(r"[a-z0-9äöüß+#.]+")
 # Words that state a capability or credential. In a sentence about the sender they must be backed by the documents.
 CLAIM_TERMS = {
@@ -136,19 +146,284 @@ def unsupported_claims(claims: list[str], grounding: str) -> list[str]:
     pool = _tokens(grounding)
     bad = []
     for claim in claims:
+        if re.match(r"\s*(sie|ihr|ihre)\b", claim, re.I):  # about the organisation, not about the sender
+            continue
         toks = _tokens(claim)
         if toks and len(toks & pool) / len(toks) < GROUNDING_THRESHOLD:
             bad.append(claim)
     return bad
 
 
-def _prompt(profile: TargetProfile, cand: Candidate, facts: OrgFacts | None, chunks: list[Chunk], sender_name: str) -> str:
-    docs = "\n---\n".join([c.text for c in chunks] + ([profile.details] if profile.details else [])) or "(no documents uploaded)"
-    research = facts.model_dump_json(exclude_none=True) if facts else "(no research available)"
+_LINK = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+\.(?:com|de|org|net|io)/\S+|[\w.+-]+@[\w-]+\.\w+|\+?\d[\d /()-]{7,}\d")
+_FALSE_PAST = re.compile(  # things that never happened, and empty self-praise
+    r"\b(beworben|telefoniert|besucht habe|wie besprochen|beeindruckt|begeistert|überzeugt|qualifiziert|erfahrener|motiviert\w*|flexibler)\b", re.I
+)
+_GREETING = re.compile(r"^\s*(sehr geehrte|guten tag|hallo|liebe)[^\n]*\n+", re.I)
+_SIGN_OFF = re.compile(r"\n+\s*(mit freundlichen|freundliche|viele|beste|herzliche) gr(ü|ue)(ß|ss)e.*", re.I | re.S)
+
+
+def _norm(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9+#]+", fold(text)))
+
+
+def passages(text: str, most: int = 80) -> list[str]:
+    """Sentences and bullet points long enough to say something."""
+    lines: list[str] = []
+    for line in text.replace("**", "").replace("\\n", "\n").splitlines():
+        line = line.strip()
+        wrapped = lines and len(lines[-1]) >= 80 and lines[-1][-1:] not in ".:!?" and not re.match(r"[•\x7f\uf0b7*-]", line)
+        if wrapped or (lines and lines[-1] and re.match(r"[a-zäöü(]", line) and lines[-1][-1:] not in ".:!?"):
+            lines[-1] += " " + line  # a PDF breaks lines in the middle of a sentence
+        else:
+            lines.append(line)
+    parts = (
+        re.sub(r"\s+", " ", x).strip(" -*•/\t") for x in re.split(r"\n|(?<=[.!?;])\s+|\s*[•\x7f\uf0b7]\s*|(?<=\w)-\s(?=[A-ZÄÖÜ])", "\n".join(lines))
+    )
+    return [x for x in dict.fromkeys(parts) if 4 <= len(x.split()) <= 45 and not x.startswith("###")][:most]
+
+
+GENERIC = {
+    "entwick",
+    "erfahru",
+    "unterst",
+    "bereich",
+    "studium",
+    "student",
+    "werkstu",
+    "arbeite",
+    "projekt",
+    "aufgabe",
+    "deutsch",
+    "englisc",
+    "kenntni",
+    "moeglic",
+    "unterne",
+    "gemeins",
+    "zusamme",
+    "unserer",
+    "unseren",
+    "unseres",
+    "verschi",
+    "innovat",
+    "einsatz",
+    "praktis",
+    "frankfu",
+    "qualifi",
+    "persoen",
+    "person",
+    "persone",
+    "arbeit",
+    "aufbau",
+    "pflege",
+    "abschlu",
+    "beziehu",
+    "ablaeuf",
+    "kunden",
+    "freude",
+    "science",
+    "begeist",
+    "karrier",
+    "interes",
+    "aktuell",
+    "spannen",
+    "flexibl",
+    "erstell",
+    "digital",
+    "prozess",
+    "loesung",
+    "technol",
+    "modern",
+    "umsetzu",
+    "weitere",
+}
+SHORT_SKILLS = set("ki ai sql git aws sap bim api apis java rest llm nlp etl dax ux ui c c++ c# r".split())
+
+
+def _terms(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9+#]+", fold(text))
+    return {w for w in words if w in SHORT_SKILLS or w in CLAIM_TERMS} | {w[:7] for w in words if len(w) >= 6 and w[:7] not in GENERIC}
+
+
+def find_pairs(text: str, documents: str) -> list[Match]:
+    """Passages that talk about the same rare things. Done in code: the small model paired lines almost at random."""
+    wishes = passages(text)
+    proofs = [x for x in passages(documents) if " | " not in x and not _LINK.search(x)]  # headings and contact lines prove nothing
+    a, b = [_terms(x) for x in wishes], [_terms(x) for x in proofs]
+    spread = {t: sum(t in x for x in a) + sum(t in x for x in b) for t in set().union(*a, *b)} if a and b else {}
+
+    def weight(shared: set[str]) -> float:
+        return sum((2.0 if t in CLAIM_TERMS or t in SHORT_SKILLS else 1.0) / spread[t] ** 0.5 for t in shared)
+
+    ranked = sorted(((weight(x & y), i, k) for i, x in enumerate(a) for k, y in enumerate(b) if x & y), key=lambda r: (-r[0], r[1], r[2]))
+    out: list[Match] = []
+    covered: set[str] = set()
+    used: set[int] = set()
+    for score, i, k in ranked:
+        new = (a[i] & b[k]) - covered
+        if score < 0.75 or k in used or not new:
+            continue
+        used.add(k)
+        covered |= a[i] & b[k]
+        out.append(Match(wanted=wishes[i][:260], proof=proofs[k][:320]))
+        if len(out) == 3:
+            break
+    return out
+
+
+def about_the_offer(documents: str, offer: str) -> str:
+    """For sales: only what describes the offer. A restaurant does not care about the sender's CV."""
+    parts, want = passages(documents), _terms(offer)
+    hit = [bool(_terms(x) & want) for x in parts]
+    return "\n".join(x for i, x in enumerate(parts) if hit[i] or (i and hit[i - 1]))
+
+
+def telling_quote(text: str, wish: str, industries: list[str]) -> str:
+    """The sentence of the organisation that has most to do with what the user offers or needs."""
+    want = _terms(wish) - _terms(" ".join(industries))  # that a restaurant calls itself one says nothing
+    ranked = sorted(passages(text), key=lambda x: -len(_terms(x) & want))
+    return ranked[0] if ranked and _terms(ranked[0]) & want else ""
+
+
+def opening(pairs: list[Match], profile: TargetProfile, text: str) -> str:
+    """Quotes the organisation word for word, so the first sentence is concrete and true."""
+    job = profile.mode == "job_application"
+    quotes = [m.wanted for m in pairs]
+    if not job:
+        quotes.insert(0, telling_quote(text, " ".join([profile.offer_summary, *profile.must_have]), profile.industries))
+    for q in quotes:
+        quote = re.sub(r"^[^:]{0,45}:\s*-?\s*", "", q).strip(" .-")
+        if 4 <= len(quote.split()) <= 30 and not re.search(
+            r"studier|studium|ausbildung|kenntnisse|vorhanden über|ausschließlich|\bkein", quote, re.I
+        ):
+            where = "in Ihrer Ausschreibung ist mir ein Punkt besonders aufgefallen" if job else "auf Ihrer Website habe ich gelesen"
+            return f"{where}: „{quote}“."
+    return ""
+
+
+def _made_up_about_them(sentence: str, about: str) -> bool:
+    """'Sie suchen ...' must be covered by what was read about the organisation."""
+    if _FIRST_PERSON.search(sentence) or not re.search(r"\b(Sie|Ihre?[nmrs]?)\b", sentence) or sentence.endswith("?"):
+        return False
+    words = [w[:6] for w in re.findall(r"[a-z]{6,}", fold(sentence)) if w not in {"suchen", "unterstuetzung", "moechten", "arbeiten", "bieten"}]
+    return bool(words) and sum(w in fold(about) for w in words) / len(words) < 0.6
+
+
+_EXPERIENCE = re.compile(r"\b(erfahr\w*|kenntnis\w*|vertraut|beherrsche|gearbeitet|gelernt|gebaut|entwickelt|trainiert)\b", re.I)
+
+
+def _borrowed_experience(sentence: str, own: str, about: str) -> bool:
+    """'Meine Erfahrung mit BIM': a skill from the posting that the user's documents do not mention."""
+    if not (_FIRST_PERSON.search(sentence) and _EXPERIENCE.search(sentence)):
+        return False
+    skills = {w for w in _terms(sentence) if w in CLAIM_TERMS or w in SHORT_SKILLS}
+    skills |= {fold(w) for w in re.findall(r"\b[A-ZÄÖÜ]{3,}\b", sentence)}
+    have = set(re.findall(r"[a-z0-9+#]+", fold(own)))
+    return bool(skills - have) or bool((_terms(sentence) & _terms(about)) - _terms(own))
+
+
+def problems(body: str, own: str, context: str, about: str = "") -> list[str]:
+    """Sentences that must not reach a recipient."""
+    bad = unsupported_body_sentences(body, context)
+    allowed = re.sub(r"\s", "", own.lower())
+    for sentence in _SENTENCE.split(body):
+        links = [re.sub(r"\s", "", m.lower()).rstrip(".,)") for m in _LINK.findall(sentence)]
+        foreign_link = any(x not in allowed for x in links)
+        made_up = bool(about) and _made_up_about_them(sentence, about)
+        if foreign_link or made_up or _borrowed_experience(sentence, own, about) or _FALSE_PAST.search(sentence) or _PLACEHOLDER.search(sentence):
+            bad.append(sentence.strip())
+    return list(dict.fromkeys(bad))
+
+
+def clean_title(title: str) -> str:
+    """The job board cuts long titles in the middle of a word: go back to the last complete part."""
+    t = title.strip()
+    if not t.endswith(("...", "…")):
+        return t
+    t = t.rstrip(".… ")
+    cut = max(t.rfind(w) for w in (" mit ", " im ", " in ", " für ", " – ", " - ", " | "))
+    return t[:cut].strip() if cut > 12 else t.rsplit(" ", 1)[0]
+
+
+def _first_sentence(text: str) -> str:
+    return _SENTENCE.split(text.strip())[0].strip()
+
+
+def _shorten(text: str, limit: int) -> str:
+    out = ""
+    for sentence in _SENTENCE.split(text):
+        if len(out) + len(sentence) + 1 > limit:
+            break
+        out = f"{out} {sentence}".strip()
+    return out
+
+
+def _drop_guessed_expansions(body: str, own: str) -> str:
+    """'Reaktions-Antwort-Gerät (RAG)': the document only says RAG, the long form was made up."""
+
+    def fix(m: re.Match) -> str:
+        return m.group(0) if fold(m.group(1)) in fold(own) else m.group(2)
+
+    return re.sub(r"([\w-]*[a-zäöüß][\w-]*) \(([A-Z]{2,6})\)", fix, body)
+
+
+def finish(letter: Letter, profile: TargetProfile, cand: Candidate, sender: str, pairs: list[Match], text: str = "") -> Draft:
+    """Greeting, sign-off and the short variants need no model, and code makes no slips in names or numbers."""
+    job = profile.mode == "job_application"
+    title = clean_title(cand.title or "")
+    core = _SIGN_OFF.sub("", _GREETING.sub("", letter.body.strip())).strip()
+    first = opening(pairs, profile, text)
+    if not first:
+        first = f"ich interessiere mich für Ihre Stelle „{title}“." if job and title else ""
+    ask_for = {
+        "job_application": "Über eine Einladung zu einem Gespräch freue ich mich.",
+        "sales": "Hätten Sie nächste Woche zehn Minuten für ein kurzes Gespräch?",
+        "inquiry": "Ist das bei Ihnen grundsätzlich möglich? Über eine kurze Antwort freue ich mich.",
+    }[profile.mode]
+    shown = pairs and len(_tokens(pairs[0].proof) & _tokens(core)) >= 0.7 * len(_tokens(pairs[0].proof))
+    if job and pairs and not shown and len(core.split()) < 18:  # too much had to be cut: let the documents speak for themselves
+        core = f"{core} Dazu passt aus meinem Lebenslauf: „{pairs[0].proof.rstrip(' .;,')}“.".strip()
+    if not first:
+        core = re.sub(r"^(Ich|Wir|Mein|Meine|Unser|Unsere)\b", lambda m: m.group(1).lower(), core)  # follows the comma of the greeting
+    core = "\n\n".join(x for x in (first, core, ask_for) if x)
+    hello = "Sehr geehrte Damen und Herren," if job else "Guten Tag,"
+    bye = "Mit freundlichen Grüßen" + (f"\n{sender}" if sender else "")
+    me = f"Guten Tag, hier ist {sender}." if sender else "Guten Tag."
+    regards = "Viele Grüße" + (f", {sender}" if sender else "")
+    goal = _first_sentence(profile.offer_summary)
+    if job:
+        about = f"Ihre Stelle „{title}“" if title else f"eine Stelle bei {cand.name}"
+        call = f"{me} Ich interessiere mich für {about}. Ist sie noch offen, und an wen darf ich meine Unterlagen schicken?"
+        note = f"Guten Tag, {about} passt gut zu dem, was ich suche. Ich freue mich über einen kurzen Austausch. {regards}"
+    else:
+        ask = "Sind Sie dafür die richtige Ansprechperson?"
+        if profile.mode == "sales":
+            ask = "Darf ich Ihnen kurz zeigen, wie das bei Ihnen aussehen könnte?"
+        call = f"{me} {goal} {ask}"
+        note = f"Guten Tag, {goal} {ask} {regards}"
+    subject = letter.subject.strip()
+    if job and title:
+        subject = f"Bewerbung als {title}"
+    form = f"{hello}\n\n{_shorten(core, 520)}\n\n{bye}"
+    return Draft(
+        subject=subject,
+        body=f"{hello}\n\n{core}\n\n{bye}",
+        call_script=call,
+        form_text=form,
+        linkedin_text=note if len(note) <= 300 else _shorten(note, 300),
+        claims_used=letter.claims_used,
+    )
+
+
+def _prompt(profile: TargetProfile, cand: Candidate, facts: OrgFacts | None, own: str, sender_name: str, pairs: list[Match]) -> str:
+    research = facts.model_dump_json(exclude_none=True, exclude={"emails", "phones", "contact_form_url"}) if facts else "(no research available)"
+    listing = "\n".join(f"- They: {m.wanted} | Sender: {m.proof}" for m in pairs) or "(none)"
+    # the goal names wished fields; next to a posting the model mistook them for what the employer is looking for
+    goal = "" if pairs and profile.mode == "job_application" else f"Sender goal: {profile.offer_summary}"
+    source = "(use only the pairs above)" if pairs else own or "(no documents uploaded)"
     return (
-        f"Mode: {profile.mode}\nSender name: {sender_name}\nSender goal: {profile.offer_summary}\n\n"
+        f"Mode: {profile.mode}\nSender name: {sender_name}\n{goal}\n\n"
         f"Organisation: {cand.name}, {cand.city}\nPosting title: {cand.title or '-'}\nResearch: {research}\n\n"
-        f"Sender documents:\n{docs}"
+        f"Verified pairs:\n{listing}\n\nSender documents:\n{source}"
     )
 
 
@@ -160,20 +435,41 @@ def write_message(
     llm: LLMProvider,
     sender_name: str,
     language: str = "de",
+    text: str = "",
+    documents: str = "",
 ) -> Draft:
+    """text: what was read about the organisation. documents: the user's full documents, to find the best proof in."""
+    own = "\n---\n".join([c.text for c in user_chunks] + ([profile.details] if profile.details else []))
+    if profile.mode == "inquiry":  # the request itself is the message; there is nothing to embellish
+        wish = " ".join([profile.offer_summary.strip(), *(d.split("? ", 1)[-1].strip() for d in profile.details.splitlines())]).strip()
+        return finish(Letter(subject=f"Anfrage an {cand.name}", body=wish), profile, cand, sender_name, [], text)
+    if profile.mode == "sales":
+        documents = own = about_the_offer(documents or own, profile.offer_summary)
+    everything = f"{own}\n{documents}\n{profile.offer_summary}"
+    pairs: list[Match] = []
+    if text and (documents or own):
+        pairs = find_pairs(text, documents or own)
     system = SYSTEM.format(language="German" if language == "de" else "English")
-    user = _prompt(profile, cand, facts, user_chunks, sender_name)
-    grounding = " ".join(c.text for c in user_chunks) + f" {profile.offer_summary} {profile.details}"
+    user = _prompt(profile, cand, facts, own, sender_name, pairs)
     # first-person sentences may also mention facts about the organisation (e.g. "I read that you have 60 seats")
-    context = f"{grounding} {cand.name} {cand.city} {cand.title or ''} {facts.model_dump_json() if facts else ''}"
-    draft = llm.complete(system, user, Draft)
-    bad = unsupported_claims(draft.claims_used, grounding) + unsupported_body_sentences(draft.body, context) + _PLACEHOLDER.findall(draft.body)
+    context = f"{everything} {cand.name} {cand.city} {cand.title or ''} {facts.model_dump_json() if facts else ''} {text}"
+    about = f"{text} {cand.name} {cand.title or ''} {facts.model_dump_json() if facts else ''}" if text else ""
+    letter = llm.complete(system, user, Letter)
+    bad = unsupported_claims(letter.claims_used, everything) + problems(letter.body, everything, context, about)
     if bad:
-        retry = user + "\n\nThese statements are NOT supported by the sender documents. Remove them:\n- " + "\n- ".join(bad)
-        draft = llm.complete(system, retry, Draft)
-        bad = unsupported_claims(draft.claims_used, grounding) + unsupported_body_sentences(draft.body, context) + _PLACEHOLDER.findall(draft.body)
-        if bad:
-            raise LLMError("Nachricht enthält Aussagen, die nicht in deinen Unterlagen stehen: " + "; ".join(bad))
-    if profile.mode == "job_application" and cand.title and not draft.subject.lower().startswith("bewerbung als"):
-        draft.subject = f"Bewerbung als {cand.title}"
-    return draft
+        retry = user + "\n\nThese statements are wrong or NOT supported by the sender documents. Remove them:\n- " + "\n- ".join(bad)
+        letter = llm.complete(system, retry, Letter)
+        unproven = [_tokens(c) for c in unsupported_claims(letter.claims_used, everything)]
+        for sentence in _SENTENCE.split(letter.body):  # what is still wrong is cut out, sentence by sentence
+            words = _tokens(sentence)
+            invented = any(c and len(c & words) / len(c) >= 0.6 for c in unproven)
+            if invented or problems(sentence, everything, context, about):
+                letter.body = letter.body.replace(sentence, "").strip()
+        letter.body = re.sub(r"^\s*(?:(?:Dies\w*|Damit|Dabei|Dadurch)\b[^.!?]*[.!?]\s*)+", "", letter.body)  # its reference was cut
+        letter.body = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]{2,}", " ", letter.body))
+        if len(letter.body.split()) < 8 and pairs and profile.mode == "job_application":
+            letter.body = ""  # the verified passage stands in for it, see finish()
+        elif len(letter.body.split()) < 8:
+            raise LLMError("Nach dem Streichen unbelegter Aussagen blieb zu wenig Text übrig.")
+    letter.body = _drop_guessed_expansions(letter.body, everything)
+    return finish(letter, profile, cand, sender_name, pairs, text)

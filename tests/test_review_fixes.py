@@ -15,7 +15,7 @@ from reachpilot.models import Campaign, Contact, Message, Organisation, Score
 from reachpilot.pipeline import _contacts_for, run_campaign, send_campaign
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
-from reachpilot.writer import Draft, write_message
+from reachpilot.writer import Draft, Letter, write_message
 from tests.test_pipeline import FakeSMTP, make_services, mock_web
 
 
@@ -59,7 +59,7 @@ def test_unexpected_writer_error_fails_only_that_message(engine):
     def boom(user):
         raise RuntimeError("529 overloaded")
 
-    services.llm.builders[Draft] = boom
+    services.llm.builders[Letter] = boom
     camp = _run(engine, services)
     assert camp.status == "ready"
     with Session(engine) as s:
@@ -181,7 +181,7 @@ def test_invented_skill_in_body_triggers_regeneration():
         claims_used=[],
     )
     outputs = [bad, good]
-    llm = FakeLLM({Draft: lambda u: outputs.pop(0)})
+    llm = FakeLLM({Letter: lambda u: outputs.pop(0)})
     p = TargetProfile(mode="sales", offer_summary="Backend-Entwicklung")
     write_message(p, cand(name="Z"), OrgFacts(summary="s"), [Chunk(document_id=1, text=CHUNKS_TEXT)], llm, "A")
     assert len(llm.calls) == 2 and "Kubernetes" in llm.calls[1][1]

@@ -162,7 +162,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
 
     to_write = sorted(to_write, key=lambda x: -x[0])[: profile.max_drafts]
     if to_write:
-        _log(session, camp, f"Prüfung fertig. Jetzt schreibt die KI {len(to_write)} Nachrichten, die besten Treffer zuerst", progress)
+        _log(session, camp, f"Prüfung fertig. Jetzt schreibt die KI Nachrichten ({len(to_write)}), die besten Treffer zuerst", progress)
     for _, org, cand, reading in to_write:
         try:
             _write_up(session, camp, org, profile, cand, reading, services)
@@ -290,7 +290,9 @@ def _write_up(
 
     chunks = retrieve(session, f"{profile.as_text()} {org_text(cand, res.facts)}", services.embedder, k=4)
     try:
-        d = write_message(profile, cand, res.facts, chunks, services.llm, services.sender_name or "")
+        documents = "\n\n".join(d.text for d in session.exec(select(Document)))
+        session.rollback()  # no open transaction during the slow calls
+        d = write_message(profile, cand, res.facts, chunks, services.llm, services.sender_name or "", text=reading.text, documents=documents)
         msg = Message(
             organisation_id=org.id,
             channel=channel,

@@ -187,6 +187,7 @@ class OSMSource:
         body = "".join(f"nwr{f}(around:{radius_m},{lat},{lon});" for f in osm_filters(profile.industries, profile.keywords))
         query = f"[out:json][timeout:60];({body});out center tags;"
         r = self._overpass(query)
+        certain = any(is_known_industry(i) for i in profile.industries)
         out: list[Candidate] = []
         for el in r.json().get("elements", []):
             tags = el.get("tags", {})
@@ -203,6 +204,7 @@ class OSMSource:
                     source=self.name,
                     source_url=f"https://www.openstreetmap.org/{el['type']}/{el['id']}",
                     distance_km=round(_km(lat, lon, pos["lat"], pos["lon"]), 1) if "lat" in pos else None,
+                    match="exact" if certain else "",
                     raw=tags,
                 )
             )

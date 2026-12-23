@@ -40,14 +40,20 @@ documents stay there.
 4. **Check:** each must-have criterion gets a verdict with a quote. Whoever fails one is sorted out, with the reason shown.
 5. **Rank:** criteria check plus a transparent rule score (similarity, keywords, region), plus a logistic regression that
    learns from your 👍/👎. Every score comes with reasons.
-6. **Write:** one message in four variants (email, phone script, contact form, LinkedIn note). Statements about you may only
-   come from your uploaded documents (RAG); unsupported claims trigger a rewrite.
+6. **Write:** code pairs passages of the posting with passages of your documents and quotes them; the model only writes the
+   sentences in between. Invented skills, links, numbers or experience borrowed from the posting are cut out in code.
 7. **Send, legally:** applications go out by email after you approve the batch. For sales and requests you get call lists and
    texts instead; email only goes to contacts you marked as consenting or existing customers, one approval each.
 
 | Check the details first | Every match with evidence |
 |---|---|
 | ![Form with must-have criteria](docs/screenshot-criteria.png) | ![Result page of one organisation](docs/screenshot-organisation.png) |
+
+## Online demo
+
+`python scripts/build_demo.py` builds a static demo in `dist/`: invented businesses, but real answers of Llama 3.1 that were
+recorded once (`--record`). It needs no server and no model, stores nothing and loads nothing from third parties.
+`.github/workflows/demo.yml` publishes it on GitHub Pages once Pages is switched on and the repository variable `DEMO` is `on`.
 
 ## Quick start (demo, no API key, no internet)
 
@@ -134,7 +140,7 @@ totals only, no names or texts.
 ## Tests
 
 ```bash
-pytest -q        # 172 tests, fully offline (HTTP mocked with respx, fake LLM)
+pytest -q        # 196 tests, fully offline (HTTP mocked with respx, fake LLM)
 ruff check .
 ```
 

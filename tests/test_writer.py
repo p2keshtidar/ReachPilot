@@ -7,7 +7,7 @@ from reachpilot.llm.fake import FakeLLM
 from reachpilot.models import Chunk
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
-from reachpilot.writer import Draft, write_message
+from reachpilot.writer import Draft, Letter, _drop_guessed_expansions, clean_title, find_pairs, problems, write_message
 
 PROFILE = TargetProfile(mode="job_application", offer_summary="Werkstudent Backend-Entwicklung")
 CAND = Candidate(name="Beispiel Software GmbH", city="Frankfurt", title="Werkstudent Python (m/w/d)", source="t", source_url="u")
@@ -18,7 +18,7 @@ CHUNKS = [Chunk(document_id=1, text="Zwei Jahre Erfahrung als Java-Backend-Entwi
 def draft(claims, subject="Bewerbung"):
     return Draft(
         subject=subject,
-        body="Sehr geehrte Damen und Herren, ...",
+        body="Ich habe Backends mit Spring Boot gebaut und Datenbanken mit PostgreSQL betreut.",
         call_script="Hallo ...",
         form_text="Ich interessiere mich ...",
         linkedin_text="Hallo!",
@@ -27,7 +27,7 @@ def draft(claims, subject="Bewerbung"):
 
 
 def test_grounded_draft_accepted_and_subject_set():
-    llm = FakeLLM({Draft: lambda u: draft(["Erfahrung als Java-Backend-Entwickler mit Spring Boot"])})
+    llm = FakeLLM({Letter: lambda u: draft(["Erfahrung als Java-Backend-Entwickler mit Spring Boot"])})
     d = write_message(PROFILE, CAND, FACTS, CHUNKS, llm, sender_name="Alex Demo")
     assert d.subject == "Bewerbung als Werkstudent Python (m/w/d)"
     assert len(llm.calls) == 1
@@ -37,13 +37,24 @@ def test_grounded_draft_accepted_and_subject_set():
 
 def test_unsupported_claim_triggers_regeneration():
     outputs = [draft(["Fünf Jahre Erfahrung mit Kubernetes in Großprojekten"]), draft(["Java-Backend-Entwickler mit Spring Boot"])]
-    llm = FakeLLM({Draft: lambda u: outputs.pop(0)})
+    llm = FakeLLM({Letter: lambda u: outputs.pop(0)})
     write_message(PROFILE, CAND, FACTS, CHUNKS, llm, sender_name="Alex Demo")
     assert len(llm.calls) == 2 and "Kubernetes" in llm.calls[1][1]
 
 
-def test_still_unsupported_after_retry_raises():
-    llm = FakeLLM({Draft: lambda u: draft(["Promotion in Quantenphysik an der ETH"])})
+def test_still_unsupported_after_retry_is_cut_out():
+    def letter(user):
+        claim = "Meine Promotion in Quantenphysik schloss ich an der ETH ab."
+        return Letter(
+            subject="s", body=f"{claim} Ich habe Backends mit Spring Boot gebaut und PostgreSQL betreut, zwei Jahre lang.", claims_used=[claim]
+        )
+
+    d = write_message(PROFILE, CAND, FACTS, CHUNKS, FakeLLM({Letter: letter}), sender_name="Alex Demo")
+    assert "Quantenphysik" not in d.body and "Spring Boot" in d.body
+
+
+def test_nothing_left_after_cutting_raises():
+    llm = FakeLLM({Letter: lambda u: Letter(subject="s", body="Meine Promotion in Quantenphysik.", claims_used=["Promotion in Quantenphysik"])})
     with pytest.raises(LLMError):
         write_message(PROFILE, CAND, FACTS, CHUNKS, llm, sender_name="Alex Demo")
 
@@ -55,5 +66,84 @@ def test_linkedin_length_limited():
 
 def test_sales_subject_not_forced():
     p = PROFILE.model_copy(update={"mode": "sales"})
-    llm = FakeLLM({Draft: lambda u: draft([], subject="Online-Reservierung für Ihr Restaurant")})
+    llm = FakeLLM({Letter: lambda u: draft([], subject="Online-Reservierung für Ihr Restaurant")})
     assert write_message(p, CAND, FACTS, CHUNKS, llm, sender_name="A").subject == "Online-Reservierung für Ihr Restaurant"
+
+
+POST = """Deine Aufgaben: Du baust Schnittstellen mit Spring Boot für unsere Lagersoftware.
+Du pflegst BIM-Modelle für Bauprojekte. Wir bieten einen Obstkorb und viele andere Vorteile."""
+CV = """Alex Demo | Backend | Lebenslauf
+Entwicklung einer Bibliotheks-App mit Spring Boot und PostgreSQL im Studium.
+Bedienung im Service am Wochenende seit 2023."""
+
+
+def test_pairs_come_from_the_texts():
+    pairs = find_pairs(POST, CV)
+    assert len(pairs) == 1 and "Lagersoftware" in pairs[0].wanted and "Bibliotheks-App" in pairs[0].proof
+
+
+def test_letter_quotes_posting_and_has_code_made_parts():
+    llm = FakeLLM(
+        {Letter: lambda u: Letter(subject="x", body="Hallo,\nIch habe im Studium eine Bibliotheks-App mit Spring Boot entwickelt.\nViele Grüße\nX")}
+    )
+    d = write_message(PROFILE, CAND, FACTS, [], llm, "Alex Demo", text=POST, documents=CV)
+    assert d.body.startswith("Sehr geehrte Damen und Herren,\n\nin Ihrer Ausschreibung") and "„Du baust Schnittstellen mit Spring Boot" in d.body
+    assert d.body.count("Grüße") == 1 and d.body.endswith("Alex Demo") and "Werkstudent Python" in d.call_script
+    assert "Alex Demo" in d.linkedin_text and len(d.linkedin_text) <= 300
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Durch meine Erfahrung mit BIM passe ich gut.",  # wanted by them, not in the documents
+        "Ich habe mich bei Ihnen beworben.",
+        "Mein Profil: https://www.linkedin.com/in/alex-falsch/",
+        "Rufen Sie mich an: +49 170 1234567.",
+        "Ich vertrete [mein Unternehmen] seit Jahren.",
+    ],
+)
+def test_sentences_that_must_not_go_out(sentence):
+    assert problems(sentence, CV, CV + POST, POST)
+
+
+def test_made_up_statement_about_the_organisation():
+    assert problems("Sie suchen Unterstützung beim Aufbau interner Chatbots.", CV, CV + POST, POST)
+    assert not problems("Sie pflegen BIM-Modelle für Bauprojekte.", CV, CV + POST, POST)
+
+
+def test_cut_off_title_is_repaired():
+    assert clean_title("Werkstudent Softwareentwicklung mit Schwerpunkt KI-gest ...") == "Werkstudent Softwareentwicklung"
+    assert clean_title("Werkstudent Python (m/w/d)") == "Werkstudent Python (m/w/d)"
+
+
+OFFER = CV + "\nAngebot: Online-Reservierungssystem für Restaurants, 29 Euro pro Monat.\nFunktionen: Gäste buchen ihren Tisch rund um die Uhr."
+
+
+def test_sales_message_leaves_the_cv_out_and_quotes_the_website():
+    p = TargetProfile(mode="sales", offer_summary="Ich verkaufe ein Online-Reservierungssystem für Restaurants.")
+    llm = FakeLLM({Letter: lambda u: Letter(subject="Tische online", body="Mit meinem System buchen Ihre Gäste ihren Tisch rund um die Uhr selbst.")})
+    d = write_message(p, CAND, None, [], llm, "Alex", text="Pasta wie bei Oma.\nReservierungen nehmen wir nur telefonisch an.", documents=OFFER)
+    assert "Bibliotheks-App" not in llm.calls[0][1] and "rund um die Uhr" in llm.calls[0][1]
+    assert "„Reservierungen nehmen wir nur telefonisch an“" in d.body
+
+
+def test_inquiry_is_the_request_itself():
+    p = TargetProfile(mode="inquiry", offer_summary="Ich suche einen Raum für 40 Personen.", details="Bis wann? Am 18. Dezember.")
+    llm = FakeLLM()
+    d = write_message(p, CAND, None, [], llm, "Alex", text="Wir haben einen Saal.", documents=CV)
+    assert llm.calls == [] and "ich suche einen Raum für 40 Personen. Am 18. Dezember." in d.body and "Spring" not in d.body
+
+
+def test_experience_taken_from_the_posting_is_refused():
+    post = "Du bereitest Bilddaten auf."
+    assert problems("Ich habe Erfahrung mit Bilddaten.", CV, CV + post, post)
+
+
+def test_guessed_long_form_of_an_abbreviation_is_dropped():
+    assert _drop_guessed_expansions("Ein Assistent mit Reaktions-Gerät (RAG).", "KI-Assistent mit RAG") == "Ein Assistent mit RAG."
+    assert _drop_guessed_expansions("Kurs in Cybersecurity (ISC).", "Cybersecurity (ISC)") == "Kurs in Cybersecurity (ISC)."
+
+
+def test_learned_what_only_the_posting_mentions_is_refused():
+    post = "Du bereitest Bilddaten auf."
+    assert problems("Im Studium habe ich gelernt, wie man Bilddaten vorbereitet.", CV, CV + post, post)

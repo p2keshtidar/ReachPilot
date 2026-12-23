@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +20,8 @@ def extract_text(filename: str, data: bytes) -> str:
         from pypdf import PdfReader
 
         reader = PdfReader(io.BytesIO(data))
-        return "\n".join((p.extract_text() or "") for p in reader.pages).strip()
+        text = "\n".join((p.extract_text() or "") for p in reader.pages)
+        return re.sub(r"[\x00-\x08\x0b-\x1f\x7f\uf0b7]", "•", text.replace("\r", "\n")).strip()  # odd bullet characters
     if ext == ".docx":
         import docx
 

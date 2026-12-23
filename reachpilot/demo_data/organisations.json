@@ -4,89 +4,97 @@
    "name": "Trattoria Sole",
    "city": "Frankfurt am Main",
    "website": "https://www.trattoria-sole.example",
-   "phone": "+49 69 4711 001",
+   "phone": "+49 69 90009 001",
    "source": "openstreetmap",
-   "source_url": "https://www.openstreetmap.org/node/9000",
+   "source_url": "https://www.trattoria-sole.example/#karte",
    "raw": {
     "amenity": "restaurant"
-   }
+   },
+   "match": "exact"
   },
   {
    "name": "Grüne Soße Stube",
    "city": "Frankfurt am Main",
    "website": "https://www.gruene-sosse-stube.example",
-   "phone": "+49 69 4711 002",
+   "phone": "+49 69 90009 002",
    "source": "openstreetmap",
-   "source_url": "https://www.openstreetmap.org/node/9001",
+   "source_url": "https://www.gruene-sosse-stube.example/#karte",
    "raw": {
     "amenity": "restaurant"
-   }
+   },
+   "match": "exact"
   },
   {
    "name": "Café Mainblick",
    "city": "Offenbach am Main",
    "website": "https://www.cafe-mainblick.example",
-   "phone": "+49 69 4711 003",
+   "phone": "+49 69 90009 003",
    "source": "openstreetmap",
-   "source_url": "https://www.openstreetmap.org/node/9002",
+   "source_url": "https://www.cafe-mainblick.example/#karte",
    "raw": {
     "amenity": "restaurant"
-   }
+   },
+   "match": "related"
   },
   {
    "name": "Ramen Ichiban",
    "city": "Frankfurt am Main",
    "website": "https://www.ramen-ichiban.example",
-   "phone": "+49 69 4711 004",
+   "phone": "+49 69 90009 004",
    "source": "openstreetmap",
-   "source_url": "https://www.openstreetmap.org/node/9003",
+   "source_url": "https://www.ramen-ichiban.example/#karte",
    "raw": {
     "amenity": "restaurant"
-   }
+   },
+   "match": "exact"
   },
   {
    "name": "Bistro Zeil 12",
    "city": "Frankfurt am Main",
    "website": "https://www.bistro-zeil12.example",
-   "phone": "+49 69 4711 005",
+   "phone": "+49 69 90009 005",
    "source": "openstreetmap",
-   "source_url": "https://www.openstreetmap.org/node/9004",
+   "source_url": "https://www.bistro-zeil12.example/#karte",
    "raw": {
     "amenity": "restaurant"
-   }
+   },
+   "match": "exact"
   },
   {
    "name": "Weinstube Römerberg",
    "city": "Frankfurt am Main",
    "website": "https://www.weinstube-roemerberg.example",
-   "phone": "+49 69 4711 006",
+   "phone": "+49 69 90009 006",
    "source": "openstreetmap",
-   "source_url": "https://www.openstreetmap.org/node/9005",
+   "source_url": "https://www.weinstube-roemerberg.example/#karte",
    "raw": {
     "amenity": "restaurant"
-   }
+   },
+   "match": "exact"
   },
   {
    "name": "Burger Werk Bockenheim",
    "city": "Frankfurt am Main",
    "website": "https://www.burgerwerk.example",
-   "phone": "+49 69 4711 007",
+   "phone": "+49 69 90009 007",
    "source": "openstreetmap",
-   "source_url": "https://www.openstreetmap.org/node/9006",
+   "source_url": "https://www.burgerwerk.example/#karte",
    "raw": {
     "amenity": "restaurant"
-   }
+   },
+   "match": "exact"
   },
   {
    "name": "Taverna Olympia",
    "city": "Hanau",
    "website": "https://www.taverna-olympia.example",
-   "phone": "+49 6181 4711 008",
+   "phone": "+49 69 90009 008",
    "source": "openstreetmap",
-   "source_url": "https://www.openstreetmap.org/node/9007",
+   "source_url": "https://www.taverna-olympia.example/#karte",
    "raw": {
     "amenity": "restaurant"
-   }
+   },
+   "match": "exact"
   }
  ],
  "arbeitsagentur": [
@@ -96,10 +104,12 @@
    "title": "Werkstudent Python Backend (m/w/d)",
    "legal_basis": "job_posting",
    "source": "arbeitsagentur",
-   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-0",
+   "source_url": "https://jobs.example/nordlicht",
    "raw": {
     "job_url": "https://www.nordlicht-software.example/karriere"
-   }
+   },
+   "description": "Wir entwickeln Logistik-Software mit Python und FastAPI. Wir suchen Werkstudierende.\n\nDeine Aufgaben\n- Du baust REST-Schnittstellen mit Python und FastAPI für unsere Lagerverwaltung.\n- Du schreibst automatisierte Tests und begleitest Code-Reviews.\n- Du optimierst Abfragen in PostgreSQL.\n\nDas bringst du mit\n- Studium der Informatik oder vergleichbar\n- Erste Projekte mit Python und Git\n\n15 bis 20 Stunden pro Woche, zwei Tage im Homeoffice. Bewerbung an jobs@nordlicht-software.example",
+   "phone": null
   },
   {
    "name": "MainData Labs GmbH",
@@ -107,10 +117,12 @@
    "title": "Werkstudent KI & Automatisierung (m/w/d)",
    "legal_basis": "job_posting",
    "source": "arbeitsagentur",
-   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-1",
+   "source_url": "https://jobs.example/maindata",
    "raw": {
     "job_url": "https://www.maindata-labs.example/karriere"
-   }
+   },
+   "description": "Wir bauen KI-Agenten für Versicherungen. Unser Team sucht Verstärkung.\n\nDeine Aufgaben\n- Du entwickelst KI-Agenten in Python, die Schadensmeldungen vorsortieren.\n- Du verbesserst unsere Suche über Vertragsunterlagen mit RAG.\n- Du misst die Qualität der Antworten und dokumentierst die Ergebnisse.\n\nDas bringst du mit\n- Gute Kenntnisse in Python\n- Interesse an Sprachmodellen\n\nBis 20 Stunden pro Woche. Bewerbung an jobs@maindata-labs.example",
+   "phone": null
   },
   {
    "name": "Kernwerk Analytics AG",
@@ -118,10 +130,12 @@
    "title": "Werkstudent Data Engineering (m/w/d)",
    "legal_basis": "job_posting",
    "source": "arbeitsagentur",
-   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-2",
+   "source_url": "https://jobs.example/kernwerk",
    "raw": {
     "job_url": "https://www.kernwerk-analytics.example/karriere"
-   }
+   },
+   "description": "Datenplattformen für den Mittelstand mit SQL und Python.\n\nDeine Aufgaben\n- Du baust Datenstrecken mit SQL und Python.\n- Du prüfst die Datenqualität und automatisierst Berichte.\n\nDas bringst du mit\n- Sicherer Umgang mit SQL\n- Freude an sauberer Dokumentation\n\n20 Stunden pro Woche in Darmstadt. Bewerbung an jobs@kernwerk-analytics.example",
+   "phone": null
   },
   {
    "name": "Blau Systems GmbH",
@@ -129,10 +143,12 @@
    "title": "Werkstudent IT-Support (m/w/d)",
    "legal_basis": "job_posting",
    "source": "arbeitsagentur",
-   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-3",
+   "source_url": "https://jobs.example/blau",
    "raw": {
     "job_url": "https://www.blau-systems.example/karriere"
-   }
+   },
+   "description": "IT-Dienstleister für Arztpraxen, Helpdesk und Vor-Ort-Service.\n\nDeine Aufgaben\n- Du nimmst Störungen am Telefon auf und löst sie im Helpdesk.\n- Du richtest Drucker und Arbeitsplätze beim Kunden ein.\n\nFührerschein Klasse B erforderlich. Bewerbung an jobs@blau-systems.example",
+   "phone": null
   },
   {
    "name": "Rheinkraft Digital GmbH",
@@ -140,10 +156,12 @@
    "title": "Werkstudent Java Spring Boot (m/w/d)",
    "legal_basis": "job_posting",
    "source": "arbeitsagentur",
-   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-4",
+   "source_url": "https://jobs.example/rheinkraft",
    "raw": {
     "job_url": "https://www.rheinkraft-digital.example/karriere"
-   }
+   },
+   "description": "Banking-Software mit Java und Spring Boot. Wir stellen ein.\n\nDeine Aufgaben\n- Du entwickelst Schnittstellen mit Java und Spring Boot für Zahlungsdienste.\n- Du schreibst Integrationstests.\n\nWir arbeiten ausschließlich mit Java, kein Python. Bewerbung an jobs@rheinkraft-digital.example",
+   "phone": null
   },
   {
    "name": "Sternlogic GmbH",
@@ -151,10 +169,42 @@
    "title": "Werkstudent Inside Sales Software (m/w/d)",
    "legal_basis": "job_posting",
    "source": "arbeitsagentur",
-   "source_url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/DEMO-5",
+   "source_url": "https://jobs.example/sternlogic",
    "raw": {
     "job_url": "https://www.sternlogic.example/karriere"
-   }
+   },
+   "description": "Vertrieb unserer SaaS-Lösung an Händler.\n\nDeine Aufgaben\n- Du telefonierst mit Interessenten und vereinbarst Termine.\n\nBewerbung an jobs@sternlogic.example",
+   "phone": null
+  },
+  {
+   "name": "Taunus Vision GmbH",
+   "city": "Bad Homburg",
+   "title": "Werkstudent Machine Learning Bildverarbeitung (m/w/d)",
+   "source": "arbeitsagentur",
+   "source_url": "https://jobs.example/taunus",
+   "legal_basis": "job_posting",
+   "description": "Wir erkennen Materialfehler auf Fotos aus der Produktion.\n\nDeine Aufgaben\n- Du trainierst Modelle mit Python und Scikit-learn und bereitest Bilddaten auf.\n- Du vergleichst Ergebnisse und stellst sie dem Team vor.\n\nMindestens 16 Stunden pro Woche. Bewerbung an jobs@taunus-vision.example",
+   "raw": {}
+  },
+  {
+   "name": "Marktfrisch eG",
+   "city": "Frankfurt am Main",
+   "title": "Werkstudent Kasse und Verkauf (m/w/d)",
+   "source": "arbeitsagentur",
+   "source_url": "https://jobs.example/marktfrisch",
+   "legal_basis": "job_posting",
+   "description": "Du kassierst, räumst Regale ein und berätst unsere Kundinnen und Kunden an der Frischetheke. Schichten auch samstags. Bewerbung an jobs@marktfrisch.example",
+   "raw": {}
+  },
+  {
+   "name": "Hafenpark Immobilien GmbH",
+   "city": "Offenbach am Main",
+   "title": "Werkstudent Büro und Hausverwaltung (m/w/d)",
+   "source": "arbeitsagentur",
+   "source_url": "https://jobs.example/hafenpark",
+   "legal_basis": "job_posting",
+   "description": "Du sortierst Post, pflegst Mieterakten und vereinbarst Besichtigungen. Bewerbung an jobs@hafenpark.example",
+   "raw": {}
   }
  ]
 }

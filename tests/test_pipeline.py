@@ -11,7 +11,7 @@ from reachpilot.profile import TargetProfile
 from reachpilot.services import Services
 from reachpilot.sources.base import Candidate
 from reachpilot.web.fetcher import Fetcher
-from reachpilot.writer import Draft
+from reachpilot.writer import Draft, Letter
 
 
 class ListSource:
@@ -75,7 +75,7 @@ def make_services():
             FitCheck: lambda u: FitCheck(match="exact", reason="passt"),
             TargetProfile: lambda u: TargetProfile(offer_summary="Werkstudent Python", keywords=["Python"], regions=["Frankfurt am Main"]),
             OrgFacts: lambda u: OrgFacts(summary="Software", hiring=True, emails=["info@sole.example"]),
-            Draft: lambda u: Draft(subject="Hallo", body="Text", call_script="Anruf", form_text="Formular", linkedin_text="Hi", claims_used=[]),
+            Letter: lambda u: Draft(subject="Hallo", body="Text", call_script="Anruf", form_text="Formular", linkedin_text="Hi", claims_used=[]),
         }
     )
     fetcher = Fetcher(httpx.Client(), user_agent="t", delay_s=0, sleep=lambda s: None)

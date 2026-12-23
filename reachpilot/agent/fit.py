@@ -89,6 +89,26 @@ def _is_absence(criterion: str) -> bool:
     return bool(re.match(r"(kein|keine|keinen|keiner|ohne|noch kein\w*|nicht)\b", _norm(criterion)))
 
 
+_PEOPLE = r"(?:personen|gaeste\w*|plaetze\w*|sitzplaetze\w*|leute)"
+
+
+def _capacity(criterion: str, body: str) -> dict | None:
+    """'Platz für mindestens 40 Personen' is arithmetic, which a small model gets wrong ('Gruppen ab 10' passed as 40)."""
+    low = fold(criterion)
+    need = re.search(rf"(\d+)\s*{_PEOPLE}", low)
+    if not need or re.search(r"maximal|hoechstens|bis zu|weniger", low):
+        return None
+    best, quote = 0, ""
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", body):
+        for m in re.finditer(rf"(?<!\d)(\d{{1,4}})\s*{_PEOPLE}", fold(sentence)):
+            before = fold(sentence)[: m.start()].rstrip()
+            if not re.search(r"\b(ab|mindestens|von)$", before) and int(m.group(1)) > best:  # "ab 10 Personen" is no capacity
+                best, quote = int(m.group(1)), sentence.strip()[:200]
+    if not best:
+        return {"verdict": "unknown", "evidence": ""}
+    return {"verdict": "yes" if best >= int(need.group(1)) else "no", "evidence": quote}
+
+
 def _online_quote(criterion: str, body: str) -> str:
     """For 'keine Online-X': a line that offers X online. Looked up directly, a small model overlooks it too often."""
     stems = [w[:7] for w in _norm(criterion).split() if len(w) > 5 and w not in FILLER]
@@ -131,7 +151,7 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     if word:
         return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {word}")
     criteria = profile.criteria()
-    tags = "; ".join(f"{k}={v}" for k, v in cand.raw.items() if k in TAGS and isinstance(v, str))
+    tags = "; ".join(f"{k}={v}" for k, v in cand.raw.items() if k in TAGS and isinstance(v, str) and v)
     body = f"{cand.title or ''}\n{cand.name}, {cand.city}\n{tags}\n{text}"
     listing = "\n".join(f"{i}. {c}" for i, c in enumerate(criteria, 1)) or "(none)"
     wishes = ", ".join(profile.nice_to_have) or "-"
@@ -147,6 +167,15 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     for i, text_ in enumerate(criteria, 1):
         c = by_number.get(i)
         quote = _norm(c.evidence) if c else ""
+        seats = _capacity(text_, body)
+        if seats:
+            result.append({"text": text_} | seats)
+            continue
+        word = text_.split(":")[-1].strip()
+        denied = re.search(rf"[^.!?\n]*\b(?:kein|keine|keinen|ohne)\s+{re.escape(word)}\b[^.!?\n]*", body, re.I) if len(word.split()) == 1 else None
+        if denied:
+            result.append({"text": text_, "verdict": "no", "evidence": denied.group(0).strip()[:200]})
+            continue
         direct = _keyword_quote(text_, body)
         if direct:
             result.append({"text": text_, "verdict": "yes", "evidence": direct})
@@ -163,8 +192,9 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
             continue
         result.append({"text": text_, "verdict": c.verdict if proven else "unknown", "evidence": c.evidence.strip() if proven else ""})
     relevance = RELEVANCE[raw.match]
-    if cand.match:  # second opinion from sorting the titles side by side
-        relevance = (relevance + RELEVANCE[cand.match]) / 2
+    if cand.match:  # second opinion: titles sorted side by side, or the category on the map, which is hardly ever wrong
+        trust = 0.8 if cand.source == "openstreetmap" else 0.5
+        relevance = trust * RELEVANCE[cand.match] + (1 - trust) * relevance
     if result:
         share = sum({"yes": 1.0, "likely": 0.7, "unknown": UNKNOWN_SHARE, "no": 0.0}[r["verdict"]] for r in result) / len(result)
         value = 0.6 * relevance + 0.4 * share

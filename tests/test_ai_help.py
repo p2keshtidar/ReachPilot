@@ -15,7 +15,7 @@ from reachpilot.profile import TargetProfile, draft_profile, grounded, strip_kin
 from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.osm import INDUSTRY_NAMES, osm_filters
-from reachpilot.writer import Draft
+from reachpilot.writer import Letter
 from tests.test_pipeline import make_services
 
 JOB = TargetProfile(
@@ -139,14 +139,14 @@ def test_ranking_is_visible_before_messages_are_written(settings):
     seen = []
     with TestClient(app) as client:
         cid = client.post("/api/campaigns", json={"mode": "job_application", "description": "KI"}).json()["id"]
-        write = services.llm.builders[Draft]
+        write = services.llm.builders[Letter]
 
         def spy(user):
             if not seen:
                 seen.append(client.get(f"/campaigns/{cid}").text)
             return write(user)
 
-        services.llm.builders[Draft] = spy
+        services.llm.builders[Letter] = spy
         client.post(f"/api/campaigns/{cid}/run")
         assert "A AG" in seen[0] and "B AG" in seen[0] and "nach und nach" in seen[0]
         assert all(o["message"] for o in client.get(f"/api/campaigns/{cid}").json()["organisations"])

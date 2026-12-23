@@ -20,7 +20,7 @@ from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.osm import OSMSource, osm_filters
 from reachpilot.web.fetcher import html_to_text
-from reachpilot.writer import Draft, write_message
+from reachpilot.writer import Draft, Letter, write_message
 from tests.test_pipeline import ListSource, make_services
 
 JOB = TargetProfile(
@@ -222,7 +222,7 @@ def test_same_phone_number_in_two_spellings():
 def test_placeholder_in_message_is_refused():
     draft = Draft(subject="s", body="Ich bin Vertreter von [mein Unternehmen].", call_script="", form_text="", linkedin_text="")
     with pytest.raises(LLMError):
-        write_message(NO_BOOKING, POSTING, None, [], FakeLLM({Draft: lambda u: draft}), "Alex")
+        write_message(NO_BOOKING, POSTING, None, [], FakeLLM({Letter: lambda u: draft}), "Alex")
 
 
 @respx.mock
@@ -255,3 +255,28 @@ def test_proven_must_have_ranks_above_unproven():
         return _blend(0.5, [], Fit(value=value, criteria=[{"text": "Python", "verdict": verdict, "evidence": ""}]).model_dump_json())[0]
 
     assert blended("yes", 0.76) > blended("unknown", 0.9)
+
+
+@pytest.mark.parametrize(
+    ("text", "verdict"),
+    [
+        ("Restaurant mit 60 Plätzen.", "yes"),
+        ("In unserem Saal feiern bis zu 80 Personen.", "yes"),
+        ("Im Laden haben wir 28 Plätze.", "no"),
+        ("Gruppen ab 10 Personen nur nach Anmeldung.", "unknown"),
+    ],
+)
+def test_capacity_is_calculated_in_code(text, verdict):
+    p = TargetProfile(mode="inquiry", offer_summary="Feier", must_have=["Platz für mindestens 40 Personen"])
+    assert check_fit(p, POSTING, text, judge((1, "yes", text))).criteria[0]["verdict"] == verdict
+
+
+def test_map_category_outweighs_a_wrong_judgement():
+    place = Candidate(name="Sole", source="openstreetmap", source_url="u", match="exact")
+    p = TargetProfile(mode="sales", offer_summary="Reservierungssystem", industries=["Restaurant"])
+    assert check_fit(p, place, "Italienisches Restaurant", judge(match="different")).value > 0.8
+
+
+def test_denied_skill_rejects_without_the_model():
+    fit = check_fit(JOB, POSTING, "Wir arbeiten ausschließlich mit Java, kein Python.", judge())
+    assert fit.rejected and "kein Python" in fit.criteria[1]["evidence"]

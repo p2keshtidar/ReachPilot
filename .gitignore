@@ -15,3 +15,6 @@ data/*.db
 *.sqlite*
 .vscode/
 .idea/
+
+# online demo, built by scripts/build_demo.py
+dist/
