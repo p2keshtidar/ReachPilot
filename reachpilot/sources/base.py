@@ -1,8 +1,11 @@
+import re
 from typing import Protocol
 
 from pydantic import BaseModel, Field, field_validator
 
 from reachpilot.profile import TargetProfile
+
+AGENCY_WISH = re.compile(r"zeitarbeit|leiharbeit|personaldienst|personalvermitt|arbeitnehmerueberlass")  # the user wants no temp agencies
 
 
 class Candidate(BaseModel):

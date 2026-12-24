@@ -81,6 +81,9 @@ Volkshochschule Töpferkurs
 Where can I take driving lessons
 I want to learn the guitar
 Language school for beginners
+Meine Tochter kommt in Mathe nicht mehr mit
+Mein Sohn versteht in Chemie nichts mehr
+Die Noten in Latein werden immer schlechter
 
 [firms-person-anwalt-finden]
 + rechtliche Hilfe, rechtliche Beratung, Rechtsfrage, Rechtsstreit, juristischer Rat, Streit mit dem Vermieter, Streit mit dem Arbeitgeber, Mietvertrag Streit, Erbschaft, Erbschaftsangelegenheit, Nachlass, Testament prüfen, ungerecht behandelt, Vertrag anfechten, Auto abgeschleppt, Auto gestohlen
@@ -155,6 +158,21 @@ Krankenversicherung wechseln
 Mortgage for our first home
 Compare car insurance
 
+[firms-person-gegenstaende-reparieren]
++ Handy, Smartphone, Handydisplay, Display, Laptop, Notebook, Computer, Tablet, Drucker, Fernseher, Kaffeemaschine, Waschmaschine, Akku tauschen, Schuhe, Sohle, Absatz, Stiefel, Schuster, Jeans, Hose, Kleid, Anzug, Jacke, kürzen, enger machen, Reißverschluss, Änderungsschneiderei, Schneiderin, Uhr, phone repair, tailor, shoemaker
+Mein Handydisplay ist kaputt
+Mein Laptop geht nicht mehr an
+Meine Jeans ist zu lang und muss gekürzt werden
+Der Absatz an meinem Stiefel ist ab
+Der Reißverschluss meiner Jacke klemmt
+Der Akku meines Smartphones hält nicht mehr
+Ich möchte ein Hochzeitskleid ändern lassen
+Die Sohle an meinen Wanderschuhen löst sich
+Meine Kaffeemaschine ist defekt und ich will sie reparieren lassen
+My phone screen is cracked
+Get my suit altered
+Fix my laptop
+
 [firms-person-handwerker-finden]
 + Reparatur in der Wohnung, Reparatur im Haus, Fachmann für Heizung, Wartung der Heizung, Haus streichen, Wohnung streichen, Notfall im Haus, Installation, etwas im Haus reparieren, Garagentor, Küche montieren, Baumängel
 + Handwerker, Reparatur, reparieren, kaputt, defekt, undicht, tropft, Wasserhahn, Armatur, Rohr, Rohrbruch, Abfluss, verstopft, Toilette, Spülung, Klempner, Installateur, Badsanierung, Dusche, Badewanne, Heizung, Heizkörper, Therme, Boiler, Wärmepumpe, Warmwasser, Gasgeruch, Elektriker, Strom, Stromausfall, Sicherung, Steckdose, Lampe, Lichtschalter, Kabel, Leitung, Wallbox, Maler, streichen, tapezieren, Wandfarbe, Fassade, Dachdecker, Dach, Ziegel, Dachrinne, Regen kommt rein, Schreiner, Tischler, Schrank, Küche einbauen, Treppe, Parkett, Laminat, Boden verlegen, Fliesen, Fliesenleger, Fenster, Rollladen, Tür klemmt, Haustür, Schloss, Schlüssel verloren, ausgesperrt, Schlüsseldienst, Garten, Gärtner, Hecke, Baum fällen, Rasen, Zaun, Terrasse, Pflaster, Maurer, Trockenbau, Dämmung anbringen, Schimmel, Renovierung, renovieren, sanieren, Umbau, Montage, Möbel aufbauen, Waschmaschine anschließen, Waschmaschine läuft aus, Wasserschaden, plumber, electrician, painter, roofer, carpenter, repair, leaking
@@ -220,6 +238,9 @@ Flat to rent in Leipzig
 We want to buy a house
 We need a bigger flat
 Looking for a room to rent
+Ich suche ein WG-Zimmer bis 500 Euro
+Student sucht kleine Wohnung oder Zimmer in Mainz
+Ich ziehe zum Studium nach Kiel und brauche ein Zimmer
 
 [firms-person-uebersetzung-oder-hilfe-bei-aemtern]
 + Dokument übersetzen, Übersetzung aus dem Englischen, Behördengang, Behördengänge, Formulare finden, Unterlagen für das Amt, Bürokratie, Antrag stellen, staatliche Hilfe beantragen, Sozialleistung
@@ -290,6 +311,9 @@ Vorsorgeuntersuchung
 I need a dentist
 Find a doctor who takes new patients
 Physiotherapy for my back
+Ich brauche einen Termin beim Hautarzt
+Mein Knie tut weh und ich suche einen Orthopäden
+Der nächste Termin beim Augenarzt ist erst in vier Monaten
 
 [firms-person-friseur-oder-kosmetik-finden]
 + schön machen lassen, Styling, Haarstyling, Haarpflege, Haare pflegen, neues Aussehen, gepflegt aussehen, verwöhnen lassen, Hautpflege
@@ -428,6 +452,8 @@ Konzertlocation für unsere Jazzband
 Kleinkunstbühne gesucht
 Publisher for my novel
 A stage for my band
+Ich male Bilder und möchte sie in Cafés aufhängen
+Meine Zeichnungen sollen endlich ausgestellt werden
 
 [firms-company-kunden-gewinnen]
 + Kunden gewinnen, neue Kunden, mehr Kunden, Kunden für unser Unternehmen, Kunden für unsere Firma, Kunden überzeugen, Geschäft ausbauen, Marktanteil, neue Märkte, Produkte an Betriebe verkaufen, Dienstleistung an Firmen verkaufen, gewerbliche Kunden

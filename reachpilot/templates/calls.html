@@ -28,4 +28,4 @@
 </div>
 {% else %}<div class="panel calm"><strong>{{ t('calls_done') if total else t('calls_none') }}</strong><p><a class="button go" href="/campaigns/{{ c.id }}">{{ t('results') }}</a></p></div>{% endif %}
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/org.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/org.js?v={{ static_version }}"></script>{% endblock %}

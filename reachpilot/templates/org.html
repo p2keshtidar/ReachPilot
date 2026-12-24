@@ -29,7 +29,7 @@
     <div class="panel">
       {% for ct in o.contacts %}
       <div class="contact">
-        <span>{{ t(ct.kind) }}: <strong>{{ parts.contact(ct.kind, ct.value, t) }}</strong>
+        {% set posting = ct.kind == 'form' and ct.legal_basis == 'job_posting' %}<span>{{ t('posting' if posting else ct.kind) }}: <strong>{% if posting %}<a href="{{ ct.value|safe_url }}" rel="noopener">{{ t('posting_open') }}</a>{% else %}{{ parts.contact(ct.kind, ct.value, t) }}{% endif %}</strong>
           {% if ct.source_url and ct.source_url.startswith('http') %}<span class="small muted">(<a href="{{ ct.source_url|safe_url }}" rel="noopener">{{ t('source') }}</a>)</span>{% endif %}</span>
         {% if ct.kind == 'email' and mode != 'job_application' %}
         <select data-contact="{{ ct.id }}" aria-label="{{ t('basis') }}">
@@ -45,7 +45,7 @@
     <h2>{{ t('facts') }}</h2>
     <div class="panel">
       {% if o.facts and o.about %}
-      <p class="first">{{ o.about }}</p>
+      {% if not o.fit or o.about != o.fit.reason %}<p class="first">{{ o.about }}</p>{% endif %}
       <dl class="facts">
         {% if o.facts.products_or_services %}<dt>{{ t('fact_offer') }}</dt><dd>{{ o.facts.products_or_services|join(', ') }}</dd>{% endif %}
         {% if o.facts.open_roles %}<dt>{{ t('fact_roles') }}</dt><dd>{{ o.facts.open_roles|join(', ') }}</dd>{% endif %}
@@ -155,4 +155,4 @@
   </section>
 </div>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/org.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/org.js?v={{ static_version }}"></script>{% endblock %}

@@ -27,7 +27,7 @@ document.addEventListener("click", async (e) => {
         const out = document.querySelector(b.dataset.report);
         out.textContent = Object.entries(res).map(([k, v]) => `${k}: ${v}`).join("   ");
       }
-      if (!b.dataset.stay) location.reload();
+      if (!b.dataset.stay) { keepPlace(b); location.reload(); }
     } catch (err) { toast(err.message, true); } finally { b.disabled = false; }
   }
   const tab = e.target.closest("[role=tab]");
@@ -176,6 +176,36 @@ if (ai) {
     ai.querySelector("[data-ai-help]").textContent = s.help;
   }).catch(() => {});
 }
+
+// After a reload the keyboard focus would be back at the top of the page: put it back on the same button.
+const PLACE = "reachpilot-place";
+function keepPlace(b) {
+  const same = [...document.querySelectorAll("[data-api]")].filter((x) => x.dataset.api === b.dataset.api);
+  try { sessionStorage.setItem(PLACE, JSON.stringify([location.pathname, b.dataset.api, same.indexOf(b)])); } catch { /* private window */ }
+}
+try {
+  const [path, target, nr] = JSON.parse(sessionStorage.getItem(PLACE)) || [];
+  sessionStorage.removeItem(PLACE);
+  if (path === location.pathname) [...document.querySelectorAll("[data-api]")].filter((x) => x.dataset.api === target)[nr]?.focus({ preventScroll: true });
+} catch { /* nothing stored */ }
+
+// Tabs: arrow keys move between them, the Tab key goes on to the content
+document.querySelectorAll("[role=tablist]").forEach((list) => {
+  const tabs = [...list.querySelectorAll("[role=tab]")];
+  const reach = () => tabs.forEach((t) => (t.tabIndex = t.getAttribute("aria-selected") === "true" ? 0 : -1));
+  if (!tabs.some((t) => t.getAttribute("aria-selected") === "true")) return;
+  reach();
+  list.addEventListener("click", () => setTimeout(reach));
+  list.addEventListener("keydown", (e) => {
+    const at = tabs.indexOf(document.activeElement);
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined || at < 0) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
+    next.focus();
+    next.click();
+  });
+});
 
 // "/" jumps to the first search field, as on many websites
 document.addEventListener("keydown", (e) => {

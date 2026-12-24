@@ -288,7 +288,8 @@ def about_the_offer(documents: str, offer: str) -> str:
 
 def telling_quote(text: str, wish: str, industries: list[str], least: int = 1) -> str:
     """The sentence of the organisation that has most to do with what the user offers or needs."""
-    want = _terms(wish) - _terms(" ".join(industries))  # that a restaurant calls itself one says nothing
+    kinds = fold(" ".join(industries))  # that a restaurant calls itself one says nothing, nor "Praxen" on the page of an "Arztpraxis"
+    want = {w for w in _terms(wish) if w[:4] not in kinds}
     ranked = sorted(passages(text), key=lambda x: -len(_terms(x) & want))
     return ranked[0] if ranked and len(_terms(ranked[0]) & want) >= least else ""
 
@@ -347,8 +348,12 @@ def opening(pairs: list[Match], profile: TargetProfile, text: str) -> str:
             quotes.insert(0, telling_quote(text, f"{profile.offer_summary} {needs}", profile.industries))
     for q in quotes:
         quote = re.sub(r"^[^:]{0,45}:\s*-?\s*", "", q).strip(" .-")
-        if 4 <= len(quote.split()) <= 30 and not re.search(
-            r"studier|studium|ausbildung|kenntnisse|vorhanden über|ausschließlich|\bkein", quote, re.I
+        if 4 <= len(quote.split()) <= 22 and not re.search(
+            r"studier|studium|ausbildung|kenntnisse|vorhanden über|ausschließlich|\bkein"
+            r"|\b(ggf|inkl|bzw|ca|z\. ?B)$|\b(leider|schlecht\w*|geschlossen)\b|\b\d{5}\b|\bnicht besonders\b|^(tel|fax|e-?mail)\b"
+            r"|[·|]|^(sie (suchen|brauchen|moechten|möchten))\b|\?$",
+            quote,
+            re.I,
         ):
             where = (
                 "in Ihrer Ausschreibung ist mir ein Punkt besonders aufgefallen"
@@ -418,7 +423,7 @@ def _shorten(text: str, limit: int) -> str:
 
 _PADDING = re.compile(
     r"\b(geeignet für|bereit, (meine|mindestens)|mit (diesen|meinen|meiner) (fähigkeiten|kenntnissen|erfahrung) (kann|bin)|"
-    r"meine fähigkeiten (bei|in|auf|zu)|komplexe probleme|wertvolle erkenntnisse|ermöglich\w* (es )?mir)\b",
+    r"ich bin (mir )?(sicher|überzeugt), dass|meine fähigkeiten (bei|in|auf|zu)|komplexe probleme|wertvolle erkenntnisse|ermöglich\w* (es )?mir)\b",
     re.I,
 )
 
@@ -430,6 +435,26 @@ def tighten(body: str) -> str:
     solid = solid if len(" ".join(solid).split()) >= 8 else parts
     told = [x for x in solid if x.count(",") < 5]
     return " ".join(told if len(" ".join(told).split()) >= 12 else solid)
+
+
+def repair_words(body: str, own: str) -> str:
+    """A small model sometimes misspells a word it copies: 'beschleichtigt' for 'beschleunigt'. Same beginning, same end,
+    another middle: then the word from the user's documents is the right one. Nouns stay, 'Datenbankpflege' is no 'Datenpflege'."""
+    known = {w for w in re.findall(r"[a-zäöüß]{9,}", own)}
+
+    def fix(m: re.Match) -> str:
+        word = m.group(0)
+        if word in known:
+            return word
+        for right in known:
+            start = next((i for i, (a, b) in enumerate(zip(word, right, strict=False)) if a != b), min(len(word), len(right)))
+            rest, wanted = word[start:], right[start:]
+            end = next((i for i, (a, b) in enumerate(zip(rest[::-1], wanted[::-1], strict=False)) if a != b), min(len(rest), len(wanted)))
+            if start >= 6 and end >= 3 and 0 < len(rest) - end <= 5 and 0 < len(wanted) - end <= 5:
+                return right
+        return word
+
+    return re.sub(r"(?<!\w)[a-zäöüß]{9,}(?!\w)", fix, body)
 
 
 def _drop_guessed_expansions(body: str, own: str) -> str:
@@ -464,7 +489,11 @@ def finish(
     if job and pairs and not shown and len(core.split()) < 18:  # too much had to be cut: let the documents speak for themselves
         core = f"{core} Dazu passt aus meinem Lebenslauf: „{pairs[0].proof.rstrip(' .;,')}“.".strip()
     if not first:
-        core = re.sub(r"^(Ich|Wir|Mein|Meine|Unser|Unsere)\b", lambda m: m.group(1).lower(), core)  # follows the comma of the greeting
+        core = re.sub(
+            r"^(Ich|Wir|Meine?[mnrs]?|Unser\w*|Bei|In|Im|Am|An|Auf|Für|Seit|Nach|Vor|Von|Mit|Wegen|Zum?|Zur|Der|Die|Das)\b",
+            lambda m: m.group(1).lower(),
+            core,
+        )  # follows the comma of the greeting
     core = "\n\n".join(x for x in (first, core, ask_for) if x)
     hello = "Sehr geehrte Damen und Herren," if job else "Guten Tag,"
     bye = "\n".join(["Mit freundlichen Grüßen", *([sender] if sender else []), *(reach or [])])
@@ -551,6 +580,9 @@ def write_message(
         told = " ".join(x.strip() for x in profile.details.splitlines() if x.strip() and "? " not in x)  # not the questions of the form
         body = f"{about_me} {told} Gern stelle ich mich bei Ihnen vor.".strip()
         return finish(Letter(subject="Initiativbewerbung", body=re.sub(r"\s+", " ", body)), profile, cand, sender_name, [], text, reach)
+    if profile.mode == "job_application" and not (documents or own).strip():  # without a CV a model invents one: say what is known
+        body = f"{for_recipient(profile.offer_summary, profile.mode)} Meine Unterlagen schicke ich Ihnen gern zu.".strip()
+        return finish(Letter(subject=f"Bewerbung als {clean_title(cand.title or '')}", body=body), profile, cand, sender_name, [], text, reach)
     system = SYSTEM.format(language="German" if language == "de" else "English")
     user = _prompt(profile, cand, facts, own, sender_name, pairs)
     # first-person sentences may also mention facts about the organisation (e.g. "I read that you have 60 seats")
@@ -573,7 +605,7 @@ def write_message(
             letter.body = ""  # the verified passage stands in for it, see finish()
         elif len(letter.body.split()) < 8:
             raise LLMError("Nach dem Streichen unbelegter Aussagen blieb zu wenig Text übrig.")
-    letter.body = _drop_guessed_expansions(letter.body, everything)
+    letter.body = repair_words(_drop_guessed_expansions(letter.body, everything), everything)
     if profile.mode == "job_application":
         letter.body = tighten(_SIGN_OFF.sub("", _GREETING.sub("", letter.body.strip())))
     return finish(letter, profile, cand, sender_name, pairs, text, reach)

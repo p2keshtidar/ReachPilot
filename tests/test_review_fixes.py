@@ -14,6 +14,7 @@ from reachpilot.llm.fake import FakeLLM
 from reachpilot.models import Campaign, Contact, Message, Organisation, Score
 from reachpilot.pipeline import _contacts_for, run_campaign, send_campaign
 from reachpilot.profile import TargetProfile
+from reachpilot.rag import add_document
 from reachpilot.sources.base import Candidate
 from reachpilot.writer import Draft, Letter, write_message
 from tests.test_pipeline import FakeSMTP, make_services, mock_web
@@ -60,6 +61,9 @@ def test_unexpected_writer_error_fails_only_that_message(engine):
         raise RuntimeError("529 overloaded")
 
     services.llm.builders[Letter] = boom
+    with Session(engine) as s:
+        add_document(s, "cv.md", "Ich habe mit Python gearbeitet.", services.embedder)
+        s.commit()
     camp = _run(engine, services)
     assert camp.status == "ready"
     with Session(engine) as s:

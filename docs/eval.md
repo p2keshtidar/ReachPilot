@@ -31,7 +31,19 @@ What I learned on the way:
 - **Two weak judges with different mistakes are better than one.** Alone, both models are equally good. Together they win eleven points,
   because goals that both name come first.
 
-Reading replies (`reachpilot/replies.py`) uses the same kind of small model without a second opinion. It has no such test set yet.
+## What does a reply mean?
+
+The reply reader (`reachpilot/replies.py`) is the same kind of small model plus rules, without a language model. 46 replies written by
+Llama 3.1, labels checked by hand (`eval/replies_unseen.tsv`, `scripts/evaluate_replies.py`):
+
+| | Right |
+|---|---|
+| **Before I had seen these replies** | **39 of 46 (85 %)** |
+| After fixing the mistakes they showed | 45 of 46 |
+
+Only the first line says something about strangers' replies: the second was measured on the same texts it was improved with. The mistakes
+came from thanks and greetings, which stand in every no, and from a single "leider". Nobody in the set asks not to be contacted again,
+because Llama did not manage to write that, so this kind is tested with my own examples only.
 
 ## Skimming before reading
 
@@ -43,6 +55,20 @@ Real search on 24 December 2026: lawyers for tenancy law within 25 km of Bonn, 2
 | Skimming 51 start pages first (27 s more) | 5 of 8 |
 
 One search is an example, not a benchmark.
+
+## Searching the job board by must-have
+
+Job titles seldom name a required skill, but the job board also searches the full text of its postings. ReachPilot therefore
+asks once more for every one-word must-have ("Werkstudent Python"). Real search on 24 December 2026, student job in AI, data
+or backend near Frankfurt, Python required, ten postings read in full:
+
+| Search | Postings that ask for Python |
+|---|---|
+| By job title only | 0 of 10 |
+| By job title and must-have | 2 of 10 |
+
+The job board had only these two. One search is an example, not a benchmark, and the model worded the job titles slightly
+differently in the two runs.
 
 ## Ranking
 

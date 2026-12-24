@@ -12,6 +12,7 @@ FEATURE_NAMES = ["similarity", "keywords", "region", "hiring", "has_email", "exc
 N_FEATURES = len(FEATURE_NAMES)
 WEIGHTS = np.array([0.5, 0.2, 0.15, 0.1, 0.05, -0.5])
 MIN_LABELS = 10
+OTHER_TOWN = 0.05  # may be next door or far away; ranked like far away, but nobody is told that Eschborn is outside Frankfurt
 
 
 def org_text(cand: Candidate, facts: OrgFacts | None) -> str:
@@ -34,6 +35,8 @@ def features(profile: TargetProfile, cand: Candidate, facts: OrgFacts | None, em
         region = 1.0 if cand.distance_km <= profile.radius_km else 0.0
     elif profile.remote_ok and cand.raw.get("remote"):
         region = 1.0
+    elif city and not region:
+        region = OTHER_TOWN
     hiring = 1.0 if (facts and facts.hiring) or profile.mode == "job_application" and cand.title else 0.0
     email = 1.0 if cand.email or (facts and facts.emails) else 0.0
     excluded = 1.0 if any(fold(x) in low for x in profile.exclusions if x.strip()) else 0.0
@@ -53,7 +56,8 @@ def reasons_for(x: np.ndarray) -> list[str]:
         out.append(f"Inhaltlich ähnlich zu deinem Angebot ({sim:.0%})")
     if kw > 0:
         out.append(f"{kw:.0%} deiner Stichwörter gefunden")
-    out.append("In deiner Region" if region else "Außerhalb deiner Region")
+    if not 0 < region < 0.5:  # OTHER_TOWN: no measured distance, no claim
+        out.append("In deiner Region" if region else "Außerhalb deiner Region")
     if hiring:
         out.append("Sucht aktuell Personal")
     if email:

@@ -7,20 +7,21 @@ import pytest
 import respx
 from fastapi.testclient import TestClient
 
-from reachpilot.agent.fit import Check, Fit, FitCheck, _sentence, check_fit
+from reachpilot.agent.fit import Check, Fit, FitCheck, _sentence, by_code, check_fit, quoted_site, quoted_task
 from reachpilot.agent.research import OrgFacts, _topic_links, research
+from reachpilot.agent.triage import TitleVerdict, Triage, sort_titles
 from reachpilot.app import create_app
 from reachpilot.embed import HashEmbedder, fold
 from reachpilot.llm.base import LLMError
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.pipeline import _blend, _contact_key
-from reachpilot.profile import TargetProfile, draft_profile, missing_fields
+from reachpilot.profile import TargetProfile, _addressed, draft_profile, either_or, is_soft, missing_fields
 from reachpilot.ranking import features, prefilter_score
 from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.osm import OSMSource, osm_filters
 from reachpilot.web.fetcher import html_to_text
-from reachpilot.writer import Draft, Letter, write_message
+from reachpilot.writer import Draft, Letter, repair_words, write_message
 from tests.test_pipeline import ListSource, make_services
 
 JOB = TargetProfile(
@@ -60,6 +61,26 @@ def test_empty_phrases_and_echoes_are_no_reason():
     assert _sentence(FitCheck(main_task="Hofladen mit Milch", reason=f"{said}.", match="exact"), said) == "Schwerpunkt: Hofladen mit Milch"
 
 
+@pytest.mark.parametrize(
+    ("reason", "shown"),
+    [
+        ("Das Text beschreibt das Café als einen Treffpunkt für gute Zeiten.", "Ein Treffpunkt für gute Zeiten."),
+        ("Der Text beschreibt das eigene Geschäft der Organisation.", "Schwerpunkt: Fotostudio in Kassel"),
+        ("Job title: Praktikant im Bereich Audit (m/w/d)", "Schwerpunkt: Fotostudio in Kassel"),
+        ("Das sind deine Aufgaben als Fluggastabfertiger:", "Schwerpunkt: Fotostudio in Kassel"),
+        ("Text: 'Das ist unser Anspruch seit 2008: Bilder für Generationen.'", "Schwerpunkt: Fotostudio in Kassel"),
+        ("Deine Aufgaben Als Teil unseres Teams berätst du Mandanten.", "Schwerpunkt: Fotostudio in Kassel"),
+        ("Die Aufgabenbeschreibung erwähnt die Betreuung unserer Server in Frankfurt.", "Die Betreuung unserer Server in Frankfurt."),
+        (
+            "Backend-Entwicklung für Werkstudent\textbackslash*innen in einem kleinen Team.",
+            "Backend-Entwicklung für Werkstudent*innen in einem kleinen Team.",
+        ),
+    ],
+)
+def test_reasons_read_like_reasons(reason, shown):
+    assert _sentence(FitCheck(main_task="Fotostudio in Kassel", reason=reason, match="exact")) == shown
+
+
 def test_unproven_rejection_does_not_reject():
     assert not check_fit(JOB, POSTING, "Python", judge((3, "no", "nur Vollzeit"))).rejected
 
@@ -80,6 +101,38 @@ def test_job_search_covers_every_title_and_place():
     asked = {(c.request.url.params["was"], c.request.url.params["wo"]) for c in route.calls}
     titles = ("Werkstudent KI", "Werkstudent Data Science", "Werkstudent Python")
     assert asked == {(t, o) for t in titles for o in ("Frankfurt am Main", "Mainz")}
+
+
+@respx.mock
+def test_job_search_also_asks_for_the_must_haves():
+    """'Werkstudent – High Touch Trading' names no field, but its text asks for Python."""
+    hit = {"firma": "Fonds AG", "referenznummer": "7", "stellenangebotsTitel": "Werkstudent High Touch Trading"}
+    respx.get(BAJobSource.URL).mock(
+        side_effect=lambda r: httpx.Response(200, json={"ergebnisliste": [hit] if r.url.params["was"] == "Werkstudent SQL" else []})
+    )
+    found = BAJobSource(httpx.Client()).search(JOB.model_copy(update={"must_have": ["SQL", "Remote möglich"]}), limit=50)
+    assert [(c.name, c.raw["names"]) for c in found] == [("Fonds AG", "SQL")]
+    assert all("_names" not in c.request.url.params for c in respx.calls)
+
+    llm = FakeLLM({Triage: lambda u: Triage(items=[TitleVerdict(number=1, field="Handel", match="different")])})
+    sort_titles(JOB, found, llm)
+    assert found[0].match == "related"  # it is read in full instead of being sorted out by its title
+
+
+def test_reason_quotes_the_task_that_matters():
+    posting = """**Über uns**
+Wir entwickeln seit 25 Jahren Software für Banken und Versicherungen.
+**Diese Aufgaben erwarten dich, je nach Schwerpunkt und Projekt:**
+* Du bereitest Notebooks für Konzerte und Festivals vor.
+* **KI vorantreiben:** Du wirkst an der Entwicklung unserer internen KI-Anwendungen mit.
+**Dein Profil**
+* Du hast erste Erfahrung in der Entwicklung von KI-Anwendungen und KI-Agenten."""
+    assert quoted_task(posting, "KI, Data Science") == "Aus der Ausschreibung: „Du wirkst an der Entwicklung unserer internen KI-Anwendungen mit“"
+    bare = "Wachsen Sie mit uns!\nUnterstützung des Teams bei der täglichen Arbeit\n**Das bringen Sie mit:**\nGrundwissen in Python"
+    assert quoted_task(bare, "KI") == "Aus der Ausschreibung: „Unterstützung des Teams bei der täglichen Arbeit“"
+    assert "Werkstudent*in " in quoted_task("**Aufgaben**\nAls Werkstudent\\*in hilfst du beim Aufbau.", "KI")
+    assert quoted_task("Ausbildung als Mechatroniker oder Elektroniker\nWeiterbildung in der eigenen Akademie", "Elektroniker") == ""
+    assert quoted_task("Wir freuen uns auf deine Bewerbung über unser Portal.", "KI") == ""
 
 
 @respx.mock
@@ -303,3 +356,114 @@ def test_kind_and_place_are_no_criteria():
 
 def test_accents_do_not_matter():
     assert fold("Cafés") == "cafes" and fold("Müller & Søn") == "mueller & søn"
+
+
+def test_misspelled_words_are_repaired_from_the_documents():
+    own = "PostgreSQL-Abfragen beschleunigt, Kunden unterstützt, Datenpflege"
+    assert repair_words("Ich habe Abfragen beschleichtigt.", own) == "Ich habe Abfragen beschleunigt."
+    fine = "Ich habe Kunden unterstützend beraten und die Datenbankpflege übernommen."
+    assert repair_words(fine, own) == fine
+
+
+@respx.mock
+def test_no_temp_agencies_means_no_temp_agencies():
+    route = respx.get(BAJobSource.URL).mock(return_value=httpx.Response(200, json={"ergebnisliste": []}))
+    p = JOB.model_copy(update={"exclusions": ["Zeitarbeit"], "employment_type": "Vollzeit"})
+    BAJobSource(httpx.Client()).search(p, limit=50)
+    asked = route.calls[0].request.url.params
+    assert (asked["zeitarbeit"], asked["pav"], asked["angebotsart"]) == ("false", "false", "1")
+    agency = POSTING.model_copy(update={"name": "AKP Personalüberlassung GmbH"})
+    assert check_fit(p, agency, "Python", judge()).rejected
+    hidden = check_fit(p, POSTING, "Python. Wir stellen im Rahmen der Arbeitnehmerüberlassung ein.", judge())
+    assert hidden.rejected and "Arbeitnehmerüberlassung" in hidden.criteria[0]["evidence"]
+    assert not check_fit(p, POSTING, "Python. Direkt bei uns, keine Zeitarbeit!", judge()).rejected
+
+
+def test_working_hours_come_from_the_job_board():
+    p = JOB.model_copy(update={"employment_type": "Vollzeit"})
+    cand = POSTING.model_copy(update={"raw": {"hours": ["Vollzeit"]}})
+    assert check_fit(p, cand, "Python", judge()).criteria[0]["verdict"] == "yes"
+
+
+def test_a_wish_is_no_must():
+    text = "Ich bin Elektroniker und suche eine Stelle in Leipzig, gern mit SPS-Programmierung. Python ist Pflicht."
+    raw = TargetProfile(offer_summary="x", job_titles=["Elektroniker"], regions=["Leipzig"], must_have=["SPS-Programmierung", "Python"])
+    p = draft_profile(text, "job_application", FakeLLM({TargetProfile: lambda u: raw}))
+    assert p.must_have == ["Python"] and "SPS-Programmierung" in p.nice_to_have
+
+
+def test_best_of_all_is_a_wish_too():
+    low = fold("Ich suche einen Anwalt für Mietrecht, am besten mit Beratung online.")
+    assert is_soft("Online-Beratung", low) and not is_soft("Mietrecht", low)
+
+
+def test_without_a_cv_the_letter_invents_no_experience():
+    p = JOB.model_copy(update={"offer_summary": "Ich bin Buchhalterin und suche eine Teilzeitstelle.", "details": ""})
+    d = write_message(p, POSTING, None, [], FakeLLM({}), "Alex Demo", text="Aufgaben\nBuchung von Rechnungen")
+    assert "Ich bin Buchhalterin. Meine Unterlagen schicke ich Ihnen gern zu." in d.body
+
+
+@pytest.mark.parametrize(
+    ("text", "kinds"),
+    [
+        ("Wir sind eine Reinigungsfirma und putzen Arztpraxen. Wir suchen Praxen in Erfurt als Kunden.", ["Arztpraxis"]),
+        ("Wir verkaufen Software für Zahnärzte.", ["Zahnarzt"]),
+        ("Wir suchen Sponsoren für unsere Schule in Bonn.", []),
+        ("Unsere Bäckerei möchte Cafés und Hotels in Mainz beliefern.", ["Cafe", "Hotel"]),
+        ("Mein Vermieter hat gekündigt, ich brauche einen Anwalt.", ["Anwalt"]),
+        ("Ich suche ein Restaurant für unsere Hochzeit.", ["Restaurant"]),
+        ("Wir rösten Kaffee und möchten, dass Hofläden und Buchhandlungen ihn verkaufen.", ["Buchhandlung", "Hofladen"]),
+    ],
+)
+def test_kinds_of_businesses_in_everyday_words(text, kinds):
+    assert _addressed(fold(text)) == kinds
+
+
+def test_form_shows_the_words_of_the_user():
+    text = "Ich suche in Freiburg ein Restaurant für unsere Hochzeit mit 60 Gästen, mit Terrasse und veganem Essen."
+    raw = TargetProfile(offer_summary="x", industries=["Restaurant"], regions=["Freiburg"], must_have=["terrace", "vegan food"])
+    p = draft_profile(text, "inquiry", FakeLLM({TargetProfile: lambda u: raw}), "firms-person-ort-fuer-eine-feier")
+    assert p.must_have == ["Terrasse", "vegan", "Platz für 60 Personen"]
+    raw = TargetProfile(offer_summary="x", industries=["Gesundheitswesen"], regions=["Erfurt"])
+    p = draft_profile("Wir putzen Arztpraxen und suchen Praxen in Erfurt.", "sales", FakeLLM({TargetProfile: lambda u: raw}))
+    assert p.industries == ["Arztpraxis"]
+
+
+def test_reason_quotes_the_website():
+    site = "Wir verwenden Cookies für unsere Hochzeit.\nWillkommen im Restaurant Adler!\nFeiern Sie Ihre Hochzeit auf unserer großen Terrasse."
+    got = quoted_site(site, "Restaurant für unsere Hochzeit", "Terrasse", "Restaurant Freiburg Adler")
+    assert got == "Auf der Website: „Feiern Sie Ihre Hochzeit auf unserer großen Terrasse“"
+    assert quoted_site("Willkommen im Restaurant Adler!", "Restaurant für unsere Hochzeit", "", "Restaurant Freiburg") == ""
+
+
+@pytest.mark.parametrize(
+    ("criterion", "text", "verdict"),
+    [
+        ("veganes Essen", "Unsere Karte bietet vegane Gerichte.", "yes"),
+        ("veganes Essen", "Veganer Kuchen am Sonntag", "yes"),
+        ("veganes Essen", "Wir kochen vegetarisch.", None),
+        ("Terrasse", "Genießen Sie unsere Sonnenterrasse.", "yes"),
+        ("Terrasse", "Leider haben wir keine Terrasse.", "no"),
+        ("Java", "Erfahrung mit JavaScript", None),
+    ],
+)
+def test_words_are_looked_up_the_way_people_write_them(criterion, text, verdict):
+    assert (by_code(criterion, text) or {"verdict": None})["verdict"] == verdict
+
+
+def test_a_met_wish_ranks_higher():
+    p = TargetProfile(mode="inquiry", offer_summary="Wir suchen Sponsoren", industries=["Bank"], nice_to_have=["Sponsoring", "Vereine"])
+    bank = Candidate(name="Bank", source="openstreetmap", source_url="u", match="exact")
+    plain = check_fit(p, bank, "Konten und Kredite für alle.", judge())
+    kind = check_fit(p, bank, "Mit unserem Sponsoring fördern wir Vereine in der Region.", judge())
+    assert kind.value > plain.value
+    assert kind.reason == "Auf der Website: „Mit unserem Sponsoring fördern wir Vereine in der Region“"
+    near, far = (bank.model_copy(update={"distance_km": km}) for km in (1.0, 24.0))
+    assert check_fit(p, near, "Konten", judge()).value > check_fit(p, far, "Konten", judge()).value
+
+
+def test_either_or_is_one_demand():
+    low = fold("Ich suche ein WG-Zimmer oder eine kleine Wohnung mit Balkon.")
+    assert either_or(["WG-Zimmer", "kleine Wohnung", "Balkon"], low) == ["WG-Zimmer oder kleine Wohnung", "Balkon"]
+    assert by_code("Terrasse oder Garten", "Unser Garten hat 60 Plätze.")["verdict"] == "yes"
+    assert by_code("Terrasse oder Garten", "Feiern im Saal") is None

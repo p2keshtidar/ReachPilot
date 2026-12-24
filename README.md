@@ -15,7 +15,7 @@ For applicants, sales people, clubs, founders, people who need a plumber or want
 
 | | |
 |---|---|
-| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 78 goals and 195 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
+| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 79 goals and 203 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
 | **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
@@ -49,7 +49,7 @@ calendar, ideas for pictures, and buttons to make a text shorter, friendlier or 
 
 1. **Describe.** The sentence leads to a goal, the goal brings its own questions, places and criteria. A language model turns your description
    into a form, you check it. The search does not start while a necessary detail such as the place is missing.
-2. **Find.** Public sources only: job board of the Bundesagentur für Arbeit, OpenStreetMap, your own CSV. Duplicates are merged.
+2. **Find.** Public sources only: job board of the Bundesagentur für Arbeit (titles, and full texts for your must-haves), OpenStreetMap, your own CSV. Duplicates are merged.
 3. **Skim.** Start pages of up to 90 organisations are loaded side by side, respecting `robots.txt`. Code moves those to the front that name
    what you need, and those to the end that show what you do not want.
 4. **Read and check.** Homepage, pages about your criteria, contact and imprint. Each must-have criterion gets a verdict with a quote.
@@ -132,12 +132,13 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 510 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 574 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
+python scripts/evaluate_replies.py
 ```
 
-Measurements of the goal finder, the skimming and the ranking are in [docs/eval.md](docs/eval.md).
+Measurements of the goal finder, the reply reader, the skimming and the ranking are in [docs/eval.md](docs/eval.md).
 
 ## Known limits
 

@@ -416,6 +416,12 @@ BY_ID = {c.id: c for c in [*ALL, *TREE]}
 DEFAULT = {"job_application": "job", "sales": "customers", "inquiry": "offers", "audience": "offer"}
 
 
+def usual_places(concept: str) -> list[str]:
+    """Kinds of businesses of all sub-goals, as long as they are few: a hairdresser or a beauty salon, but not all trades at once."""
+    found = list(dict.fromkeys(i for c in TREE if c.id.startswith(f"{concept}--") for i in c.industries))
+    return found if len(found) <= 3 else []
+
+
 def get(concept: str, mode: str = "") -> Concept:
     """Searches from before concepts existed only know their mode."""
     return BY_ID.get(concept) or BY_ID[DEFAULT.get(mode, "customers")]

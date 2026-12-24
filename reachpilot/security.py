@@ -40,6 +40,7 @@ class LocalOnly(BaseHTTPMiddleware):
         response = await call_next(request)
         for key, value in HEADERS.items():
             response.headers.setdefault(key, value)
+        response.headers.setdefault("Cache-Control", "no-cache")  # after an update the browser must not keep the old scripts
         return response
 
 

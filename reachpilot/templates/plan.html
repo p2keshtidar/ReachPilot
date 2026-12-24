@@ -50,4 +50,4 @@
 <details class="after"><summary class="muted">{{ t('log') }}</summary><div class="progress">{{ c.progress }}</div></details>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/results.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/results.js?v={{ static_version }}"></script>{% endblock %}

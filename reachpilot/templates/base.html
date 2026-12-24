@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}ReachPilot{% endblock %}</title>
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v={{ static_version }}">
 </head>
 <body data-door="{{ door or 'firms' }}">
 <a class="skip" href="#main">{{ t('skip_nav') }}</a>
@@ -20,7 +20,7 @@
   <a class="lang" href="{{ lang_url }}" lang="{{ 'de' if lang == 'en' else 'en' }}">{{ 'Deutsch' if lang == 'en' else 'English' }}</a>
 </header>
 <main id="main">{% if step is defined %}{{ steps(step) }}{% endif %}{% block main %}{% endblock %}</main>
-<script src="/static/app.js" defer></script>
+<script src="/static/app.js?v={{ static_version }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

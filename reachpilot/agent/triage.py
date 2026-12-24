@@ -61,7 +61,9 @@ def sort_titles(profile: TargetProfile, cands: list[Candidate], llm: LLMProvider
             continue
         for item in found.items:
             if 1 <= item.number <= len(batch):
-                batch[item.number - 1].match = item.match
+                cand = batch[item.number - 1]
+                # a posting that names a must-have deserves to be read, whatever its title says
+                cand.match = "related" if item.match == "different" and cand.raw.get("names") else item.match
 
 
 def suggest_terms(profile: TargetProfile, llm: LLMProvider, good_titles: list[str] | None = None) -> list[str]:

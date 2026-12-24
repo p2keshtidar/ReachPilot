@@ -413,6 +413,8 @@ STRINGS: dict[str, tuple[str, str]] = {
     "compare_count": ("%s Treffer ausgewählt", "%s matches picked"),
     "compare_help": ("Wähle zwei bis vier Treffer aus.", "Pick two to four matches."),
     "distance": ("Entfernung", "Distance"),
+    "posting": ("Ausschreibung", "Posting"),
+    "posting_open": ("Zur Ausschreibung", "Open the posting"),
     "around": ("Rund um", "Around"),
     "radar_help": ("Die Zahlen sind die Plätze in der Liste. Norden ist oben.", "The numbers are the positions in the list. North is up."),
     "sort": ("Sortieren", "Sort"),
@@ -486,6 +488,53 @@ STATUS_LABELS = {
 }
 
 
+# The questions of the plans in concepts.py. Answers are stored with the German question.
+QUESTIONS = {
+    "Was hast du gelernt, und wie weit bist du?": "What did you learn, and how far are you?",
+    "Wie viele Stunden pro Woche, und ab wann?": "How many hours per week, and from when?",
+    "Welche Aufgaben machst du am liebsten?": "Which tasks do you like best?",
+    "Was hast du gelernt, und was hast du schon gemacht?": "What did you learn, and what have you done so far?",
+    "Welches Problem löst dein Angebot?": "Which problem does your offer solve?",
+    "Woran erkennst du einen idealen Kunden?": "How do you recognise an ideal customer?",
+    "Wie groß soll der Betrieb sein?": "How big should the business be?",
+    "Was bringst du in die Zusammenarbeit ein?": "What do you bring to the cooperation?",
+    "Was hat der Partner davon?": "What does the partner gain?",
+    "Wie soll die Zusammenarbeit anfangen?": "How should the cooperation begin?",
+    "Wofür genau ist das Geld oder die Sachspende?": "What exactly is the money or donation for?",
+    "Was bekommt der Sponsor dafür?": "What does the sponsor get in return?",
+    "Bis wann braucht ihr eine Zusage?": "By when do you need an answer?",
+    "Was genau soll gemacht oder geliefert werden?": "What exactly should be done or delivered?",
+    "Bis wann?": "By when?",
+    "Welches Budget hast du?": "What is your budget?",
+    "An welchem Datum, und wie lange?": "On which date, and for how long?",
+    "Was braucht ihr vor Ort (Essen, Technik, Barrierefreiheit)?": "What do you need there (food, equipment, step-free access)?",
+    "Welches Budget habt ihr?": "What is your budget?",
+    "Was ist neu oder besonders daran?": "What is new or special about it?",
+    "Wann passiert es?": "When does it happen?",
+    "Wen können Journalisten sprechen oder fotografieren?": "Whom can journalists talk to or photograph?",
+    "Was steht auf dem Aushang, und wie groß ist er?": "What does the notice say, and how big is it?",
+    "Von wann bis wann soll er hängen?": "From when until when should it be up?",
+    "Worum geht es, in zwei Sätzen und ohne Namen?": "What is it about, in two sentences and without names?",
+    "Gibt es eine Frist?": "Is there a deadline?",
+    "Welche Unterlagen hast du schon?": "Which documents do you already have?",
+    "Ab wann brauchst du den Termin oder Platz?": "From when do you need the appointment or place?",
+    "An welchen Tagen passt es?": "Which days suit you?",
+    "Ab wann, und wie lange?": "From when, and for how long?",
+    "Was ist dir wichtig (Lage, Größe, Ausstattung)?": "What matters to you (location, size, equipment)?",
+    "Wie viel darf es im Monat kosten?": "How much may it cost per month?",
+    "Was habt ihr schon erreicht?": "What have you achieved so far?",
+    "Wie viel Geld braucht ihr, und wofür?": "How much money do you need, and what for?",
+    "Was unterscheidet euch von anderen?": "What sets you apart from others?",
+    "Welche Menge braucht ihr, und wie oft?": "How much do you need, and how often?",
+    "Welche Qualität oder Siegel sind wichtig?": "Which quality or labels matter?",
+    "Was verdient der Händler daran?": "What does the shop earn from it?",
+    "In welche Läden passt das Produkt?": "Which shops suit the product?",
+    "Gibt es Muster?": "Are there samples?",
+    "Was machst du gern?": "What do you like to do?",
+    "An welchen Tagen hast du Zeit?": "On which days do you have time?",
+}
+
+
 def translator(lang: str):
     i = 1 if lang == "en" else 0
 
@@ -494,6 +543,6 @@ def translator(lang: str):
             return STRINGS[key][i]
         if key in STATUS_LABELS:
             return STATUS_LABELS[key][i]
-        return key
+        return QUESTIONS.get(key, key) if lang == "en" else key
 
     return t

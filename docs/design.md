@@ -68,7 +68,7 @@ ein Befehl zum Starten, API bleibt offen für eine spätere React- oder Flutter-
 
 ## 6. Entscheidungen seit Version 1
 
-- **Zielbaum statt Betriebsarten.** `catalog.txt` ordnet 78 Ziele und 195 Unterziele nach „wen“, „wer“, Bereich und Ziel. Jedes Ziel nutzt einen von 26 Grundplänen in `concepts.py` und bringt Branchen, Kriterien und Wünsche mit. Neue Ziele brauchen keine Programmierung.
+- **Zielbaum statt Betriebsarten.** `catalog.txt` ordnet 79 Ziele und 203 Unterziele nach „wen“, „wer“, Bereich und Ziel. Jedes Ziel nutzt einen von 26 Grundplänen in `concepts.py` und bringt Branchen, Kriterien und Wünsche mit. Neue Ziele brauchen keine Programmierung.
 - **Zielsuche mit zwei Modellen.** Aus einem Satz wird ein Ziel. Ein lineares Modell über Wörter und Buchstabengruppen (`intent.py`) antwortet in einer Millisekunde und ist auf ungesehenen Sätzen so gut wie Llama 3.1 8B. Nur wenn es unsicher ist, liest das lokale Sprachmodell mit (`agent/goals.py`). Zusammen treffen sie 80 statt 69 % (`docs/eval.md`). Ein kostenpflichtiger Anbieter wird dafür nie gefragt. Dasselbe Verfahren liest Antworten (`replies.py`).
 - **Suchaufträge ohne Dienst.** Solange die App läuft, wiederholt `watch.py` markierte Suchen einmal am Tag. Neue Treffer brauchen eine neue Freigabe.
 - **Überfliegen vor dem Lesen.** Bei vielen Treffern auf der Karte lädt `agent/skim.py` bis zu 90 Startseiten gleichzeitig und sortiert im Code nach dem, was der Nutzer braucht. Erst danach liest das Sprachmodell. Grund: Die nächstgelegenen Kanzleien in Bonn boten kein Mietrecht an.

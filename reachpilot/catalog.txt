@@ -28,7 +28,7 @@
   * Sprachkurs | Language course | ind=Sprachschule; words=Deutschkurs, Englisch, Spanisch, Französisch, Italienisch, Sprachschule, German
   * Musikunterricht | Music lessons | ind=Musikschule; words=Klavier, Klavierunterricht, Gitarre, Geige, Schlagzeug, Gesang
   * Fahrschule | Driving school | ind=Fahrschule; words=Führerschein, Fahrstunden, Theorieprüfung, driving
-  * Nachhilfe | Tutoring | ind=Nachhilfe; words=Mathe, Zeugnis, Hausaufgaben, Schulnote
+  * Nachhilfe | Tutoring | ind=Nachhilfe; words=Mathe, Physik, Chemie, Latein, Zeugnis, Hausaufgaben, Schulnote
   * Tanzkurs | Dance class | ind=Tanzschule; words=Tanzen, Salsa, Walzer, Ballett
 = Recht und Geld | Law and money
 - Anwalt finden | Find a lawyer > advisor | nice=Fachanwalt, Erstberatung; ind=Anwalt; words=Rechtsanwalt, Jurist, Kanzlei; ex=Mein Vermieter in Bonn hat mir gekündigt und ich brauche Beratung, bevor die Frist abläuft.
@@ -51,17 +51,25 @@
 = Haus und Wohnen | Home and living
 - Handwerker finden | Find a tradesperson > offers | nice=Reparatur, Privatkunden; words=Reparatur, Renovierung; ex=In meinem Altbau in Koblenz müssen auf 80 Quadratmetern die Leitungen erneuert werden.
   * Elektriker | Electrician | ind=Elektriker; words=Strom, Stromausfall, Steckdose, Sicherung, Lampe, Licht, Kabel, Leitungen, Wallbox
-  * Klempner | Plumber | ind=Klempner; words=Sanitär, Bad, Wasserhahn, Rohr, Rohrbruch, Abfluss, verstopft, Toilette, Dusche, Badewanne, tropft, Wasserschaden; nice=Notdienst, Reparatur
+  * Klempner | Plumber | ind=Klempner; words=Sanitär, Wasserhahn, Rohr, Rohrbruch, Abfluss, verstopft, Toilette, Dusche, Badewanne, tropft, Wasserschaden; nice=Notdienst, Reparatur
   * Heizung | Heating | ind=Heizungsbau; words=Wärmepumpe, Heizkörper, Therme, Boiler, Warmwasser, warmes Wasser; nice=Notdienst, Wartung
   * Maler | Painter | ind=Maler; words=streichen, tapezieren, Wandfarbe, Fassade
   * Dachdecker | Roofer | ind=Dachdecker; words=Dach, Ziegel, Dachrinne
   * Schreiner | Carpenter | ind=Schreiner; words=Tischler, Möbel, Schrank, Einbauschrank, Treppe, Holz, Küche, Parkett
+  * Fliesenleger | Tiler | ind=Fliesenleger; words=Fliesen, fliesen, gefliest, Kacheln, Fugen, Badsanierung, Mosaik
+  * Bodenleger | Floor layer | ind=Bodenleger; words=Boden, Laminat, Parkett verlegen, Teppichboden, Vinyl, Dielen abschleifen
+  * Fenster und Glas | Windows and glass | ind=Glaser, Fensterbau; words=Fenster, Scheibe, Fensterscheibe, Glasbruch, zerbrochen, Rollladen
+  * Bauen und Mauern | Building | ind=Bauunternehmen; words=Maurer, Anbau, Wand, Mauer, Rohbau, Estrich, Keller trockenlegen
   * Garten | Garden | ind=Gärtner; words=Hecke, Rasen, Baum, Terrasse, Zaun
   * Schlüsseldienst | Locksmith | ind=Schlüsseldienst; words=ausgesperrt, Schlüssel, Türschloss; nice=Notdienst, Festpreis
 - Auto oder Fahrrad reparieren | Repair a car or bike > offers | ind=Werkstatt; words=Werkstatt, Reifen, TÜV, Panne; ex=Mein Auto braucht in Paderborn neue Bremsen und ich möchte vorher einen Preis wissen.
   * Auto | Car | ind=Werkstatt; words=Wagen, Motor, Bremsen, Bremse, Auspuff, Ölwechsel, Inspektion, Winterreifen
   * Fahrrad | Bicycle | ind=Fahrradladen; words=Rad, Ebike, Platten, Kette, Gangschaltung, E-Bike, Schlauch
-- Wohnung oder Haus finden | Find a flat or house > housing | words=Miete, Umzug, WG; ex=Wir sind zu dritt und suchen in Potsdam vier Zimmer bis 1.600 Euro warm.
+- Gegenstände reparieren | Repair things > offers | ind=Elektronikreparatur; nice=Reparatur; words=Reparatur, defekt, kaputt; ex=Das Display meines Handys ist in Halle gesprungen und ich möchte es reparieren lassen.
+  * Handy und Computer | Phone and computer | ind=Elektronikreparatur; words=Smartphone, Handy, Laptop, Display, Akku, Tablet, PC
+  * Schuhe | Shoes | ind=Schuhmacher; words=Schuhe, Sohle, Absatz, Stiefel, Schuster
+  * Kleidung | Clothes | ind=Schneider; words=Hose, Kleid, kürzen, ändern, Reißverschluss, Naht, Änderungsschneiderei
+- Wohnung oder Haus finden | Find a flat or house > housing | ind=Immobilienmakler, Hausverwaltung; words=Miete, Umzug, WG; ex=Wir sind zu dritt und suchen in Potsdam vier Zimmer bis 1.600 Euro warm.
   * Mieten | Rent | ind=Immobilienmakler, Hausverwaltung; words=Mietwohnung, Kaltmiete, Warmmiete, rent
   * Kaufen | Buy | ind=Immobilienmakler; words=Eigentumswohnung, Hauskauf, Immobilie, buy
 - Übersetzung oder Hilfe bei Ämtern | Translation or help with offices > advisor | ind=Übersetzungsbüro; words=Übersetzer, Dolmetscher, Behörde, Formular, Amt; ex=Ich brauche in Dortmund eine beglaubigte Übersetzung meiner Geburtsurkunde.
@@ -72,6 +80,7 @@
 = Gesundheit und Familie | Health and family
 - Praxis finden | Find a practice > appointment | nice=neue Patienten; words=Arzt, Termin, Behandlung; ex=Ich bin neu in Halle und suche eine Praxis, die noch Patienten aufnimmt.
   * Hausarzt | GP | ind=Arztpraxis; words=Fieber, Husten, Impfung, Kinderarzt, Krankschreibung
+  * Facharzt | Specialist | ind=Arztpraxis; words=Orthopäde, Hautarzt, Augenarzt, Frauenarzt, Gynäkologe, HNO, Kardiologe, Urologe, Radiologe, Neurologe, Facharzttermin
   * Zahnarzt | Dentist | ind=Zahnarzt; words=Zahn, Zähne, Zahnschmerzen, Karies, Zahnspange
   * Physiotherapie | Physiotherapy | ind=Physiotherapie; words=Rücken, Rückenschmerzen, Knie, Schulter, Nacken, Krankengymnastik
   * Psychotherapie | Psychotherapy | ind=Psychotherapie; words=Therapeut, Therapieplatz, Depression, Angst, Burnout, Panik, Trauma
@@ -103,7 +112,7 @@
   * Arbeitsplatz im Coworking | Coworking desk | ind=Coworking; words=Schreibtisch
 - Erste Kunden finden | Find first customers > customers | words=Freelancer, Auftrag, Aufträge; ex=Ich gestalte Websites und suche in Heidelberg meine ersten Kunden.
   * Als Freelancer | As a freelancer | words=Freiberufler, freie, Grafikerin, Texter, Webdesigner, Programmierer
-  * Als Künstler | As an artist | ind=Galerie, Cafe, Hotel; words=Ausstellung, Musiker, Bilder, malen, Gemälde, ausstellen, Kunst, Keramik
+  * Als Künstler | As an artist | ind=Galerie, Cafe, Hotel; words=Ausstellung, Musiker, Bilder, malen, Gemälde, Aquarell, aufhängen, ausstellen, Kunst, Keramik
 - Verlag oder Bühne finden | Find a publisher or stage > partners | words=Buch, Autor, Auftritt; ex=Ich habe einen Kriminalroman geschrieben, der in Lübeck spielt.
   * Verlag | Publisher | ind=Verlag; words=Roman, Manuskript, Kinderbuch, veröffentlichen; nice=Manuskripte
   * Lesung | Reading | ind=Buchhandlung, Bibliothek; words=vorlesen, Gedichte; nice=Lesungen, Veranstaltungen
@@ -176,11 +185,11 @@
 
 @ firms, group
 = Geld und Sachspenden | Money and donations in kind
-- Sponsoren finden | Find sponsors > sponsors | nice=Sponsoring, Engagement, Vereine; words=Unterstützer, Sponsoring; ex=Unser Fußballverein in Hanau sucht Unterstützung für neue Trikots der Jugendmannschaft.
+- Sponsoren finden | Find sponsors > sponsors | nice=Sponsoring, Vereine, Spenden; words=Unterstützer, Sponsoring; ex=Unser Fußballverein in Hanau sucht Unterstützung für neue Trikots der Jugendmannschaft.
   * Für den Sport | For sports | ind=Sportgeschäft, Autohaus, Bank; words=Trikots, Fußball, Handball, Mannschaft, Turnier
   * Für eine Veranstaltung | For an event | ind=Bank, Supermarkt, Versicherung; words=Festival, Stadtfest, Schulfest
   * Für Kinder und Jugend | For children and youth | ind=Bank, Supermarkt, Buchhandlung; words=Kinder, Jugend, Kindergarten, Schule
-- Spenden und Stiftungen | Donations and foundations > sponsors | words=Fördergeld, Fördermittel; ex=Unsere Suppenküche in Essen braucht einen größeren Herd.
+- Spenden und Stiftungen | Donations and foundations > sponsors | ind=Stiftung, Bank; nice=Förderung, gemeinnützig, Spenden; words=Fördergeld, Fördermittel; ex=Unsere Suppenküche in Essen braucht einen größeren Herd.
   * Stiftungen | Foundations | ind=Stiftung; words=Stiftung, Förderantrag, Zuschuss; nice=Förderung, Antrag, Projekte
   * Sachspenden | Donations in kind | ind=Supermarkt, Einzelhandel; words=Lebensmittel, Tombola; nice=Engagement, Spenden
 = Räume und Veranstaltungen | Rooms and events

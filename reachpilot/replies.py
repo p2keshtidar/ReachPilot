@@ -115,10 +115,23 @@ def spoken(stamp: str) -> str:
     return text + (f", um {at.hour}{f':{at.minute:02}' if at.minute else ''} Uhr" if "T" in stamp else "")
 
 
+# greetings and thanks stand in every reply, also in a no
+_HELLO = re.compile(r"^\s*(sehr geehrte|guten tag|hallo|liebe|moin)[^,!.]{0,60}[,!.]\s*", re.I)
+_POLITE = re.compile(r"(mit freundlichen|viele|beste) grüße|(vielen |herzlichen |besten )?danke? (ihnen )?(sehr )?für [^,.!]*[.!]?$", re.I)
+_SIGNS = (  # wording that settles it, on top of what the model says
+    (r"nicht im buero|wieder im buero|(im|auf) urlaub|dienstreise|abwesend|betriebsferien|out of (the )?office", "away", 0.9),
+    (r"\b(leider|bedauer\w*|unfortunately)\b[^.!?]*\b(nicht|kein\w*|absag\w*|ablehn\w*|ausgebucht|vergeben|cannot|not)\b", "decline", 0.5),
+    (r"moechten? (jedoch |aber |gern )?wissen|benoetigen? (wir |ich )?(jedoch |aber )?(noch )?(ein|weitere)|koennten sie (uns|mir)", "question", 0.5),
+    (r"(eingegangen|erhalten|angekommen)\b.*\b(pruefen|bearbeite\w*|melden|in verbindung|kontaktieren)|automatisch erstellt", "received", 0.4),
+)
+
+
 def kind_of(text: str, dates: list, money: list) -> tuple[str, bool]:
     """Most sentences of a reply are politeness: the clearest single sentence decides, some kinds beat others."""
     points = {k: -9.0 for k in KINDS if k != "unclear"}
-    for sentence in [text, *(x for x in _SENTENCE.split(text) if len(x.split()) > 2)]:
+    parts = [_HELLO.sub("", x).strip() for x in _SENTENCE.split(text)]
+    said = [x for x in parts if len(x.split()) > 2 and not _POLITE.match(x)] or [text]
+    for sentence in [" ".join(said), *said]:
         for label, value in model().rank(sentence):
             points[label] = max(points[label], value)
     if not money:
@@ -126,8 +139,9 @@ def kind_of(text: str, dates: list, money: list) -> tuple[str, bool]:
     if dates:
         points["appointment"] += 0.15
     low = fold(text)
-    if re.search(r"\b(leider|bedauer\w*|unfortunately)\b", low) and points["decline"] > -0.4:
-        points["decline"] += 0.5
+    for pattern, label, plus in _SIGNS:
+        if re.search(pattern, low):
+            points[label] += plus
     if money and max(points, key=points.get) in ("question", "interest") and points["offer"] > -0.75:
         return "offer", False  # a price together with a question or a friendly word is an offer
     ranked = sorted(points.items(), key=lambda x: -x[1])

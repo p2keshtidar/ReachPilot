@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMProvider
 from reachpilot.profile import TargetProfile
-from reachpilot.sources.base import Candidate
+from reachpilot.sources.base import AGENCY_WISH, Candidate
 
 MIN_QUOTE = 4
 TAGS = ("cuisine", "description", "operator", "brand")  # OpenStreetMap facts worth reading
@@ -76,12 +76,28 @@ def norm(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9+#]+", fold(text)))
 
 
+_GENERIC = {"essen", "speisen", "gerichte", "kueche", "optionen", "angebot", "auswahl", "moeglich", "vorhanden", "verfuegbar"}
+
+
+def _one_word(criterion: str) -> str:
+    """'veganes Essen' stands or falls with 'vegan'."""
+    words = criterion.split(":")[-1].split()
+    telling = [w for w in words if fold(w) not in _GENERIC]
+    if len(words) == 2 and len(telling) == 1:
+        return re.sub(r"(?<=\w{4})e[srnm]?$", "", telling[0])
+    return " ".join(words)
+
+
 def _keyword_quote(criterion: str, body: str) -> str:
     """A one-word criterion such as 'Python' is looked up directly; returns the words around it."""
-    word = criterion.split(":")[-1].strip()
+    word = _one_word(criterion)
     if len(word.split()) != 1 or len(word) < 2:
         return ""
-    m = re.search(rf"(?<!\w)(?<!kein )(?<!keine ){re.escape(word)}(?!\w)", body, re.I)
+    # "Terrasse" is also proven by "Sonnenterrasse", but "Java" not by "JavaScript"
+    pattern = rf"\w*{re.escape(word)}[ns]?" if len(word) >= 7 else re.escape(word)
+    m = re.search(rf"(?<!\w)(?<!kein )(?<!keine )(?<!keinen )(?<!ohne ){pattern}(?!\w)", body, re.I)
+    if not m and word != criterion.split(":")[-1].strip():  # "vegan" from "veganes Essen": any ending
+        m = re.search(rf"(?<!\w)(?<!kein )(?<!keine )(?<!ohne ){re.escape(word)}(?:e[srnm]?)?(?!\w)", body, re.I)
     if not m:
         return ""
     line_start, line_end = body.rfind("\n", 0, m.start()) + 1, body.find("\n", m.end())
@@ -140,29 +156,61 @@ def _mentions(criterion: str, quote: str) -> bool:
     return any(w in quote for w in words)
 
 
+_AGENCY_NAME = re.compile(r"personal(dienst|service|ueberlass|leas|manage|vermitt|partner|losung|loesung)|zeitarbeit|leiharbeit")
+_AGENCY_TEXT = re.compile(
+    r"[^.!?\n]*(?<!keine )(?<!ohne )\b"
+    r"(Arbeitnehmerüberlassung|Zeitarbeit\w*|Leiharbeit\w*|(?:als|sind|ein\w*) (?:\w+ )?Personaldienstleist\w*)\b[^.!?\n]*",
+    re.I,
+)
+
+
+def _agency(profile: TargetProfile, body: str) -> dict | None:
+    """'Keine Zeitarbeit': agencies seldom say so in the title, but nearly always in the text."""
+    wish = next((x for x in profile.exclusions if AGENCY_WISH.search(fold(x))), "")
+    found = _AGENCY_TEXT.search(body) if wish else None
+    return {"text": f"Keine {wish}", "verdict": "no", "evidence": found.group(0).strip(" *-•")[:200]} if found else None
+
+
 def is_excluded(profile: TargetProfile, cand: Candidate) -> str:
     """Exclusion words count in the name and title only: 'kein Vertrieb' in a long text must not rule a job out."""
     head = f" {norm(cand.name + ' ' + (cand.title or ''))} "
     words = [(x, norm(x)) for x in profile.exclusions if norm(x)]
     # long words also count inside a compound: "Vertrieb" rules out "Innenvertrieb"
+    agency = next((x for x in profile.exclusions if AGENCY_WISH.search(fold(x))), "")
+    if agency and _AGENCY_NAME.search(fold(cand.name)):
+        return agency
     return next((x for x, low in words if re.search(rf"\b{re.escape(low)}", head) or (len(low) >= 6 and low in head)), "")
 
 
-_NO_ANSWER = re.compile(r"\b(unknown|unbekannt|exact|related|different|the|text states|no text|not mentioned|n/a)\b", re.I)
+_NO_ANSWER = re.compile(r"\b(unknown|unbekannt|exact|related|different|the|text states|no text|not mentioned|no|mentioned|n/a)\b", re.I)
 
 
-_TEXT = r"^(?:Der Text|Die Website|Die Webseite|Die Seite|Das Unternehmen|Die Stellenanzeige)"
-_CALLS_ITSELF = re.compile(rf"{_TEXT} (?:beschreibt|bezeichnet) (?:sich(?: selbst)?|(?:das|den|die) \w+) als (?=\S)", re.I)
-_ABOUT = re.compile(rf"{_TEXT} (?:beschreibt|enthält|zeigt|handelt von) (?=(?:eine[mnr]?|ein|die|den|das|der)\b)", re.I)
+_TEXT = (
+    r"^(?:D(?:er|as) Text|Der Job|Die Stelle|Die Website|Die Webseite|Die Seite|Das Unternehmen|Die Ausschreibung|Die Beschreibung der Aufgaben|"
+    r"Die (?:Stellen|Aufgaben)?(?:anzeige|beschreibung))"
+)
+_SAYS = r"(?:beschreibt|enthält|erwähnt|nennt|zeigt|handelt von)"
+_CALLS_ITSELF = re.compile(rf"{_TEXT} (?:beschreibt|bezeichnet) (?:sich(?: selbst)?|(?:das|den|die) (?:\w+ ){0, 2}\w+) als (?=\S)", re.I)
+_ABOUT = re.compile(rf"{_TEXT} {_SAYS} (?=(?:eine[mnr]?|ein|die|den|das|der|verschiedene)\b|[\"„'])", re.I)
+_COPIED = re.compile(
+    r":$|^(text|zitat|grund|begründung|job title|titel)\s*:|^(das sind )?(deine?|ihre?) (\w+ )?(aufgaben?|aufgabenbereich|rolle|fokus|profil)\b"
+    r"|^unser|\b(uns|wir)\b|\b(der Organisation|des Textes|Hauptaufgabe)\b|\w=|^(die|der|das) \w+ und (ihre|seine) \w+\.?$",
+    re.I,
+)  # a piece of the posting, no reason
 
 
 def _direct(reason: str) -> str:
     """'Der Text beschreibt einen Hof, der ...' becomes 'Ein Hof, der ...'."""
+    reason = " ".join(re.sub(r"\s*\\?t?extbackslash", "", reason).split())
     short = _CALLS_ITSELF.sub("", reason)
     if short == reason:
         short = _ABOUT.sub("", reason)
-        if short != reason:
-            short = re.sub(r"^einen ", "Ein ", re.sub(r"^den ", "Der ", short, flags=re.I), flags=re.I)
+    if short != reason:
+        short = re.sub(r"^einen ", "Ein ", re.sub(r"^den ", "Der ", short, flags=re.I), flags=re.I)
+    short = re.sub(r"^(?i:das|der|die|den) (?:[^\s,.]+ ){1,4}als (?=(?:einen?|mexikan|italien|griech|\w+isches) )", "", short)
+    short = re.sub(r"^einen ", "Ein ", short)
+    words = short.split()
+    short = " ".join(words[:35]) + (" …" if len(words) > 35 else "")
     return short[:1].upper() + short[1:]
 
 
@@ -173,7 +221,7 @@ def _sentence(raw: FitCheck, own: str = "", name: str = "") -> str:
 
     def empty(text: str) -> bool:
         words = set(norm(text).split())
-        return len(words & said) > 0.7 * len(words) or words <= called or bool(_NO_ANSWER.search(text))
+        return len(words & said) > 0.7 * len(words) or words <= called or bool(_NO_ANSWER.search(text) or _COPIED.search(text))
 
     reason, task = _direct(raw.reason.strip()), raw.main_task.strip()
     if len(reason.split()) >= 5 and not empty(reason):
@@ -181,8 +229,82 @@ def _sentence(raw: FitCheck, own: str = "", name: str = "") -> str:
     return f"Schwerpunkt: {html.unescape(task)}" if len(task) >= 4 and not empty(task) else ""
 
 
+_TASKS = re.compile(
+    r"aufgabe|taetigkeit|beitrag|erwarte[nt] dich|dich\b.{0,12}erwartet|was du (machst|tust|bewegst)|"
+    r"job ?beschreibung|responsibilit|your role|deine rolle"
+)
+_OTHER_PART = re.compile(r"profil|skillset|qualifikation|mitbring|bringst|anforderung|bieten|benefits|vorteile|kontakt|bewerb|ueber uns|zaehlt")
+_DOING = re.compile(
+    r"^(?!(?:\w*bildung|erfahrung|verguetung|bezahlung|bewerbung|vorstellung)\b)"
+    r"(\w{4,}ung|mitarbeit|mithilfe|monitoring|pflege|analyse|betreuung|aufbau|recherche)\b (?!in deutsch)"
+)  # a task without a heading
+_CUT_OFF = re.compile(r"\b(z\. ?b|u\. ?a|inkl|bzw|ggf|ca|etc)\.?$|:$", re.I)
+
+
+def _lines(text: str) -> list[str]:
+    """Plain lines of a posting: without markdown, links and bullets."""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", html.unescape(text))
+    text = re.sub(r"[*#_`]+", "", text.replace("\\*", "∗")).replace("∗", "*")
+    lines = (re.sub(r"\s+", " ", x).strip(" -•·–\t").lstrip("* ") for x in text.splitlines())
+    return [x for x in lines if x]
+
+
+def _is_heading(line: str) -> bool:
+    return len(line.split()) <= 6 and line[-1] not in ".!?,;"
+
+
+def quoted_task(text: str, wanted: str) -> str:
+    """What the job is about in the words of the posting: the task that has most to do with the user's wish.
+    Used when the model gave no usable reason, so that nobody has to open ten postings to compare them."""
+    tasks, inside = [], False
+    for line in _lines(text):
+        if _is_heading(line):
+            inside = bool(_TASKS.search(fold(line)))
+        elif line.endswith(":"):  # "Diese Aufgaben erwarten dich, je nach Schwerpunkt:"
+            inside = inside or bool(_TASKS.search(fold(line)))
+        elif inside and not _OTHER_PART.search(fold(line)[:25]):
+            tasks += [re.sub(r"^[^:.]{3,60}: ", "", s).strip() for s in re.split(r"(?<=[.!?])\s+", line)]
+    tasks = tasks or [x for x in _lines(text) if _DOING.search(fold(x))]
+    tasks = [s for s in tasks if 4 <= len(s.split()) <= 28 and not _CUT_OFF.search(s) and s.count("(") == s.count(")")]
+    if not tasks:
+        return ""
+    want = {w[:6] for w in norm(wanted).split() if len(w) > 3 or w in {"ki", "it", "bim", "sql", "sap"}}
+    best = max(tasks, key=lambda s: len(want & {w[:6] for w in norm(s).split()}))  # the first one wins a tie
+    return f"Aus der Ausschreibung: „{best.rstrip(' .,;')}“"
+
+
+_NOT_TELLING = re.compile(  # the end: pieces cut out of a longer sentence
+    r"cookie|datenschutz|impressum|klick|browser|newsletter|copyright|javascript|agb|urheber|haftung"
+    r"|vereinnahm|vereinbar|kopien|gebrauch ge|@|http|^(?-i:[a-zäöü])|-\w{0,2}[.!]?$",
+    re.I,
+)
+_EMPTY_WORDS = {"suchen", "moecht", "wollen", "bieten", "brauch", "kleine", "unsere", "unsern", "meinen", "nachha", "durch"}
+
+
+def quoted_site(text: str, goal: str, wishes: str, known: str) -> str:
+    """The sentence on the website that has most to do with the user's goal: one of the wishes, or at least two words of the goal.
+    known: kind and place, which every match shares."""
+
+    def stems(x: str) -> set[str]:
+        return {w[:6] for w in norm(x).split() if len(w) > 4} - {w[:6] for w in norm(known).split()} - _EMPTY_WORDS
+
+    want, strong = stems(f"{goal} {wishes}"), stems(wishes)
+    best, most = "", 0
+    for line in _lines(text):
+        for sentence in re.split(r"(?<=[.!?])\s+", line):
+            words = {w[:6] for w in norm(sentence).split()}
+            score = len(words & want) + len(words & strong)
+            if score > max(most, 1) and 5 <= len(sentence.split()) <= 25 and sentence[-1] in ".!" and not _NOT_TELLING.search(sentence):
+                best, most = sentence, score
+    return f"Auf der Website: „{best.rstrip(' .')}“" if best else ""
+
+
 def by_code(criterion: str, body: str) -> dict | None:
     """Criteria that need no model: capacities, single words and things offered online."""
+    if " oder " in criterion:
+        ways = [by_code(x, body) for x in criterion.split(" oder ")]
+        met = next((w for w in ways if w and w["verdict"] == "yes"), None)
+        return met or (ways[0] if all(w and w["verdict"] == "no" for w in ways) else None)
     seats = _capacity(criterion, body)
     if seats:
         return seats
@@ -216,7 +338,13 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     criteria = profile.criteria()
     tags = "; ".join(f"{k}={v}" for k, v in cand.raw.items() if k in TAGS and isinstance(v, str) and v)
     body = f"{cand.title or ''}\n{cand.name}, {cand.city}\n{tags}\n{text}"
+    agency = _agency(profile, body) if profile.mode == "job_application" else None
+    if agency:
+        return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {agency['text'][6:]}", criteria=[agency])
     known = {c: by_code(c, body) for c in criteria}
+    for hours in cand.raw.get("hours") or []:  # stated by the employer in a field of the job board, not in the text
+        if f"Anstellungsart: {hours}" in known:
+            known[f"Anstellungsart: {hours}"] = {"verdict": "yes", "evidence": f"Arbeitszeit laut Jobbörse: {hours}"}
     failed = next((c for c, found in known.items() if found and found["verdict"] == "no"), None)
     if failed:  # decided without the model, which saves its slowest step
         result = [{"text": c} | (known[c] or {"verdict": "unknown", "evidence": ""}) for c in criteria]
@@ -256,6 +384,22 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     else:
         value = relevance
     rejected = any(r["verdict"] == "no" for r in result)
+    wanted = " ".join([profile.offer_summary, *profile.job_titles])
+    seen = " ".join([cand.name, cand.title or "", cand.city, *profile.regions, *profile.industries, "das die ein in"])
+    said = _sentence(raw, wanted, seen)
+    if profile.mode == "job_application" and not profile.from_map:
+        said = said or quoted_task(text, " ".join([*profile.job_titles, *profile.keywords, *profile.must_have]))
+    else:  # what the website says about the user's wishes tells more than "a law firm that offers legal advice"
+        wishes = " ".join([*profile.must_have, *profile.nice_to_have])
+        said = quoted_site(text, profile.offer_summary, wishes, " ".join([*profile.industries, *profile.regions, cand.name])) or said
+        if profile.nice_to_have and not rejected:  # wishes decide between matches that are otherwise equal
+            met = sum(bool(_keyword_quote(w, body)) for w in profile.nice_to_have)
+            value *= 0.8 + 0.2 * min(met / min(len(profile.nice_to_have), 2), 1.0)
+        if cand.distance_km:
+            value *= 1 - 0.1 * min(cand.distance_km / max(profile.radius_km, 1), 1.0)
     return Fit(
-        value=min(value, 0.25) if rejected else value, rejected=rejected, reason=_sentence(raw, profile.offer_summary, cand.name), criteria=result
+        value=min(value, 0.25) if rejected else value,
+        rejected=rejected,
+        reason=said,
+        criteria=result,
     )

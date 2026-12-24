@@ -140,6 +140,7 @@ def test_ranking_is_visible_before_messages_are_written(settings):
     seen = []
     with TestClient(app) as client:
         cid = client.post("/api/campaigns", json={"mode": "job_application", "description": "KI"}).json()["id"]
+        client.post("/documents", files={"file": ("cv.md", b"Ich habe mit Python gearbeitet.")})  # without a CV no model writes the letter
         write = services.llm.builders[Letter]
 
         def spy(user):

@@ -9,6 +9,7 @@ import logging
 import re
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
+from difflib import SequenceMatcher
 from typing import Literal
 
 from pydantic import BaseModel, Field, create_model
@@ -149,7 +150,10 @@ _PRIVATE = re.compile(  # feelings and memories nobody told us about, and openin
     r"jetzt geöffnet|ab sofort)\b",
     re.I,
 )
-_PROMISES = re.compile(r"\b(biete[nt]?|übernehme[nt]?|liefer[ent]+|installier[ent]+|unterstütze[nt]?|kümmer[ent]+|organisier[ent]+|haben)\b", re.I)
+_PROMISES = re.compile(
+    r"\b(biete[nt]?|übernehme[nt]?|liefer[ent]+|installier[ent]+|unterstütze[nt]?|kümmer[ent]+|organisier[ent]+|haben|helfen?|achten?|sorgen?|erstellen?|begleiten?)\b",
+    re.I,
+)
 _COUNT_WORDS = r"(?:tipps?|fragen?|schritte?n?|gründe?n?|punkte?n?|ideen?|fehler|minuten?|dinge?n?|wege?n?)"
 
 
@@ -162,6 +166,44 @@ def _unproven_promise(sentence: str, facts: str) -> bool:
     return bool(words) and sum(w in fold(facts) for w in words) / len(words) < 0.5
 
 
+_FREE = r"\b(?:kostenlos\w*|gratis|kostenfrei\w*|umsonst|unverbindlich\w*)\b"
+_ROLES = re.compile(r"\b\w*(?:student|studentin|lehrerin|lehrer|mutter|vater|trainerin|trainer|meisterin|meister)\b", re.I)
+_FAMILY = re.compile(r"\b(?:meine[mnrs]?|unsere?[mnrs]?) (?:\w+ )?(?:kind\w*|sohn|tochter|frau|mann|familie)\b", re.I)
+
+
+def _stretched(sentence: str, facts: str) -> bool:
+    """'Die erste Stunde ist kostenlos' must not become 'kostenlose Nachhilfe': a free offer keeps the thing that is free."""
+    if not re.search(_FREE, sentence, re.I):
+        return False
+    small = {"nicht", "keine", "einen", "einer", "unser", "sind", "werden", "kann", "koennen"}
+    said = [x for line in facts.splitlines() for x in _SENTENCE.split(line) if re.search(_FREE, x, re.I)]
+    for fact in said:
+        what = {w[:6] for w in re.findall(r"[a-z]{5,}", fold(re.sub(_FREE, " ", fact, flags=re.I))) if w not in small}
+        if not what or sum(w in fold(sentence) for w in what) >= len(what) / 2:
+            return False
+    return True
+
+
+def _about_the_sender(sentence: str, facts: str) -> bool:
+    """'Als Mathematikstudentin', 'meine Kinder': who the sender is, is only said if the user said it."""
+    low = fold(facts)
+    own = re.search(r"\b(ich|wir|mein\w*|unser\w*)\b", sentence, re.I)
+    return bool(own) and any(not re.search(rf"\b{re.escape(fold(m.group(0)))}\b", low) for p in (_ROLES, _FAMILY) for m in p.finditer(sentence))
+
+
+def in_the_users_words(text: str, facts: str) -> str:
+    """'Wir probieren donnerstags' for 'Wir proben donnerstags': a sentence that nearly is a fact becomes the fact itself."""
+    lines = [s.strip() for line in facts.splitlines() for s in _SENTENCE.split(line) if len(s.split()) >= 4]
+    for sentence in _SENTENCE.split(text):
+        words = fold(sentence).split()
+        for fact in lines:
+            same = SequenceMatcher(None, words, fold(fact).split(), autojunk=False).ratio()
+            if 0.75 <= same < 1 and set(re.findall(r"\d+", sentence)) == set(re.findall(r"\d+", fact)):
+                text = text.replace(sentence, fact if fact[-1] in ".!?" else f"{fact}.")
+                break
+    return text
+
+
 _FORMAL = re.compile(r"(?<![.!?:•\n]\s)(?<!^)\b(Sie|Ihnen|Ihre?[nmrs]?)\b")  # not at the start, where "Sie" can also mean "they"
 _CASUAL = re.compile(r"\b(du|dir|dich|deine?[nmrs]?|euch|euer|eure?[nmrs]?)\b", re.I)
 _GOAL_LEAK = re.compile(
@@ -169,7 +211,8 @@ _GOAL_LEAK = re.compile(
 )
 _DATE_TWICE = re.compile(r"\s*\((?:\d\d\.){2}\d{4}\)")
 _CLICHE = re.compile(
-    r"\bzögern? (Sie )?(bitte )?nicht\b|auf (Ihre|deine|eure) (Anwesenheit|Teilnahme)|mit uns in Kontakt|auf der Suche nach neuen Herausforderungen|"
+    r"\bzögern? (Sie )?(bitte )?nicht\b|auf (Ihre|deine|eure) (Anwesenheit|Teilnahme)|mit (uns|mir) in Kontakt|"
+    r"auf der Suche nach neuen Herausforderungen|"
     r"^(hey|hallo) (du|sie)\b|nach dir!",
     re.I,
 )
@@ -197,7 +240,8 @@ def bad_sentences(text: str, facts: str) -> list[str]:
         hearsay = _HEARSAY.search(sentence) and fold(_HEARSAY.search(sentence).group(0)) not in low
         days = {d for d in _DAY_NAMES if re.search(rf"\b{d}", fold(sentence)) and d not in low}  # "Freitag" when training is on Wednesday
         private = _PRIVATE.search(sentence) and fold(_PRIVATE.search(sentence).group(0)) not in low
-        if invented or days or hype or private or _unproven_promise(sentence, facts) or hearsay or _PLACEHOLDER.search(sentence):
+        stretched = _stretched(sentence, facts) or _about_the_sender(sentence, facts)
+        if invented or stretched or days or hype or private or _unproven_promise(sentence, facts) or hearsay or _PLACEHOLDER.search(sentence):
             bad.append(sentence.strip())
     return list(dict.fromkeys(x for x in bad if x))
 
@@ -266,11 +310,30 @@ def slots(brief: Brief, today: date | None = None) -> list[tuple[date, str]]:
     return [(day, kinds[i % len(kinds)]) for i, day in enumerate(_latest(schedule(brief, today), most, bool(brief.event_date)))]
 
 
+def find_date(text: str, today: date | None = None) -> str:
+    """'am 20. Juni', '20.6.', '20.06.2027': the next such day, as the form needs it. Empty if there is none or more than one."""
+    today, low = today or datetime.now().date(), fold(text)
+    names = "|".join(fold(m) for m in MONTHS)
+    found = {(int(d), [fold(m) for m in MONTHS].index(m) + 1, y) for d, m, y in re.findall(rf"\b(\d{{1,2}})\. ?({names})(?: (\d{{4}}))?\b", low)}
+    found |= {(int(d), int(m), y) for d, m, y in re.findall(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})?(?!\d)", low)}
+    if len(found) != 1:
+        return ""
+    day, month, year = found.pop()
+    try:
+        when = date(int(year or today.year), month, day)
+        when = when.replace(year=when.year + 1) if when < today and not year else when
+    except ValueError:
+        return ""
+    return when.isoformat() if when >= today else ""
+
+
 def draft_brief(description: str, llm: LLMProvider, concept: str = "") -> Brief:
     about = get(concept, "audience")
     brief = Brief(goal=description.strip(), concept=concept, platforms=about.platforms)
     if about.single:
         brief.per_week = brief.weeks = 1
+    if about.plan == "event":
+        brief.event_date = find_date(description)
     try:
         found = llm.complete(BRIEF_SYSTEM, f"Description:\n{description.strip()}", BriefDraft)
     except LLMError as e:
@@ -279,6 +342,8 @@ def draft_brief(description: str, llm: LLMProvider, concept: str = "") -> Brief:
     # an invented age group would steer every post: better leave it empty and ask
     brief.subject = find_subject(brief.goal, llm)
     brief.audience = "" if bad_sentences(found.audience, description) else found.audience.strip()
+    if not re.search(r"\b(maenner|frauen|jungen|maedchen|herren|damen)", fold(description)):  # nobody asked to leave half of them out
+        brief.audience = re.sub(r"\b(Männer|Frauen)\b", "Menschen", brief.audience)
     brief.platforms = about.platforms or [p for p in dict.fromkeys(found.platforms) if p in USUAL]
     says_we = re.search(r"\b(wir|uns|unsere?[nmrs]?)\b", description, re.I)
     brief.voice = "wir" if says_we or about.who in ("company", "group") else "ich"
@@ -384,7 +449,10 @@ def write_post(brief: Brief, topic: Topic, kind: str, platform: str, facts: str,
     system = POST_SYSTEM.format(
         platform=platform, style=p.style, words=p.words, kind=FORMATS[kind], voice=brief.voice, tone=brief.tone, address=brief.address
     )
-    about = GIVE_FIRST if kind in GIVES else f"Facts about the sender and the offer:\n{facts[:5000]}"
+    told = facts
+    if brief.event_date and kind == "Einblick":  # one detail per post, otherwise six posts repeat the whole invitation
+        told = "\n".join(dict.fromkeys(x for x in (brief.goal, *facts.splitlines()[1:2], topic.point) if x.strip()))
+    about = GIVE_FIRST if kind in GIVES else f"Facts about the sender and the offer:\n{told[:5000]}"
     user = f"Audience: {brief.audience}\nTopic: {topic.title}\nMessage: {topic.point}\n\n{about}"
     post = llm.complete(system, user, PostText)
     wrong = bad_sentences(post.text, facts) + clumsy_sentences(post.text, brief.address)
@@ -396,6 +464,8 @@ def write_post(brief: Brief, topic: Topic, kind: str, platform: str, facts: str,
             post.text = post.text.replace(sentence, "").strip()
         post.text = " ".join(x for x in _SENTENCE.split(post.text) if not _avoided(x, brief)) if _avoided(post.text, brief) else post.text
     post.text = _DATE_TWICE.sub("", post.text)
+    if kind not in GIVES:
+        post.text = in_the_users_words(post.text, facts)
     if kind in GIVES:
         post.text = _only_for_them(post.text, questions_only=kind == "Checkliste")
     post.text = _CAPITAL.sub(lambda m: m.group(0).upper(), _HELLO.sub("", post.text.strip()))

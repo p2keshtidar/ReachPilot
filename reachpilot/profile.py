@@ -5,7 +5,7 @@ import re
 
 from pydantic import BaseModel, Field
 
-from reachpilot.concepts import get
+from reachpilot.concepts import get, usual_places
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import MODES
@@ -59,7 +59,7 @@ class TargetProfile(BaseModel):
 
 SYSTEM = """You help people reach the right organisations. Read the user's description and fill the
 target profile. Be concrete and conservative: only use what the description says or clearly implies.
-Write keywords, industries and job titles in the language of the description. Regions are city names.
+Write every field in the language of the description, for a German description in German. Regions are city names.
 Mode meanings: job_application = the user looks for a job and wants to apply; sales = the user sells a
 product or service; inquiry = the user asks organisations for something (a quote, a cooperation, a venue)."""
 
@@ -103,19 +103,96 @@ _DEMANDS = re.compile(
 )
 
 
+_SOFT = r"\b(gern\w*|am liebsten|am besten|bevorzugt|idealerweise|waere (?:schoen|gut)|vielleicht|eventuell|optional|wuenschenswert|moeglichst)\b"
+
+
+def is_soft(criterion: str, low: str) -> bool:
+    """'gern mit SPS-Programmierung' is a wish. As a must it would throw out most of the good matches."""
+    words = [w[:8] for w in re.findall(r"[a-z0-9+#]+", fold(criterion)) if len(w) > 2]
+    return any(re.search(rf"{_SOFT}[^.;,]*{re.escape(w)}", low) for w in words)
+
+
+_CALLED = {  # how people call them, where the first letters of the official name are not enough
+    "Arztpraxis": r"arztpra\w*|(?:haus)?aerzt\w*|(?:haus)?arzt|praxen|praxis",
+    "Zahnarzt": r"zahnaerzt\w*|zahnarzt\w*",
+    "Cafe": r"cafes?",
+    "Bar": r"bars?",
+    "Kita": r"kitas?|kindergaert\w*|kindergart\w*",
+    "Schule": r"(?:grund)?schulen?",
+    "Club": r"clubs?",
+    "Bank": r"banken",
+    "Anwalt": r"\w*anwaelt\w*|\w*anwalt\w*|kanzlei\w*",
+    "Bäckerei": r"baecker\w*",
+    "Schreiner": r"schreiner\w*|tischler\w*",
+    "Immobilienmakler": r"immobilien\w*|makler\w*",
+    "Physiotherapie": r"physio\w*",
+    "Restaurant": r"restaurants?|gaststaett\w*|lokale?",
+    "Hofladen": r"hofl(?:a|ae)den",
+    "Autohaus": r"autoh(?:aus|aeuser)\w*",
+    "Krankenhaus": r"krankenh(?:aus|aeuser)\w*|kliniken?",
+    "Friseur": r"friseur\w*|friseursalon\w*|salons?",
+}
+_TOWARDS = r"\b(?:dass|bei|von|an|fuer|suchen?|erreichen|anschreiben|beliefern|finden|brauchen?|moechten?|ansprechen)\s+"
+_THEIRS = r"(?:unser\w*|mein\w*|eigen\w*)\s+(?:\w+\s+)?"
+
+
 def _addressed(low: str) -> list[str]:
     """Kinds of businesses named as a target: 'bei Schreinereien', 'an Restaurants'. 'Unsere Bäckerei' is the user's own."""
     from reachpilot.sources.osm import INDUSTRY_NAMES  # the map source itself needs the profile
 
-    after = " ".join(m[1] for m in re.finditer(r"\b(?:bei|an|suchen?|erreichen|anschreiben)\s+((?:\w+\s*){1,2})", low))
-    return [name for name in INDUSTRY_NAMES if len(name) > 4 and re.search(rf"\b{re.escape(fold(name)[:7])}", after)]
+    after = " | ".join(m[1] for m in re.finditer(rf"(?={_TOWARDS}((?:\w+[\s,]*){{1,4}}))", low))
+    after = re.sub(rf"\b{_THEIRS}\w+", " ", after)
+    return [n for n in INDUSTRY_NAMES if re.search(rf"\b(?:{_CALLED.get(n) or re.escape(fold(n)[:7]) + chr(92) + 'w*'})\b", after)]
 
 
 def _places(guessed: list[str], description: str, usual: list[str]) -> list[str]:
-    """Kinds of businesses the user named win; otherwise the usual ones for this concept."""
+    """Kinds of businesses the user named win; then the guess of the model or the usual ones for this concept."""
+    from reachpilot.sources.osm import is_known_industry
+
     low = fold(description)
-    named = _addressed(low) or [g for g in guessed if fold(g)[:6] in low] or [u for u in usual if fold(u)[:5] in low]
-    return (named or usual) if usual else guessed
+    named = _addressed(low)
+    if named or not usual:  # "Gesundheitswesen" is on no map, "Arztpraxen" are
+        return named or [g for g in guessed if is_known_industry(g)] or guessed
+    return [g for g in guessed if fold(g)[:6] in low] or [u for u in usual if fold(u)[:5] in low] or usual
+
+
+_ENGLISH = {"food", "with", "for", "the", "and", "seating", "area", "available", "possible", "options", "option", "place", "space"}
+
+
+def in_own_words(criterion: str, description: str) -> str:
+    """The model sometimes answers in English: 'terrace', 'vegan food'. The form must show the words of the user."""
+    said = re.findall(r"[\w-]+", description)
+    folded = {fold(w): w for w in said}
+    out, foreign = [], False
+    for word in re.findall(r"[\w-]+", criterion):
+        low = fold(word)
+        like = next((w for f, w in folded.items() if len(low) > 4 and f[:4] == low[:4] and w[:1].isupper()), "")
+        if low in _ENGLISH and low not in folded:
+            foreign = True
+        elif low not in folded and like and not any(f.startswith(low[:6]) for f in folded):
+            foreign = True
+            out.append(like)
+        else:
+            out.append(word)
+    return " ".join(out) if foreign and out else criterion
+
+
+def either_or(must: list[str], low: str) -> list[str]:
+    """'Ein WG-Zimmer oder eine kleine Wohnung' is one demand with two ways to meet it, not two demands."""
+    out: list[str] = []
+    for m in must:
+        first = re.escape(fold(out[-1]).split(" oder ")[-1][:8]) if out else ""
+        if first and re.search(rf"{first}[^.;,]{{0,30}}\boder\b[^.;,]{{0,20}}{re.escape(fold(m)[:8])}", low):
+            out[-1] = f"{out[-1]} oder {m}"
+        else:
+            out.append(m)
+    return out
+
+
+def seats(description: str, must: list[str]) -> list[str]:
+    """'Hochzeit mit 60 Gästen': the size of the group decides, and the model forgets it now and then."""
+    m = re.search(r"\b(\d{1,4})\s+(?:gaest|person|leute|kinder|teilnehm|mann\b)", fold(description))
+    return [f"Platz für {m[1]} Personen"] if m and int(m[1]) >= 8 and not any(m[1] in x for x in must) else []
 
 
 def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = "") -> TargetProfile:
@@ -135,6 +212,12 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
     searched = [*profile.regions, *profile.industries, *get(concept, mode).industries]
     # "Ich bin gelernte Tischlerin" is no demand on the businesses: without a demanding word nothing is a must
     must = [m for m in profile.must_have if _DEMANDS.search(low) and grounded(m, low) and not _only_repeats(m, searched)]
+    must = [in_own_words(m, description) for m in must]
+    must = either_or(must, low)
+    if mode == "inquiry":
+        must += seats(description, must)
+    soft = [m for m in must if is_soft(m, low)]
+    must = [m for m in must if m not in soft]
     known = ("Werkstudent", "Praktikum", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob")
     kind = next((k for k in known if fold(k)[:7] in low), "") if mode == "job_application" else ""
     radius = profile.radius_km if "km" in low or "umkreis" in low else get(concept, mode).radius or DEFAULT_RADIUS[mode]
@@ -147,14 +230,15 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
             "job_titles": titles,
             "regions": regions,
             "exclusions": list(dict.fromkeys([*exclusions, *get(concept, mode).no])),
-            "nice_to_have": list(dict.fromkeys([*profile.nice_to_have, *get(concept, mode).nice])),
+            "nice_to_have": [n for n in dict.fromkeys([*soft, *profile.nice_to_have, *get(concept, mode).nice]) if n not in must],
             "must_have": list(dict.fromkeys([*must, *get(concept, mode).must])),
             "employment_type": kind or get(concept, mode).employment,
             "radius_km": radius,
             "details": "",
             "concept": concept,
             "use_documents": mode == "job_application",  # for anything else they may belong to another project
-            "industries": _places(profile.industries, description, get(concept, mode).industries),
+            "industries": _places(profile.industries, description, get(concept, mode).industries)
+            or (usual_places(concept) if mode != "job_application" else []),
             "max_results": 15,
             "max_drafts": 5,
         }

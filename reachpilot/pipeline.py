@@ -180,7 +180,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     if len(kept) < len(cands):
         _log(session, camp, f"{len(cands) - len(kept)} Treffer durch deine Ausschlüsse entfernt", progress)
     cands = kept
-    cands.sort(key=lambda c: (c.source != "csv", ORDER.get(c.match, 1), -prefilter_score(profile, c, services.embedder)))
+    cands.sort(key=lambda c: (c.source != "csv", not c.raw.get("names"), ORDER.get(c.match, 1), -prefilter_score(profile, c, services.embedder)))
     pool = [c for c in merge_candidates(cands) if not (all_keys(c) & existing)]
     if len(pool) > limit and any(c.source == "openstreetmap" for c in pool):
         _log(session, camp, "Ich überfliege die Startseiten und suche nach dem, was dir wichtig ist", progress)
@@ -243,7 +243,7 @@ def _sort_and_extend(
         terms = suggest_terms(profile, services.llm, [c.title or "" for c in kept if c.match == "exact"])
         if not terms:
             return kept
-        more = profile.model_copy(update={"job_titles": terms[:4], "keywords": [], "industries": []})
+        more = profile.model_copy(update={"job_titles": terms[:4], "keywords": [], "industries": [], "must_have": []})
         known = {c.source_url for c in cands}
         found = [c for src in _sources_for(camp, profile, services) for c in src.search(more, POOL) if c.source_url not in known]
         found = [c for c in found if not is_excluded(profile, c)]

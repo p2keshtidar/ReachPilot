@@ -26,7 +26,9 @@ from reachpilot.social import (
     clumsy_sentences,
     draft_brief,
     facts_for,
+    find_date,
     find_subject,
+    in_the_users_words,
     schedule,
     slots,
     to_csv,
@@ -197,3 +199,43 @@ def test_own_facts_stand_in_when_the_model_fails(settings):
         form = {"goal": "Wir vermieten Zelte.", "subject": "Zelte", "audience": "Vereine", "platforms": "Facebook", "weeks": "2"}
         plan = client.post(f"{page.url}/start", data=form | {"facts": "Ein Zelt kostet 40 Euro\nWir liefern in Trier", "next_step": "Ruf an!"}).text
     assert "Ein Zelt kostet 40 Euro. Wir liefern in Trier." in plan and "Ruf an!" in plan and "90 Prozent" not in plan
+
+
+TUTOR = "Ich gebe Nachhilfe in Mathe.\nDie erste Stunde ist kostenlos.\nIch studiere Mathematik auf Lehramt."
+
+
+@pytest.mark.parametrize(
+    ("sentence", "fine"),
+    [
+        ("Daher biete ich kostenlose Nachhilfe in Mathe an.", False),
+        ("Die erste Stunde Nachhilfe ist gratis.", True),
+        ("Als Mathematikstudentin gebe ich Nachhilfe in Mathe.", False),
+        ("Ob meine Kinder von der Nachhilfe profitieren, weiß ich nicht.", False),
+        ("Ich studiere Mathematik auf Lehramt.", True),
+        ("Ich achte darauf, dass die Inhalte individuell auf Ihre Bedürfnisse zugeschnitten sind.", False),
+    ],
+)
+def test_facts_are_not_stretched(sentence, fine):
+    assert (sentence not in bad_sentences(sentence, TUTOR)) == fine
+
+
+def test_near_copies_become_the_words_of_the_user():
+    facts = "Wir proben donnerstags um 20 Uhr im Pfarrsaal."
+    assert in_the_users_words("Wir probieren donnerstags um 20 Uhr im Pfarrsaal. Komm vorbei!", facts) == f"{facts} Komm vorbei!"
+    other = "Wir proben donnerstags um 19 Uhr im Pfarrsaal."
+    assert in_the_users_words(other, facts) == other
+
+
+@pytest.mark.parametrize(
+    ("text", "day"),
+    [
+        ("Unser Verein feiert am 20. Juni ein Sommerfest.", "2027-06-20"),
+        ("Tag der offenen Tür am 31.12.", "2026-12-31"),
+        ("Konzert am 3.5.2027 um 19 Uhr", "2027-05-03"),
+        ("Vom 3. Mai bis 5. Mai", ""),
+        ("Das Fest war am 3.5.2020.", ""),
+        ("Wir treffen uns bald.", ""),
+    ],
+)
+def test_the_date_comes_from_the_description(text, day):
+    assert find_date(text, date(2026, 12, 24)) == day

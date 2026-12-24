@@ -44,9 +44,27 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
     "aerzt": ['["amenity"="doctors"]'],
     "arztprax": ['["amenity"="doctors"]'],
     "kfz": ['["shop"="car_repair"]'],
-    "handwerk": ['["craft"]'],
+    "handwerk": [
+        '["craft"~"^(electrician|plumber|hvac|carpenter|joiner|painter|roofer|tiler|floorer|parquet_layer|builder|plasterer|glaziery|'
+        'window_construction|metal_construction|tinsmith|scaffolder|insulation|handyman|stove_fitter|yes)$"]'
+    ],  # the trades that work on a building: "craft" alone also means breweries, beekeepers and shoemakers
+    "fliesenl": ['["craft"="tiler"]', '["craft"~"floorer|builder|yes"]["name"~"fliese",i]', '["shop"="tiles"]'],
+    "bodenleg": ['["craft"~"floorer|parquet_layer|carpet_layer"]', '["shop"="flooring"]'],
+    "glaser": ['["craft"="glaziery"]'],
+    "fensterb": ['["craft"="window_construction"]'],
+    "zimmerei": ['["craft"="carpenter"]'],
+    "bauuntern": ['["craft"="builder"]', '["office"="construction_company"]'],
+    "metallbau": ['["craft"~"metal_construction|blacksmith"]'],
+    "geruestbau": ['["craft"="scaffolder"]'],
+    "schornstein": ['["craft"="chimney_sweeper"]'],
+    "raumausst": ['["craft"="upholsterer"]', '["shop"~"interior_decoration|curtain"]'],
+    "steinmetz": ['["craft"="stonemason"]'],
+    "schuhmach": ['["craft"="shoemaker"]', '["shop"="shoe_repair"]'],
+    "schneider": ['["craft"~"tailor|dressmaker"]', '["shop"="tailor"]'],
+    "elektronikr": ['["craft"="electronics_repair"]'],
     "elektri": ['["craft"="electrician"]'],
-    "schreiner": ['["craft"="carpenter"]'],
+    "schreiner": ['["craft"~"joiner|carpenter|cabinet_maker"]'],
+    "tischler": ['["craft"~"joiner|carpenter|cabinet_maker"]'],
     "event": ['["amenity"="events_venue"]', '["amenity"="nightclub"]'],
     "eventlocation": ['["amenity"="events_venue"]'],
     "location": ['["amenity"="events_venue"]'],
@@ -79,7 +97,7 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
     "sanitaer": ['["craft"="plumber"]'],
     "heizungsb": ['["craft"="hvac"]'],
     "maler": ['["craft"="painter"]'],
-    "dachdeck": ['["craft"="roofer"]'],
+    "dachdeck": ['["craft"~"roofer|tinsmith"]'],
     "gaertner": ['["craft"="gardener"]', '["shop"="garden_centre"]'],
     "schluesseld": ['["craft"~"locksmith|key_cutter"]', '["shop"="locksmith"]'],
     "hausverwalt": ['["office"="property_management"]'],
@@ -177,6 +195,20 @@ INDUSTRY_NAMES = (
     "Heizungsbau",
     "Maler",
     "Dachdecker",
+    "Fliesenleger",
+    "Bodenleger",
+    "Glaser",
+    "Fensterbau",
+    "Zimmerei",
+    "Bauunternehmen",
+    "Metallbau",
+    "Gerüstbau",
+    "Schornsteinfeger",
+    "Raumausstatter",
+    "Steinmetz",
+    "Schuhmacher",
+    "Schneider",
+    "Elektronikreparatur",
     "Gärtner",
     "Schlüsseldienst",
     "Hausverwaltung",
@@ -233,6 +265,7 @@ def is_known_industry(name: str) -> bool:
 
 def _matches(word: str, key: str) -> bool:
     """Short keys need the whole word: 'it' must not match 'italienisch', nor 'bar' 'barbershop'."""
+    word = word.replace("laeden", "laden").replace("haeuser", "haus")
     return word in {key, key + "s", key + "n", key + "en"} if len(key) <= 4 else word.startswith(key)
 
 

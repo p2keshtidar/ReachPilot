@@ -48,7 +48,7 @@
   {% if questions %}
   <h2>{{ t('f_questions') }}</h2>
   {% for q in questions %}
-  <label class="field" for="answer_{{ loop.index0 }}">{{ q }}</label>
+  <label class="field" for="answer_{{ loop.index0 }}">{{ t(q) }}</label>
   <input type="text" id="answer_{{ loop.index0 }}" name="answer_{{ loop.index0 }}" value="{{ answers.get('answer_' ~ loop.index0, '') }}">
   {% endfor %}
   {% endif %}

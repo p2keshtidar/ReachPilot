@@ -3,7 +3,7 @@ import numpy as np
 from reachpilot.agent.research import OrgFacts
 from reachpilot.embed import HashEmbedder
 from reachpilot.profile import TargetProfile
-from reachpilot.ranking import N_FEATURES, Ranker, features, rule_score
+from reachpilot.ranking import N_FEATURES, Ranker, features, reasons_for, rule_score
 from reachpilot.sources.base import Candidate
 
 P = TargetProfile(
@@ -36,6 +36,13 @@ def test_region_and_hiring_raise_score():
     near = features(P, cand("X", title="Python Backend"), facts, E)
     far = features(P, cand("X", city="Hamburg", title="Python Backend"), None, E)
     assert rule_score(near) > rule_score(far)
+
+
+def test_only_a_measured_distance_says_outside():
+    unknown = cand("X", city="Eschborn", title="Python")
+    assert not any("Region" in r for r in reasons_for(features(P, unknown, None, E)))
+    far = unknown.model_copy(update={"distance_km": 300.0})
+    assert "Außerhalb deiner Region" in reasons_for(features(P, far, None, E))
 
 
 def test_not_fitted_with_few_labels():

@@ -13,6 +13,7 @@ from reachpilot.web.fetcher import Fetcher, start_url
 
 MOST = 90
 WORKERS = 24
+FAR = 0.5  # what a match at the edge of the area loses; a need counts 1, a wish 0.3
 SECONDS = 40.0  # slow websites are not waited for
 
 
@@ -57,6 +58,10 @@ def skim(cands: list[Candidate], profile: TargetProfile, fetcher: Fetcher, secon
         if page and page.ok and page.text:
             read += 1
             value[jobs[job]] = points(profile, page.text)
-    order = sorted(range(len(head)), key=lambda i: (-value[i], i))
+
+    def far(i: int) -> float:  # one more wish on the page does not make up for the whole way to the edge of the area
+        return FAR * min((head[i].distance_km or 0) / max(profile.radius_km, 1), 1.0)
+
+    order = sorted(range(len(head)), key=lambda i: (far(i) - value[i], i))
     good = sum(v > 0 for v in value.values())
     return [head[i] for i in order if value[i] >= 0] + rest + [head[i] for i in order if value[i] < 0], read, good

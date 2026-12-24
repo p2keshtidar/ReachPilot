@@ -6,12 +6,13 @@ import httpx
 
 from reachpilot.embed import fold
 from reachpilot.profile import TargetProfile
-from reachpilot.sources.base import Candidate
+from reachpilot.sources.base import AGENCY_WISH, Candidate
 
 HEADERS = {"X-API-Key": "jobboerse-jobsuche"}
 WORKING_TIME = {"vollzeit": "vz", "teilzeit": "tz", "minijob": "mj"}
+HOURS = {"arbeitszeitVollzeit": "Vollzeit", "arbeitszeitTeilzeit": "Teilzeit", "istGeringfuegigeBeschaeftigung": "Minijob"}
 OFFER_KIND = {"praktikum": "34", "ausbildung": "4"}
-MAX_TITLES, MAX_REGIONS, MAX_KEYWORDS = 4, 3, 3
+MAX_TITLES, MAX_REGIONS, MAX_KEYWORDS, MAX_SKILLS = 4, 3, 3, 2
 
 
 def _clean(text: str | None) -> str:
@@ -34,17 +35,27 @@ class BAJobSource:
         titles = profile.job_titles[:MAX_TITLES]
         words = titles + [k for k in profile.keywords[:MAX_KEYWORDS] + profile.industries[:2] if titles and profile.employment_type]
         words = words or profile.keywords[:1] or [profile.offer_summary]
+        skills = [m.split(":")[-1].strip() for m in profile.must_have]
+        skills = [s for s in skills if len(s) > 1 and len(s.split()) == 1][:MAX_SKILLS] if titles else []
         common = {"page": "1", "size": "50"}
         if kind in WORKING_TIME:
             common["arbeitszeit"] = WORKING_TIME[kind]
+        if any(AGENCY_WISH.search(fold(x)) for x in profile.exclusions):
+            common |= {"zeitarbeit": "false", "pav": "false"}
+        if not kind or kind in WORKING_TIME:
+            common["angebotsart"] = "1"  # regular jobs: somebody who is an electrician does not look for an apprenticeship as one
         out, seen = [], set()
+        if skills and (not kind or kind in WORKING_TIME):  # the board also searches the full text: "Entwickler Python" finds what no title names
+            words = [f"{titles[0]} {s}" for s in skills] + words
+        elif skills:
+            words = skills + words
         for w in words:
             if kind and kind not in WORKING_TIME and kind not in fold(w):
                 w = f"{profile.employment_type} {w}"
             if w in seen:
                 continue
             seen.add(w)
-            params = common | {"was": w}
+            params = common | {"was": w, "_names": next((s for s in skills if w.endswith(s)), "")}
             low = fold(w)
             for key, code in OFFER_KIND.items():
                 if key[:7] in low:
@@ -60,6 +71,7 @@ class BAJobSource:
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
         found: dict[str, Candidate] = {}
         for params in self._queries(profile):
+            names = params.pop("_names")
             r = self.client.get(self.URL, params=params, headers=HEADERS, timeout=30)
             r.raise_for_status()
             for position, job in enumerate(r.json().get("ergebnisliste") or []):
@@ -83,14 +95,19 @@ class BAJobSource:
                         "job_url": job.get("externeURL"),
                         "published": job.get("datumErsteVeroeffentlichung"),
                         "remote": bool(job.get("homeofficemoeglich")),
+                        "hours": sorted({v for k, v in HOURS.items() if any(x.startswith(k) and job[x] is True for x in job)}),
+                        "names": names,  # the posting was found by this must-have, so its text most likely contains it
                     },
                 )
         return list(found.values())[:limit]
 
     def count(self, profile: TargetProfile, term: str) -> int:
         """How many postings a search word would bring, with the user's place and employment type."""
-        one = profile.model_copy(update={"job_titles": [term], "keywords": [], "industries": [], "remote_ok": False, "regions": profile.regions[:1]})
-        r = self.client.get(self.URL, params=self._queries(one)[0] | {"size": "1"}, headers=HEADERS, timeout=15)
+        one = profile.model_copy(
+            update={"job_titles": [term], "keywords": [], "industries": [], "must_have": [], "remote_ok": False, "regions": profile.regions[:1]}
+        )
+        params = {k: v for k, v in self._queries(one)[0].items() if k != "_names"} | {"size": "1"}
+        r = self.client.get(self.URL, params=params, headers=HEADERS, timeout=15)
         r.raise_for_status()
         return int(r.json().get("maxErgebnisse") or 0)
 

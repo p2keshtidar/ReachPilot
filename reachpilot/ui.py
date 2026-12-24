@@ -32,6 +32,8 @@ from reachpilot.sources.base import Candidate
 from reachpilot.views import campaign_view, progress_of, radar
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+# after an update the browser must load the new scripts, not the ones it kept
+templates.env.globals["static_version"] = str(int(max(f.stat().st_mtime for f in (Path(__file__).parent / "static").iterdir())))
 
 
 def safe_url(value: str | None) -> str:

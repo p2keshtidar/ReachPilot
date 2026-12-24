@@ -8,6 +8,7 @@ import argparse
 import json
 import re
 import shutil
+import sys
 import tempfile
 import time
 from datetime import date
@@ -93,7 +94,10 @@ def choose(html: str, choices: dict) -> str:
 
 
 def wait(client: TestClient, cid: int, done: tuple[str, ...]) -> dict:
+    limit = time.monotonic() + (600 if "--record" in sys.argv else 60)
     while (data := client.get(f"/api/campaigns/{cid}").json())["status"] not in done:
+        if data["status"] == "failed" or time.monotonic() > limit:  # most often an answer that is not recorded yet
+            raise RuntimeError(f"Search {cid} did not finish, try --record: {data['progress'][-300:]}")
         time.sleep(0.2)
     return data
 
@@ -162,7 +166,7 @@ PAGES = [  # address on the server -> file in the demo
     (r"/orgs/(\d+)/letter", r"letter-\1.html"),
 ]
 FILES = [
-    (r"/static/(.*)", r"static/\1"),
+    (r"/static/([^?]*)(?:\?.*)?", r"static/\1"),
     (r"/api/campaigns/(\d+)/calls\.csv", r"calls-\1.csv"),
     (r"/api/campaigns/(\d+)/matches\.csv", r"matches-\1.csv"),
     (r"/api/campaigns/(\d+)/posts\.(\w+)", r"posts-\1.\2"),

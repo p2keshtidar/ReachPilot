@@ -14,8 +14,9 @@ from sqlmodel import Session, select
 
 from reachpilot.agent.fit import FitCheck, _digest
 from reachpilot.app import create_app
-from reachpilot.concepts import ALL, BY_ID, DEFAULT, TREE, WHO, get, load_tree
+from reachpilot.concepts import ALL, BY_ID, DEFAULT, TREE, WHO, get, load_tree, usual_places
 from reachpilot.db import init_db
+from reachpilot.i18n import translator
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.models import Campaign, Contact, Organisation
 from reachpilot.profile import TargetProfile, draft_profile, missing_fields
@@ -227,3 +228,14 @@ def test_deleting_a_document_removes_the_file(tmp_path):
         assert (tmp_path / "user/cv.txt").exists()
         client.delete(f"/api/documents/{doc['id']}")
         assert not (tmp_path / "user/cv.txt").exists()
+
+
+def test_every_question_exists_in_english():
+    t = translator("en")
+    asked = {q for c in ALL for q in c.questions}
+    assert all(t(q) != q for q in asked) and all(translator("de")(q) == q for q in asked)
+
+
+def test_a_goal_without_sub_goal_knows_its_places_when_they_are_few():
+    assert usual_places("firms-person-friseur-oder-kosmetik-finden") == ["Friseur", "Kosmetikstudio"]
+    assert usual_places("firms-person-handwerker-finden") == []  # guessing one of twelve trades would be worse than asking
