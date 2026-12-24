@@ -57,6 +57,7 @@
     'any_hint': t('any_micro_hint'), 'start': t('way_start'), 'none': t('find_none'), 'found': t('find_count'), 'best': t('find_best')}}|tojson }}</script>
 </form>
 
+{% if not firm_name %}<section class="for-firm"><h2>{{ t('firm_title') }}</h2><p class="muted">{{ t('firm_lead') }}</p>{% include "_new_firm.html" %}</section>{% endif %}
 <section id="previous">{% if campaigns %}
 <h2>{{ t('previous') }}</h2>
 <ul class="history">

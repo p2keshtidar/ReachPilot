@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from reachpilot.embed import Embedder, fold
+from reachpilot.employers import MOST_STAFF, PUBLIC_WISH, is_corporation, is_public_body, staff_in
 from reachpilot.llm.base import LLMProvider
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import AGENCY_WISH, Candidate
@@ -181,6 +182,12 @@ def is_excluded(profile: TargetProfile, cand: Candidate) -> str:
     agency = next((x for x in profile.exclusions if AGENCY_WISH.search(fold(x))), "")
     if agency and _AGENCY_NAME.search(fold(cand.name)):
         return agency
+    calling = (cand.raw.get("occasion") or {}).get("kind") == "call"  # public bodies are exactly the ones who ask for offers
+    public = next((x for x in profile.exclusions if PUBLIC_WISH.search(fold(x))), "")
+    if (public or profile.small_only) and not calling and is_public_body(cand.name):
+        return public or "öffentliche Einrichtung"
+    if profile.small_only and is_corporation(cand.name):
+        return "großer Konzern"
     return next((x for x, low in words if re.search(rf"\b{re.escape(low)}", head) or (len(low) >= 6 and low in head)), "")
 
 
@@ -302,6 +309,22 @@ def quoted_site(text: str, goal: str, wishes: str, known: str) -> str:
     return f"Auf der Website: „{best.rstrip(' .')}“" if best else ""
 
 
+def weight_of(occasion: dict) -> float:
+    """How much a public occasion lifts a match: a fresh, large contract nearby fully, an old and small one hardly."""
+    return 0.7 + 0.3 * occasion["strength"]
+
+
+def quoted_notice(about: str, title: str, wanted: str) -> str:
+    """The sentence of a public notice that has most to do with the user's trade, unless it only repeats the title."""
+    want, known = {w[:6] for w in norm(wanted).split() if len(w) > 4}, set(norm(title).split())
+    parts = [s.strip() for s in re.split(r"(?<=[.!?])\s+", about) if 5 <= len(s.split()) <= 32 and not _NOT_TELLING.search(s)]
+    parts = [s for s in parts if len(set(norm(s).split()) - known) >= 4]
+    if not parts:
+        return ""
+    best = max(parts, key=lambda s: len(want & {w[:6] for w in norm(s).split()}))
+    return f"Aus der Bekanntmachung: „{best.rstrip(' .')}“"
+
+
 def by_code(criterion: str, body: str) -> dict | None:
     """Criteria that need no model: capacities, single words and things offered online."""
     if " oder " in criterion:
@@ -370,7 +393,14 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
         return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {word}")
     criteria = profile.criteria()
     tags = "; ".join(f"{k}={v}" for k, v in cand.raw.items() if k in TAGS and isinstance(v, str) and v)
-    body = f"{cand.title or ''}\n{cand.name}, {cand.city}\n{tags}\n{text}"
+    occasion = cand.raw.get("occasion") or {}
+    said = f"{occasion['title']}\n{cand.raw.get('about', '')}\n" if occasion else ""  # from the open data
+    body = f"{cand.title or ''}\n{cand.name}, {cand.city}\n{tags}\n{said}{text}"
+    if profile.small_only and occasion.get("kind") != "call":
+        staff, quote = staff_in(text)
+        if staff > MOST_STAFF:
+            size = {"text": f"Höchstens {MOST_STAFF:,} Mitarbeitende".replace(",", "."), "verdict": "no", "evidence": quote}
+            return Fit(value=0.0, rejected=True, reason="Ausschluss: großer Konzern", criteria=[size])
     agency = _agency(profile, body) if profile.mode == "job_application" else None
     if agency:
         return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {agency['text'][6:]}", criteria=[agency])
@@ -386,6 +416,8 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     listing = "\n".join(f"{i}. {c}" for i, c in enumerate(criteria, 1) if not known[c]) or "(none, leave checks empty)"
     if profile.mode == "job_application" and not profile.from_map:
         quote_known = quoted_task(text, " ".join([*profile.job_titles, *profile.keywords, *profile.must_have]))
+    elif occasion.get("kind") == "call":
+        quote_known = quoted_notice(cand.raw.get("about", ""), occasion["title"], " ".join([profile.offer_summary, *profile.must_have]))
     else:  # what the website says about the user's wishes tells more than "a law firm that offers legal advice"
         wish_words = " ".join([*profile.must_have, *profile.nice_to_have])
         quote_known = quoted_site(text, profile.offer_summary, wish_words, " ".join([*profile.industries, *profile.regions, cand.name]))
@@ -417,7 +449,7 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
         result.append({"text": text_, "verdict": c.verdict if proven else "unknown", "evidence": c.evidence.strip() if proven else ""})
     relevance = RELEVANCE[raw.match]
     if cand.match:  # second opinion: titles sorted side by side, or the category on the map, which is hardly ever wrong
-        trust = 0.8 if cand.source == "openstreetmap" else 0.5
+        trust = 1.0 if occasion else 0.8 if cand.source == "openstreetmap" else 0.5  # a public occasion is a fact, not an opinion
         relevance = trust * RELEVANCE[cand.match] + (1 - trust) * relevance
     if result:
         share = sum({"yes": 1.0, "likely": 0.7, "unknown": UNKNOWN_SHARE, "no": 0.0}[r["verdict"]] for r in result) / len(result)
@@ -431,12 +463,16 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     seen = " ".join([cand.name, cand.title or "", cand.city, *profile.regions, *profile.industries, "das die ein in"])
     share_of_wishes = 0.0
     said = quote_known or _sentence(raw, wanted, seen)
+    if occasion and norm(occasion["title"]) in norm(said):  # it stands above already
+        said = ""
     if profile.mode != "job_application" or profile.from_map:
         if profile.nice_to_have and not rejected:  # wishes decide between matches that are otherwise equal
             met = sum(bool(_keyword_quote(w, body)) for w in profile.nice_to_have)
             share_of_wishes = met / len(profile.nice_to_have)
             value *= 0.8 + 0.2 * min(met / min(len(profile.nice_to_have), 2), 1.0)
-        if cand.distance_km:
+        if occasion:  # nearness is part of its strength
+            value *= weight_of(occasion)
+        elif cand.distance_km:
             value *= 1 - 0.1 * min(cand.distance_km / max(profile.radius_km, 1), 1.0)
     return Fit(
         value=min(value, 0.25) if rejected else value,

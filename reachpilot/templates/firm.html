@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% block title %}{{ f.firm }} – ReachPilot{% endblock %}
+{% block main %}
+{% if others %}<p class="muted small"><a href="/firm">← {{ t('firm_all') }}</a></p>{% endif %}
+<h1 class="page">{{ f.firm }}</h1>
+{% if f.about %}<p class="lead">{{ f.about }}</p>{% endif %}
+{% set shown = f.offers|selectattr('on')|list %}
+
+<form method="post" action="/firm/{{ firm_id }}/start" class="offers">
+  <div class="where-bar panel">
+    <div><label for="region">{{ t('firm_region') }}</label><input type="text" id="region" name="region" maxlength="80" value="{{ region }}"></div>
+    <div><label for="radius">{{ t('f_radius') }}</label><input type="number" id="radius" name="radius" min="1" max="200" value="50"></div>
+    {% if shown|length > 9 %}<div><label for="offer-filter">{{ t('firm_filter') }}</label><input type="search" id="offer-filter" data-offers></div>{% endif %}
+  </div>
+  <input type="hidden" name="way" value="firms"><input type="hidden" name="offer" value="0">
+  {% if not shown %}<p class="muted">{{ t('firm_no_offers') }}</p>{% endif %}
+  {% for title, items in groups %}
+  <section class="offer-group"><h2>{{ title }} <span class="muted">{{ items|length }}</span></h2>
+  <ul class="offer-list">
+    {% for number, o in items %}
+    <li class="offer"><div><h3>{{ o.name }}</h3>{% if o.pitch %}<p class="muted">{{ o.pitch }}</p>{% endif %}</div>
+      <button class="go" data-offer="{{ number }}" data-way="firms">{{ t('firm_find') }}</button><button class="secondary" data-offer="{{ number }}" data-way="people">{{ t('firm_post') }}</button></li>
+    {% endfor %}
+  </ul></section>
+  {% endfor %}
+</form>
+
+{% if searches %}<h2>{{ t('previous') }}</h2>
+<ul class="history narrow">{% for c in searches %}<li><span><a href="/campaigns/{{ c.id }}">{{ c.description }}</a></span><span class="muted small">{{ c.created_at|local }}</span></li>{% endfor %}</ul>{% endif %}
+
+<details class="extra firm-edit" {% if not f.name %}open{% endif %}><summary>{{ t('firm_edit') }}</summary>
+<form id="firm-form" data-firm="{{ firm_id }}" data-done="{{ t('saved') }}">
+  {% macro field(key, kind='text') %}<div><label class="field" for="firm-{{ key }}">{{ t('firm_' ~ key) }}</label><input type="{{ kind }}" id="firm-{{ key }}" name="{{ key }}" maxlength="120" value="{{ f[key] }}"></div>{% endmacro %}
+  <p class="hint">{{ t('firm_edit_help') }}</p>
+  <div class="pair even">{{ field('name') }}{{ field('role') }}</div>{{ field('firm') }}{{ field('street') }}
+  <div class="pair flip">{{ field('postcode') }}{{ field('city') }}</div>
+  <div class="pair even">{{ field('phone', 'tel') }}{{ field('email', 'email') }}</div>{{ field('website') }}
+  <label class="field" for="firm-about">{{ t('firm_about') }}</label><textarea id="firm-about" name="about" class="short" maxlength="600">{{ f.about }}</textarea>
+  <label class="field" for="firm-facts">{{ t('firm_facts') }}</label><textarea id="firm-facts" name="facts" maxlength="6000">{{ f.facts|join('\n') }}</textarea>
+  <p class="hint">{{ t('firm_facts_help') }}</p>
+  <h2>{{ t('firm_offers_title') }}</h2>
+  <ul class="plain edit-offers">
+    {% for o in f.offers %}
+    <li class="edit-offer" data-edit-offer><label class="check"><input type="checkbox" data-key="on" {% if o.on %}checked{% endif %}> {{ t('firm_offer_on') }}</label>
+      <input type="text" data-key="name" maxlength="120" value="{{ o.name }}" aria-label="{{ t('firm_offer_name') }}">
+      <textarea class="short" data-key="pitch" maxlength="600" aria-label="{{ t('firm_offer_pitch') }}">{{ o.pitch }}</textarea>
+      <select data-key="concept" aria-label="{{ t('firm_offer_goal') }}">{% for g in goals %}<option value="{{ g.id }}" {% if g.id == o.concept %}selected{% endif %}>{{ g.title[i] }}</option>{% endfor %}</select></li>
+    {% endfor %}
+  </ul>
+  <button type="button" class="secondary" data-add-offer>{{ t('firm_offer_add') }}</button>
+  <div class="actions"><button class="go">{{ t('save') }}</button>
+    <button type="button" class="quiet" data-api="/api/firms/{{ firm_id }}" data-method="DELETE" data-confirm="{{ t('firm_delete_ask') }}" data-go="/firm">{{ t('firm_delete') }}</button></div>
+</form></details>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/firm.js?v={{ static_version }}"></script>{% endblock %}

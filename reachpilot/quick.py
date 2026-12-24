@@ -22,6 +22,7 @@ from reachpilot.sources.base import Candidate
 log = logging.getLogger(__name__)
 SKIM_SECONDS = 4.5
 READ_SECONDS = 5.0
+SEEK_SECONDS = 8.0  # when the website of a company has to be found first
 READERS = 24  # different websites at the same time; one website never gets two requests at once
 PAGES = 3
 TITLES = 150  # titles compared by meaning; the word comparison before it takes all
@@ -82,6 +83,31 @@ def sort_by_words(profile: TargetProfile, cands: list[Candidate], matcher: Embed
         cand.match = "related" if found == "different" and cand.raw.get("names") else found
 
 
+def sort_by_topic(topics: list[str], cands: list[Candidate], matcher: Embedder | None) -> list[Candidate]:
+    """Contracts and research projects about a topic. The titles of EU projects are English, the user's words mostly German: the small
+    model compares meanings across languages, and without it only equal words count."""
+    texts = [f"{c.raw['occasion']['title']}. {c.raw.get('about', '')[:300]}" for c in cands]
+    if not texts:
+        return []
+    asked = [KNOWN.get(t.lower(), t) for t in topics]
+    score = (WORDS.embed(texts) @ WORDS.embed(asked).T).max(axis=1)
+    enough = 0.12
+    if matcher:
+        first = sorted(range(len(cands)), key=lambda i: (-score[i], -cands[i].raw["occasion"]["strength"]))[:TITLES]
+        try:
+            want = matcher.embed([f"task: search result | query: {t}" for t in asked])
+            told = matcher.embed([f"title: none | text: {texts[i]}" for i in first])
+            meaning = np.zeros(len(texts))
+            meaning[first] = (told @ want.T).max(axis=1)
+            score, enough = 0.3 * score + meaning, 0.36
+        except Exception as e:
+            log.warning("small model not available: %s", e)
+    for cand, value in zip(cands, score, strict=True):
+        cand.match = "exact" if value >= enough + 0.06 else "related" if value >= enough else "different"
+        cand.raw["occasion"]["strength"] = round(0.4 * cand.raw["occasion"]["strength"] + 0.6 * min(float(value) / (enough + 0.2), 1), 3)
+    return [c for c in cands if c.match != "different"]
+
+
 class Places:
     """Addresses looked up on the map while the websites are being read. The map server allows one question per second."""
 
@@ -125,12 +151,15 @@ def read_each(cands: list[Candidate], read, fetcher, seconds: float = READ_SECON
 
 def prepare(profile: TargetProfile, services, limit: int = 400) -> None:
     """While the user checks the form: ask the map, load the start pages and wake up the small model."""
+    from reachpilot.pipeline import PLACES, shortlist
+
     if services.matcher:
         services.matcher.embed(["wach"])
+    for name in ("vergabe", "cordis", "ausschreibungen"):
+        if name in {PLACES.get(x) for x in profile.sources} and hasattr(services.sources.get(name), "warm"):
+            services.sources[name].warm()  # the archives are loaded once a day or once a month
     source = services.sources.get("openstreetmap")
     if (profile.mode == "job_application" and not profile.from_map) or not profile.industries or not profile.regions or not hasattr(source, "warm"):
         return
     source.warm(profile)
-    from reachpilot.pipeline import shortlist
-
     skim(shortlist(source.search(profile, limit), profile, services), profile, services.fetcher)

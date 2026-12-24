@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 import sqlite3
 import tempfile
 import time
@@ -17,14 +18,19 @@ from sqlmodel import Session, select
 from starlette.background import BackgroundTask
 
 from reachpilot import watch
+from reachpilot.agent.comment import comment_on, suggestions
 from reachpilot.agent.rewrite import rewrite
 from reachpilot.concepts import get
 from reachpilot.db import get_session
 from reachpilot.desk import STATE_NAMES, block, note, set_due, set_state, track_of
+from reachpilot.firm import sender_of
 from reachpilot.letters import build, to_docx
 from reachpilot.llm.base import LLMError
 from reachpilot.me import Me, load_me, save_me
 from reachpilot.models import Blocked, Campaign, Contact, Entry, Message, Organisation
+from reachpilot.numbers import to_crm
+from reachpilot.path import allow, begin, consent_of, finish, person_of, set_person
+from reachpilot.people import hello, with_titles
 from reachpilot.replies import Reply, read_reply
 from reachpilot.send.channels import safe_cell
 from reachpilot.views import campaign_view
@@ -39,8 +45,10 @@ def find_org(session: Session, org_id: int) -> Organisation:
     return org
 
 
-def sender(request: Request, session: Session) -> Me:
-    return load_me(session, request.app.state.services.sender_name)
+def sender(request: Request, session: Session, camp: Campaign | None = None) -> Me:
+    """Who writes: the company a search belongs to, or the user as a private person."""
+    name = request.app.state.services.sender_name
+    return sender_of(session, camp, name) if camp else load_me(session, name)
 
 
 class TrackIn(BaseModel):
@@ -116,6 +124,74 @@ def call(org_id: int, data: CallIn, session: Session = Depends(get_session)) -> 
     return {"state": row.state, "due": row.due}
 
 
+class StepIn(BaseModel):
+    key: Literal["find", "notice", "connect", "thanks", "ask", "offer"]
+
+
+@router.post("/orgs/{org_id}/step")
+def step(org_id: int, data: StepIn, session: Session = Depends(get_session)) -> dict:
+    """One step on LinkedIn is done. An offer needs a documented yes, whoever clicks."""
+    org = find_org(session, org_id)
+    if data.key == "offer" and not consent_of(session, org_id):
+        raise HTTPException(409, "Für ein Angebot brauchst du zuerst ein Ja. Halte es bei „Um Erlaubnis bitten“ fest, oder schick einen Brief.")
+    finish(session, org, data.key)
+    session.commit()
+    row = track_of(session, org_id)
+    return {"state": row.state, "due": row.due}
+
+
+class ConsentIn(BaseModel):
+    words: str = Field(min_length=2, max_length=600)
+    way: Literal["LinkedIn", "Xing", "E-Mail", "Telefon", "Gespräch"] = "LinkedIn"
+
+
+@router.post("/orgs/{org_id}/consent", status_code=201)
+def consent(org_id: int, data: ConsentIn, session: Session = Depends(get_session)) -> dict:
+    org = find_org(session, org_id)
+    if not data.words.strip():
+        raise HTTPException(422, "Schreib auf, was genau gesagt wurde.")
+    text = allow(session, org, data.words, data.way)
+    session.commit()
+    return {"consent": text}
+
+
+class PersonIn(BaseModel):
+    name: str = Field(min_length=3, max_length=80)
+    role: str = Field("", max_length=80)
+
+
+@router.put("/orgs/{org_id}/person")
+def person(org_id: int, data: PersonIn, session: Session = Depends(get_session)) -> dict:
+    """Who should read the message. The greeting changes with it, also in a text that is written already."""
+    org = find_org(session, org_id)
+    value = set_person(session, org, data.name, data.role)
+    msg = session.exec(select(Message).where(Message.organisation_id == org_id)).first()
+    if msg and msg.status != "sent":
+        msg.body = re.sub(r"\AGuten Tag[^\n]*,", hello(data.name.strip()), msg.body)
+        msg.form_text = re.sub(r"\AGuten Tag[^\n]*,", hello(data.name.strip()), msg.form_text)
+        session.add(msg)
+    session.commit()
+    return {"person": value}
+
+
+class PostIn(BaseModel):
+    post: str = Field(min_length=1, max_length=6000)
+    model: bool = False  # also ask the language model, which takes a while
+
+
+@router.post("/comment")
+def comment(data: PostIn, request: Request) -> dict:
+    """Comments on a post the user pasted. ReachPilot itself never opens LinkedIn."""
+    try:
+        first = suggestions(data.post)
+    except LLMError as e:
+        raise HTTPException(422, str(e)) from e
+    if not data.model:
+        return {"texts": first}
+    own = comment_on(data.post, request.app.state.services.llm)
+    return {"texts": [own] if own else []}
+
+
 class ReplyIn(BaseModel):
     text: str = Field(min_length=1, max_length=20_000)
 
@@ -127,8 +203,8 @@ def reply(org_id: int, data: ReplyIn, request: Request, session: Session = Depen
     if not data.text.strip():
         raise HTTPException(422, "Füge zuerst die Antwort ein.")
     camp = session.get(Campaign, org.campaign_id)
-    me = sender(request, session)
-    found = read_reply(data.text, camp.mode, "\n".join([me.name, *me.reach]), get(camp.concept, camp.mode).who in ("company", "group"))
+    me = sender(request, session, camp)
+    found = read_reply(data.text, camp.mode, "\n".join(me.signature), get(camp.concept, camp.mode).who in ("company", "group"))
     note(session, org_id, "reply", data.text)
     if found.kind not in ("received", "away") and track_of(session, org_id).state in ("open", "contacted"):
         set_state(session, org, "answered")
@@ -201,7 +277,9 @@ def letter_for(request: Request, session: Session, org_id: int):
         raise HTTPException(404, "Für diesen Treffer gibt es noch keinen Text.")
     source = org.source if place is None or place.source_url == org.source_url else "website"
     we = get(camp.concept, camp.mode).who in ("company", "group")
-    return build(sender(request, session), org.name, place.value if place else "", msg.subject, msg.body, camp.mode, source, we)
+    people = list(session.exec(select(Contact).where(Contact.organisation_id == org_id, Contact.kind == "person")))
+    me, to = sender(request, session, camp), with_titles(person_of(people))
+    return build(me, org.name, place.value if place else "", msg.subject, msg.body, camp.mode, source, we, person=to)
 
 
 @router.get("/orgs/{org_id}/letter.docx")
@@ -267,6 +345,27 @@ def matches_csv(campaign_id: int, session: Session = Depends(get_session)) -> Pl
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="treffer-{campaign_id}.csv"'},
     )
+
+
+@router.get("/crm.csv", response_class=PlainTextResponse)
+def crm_csv(session: Session = Depends(get_session)) -> PlainTextResponse:
+    """Everybody the user has dealt with, over all searches, for a customer database."""
+    name = f'attachment; filename="kontakte-{date.today():%Y-%m-%d}.csv"'
+    return PlainTextResponse(to_crm(session), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": name})
+
+
+class LinkedInIn(BaseModel):
+    per_day: int = Field(2, ge=1, le=10)
+
+
+@router.post("/campaigns/{campaign_id}/linkedin")
+def plan_linkedin(campaign_id: int, data: LinkedInIn, session: Session = Depends(get_session)) -> dict:
+    """Spreads the best open matches over the next working days. Every day "Today" shows who is next and what to write."""
+    view = campaign_view(session, campaign_id)
+    todo = [o["id"] for o in view["organisations"] if o["track"] == "open" and not o["due"] and not (o["fit"] or {}).get("rejected")]
+    if not todo:
+        raise HTTPException(409, "Alle offenen Treffer sind schon eingeplant.")
+    return {"planned": begin(session, todo, data.per_day)}
 
 
 @router.get("/backup")

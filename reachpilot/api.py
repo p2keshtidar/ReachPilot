@@ -32,7 +32,7 @@ from reachpilot.models import (
     Score,
     Track,
 )
-from reachpilot.pipeline import polish, rescore_campaign, run_campaign, send_campaign, write_up
+from reachpilot.pipeline import PLACES, look_again, polish, rescore_campaign, run_campaign, send_campaign, write_up
 from reachpilot.profile import TargetProfile, draft_profile, early_guess
 from reachpilot.quick import prepare
 from reachpilot.rag import add_document, extract_text
@@ -99,6 +99,7 @@ def run_in_background(app, campaign_id: int) -> None:
             run_plan(s, campaign_id, app.state.services.llm)
             return
         run_campaign(s, campaign_id, app.state.services)
+        look_again(s, campaign_id, app.state.services)
         polish(s, campaign_id, app.state.services)
 
 
@@ -209,6 +210,32 @@ def assist_form(campaign_id: int, data: AssistIn, request: Request, session: Ses
     services = request.app.state.services
     jobs = services.sources.get("arbeitsagentur")
     return assist(profile, documents, services.llm, jobs if isinstance(jobs, BAJobSource) else None)
+
+
+class PlacesIn(BaseModel):
+    industries: list[str] = []
+    regions: list[str] = []
+    radius_km: int = Field(50, ge=1, le=200)
+    small_only: bool = False
+
+
+@router.post("/campaigns/{campaign_id}/places")
+def places(campaign_id: int, data: PlacesIn, request: Request, session: Session = Depends(get_session)) -> dict:
+    """How many companies the open data hold for the form as it is. Counted on this computer, so it can follow every change."""
+    camp = session.get(Campaign, campaign_id)
+    if camp is None or not camp.profile_json:
+        raise HTTPException(404)
+    profile = TargetProfile.model_validate_json(camp.profile_json).model_copy(update=data.model_dump())
+    session.rollback()
+    out: dict[str, int | None] = {}
+    for key, name in PLACES.items():
+        count = getattr(request.app.state.services.sources.get(name), "count", None)
+        if key != "map" and count:
+            try:
+                out[key] = count(profile) if profile.regions else None
+            except ValueError:  # an unknown town
+                out[key] = 0
+    return out
 
 
 @router.post("/campaigns/{campaign_id}/run", status_code=202)
@@ -373,6 +400,7 @@ def patch_message(message_id: int, data: MessagePatch, session: Session = Depend
         raise HTTPException(409, "Bereits gesendet")
     for k, v in data.model_dump(exclude_none=True).items():
         setattr(m, k, v)
+    m.edited = True
     session.add(m)
     session.commit()
     return m.model_dump(mode="json")

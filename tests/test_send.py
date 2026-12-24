@@ -72,7 +72,7 @@ def test_every_channel_that_needs_consent_says_so():
     for channel in ("email", "form", "linkedin"):
         german, english = advice("sales", "company", channel)
         assert "Einwilligung" in german and "consent" in english
-    assert "konkreten Grund" in advice("sales", "company", "call")[0]
+    assert "konkreter Grund" in advice("sales", "company", "call")[0] and "C-528/25" in advice("sales", "company", "call")[1]
     assert advice("inquiry", "person", "email") == ("", "") and "Werbung" in advice("inquiry", "company", "email")[0]
     assert "LinkedIn" in UWG_REASON  # messages there count as electronic mail too
 

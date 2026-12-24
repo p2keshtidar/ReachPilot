@@ -18,7 +18,7 @@
   <h1>{{ x.subject }}</h1>
   {% for p in x.paragraphs %}<p>{{ p }}</p>{% endfor %}
   <p class="bye">Mit freundlichen Grüßen</p>
-  <p class="name">{{ x.sender.name }}</p>
+  <p class="name">{{ x.sender.name }}{% if x.sender.firm %}<br>{{ x.sender.firm }}{% endif %}</p>
   {% if x.note %}<footer>{{ x.note }}</footer>{% endif %}
 </article>
 {% endfor %}

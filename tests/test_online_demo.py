@@ -28,7 +28,7 @@ def pages(site: Path):
 
 def test_every_link_leads_somewhere(site):
     for page, html in pages(site).items():
-        for url in re.findall(r'(?:href|src|action|data-assist|data-result)="([^"#]+)"', html):
+        for url in re.findall(r'(?:href|src|action|data-assist|data-places|data-result)="([^"#]+)"', html):
             known = url.startswith(("https://github.com/p2keshtidar", "tel:"))
             assert known or (page.parent / url).exists(), f"{page.name}: {url}"
 
@@ -54,6 +54,18 @@ def test_posting_plan_is_part_of_the_demo(site):
     assert form.count(" checked>") == 2 and "Spielecke" in form
 
 
+def test_a_company_sets_itself_up_and_finds_occasions(site):
+    firm = (site / "firm.html").read_text(encoding="utf-8")
+    assert "Kompass Förderberatung GmbH" in firm and 'action="form-5.html"' in firm
+    form = (site / "form-5.html").read_text(encoding="utf-8")
+    assert form.count('name="sources"') == 3 and form.count("checked") >= 3 and 'data-places="places-5.json"' in form
+    assert json.loads((site / "places-5.json").read_text(encoding="utf-8"))["research"] >= 3
+    found = (site / "results-5.html").read_text(encoding="utf-8")
+    assert found.count('class="rank"') >= 5 and "EU-Forschungsprojekt bis" in found and "Öffentlicher Auftrag über" in found
+    match = (site / re.search(r'href="(match-\d+\.html)"', found)[1]).read_text(encoding="utf-8")
+    assert "Vernetzen, ohne zu werben" in match and "cordis.europa.eu" not in match  # an invented project has no page there
+
+
 def test_every_page_says_that_it_is_a_demo(site):
     assert all('class="demo-banner"' in html for html in pages(site).values())
 
@@ -68,9 +80,10 @@ def test_the_start_page_finds_goals_without_a_server(site):
 
 def test_everything_after_the_search_is_there(site):
     today = (site / "today.html").read_text(encoding="utf-8")
-    assert "Nachfassen und antworten (1)" in today and re.search(r'href="match-\d+\.html"', today)
+    assert "Nachfassen und antworten (2)" in today and re.search(r'href="match-\d+\.html"', today)
     assert (site / "compare-2.html").read_text(encoding="utf-8").count('<th scope="col"') >= 6
     assert 'class="sheet"' in (site / "letters-2.html").read_text(encoding="utf-8")
+    assert "Danken und etwas fragen" in today and "1 von 2" in (site / "numbers.html").read_text(encoding="utf-8")
     replies = {mode: json.loads((site / f"reply-{mode}.json").read_text(encoding="utf-8")) for mode in ("job_application", "sales", "inquiry")}
     assert {mode: r["kind"] for mode, r in replies.items()} == {"job_application": "appointment", "sales": "interest", "inquiry": "offer"}
     assert 'class="radar"' in (site / "results-3.html").read_text(encoding="utf-8")

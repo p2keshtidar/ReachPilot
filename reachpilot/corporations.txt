@@ -1,0 +1,20 @@
+# Names of large groups, compared with the beginning of a company name. Used only when the user wants small and medium-sized companies.
+# The list is not complete. Whoever states the number of staff in a posting is judged by that number instead.
+siemens; sap; bosch; robert bosch; db; deutsche bahn; deutsche post; dhl; deutsche telekom; telekom; t-systems; volkswagen; vw; audi; porsche; bmw
+mercedes-benz; daimler; continental; zf; schaeffler; thyssenkrupp; basf; bayer; merck; henkel; beiersdorf; fresenius; evonik; covestro; lanxess
+linde; infineon; airbus; mtu; rheinmetall; hensoldt; heidelberg materials; hochtief; strabag; e.on; eon; rwe; enbw; vattenfall; uniper; allianz
+munich re; muenchener rueck; ergo; axa; generali; r+v; huk; talanx; hdi; zurich; deutsche bank; commerzbank; hypovereinsbank; dz bank; kfw
+adidas; puma; zalando; otto; amazon; google; microsoft; apple; ibm; oracle; cisco; intel; meta; accenture; capgemini; deloitte; kpmg; pwc
+pricewaterhousecoopers; ey; ernst & young; bcg; boston consulting; mckinsey; bain; edeka; rewe; aldi; lidl; kaufland; schwarz it; schwarz produktion
+schwarz dienstleistung; metro; dm-drogerie; rossmann; ikea; mediamarkt; mediamarktsaturn; saturn; ceconomy; vodafone; telefonica; o2; 1&1; ionos
+lufthansa; fraport; tui; asklepios; helios; sana; vivantes; charite; bilfinger; vinci; omexom; spie; apleona; wisag; gegenbauer; dussmann; iss
+securitas; koetter; tesla; ford; opel; stellantis; toyota; abb; schneider electric; honeywell; general electric; ge healthcare; ge vernova; philips
+samsung; sony; hitachi; panasonic; 3m; johnson & johnson; pfizer; novartis; roche; sanofi; gsk; astrazeneca; boehringer; takeda; abbvie; biontech
+nestle; unilever; procter; coca-cola; mondelez; mars; ferrero; dr. oetker; toennies; miele; bsh; vorwerk; wuerth; trumpf; festo; kuka; kion
+jungheinrich; krones; gea; duerr; sick; endress; phoenix contact; weidmueller; harting; wago; beckhoff; voith; heraeus; freudenberg; mahle
+bertrandt; edag; iav; expleo; alten; akkodis; ferchau; brunel; cgi; atos; bechtle; cancom; computacenter; dataport; adesso; msg; netcompany
+50hertz; tennet; amprion; gasag; veolia; suez; remondis; alba; siemens energy; omterra; alstom; stadler; knorr-bremse; bombardier; delivery hero
+hellofresh; n26; check24; axel springer; bertelsmann; prosieben; ard; zdf; rtl; signal iduna; debeka; barmer; aok; techniker krankenkasse; dak
+rohde & schwarz; assa abloy; adtran; jenoptik; zeiss; carl zeiss; leica; draeger; b. braun; sartorius; qiagen; eppendorf; ottobock; biotronik
+drees & sommer; goldbeck; zueblin; ed. zueblin; max boegl; leonhard weiss; implenia; caverion; kone; otis; schindler; tk elevator
+hays; randstad; adecco; manpower; manpowergroup; ipsos; gfk; nielsen; veolia umweltservice; kaercher; stihl; viessmann; vaillant; buderus; stiebel

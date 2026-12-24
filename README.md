@@ -3,23 +3,28 @@
 **Say in one sentence whom you want to reach. ReachPilot finds the right firms, checks them against your needs, writes to them and
 reminds you to ask again. Or it plans posts and notices that reach many people at once.**
 
-For applicants, sales people, clubs, founders, people who need a plumber or want to make friends. Everything runs on your own computer.
+For applicants, sales teams, consultancies, clubs, founders, people who need a plumber or want to make friends. Everything runs on your
+own computer.
 
 [![CI](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml)
 
 ![One sentence, the right goal, checked matches on a map, a letter, and an answer to the reply](docs/demo.gif)
 
-*The demo uses invented businesses. With real sources, ReachPilot searches the German federal job board and OpenStreetMap.*
+*The demo uses invented businesses. With real sources, ReachPilot searches OpenStreetMap, the German federal job board and official open
+data about public contracts and research projects.*
 
 ## What you can do with it
 
 | | |
 |---|---|
-| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 79 goals and 203 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
+| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 91 goals and 243 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
 | **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
+| **Write when there is a reason.** Who has just won a public contract, who works in an EU research project, who asks for offers right now: official open data give every message a true first sentence instead of a cold one. | ![Companies with an occasion](docs/screenshot-occasions.png) |
+| **Set it up for a company in seconds.** Enter a web address. ReachPilot takes over address, offers and facts from there, and every offer becomes a search or a posting plan. | ![A company and its offers](docs/screenshot-company.png) |
+| **From a stranger to a conversation on LinkedIn**, one step at a time, two people a day: whom to look for, what to write, what is allowed at this point. An offer only after a documented yes. | ![The way over LinkedIn](docs/screenshot-linkedin.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
-| **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. | ![Today](docs/screenshot-today.png) |
+| **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. A page with numbers shows which way brings answers. | ![Today](docs/screenshot-today.png) |
 
 For reaching many people it plans posts for social media, notices with tear-off strips, classified ads and profile texts: with a
 calendar, ideas for pictures, and buttons to make a text shorter, friendlier or more formal.
@@ -27,7 +32,7 @@ calendar, ideas for pictures, and buttons to make a text shorter, friendlier or 
 ## What makes it interesting
 
 - **Two models, each for what it does well.** Finding the goal behind a sentence looks like work for a language model. A linear model that
-  learns in half a second is just as good (69 % on unseen sentences, like Llama 3.1 8B) and 2,000 times faster. Only when it is unsure, Llama
+  learns in half a second is just as good (68 % on unseen sentences, Llama 3.1 8B 69 %) and 2,000 times faster. Only when it is unsure, Llama
   is asked too, and both together reach 80 % ([how this was measured](docs/eval.md), including the test that was too kind at first).
   Shrunk to 150 KB, the small model runs in the browser of the online demo.
 - **Evidence or it does not count.** The language model (Llama 3.1 8B, local) judges each match against your criteria. Every verdict needs
@@ -40,8 +45,14 @@ calendar, ideas for pictures, and buttons to make a text shorter, friendlier or 
   sorts titles side by side, in batches of ten, and only the right field is read in full.
 - **The model may only rephrase.** Whatever a rewritten text, a post or a message says beyond your facts is cut or refused in code: numbers,
   links, weekdays, promises, superlatives, invented quotes.
+- **A website found by its proof.** Open data know companies by name and town. ReachPilot builds likely addresses, asks which exist and
+  accepts one only if the site names the company and its town. In a test with 120 companies it found 69 websites and no wrong one. In four
+  cases it even corrected the official entry ([measurement](docs/eval.md)).
+- **Archives instead of queries.** Contracts and research projects are downloaded as whole archives and searched on your computer in
+  milliseconds. Nobody learns which region or trade you are interested in, and the form counts matches while you type.
 - **Legal by design.** Advertising by email, and also by LinkedIn message, needs consent in Germany (§ 7 UWG). The block is in the code, not in
-  a hint. Letters are the default, objections go on a list that every later search respects.
+  a hint. Letters are the default, objections go on a list that every later search respects. Calls to sole traders carry a warning since the European
+  Court of Justice decided in November 2026 that they, too, must have agreed beforehand (C-528/25).
 - **Closed to strangers.** There is no login, so other websites are kept out: cross-site requests and unknown hosts are refused, and the
   crawler cannot be led into the home network.
 
@@ -60,7 +71,8 @@ tick "Check thoroughly".
 
 1. **Describe.** The sentence leads to a goal, the goal brings its own questions, places and criteria. A language model turns your description
    into a form, you check it. The search does not start while a necessary detail such as the place is missing.
-2. **Find.** Public sources only: job board of the Bundesagentur für Arbeit (titles, and full texts for your must-haves), OpenStreetMap, your own CSV. Duplicates are merged.
+2. **Find.** Public sources only: OpenStreetMap, public contracts and calls for offers, EU research projects, the job board of the
+   Bundesagentur für Arbeit (titles, and full texts for your must-haves), your own CSV. Duplicates are merged.
 3. **Skim.** Start pages of up to 90 organisations are loaded side by side, respecting `robots.txt`. Code moves those to the front that name
    what you need, and those to the end that show what you do not want.
 4. **Read and check.** Homepage, pages about your criteria, contact and imprint. Each must-have criterion gets a verdict, with a quote where
@@ -116,13 +128,17 @@ flowchart LR
   S --> BA[Job board API]
   S --> OSM[OpenStreetMap]
   S --> CSV[Own CSV]
-  BA & OSM & CSV --> D[Merge]
+  S --> OD[Open data archives<br/>contracts, calls, research]
+  OD --> H[Find website<br/>proof: name and town]
+  BA & OSM & CSV & H --> D[Merge]
   D --> K[Skim up to 90 pages<br/>code only]
   K --> C[Criteria check<br/>language model, quotes verified]
   C --> R[Ranking<br/>rules + learned model]
   R --> W[Writer<br/>grounded in your documents]
   W --> G[Send policy<br/>§ 7 UWG]
   G --> L[Letter / call / email / form]
+  G --> X[LinkedIn: six steps,<br/>offer only with consent]
+  X --> T
   L --> T[Today: reminders]
   L --> A[Reply reader<br/>small linear model + rules]
   A --> T
@@ -133,7 +149,10 @@ flowchart LR
 | `catalog.txt`, `concepts.py` | The tree of goals. New goals need no programming. |
 | `phrases.txt`, `intent.py`, `textmodel.py`, `agent/goals.py` | Finding the goal behind a sentence: small model and second opinion. |
 | `llm/` | One interface, four providers (Anthropic, OpenAI, Ollama, fake). JSON schema output, one repair attempt, cost meter. |
-| `sources/`, `dedupe.py`, `addresses.py` | Job board, OpenStreetMap, CSV; same organisation or not; postal addresses. |
+| `sources/`, `dedupe.py`, `addresses.py` | Job board, OpenStreetMap, open data, CSV; same organisation or not; postal addresses. |
+| `opendata.py`, `occasions.py`, `geo.py` | Archives of public contracts and research projects as a local index, the occasion in plain words, distances without a server. |
+| `homepage.py`, `people.py`, `employers.py` | The website of a company from its name, who runs it according to its imprint, size and kind of organisation. |
+| `firm.py`, `path.py`, `numbers.py` | Profile of a company from its website, the steps over LinkedIn, which way brings answers. |
 | `web/fetcher.py`, `agent/skim.py`, `agent/research.py` | Polite fetching, skimming many pages, reading few. |
 | `agent/fit.py`, `agent/triage.py`, `ranking.py` | Verdicts with verified quotes, sorting titles, score and learning. |
 | `writer.py`, `rag.py`, `agent/rewrite.py` | Grounded messages, your documents, changing tone and length. |
@@ -146,11 +165,12 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 598 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 689 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py
 python scripts/evaluate_titles.py
+python scripts/evaluate_homepages.py
 ```
 
 Measurements of the goal finder, the reply reader, the skimming and the ranking are in [docs/eval.md](docs/eval.md).
@@ -160,6 +180,8 @@ Measurements of the goal finder, the reply reader, the skimming and the ranking 
 - ReachPilot does not look up private individuals, publish posts or send messages on social networks. You copy the text and read it first.
 - One user, no login: made for your own computer, not for a public server.
 - Messages from an 8B model need editing. Larger models write better.
+- Open data show who won a contract or joined a project, not who needs your offer. The occasion opens the conversation, no more.
+- For every second or third company from the open data no website is found. Then the letter goes to the official address.
 - OpenStreetMap knows many restaurants and few investors. What is not on the map is not found; your own CSV helps.
 - "No online booking" means that none was found on the pages read. A tool that is not known yet can be missed.
 - Many postings on the job board have no employer website. ReachPilot then links you to the posting instead of guessing an address.
@@ -167,13 +189,26 @@ Measurements of the goal finder, the reply reader, the skimming and the ranking 
 
 ## Responsible use
 
-- Only public business contact data, each with its source. No scraping of LinkedIn, Xing or other platforms that forbid it.
-- `robots.txt` is respected, at least 2 seconds between requests to the same site, a User-Agent with your contact address.
+- Only public business contact data, each with its source. From an imprint, the names of the management and nothing else about them.
+- LinkedIn, Xing and other platforms that forbid it are never opened or read. ReachPilot suggests what to type, you do it.
+- `robots.txt` is respected, at least one second between requests to the same site, a User-Agent with your contact address.
+- The interface of the job board is not an official product. Since 10 November 2026 the terms of the Bundesagentur für Arbeit forbid using
+  interfaces without permission to collect data. ReachPilot asks it a few questions for your own job search and never for sales. Whoever
+  wants to offer that to others needs the permission of the agency.
 - No advertising email without consent (§ 7 UWG), enforced in `send/policy.py` and covered by tests. Letters name the source of the
   address and the right to object.
 - Messages only state facts from your own words and documents. Read each one before it goes out.
 
 This is not legal advice. Check the rules that apply to you before contacting people.
+
+## Data sources
+
+| Source | What for | Licence |
+|---|---|---|
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Businesses near a place | ODbL, © OpenStreetMap contributors |
+| [Bekanntmachungsservice](https://oeffentlichevergabe.de) of the federal government | Public contracts awarded, open calls | CC0 |
+| [CORDIS](https://cordis.europa.eu) of the European Union | EU research projects and who works in them | CC BY 4.0, © European Union |
+| [GeoNames](https://www.geonames.org) | Positions of postal codes in `reachpilot/postcodes.txt.gz` | CC BY 4.0 |
 
 ## License
 

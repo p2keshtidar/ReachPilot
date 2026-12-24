@@ -2,6 +2,7 @@
 
 Everything here is rules and hand-written text. A reminder that comes too late or a wrong date helps nobody."""
 
+import json
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
@@ -13,6 +14,22 @@ from reachpilot.models import Blocked, Campaign, Contact, Entry, Message, Organi
 WAIT = {"job_application": 10, "sales": 7, "inquiry": 5}  # days until it is polite to ask again
 STATE_NAMES = {"open": "offen", "contacted": "kontaktiert", "answered": "Antwort da", "won": "Zusage", "lost": "Absage"}
 MONTHS = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
+
+
+def easter(year: int) -> date:
+    """Gauss, for the holidays that move with it."""
+    a, b, c = year % 19, year // 100, year % 100
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    k = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    m = (a + 11 * h + 22 * k) // 451
+    month, day = divmod(h + k - 7 * m + 114, 31)
+    return date(year, month, day + 1)
+
+
+def is_workday(day: date) -> bool:
+    """No weekend and none of the holidays all of Germany has: nobody wants a business message at Christmas."""
+    moving = {easter(day.year) + timedelta(days=n) for n in (-2, 1, 39, 50)}
+    return day.weekday() < 5 and (day.month, day.day) not in {(1, 1), (5, 1), (10, 3), (12, 25), (12, 26)} and day not in moving
 
 
 def track_of(session: Session, org_id: int) -> Track:
@@ -77,6 +94,16 @@ def _first_contact(session: Session, org_id: int) -> date | None:
     return first.created_at.date() if first else None
 
 
+def _news_since(session: Session, org: Organisation, since: date | None) -> str:
+    """'Glückwunsch zum Auftrag „Neubau Kita“.' if that happened after the first message."""
+    entry = session.exec(select(Entry).where(Entry.organisation_id == org.id, Entry.kind == "occasion").order_by(Entry.id.desc())).first()
+    if not entry or not since or entry.created_at.date() < since:
+        return ""
+    from reachpilot.occasions import greeting
+
+    return greeting(json.loads(org.raw_json)["occasion"])
+
+
 def follow_up(session: Session, org: Organisation, signature: str) -> str:
     """A short, friendly question about a message that got no answer."""
     camp = session.get(Campaign, org.campaign_id)
@@ -92,8 +119,9 @@ def follow_up(session: Session, org: Organisation, signature: str) -> str:
             "Können Sie mir sagen, wie es im Verfahren weitergeht? Wenn Ihnen noch etwas fehlt, schicke ich es gern nach."
         )
     elif camp.mode == "sales":
+        news = _news_since(session, org, since)
         text = (
-            f"Guten Tag,\n\n{when} {'haben wir' if we else 'habe ich'} Ihnen geschrieben. "
+            f"Guten Tag,\n\n{f'{news} {when.capitalize()}' if news else when} {'haben wir' if we else 'habe ich'} Ihnen geschrieben. "
             f"{'Haben Sie unser Angebot gesehen' if we else 'Haben Sie mein Angebot gesehen'}, und ist das Thema bei Ihnen gerade wichtig? "
             f"Falls nicht, genügt ein kurzes Nein, dann {'melden wir uns' if we else 'melde ich mich'} nicht mehr."
         )

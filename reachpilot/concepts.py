@@ -39,6 +39,11 @@ class Concept(BaseModel):
     employment: str = ""
     platforms: list[str] = Field(default_factory=list)
     words: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)  # where to look: map, awards, research, calls; empty means the usual place
+    trades: list[str] = Field(default_factory=list)  # beginnings of the European codes for public contracts (CPV)
+    small: bool = False  # only small and medium-sized companies
+    roles: list[str] = Field(default_factory=list)  # who decides about it
+    field: str = ""  # what the user deals with, after "mit": "der Forschungszulage"
 
     @property
     def plan(self) -> str:
@@ -82,6 +87,41 @@ ALL = [
         questions=["Welches Problem löst dein Angebot?", "Woran erkennst du einen idealen Kunden?", "Wie groß soll der Betrieb sein?"],
         ask="Hätten Sie nächste Woche zehn Minuten für ein kurzes Gespräch?",
         call="Darf ich Ihnen kurz zeigen, wie das bei Ihnen aussehen könnte?",
+    ),
+    Concept(
+        id="clients",
+        door="firms",
+        mode="sales",
+        title=("Firmen mit Anlass finden", "Find companies with an occasion"),
+        hint=("Firmen, die gerade einen Auftrag gewonnen haben oder an etwas Neuem forschen", "Companies that just won a contract or run a project"),
+        example="",
+        questions=["Welche Ergebnisse kannst du belegen?", "Was ist an deinem Angebot anders?", "Was kostet der erste Schritt?"],
+        ask="Darf ich Sie dazu anrufen? Eine kurze Antwort per E-Mail genügt.",  # a letter may ask for the consent a call needs
+        call="Darf ich Ihnen kurz zeigen, wie das bei Ihnen aussehen könnte?",
+        small=True,
+        radius=50,
+        tip=(
+            "Gesucht wird in amtlichen offenen Daten: gewonnene öffentliche Aufträge und laufende EU-Forschungsprojekte. "
+            "Damit hast du für jede Firma einen echten Grund, dich zu melden.",
+            "The search uses official open data: public contracts just awarded and running EU research projects. "
+            "So you have a real reason to get in touch with every company.",
+        ),
+    ),
+    Concept(
+        id="tenders",
+        door="firms",
+        mode="inquiry",
+        title=("Öffentliche Aufträge finden", "Find public contracts"),
+        hint=("Laufende Ausschreibungen von Städten, Behörden und Kliniken", "Open calls of towns, authorities and hospitals"),
+        example="",
+        questions=["Was genau bietet ihr an?", "Wie groß darf ein Auftrag höchstens sein?", "Welche Nachweise habt ihr schon?"],
+        ask="Bitte nehmen Sie uns auch in den Kreis der Firmen auf, die Sie bei kleineren Aufträgen direkt anfragen. An wen wenden wir uns dafür?",
+        call="Wer ist bei Ihnen für die Ausschreibung zuständig, und wo kann man Fragen dazu stellen?",
+        radius=50,
+        tip=(
+            "Maßgeblich sind immer die Unterlagen der Vergabestelle. Fragen zu einer laufenden Ausschreibung stellst du auf deren Plattform.",
+            "Only the documents of the contracting body count. Questions about an open call go through its own platform.",
+        ),
     ),
     Concept(
         id="partners",
@@ -194,6 +234,20 @@ ALL = [
         hint=("Regelmäßig nützliche Beiträge, fast ohne Werbung", "Useful posts, hardly any advertising"),
         example="Ich berate Vermieter zu Nebenkosten und möchte, dass man mich bei dem Thema kennt.",
         kinds=["Checkliste", "Frage", "Einblick", "Frage"],
+    ),
+    Concept(
+        id="selling",
+        door="people",
+        mode="audience",
+        title=("Kunden über LinkedIn gewinnen", "Win customers on LinkedIn"),
+        hint=("Beiträge, nach denen Entscheider dich kennen und fragen", "Posts that make decision makers know you and ask"),
+        example="",
+        kinds=["Frage", "Checkliste", "Einblick", "Frage", "Checkliste", "Angebot"],
+        platforms=["LinkedIn"],
+        tip=(
+            "Vier von fünf Beiträgen helfen, einer wirbt. Antworte auf jeden Kommentar am selben Tag: daraus werden Gespräche.",
+            "Four out of five posts help, one advertises. Answer every comment on the same day: that is where conversations start.",
+        ),
     ),
     Concept(
         id="local",
@@ -373,9 +427,17 @@ def _parts(line: str) -> tuple[Text, str, dict[str, str]]:
 
 
 def _with(concept: Concept, a: dict[str, str]) -> Concept:
-    lists = {"ind": "industries", "must": "must", "nice": "nice", "no": "no", "plat": "platforms"}
+    lists = {"ind": "industries", "must": "must", "nice": "nice", "no": "no", "plat": "platforms", "from": "sources", "role": "roles"}
     new: dict = {field: [x.strip() for x in a[key].split(",")] for key, field in lists.items() if key in a}
     new["words"] = concept.words + [x.strip() for x in a.get("words", "").split(",") if x.strip()]
+    if "cpv" in a:
+        new["trades"] = a["cpv"].split()
+    if "small" in a:
+        new["small"] = a["small"] == "yes"
+    if "km" in a:
+        new["radius"] = int(a["km"])
+    if "with" in a:
+        new["field"] = a["with"]
     if "type" in a:
         new["employment"] = a["type"]
     if "ex" in a:

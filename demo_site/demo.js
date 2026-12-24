@@ -6,6 +6,17 @@ const say = (text) => (window.toast ? window.toast(text) : alert(text));
 const json = (data) => new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } });
 const realFetch = window.fetch.bind(window);
 
+// The hand-made comments of agent/comment.py. The version of the language model needs the real thing.
+function comment({ post, model }) {
+  if (model) return json({ texts: [] });
+  const parts = post.split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim().replace(/[ .!]+$/, "")).filter((x) => x.split(/\s+/).length > 4 && x.split(/\s+/).length < 19 && !/[#@?]|http/.test(x));
+  const best = parts.sort((a, b) => /\d/.test(b) - /\d/.test(a) || b.length - a.length)[0];
+  const number = post.match(/\b(\d[\d.,]*\s+(?:[a-zäöüß]+\s+)?[A-ZÄÖÜ][a-zäöüß]+)/);
+  const texts = best ? [`„${best}“: An diesem Punkt bin ich hängen geblieben. Was war dabei die größte Hürde?`] : [];
+  if (number) texts.push(`${number[1]}: Hätten Sie das am Anfang gedacht, und was würden Sie heute anders machen?`);
+  return json({ texts: [...texts, "Wie sind Sie dabei vorgegangen, und was ist Ihr nächster Schritt bei dem Thema?"] });
+}
+
 let goalData;
 async function findGoals(text) {
   goalData ??= realFetch(`${root}static/goals.json`).then((r) => r.json());
@@ -44,6 +55,8 @@ window.fetch = async (url, options = {}) => {
   if (to.endsWith("/api/goals")) return json(await findGoals(JSON.parse(options.body).text));
   if (to.endsWith("/api/goals/think")) return json({ goals: [] }); // no language model in the browser
   if (to.endsWith("/api/status")) return json({ ok: true, model: "Demo", help: "" });
+  if (to.endsWith("/api/comment")) return comment(JSON.parse(options.body));
+  if (/places-\d+\.json$/.test(to)) return realFetch(to); // counted when the demo was recorded
   if (to.endsWith("/reply")) return realFetch(`${root}reply-${document.getElementById("reply-form").dataset.mode}.json`);
   if ((options.method || "GET") === "GET") return realFetch(url, options);
   if (to.endsWith(".json")) {
@@ -73,7 +86,7 @@ document.addEventListener("change", (e) => {
 }, true);
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("form[data-json], #call-form, form[data-off]").forEach((f) =>
+  document.querySelectorAll("form[data-json], #firm-form, #call-form, form[data-off]").forEach((f) =>
     f.addEventListener("submit", (e) => { e.preventDefault(); e.stopImmediatePropagation(); say(note); }, true));
 
   // own searches need the real thing: show the recorded example that is closest to the chosen goal
@@ -90,6 +103,9 @@ document.addEventListener("DOMContentLoaded", () => {
       : "Deine eigene Suche läuft auf deinem Rechner. Hier siehst du das aufgezeichnete Beispiel, das ihr am nächsten kommt." });
     document.querySelector("main h1").after(p);
   }
+
+  // every offer of the invented company leads to the recorded search
+  document.querySelector("form.offers")?.addEventListener("submit", (e) => { e.preventDefault(); location.href = e.target.getAttribute("action"); });
 
   const form = document.querySelector("form.intake");
   form?.addEventListener("submit", async (e) => {

@@ -7,7 +7,20 @@ import re
 
 from reachpilot.concepts import get, usual_places
 from reachpilot.embed import fold
-from reachpilot.profile import DEFAULT_RADIUS, TargetProfile, _addressed, _only_repeats, _places, is_known_word, is_soft, named_fields, seats
+from reachpilot.profile import (
+    DEFAULT_RADIUS,
+    TargetProfile,
+    _addressed,
+    _only_repeats,
+    _places,
+    from_goal,
+    is_known_word,
+    is_soft,
+    named_fields,
+    seats,
+    topics_in,
+    trades_in,
+)
 
 _PLACE = re.compile(
     r"\b(?:in|aus|bei|um|Raum|nahe|nach|von)\s+((?:Bad |Sankt |St\. )?[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)*"
@@ -60,8 +73,14 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
     me = re.search(r"\b[Ii]ch bin (?:gelernte[r]? |ausgebildete[r]? |examinierte[r]? )?([A-ZÄÖÜ][\w-]+)", text)
     if job and me and not re.match(r"Student|Schüler|Absolvent|Mutter|Vater|Rentner", me[1]):
         titles = [me[1], *titles]
-    industries = [] if job else (_places([], text, plan.industries) or usual_places(concept))
-    if not town or not (titles if job else industries) or (not job and not _addressed(low) and not plan.industries and not usual_places(concept)):
+    open_data = set(plan.sources) - {"map"}  # there a place is enough
+    if open_data:
+        industries = trades_in(text, plan)
+    else:
+        industries = [] if job else (_places([], text, plan.industries) or usual_places(concept))
+    if not town or not (titles if job else industries or open_data):
+        return None
+    if not job and not open_data and not _addressed(low) and not plan.industries and not usual_places(concept):
         return None
     wanted = [d for d in demands(text) if d != town and not _only_repeats(d, [town, *industries, *titles])]
     soft = [w for w in wanted if is_soft(w, low)]
@@ -80,6 +99,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         concept=concept,
         job_titles=titles,
         industries=industries,
+        keywords=topics_in(text) if open_data else [],
         regions=[town],
         must_have=list(dict.fromkeys([*must, *plan.must])),
         nice_to_have=[n for n in dict.fromkeys([*soft, *plan.nice]) if n not in must],
@@ -90,4 +110,5 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         use_documents=mode == "job_application",
         max_results=15,
         max_drafts=5,
+        **from_goal(plan),
     )

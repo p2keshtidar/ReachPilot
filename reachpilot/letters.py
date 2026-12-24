@@ -12,6 +12,7 @@ from reachpilot.me import Me
 # where the address comes from and how to object: whoever writes unasked has to say both
 OBJECTION = "Ihre Anschrift {source}. Wenn Sie keine weitere Post {who} möchten, genügt eine kurze Nachricht."
 SOURCES = {"openstreetmap": "stammt aus der freien Karte OpenStreetMap", "website": "steht auf Ihrer Website", "csv": "liegt uns bereits vor"}
+SOURCES |= {"vergabe": "stammt aus den öffentlichen Bekanntmachungen des Bundes", "cordis": "stammt aus der EU-Datenbank CORDIS"}
 _SIGN_OFF = re.compile(r"\n+\s*Mit freundlichen Grüßen.*$", re.S)
 
 
@@ -27,8 +28,18 @@ class Letter:
 
 
 def build(
-    me: Me, name: str, address: str, subject: str, body: str, mode: str, source: str = "", we: bool = False, today: date | None = None
+    me: Me,
+    name: str,
+    address: str,
+    subject: str,
+    body: str,
+    mode: str,
+    source: str = "",
+    we: bool = False,
+    today: date | None = None,
+    person: str = "",
 ) -> Letter:
+    """person: who should open the letter, from the imprint or entered by the user."""
     today = today or date.today()
     text = _SIGN_OFF.sub("", body.strip())
     note = ""
@@ -37,7 +48,7 @@ def build(
     missing = [] if me.street and me.city else ["sender"]
     return Letter(
         sender=me,
-        to=[name, *lines(address)],
+        to=[name, *([person] if person else []), *lines(address)],
         subject=subject,
         paragraphs=[" ".join(p.split()) for p in re.split(r"\n\s*\n", text) if p.strip()],
         day=f"{me.city + ', ' if me.city else ''}{today.day}. {MONTHS[today.month - 1]} {today.year}",
@@ -80,7 +91,9 @@ def to_docx(letter: Letter) -> bytes:
     for p in letter.paragraphs:
         line(p, after=10)
     line("Mit freundlichen Grüßen", after=36)
-    line(letter.sender.name, after=18)
+    line(letter.sender.name, after=0 if letter.sender.firm else 18)
+    if letter.sender.firm:
+        line(letter.sender.firm, after=18)
     if letter.note:
         line(letter.note, small=True)
     out = io.BytesIO()

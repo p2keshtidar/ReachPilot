@@ -3,6 +3,10 @@
 They are stored in German. Quotes, names and the user's own words stay as they are: a translated quote would be no quote."""
 
 import re
+from calendar import month_name
+
+from reachpilot.desk import MONTHS, STATE_NAMES
+from reachpilot.i18n import STRINGS
 
 KINDS = {
     "Vollzeit": "full time",
@@ -26,6 +30,21 @@ _FIXED = {
     "Sammelfreigabe gibt es nur für Bewerbungen. Bei Akquise wird jede Nachricht einzeln freigegeben.": "Only applications can be approved together. "
     "For sales, every message is approved on its own.",
     "Diesen Treffer gibt es nicht mehr.": "This match no longer exists.",
+    "Diese Firma gibt es nicht mehr.": "This company no longer exists.",
+    "Schreib auf, was genau gesagt wurde.": "Write down what exactly was said.",
+    "Füge den ganzen Beitrag ein, dann findet sich ein Punkt zum Anknüpfen.": "Paste the whole post, then there is a point to pick up.",
+    "Für ein Angebot brauchst du zuerst ein Ja. Halte es bei „Um Erlaubnis bitten“ fest, oder schick einen Brief.": "An offer needs a yes first. "
+    "Note it down at “Ask for permission”, or send a letter.",
+    "Alle offenen Treffer sind schon eingeplant.": "All open matches are planned already.",
+    "LinkedIn: eingeplant": "LinkedIn: planned",
+    "LinkedIn: Person gefunden": "LinkedIn: person found",
+    "LinkedIn: auf einen Beitrag geantwortet": "LinkedIn: answered a post",
+    "LinkedIn: Kontaktanfrage geschickt": "LinkedIn: contact request sent",
+    "LinkedIn: bedankt und gefragt": "LinkedIn: thanked and asked a question",
+    "LinkedIn: um Erlaubnis gebeten": "LinkedIn: asked for permission",
+    "LinkedIn: Angebot geschickt": "LinkedIn: offer sent",
+    "Ausschluss: großer Konzern": "Excluded: large group",
+    "Ausschluss: öffentliche Einrichtung": "Excluded: public body",
     "Eine Sicherung gibt es nur für eine SQLite-Datei.": "A backup is only available for an SQLite file.",
     "Es gibt noch keinen Brief mit vollständiger Adresse.": "There is no letter with a complete address yet.",
     "Für diesen Treffer gibt es noch keinen Text.": "There is no text for this match yet.",
@@ -50,6 +69,23 @@ _FIXED = {
     "Describe your goal and audience in more detail.",
     "Nach dem Streichen unbelegter Aussagen blieb zu wenig Text übrig.": "Too little text was left after removing unproven statements.",
 }
+_FIXED |= {german: STRINGS[f"track_{key}"][1] for key, german in STATE_NAMES.items()}  # in the history
+_MONTHS = dict(zip(MONTHS, month_name[1:], strict=True))
+
+
+def _month(german: str) -> str:
+    return _MONTHS.get(german, german)
+
+
+def _reported(m: re.Match) -> str:
+    more = f", {m[4]} contracts since {_month(m[5])} {m[6]}" if m[4] else ""
+    return f"published on {m[1]} {_month(m[2])} {m[3]}{more}"
+
+
+def _news(m: re.Match) -> str:
+    return f"New occasion: {in_english(m[1])}: „{m[2]}“{', ' + in_english(m[3]) if m[3] else ''}"
+
+
 _RULES = [
     (r"Zu lang für (.*): (\d+) von (\d+) Zeichen\.", r"Too long for \1: \2 of \3 characters."),
     (r"KI-Anbieter nicht erreichbar (.*)", r"AI provider not reachable \1"),
@@ -75,8 +111,27 @@ _RULES = [
     (r"Arbeitszeit laut Jobbörse: (.*)", r"Working time given on the job board: \1"),
     (r"Platz für (?:mindestens )?(\d+) Personen", r"Room for \1 people"),
     (r"Keine Online-Reservierung vorhanden", "No online booking yet"),
+    (r"Über sich selbst: (.*)", r"About themselves: \1"),
+    (r"Aus der Bekanntmachung: (.*)", r"From the notice: \1"),
+    (r"Höchstens ([\d.]+) Mitarbeitende", r"At most \1 staff"),
+    # occasions from the open data, see occasions.py
+    (r"Öffentlicher Auftrag(?: über ([\d.]+) €)?", lambda m: f"Public contract worth €{m[1].replace('.', ',')}" if m[1] else "Public contract"),
+    (r"gemeldet am (\d+)\. (\w+) (\d{4})(?:, (\d+) Aufträge seit (\w+) (\d{4}))?", _reported),
+    (r"EU-Forschungsprojekt bis (\w+) (\d{4})", lambda m: f"EU research project until {_month(m[1])} {m[2]}"),
+    (r"EU-Forschungsprojekt beendet im (\w+) (\d{4})", lambda m: f"EU research project, ended in {_month(m[1])} {m[2]}"),
+    (r"leitet das Projekt", "leads the project"),
+    (r"Angebote bis (\d+)\. (\w+) (\d{4})", lambda m: f"Offers wanted by {m[1]} {_month(m[2])} {m[3]}"),
+    (r"Angebote gesucht", "Offers wanted"),
+    (r"Neuer Anlass: (.*?): „(.*?)“(?:, (.*))?", _news),
     # progress
     (r"Fertig", "Done"),
+    (r"Bekannte Treffer mit neuem Anlass: (\d+)", r"Known matches with a new occasion: \1"),
+    (r"vergabe: (\d+) Treffer", r"Public contracts awarded: \1 companies"),
+    (r"ausschreibungen: (\d+) Treffer", r"Open calls for offers: \1"),
+    (r"cordis: (\d+) Treffer", r"EU research projects: \1 organisations"),
+    (r"(\d+) davon passen zum Thema (.*)", r"\1 of them match the topic \2"),
+    (r"Keine Website gefunden", "No website found"),
+    (r"Zweiter Blick: (\d+) weitere Websites gefunden", r"Second look: \1 more websites found"),
     (r"Abgebrochen: (.*)", r"Stopped: \1"),
     (r"Zielprofil: (.*)", r"Goal: \1"),
     (r"arbeitsagentur: (\d+) Treffer", r"Job board: \1 hits"),
@@ -109,7 +164,8 @@ _RULES = [
         r"Die Karte antwortet gerade langsam\. Das ist eine Auswahl, eine spätere Suche findet mehr",
         "The map is slow right now. This is a selection, a later search finds more",
     ),
-    (r"Alle Texte sind fertig", "All texts are ready"),
+    (r"Die KI ist fertig", "The AI is done"),
+    (r"Ergebnisse stehen\. Die KI liest noch (\d+) Websites genauer", r"Results are ready. The AI is still reading \1 websites in detail"),
     # what went wrong
     (r"Keine Website bekannt", "No website known"),
     (r"(.*)robots\.txt verbietet den Abruf", r"\1robots.txt does not allow reading it"),
@@ -117,6 +173,8 @@ _RULES = [
     (r"Auswertung fehlgeschlagen: (.*)", r"Reading failed: \1"),
     (r"Nachricht konnte nicht geschrieben werden: (.*)", r"The message could not be written: \1"),
     # history
+    (r"Einwilligung am ([\d.]+) über (\S+): (.*)", r"Consent on \1 via \2: \3"),
+    (r"Die Website lässt sich nicht lesen: (.*)", r"The website cannot be read: \1"),
     (r"Möchte nicht mehr kontaktiert werden\. Gesperrt für alle Suchen\.", "Does not want to be contacted again. Blocked for all searches."),
 ]
 _COMPILED = [(re.compile(a), b) for a, b in _RULES]
@@ -133,7 +191,7 @@ def _line(line: str) -> str:
         return _CALLS[call] + line[len(call) :]
     for pattern, english in _COMPILED:
         if m := pattern.fullmatch(line):
-            found = m.expand(english)
+            found = english(m) if callable(english) else m.expand(english)
             rest = re.fullmatch(r"(Not met: |Excluded: |Stopped: |The message could not be written: )(.+)", found)
             return rest[1] + _line(rest[2]) if rest else found
     return line

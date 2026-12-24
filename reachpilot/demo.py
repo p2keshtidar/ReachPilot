@@ -5,6 +5,7 @@ Start with:  REACHPILOT_DEMO=1 uvicorn reachpilot.main:app
 
 import json
 import re
+from datetime import date, timedelta
 from pathlib import Path
 
 import httpx
@@ -33,7 +34,20 @@ class DemoSource:
         self.name, self.items = name, items
 
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
-        return [Candidate(**i) for i in self.items][:limit]
+        return [_dated(Candidate(**i)) for i in self.items][:limit]
+
+    def count(self, profile: TargetProfile) -> int:
+        return len(self.items)
+
+
+def _dated(cand: Candidate) -> Candidate:
+    """Contracts and deadlines are stored as days from today, so that the demo never looks out of date."""
+    cand = cand.model_copy(deep=True)
+    occasion = cand.raw.get("occasion", {})
+    for key in ("day", "since", "start", "end", "until"):
+        if isinstance(occasion.get(key), int):
+            occasion[key] = (date.today() + timedelta(days=occasion[key])).isoformat()
+    return cand
 
 
 def _section(user: str, title: str) -> str:

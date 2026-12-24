@@ -4,7 +4,7 @@ Everything here can be repeated with the scripts in `scripts/`. Numbers that tur
 
 ## Which goal does a sentence mean?
 
-The start page has to know that "Unser Wasserhahn tropft" means *Find a tradesperson: plumber*. There are 78 goals. Compared are plain
+The start page has to know that "Unser Wasserhahn tropft" means *Find a tradesperson: plumber*. There were 78 goals. Compared are plain
 word search over the catalog, a small linear model over words and groups of letters (`reachpilot/intent.py`, learns from about 1,000
 example sentences and 3,100 words in half a second), Llama 3.1 8B on a laptop GPU, which reads the list of all goals and can only
 answer with goals that exist, and both together (`reachpilot/agent/goals.py`).
@@ -20,6 +20,10 @@ answer with goals that exist, and both together (`reachpilot/agent/goals.py`).
 
 The sentences were written by Llama 3.1 in two styles (complaining like a tired person, typing hastily) and labelled by hand without
 knowing any answer. The small model calls itself sure for about half of them and is right nine times out of ten there.
+
+On 24 December 2026 twelve goals for companies were added. More goals are easier to confuse: on the sentences above the small model now has
+68 % and 85 %. On 44 new sentences for the new goals, written before the examples it learns from (`eval/goals_company.tsv`), it reaches
+84 % and 98 %. They are from the same author as the examples, so the true value is lower.
 
 What I learned on the way:
 
@@ -81,6 +85,21 @@ The limits between "fits" and "does not fit" were chosen on these titles, for Ll
 board had already searched by the same words, which helps the word comparison. The embedding model earns its place with other words for the
 same work, such as "Pflegefachkraft" for "Krankenschwester". What is lost: a quick search judges a criterion of several words only by
 sentences that contain or resemble it. For that there is the switch "Check thoroughly" in the form, which works as before.
+
+## Is the website of a company found, and is it the right one?
+
+The open data name companies with their town, but a website only for every fourth. `reachpilot/homepage.py` builds likely addresses from the
+name and accepts one only if the site proves it. For 120 small and medium-sized companies with a known website, that answer was hidden from
+the finder and compared afterwards (`scripts/evaluate_homepages.py`):
+
+| Proof asked for | Same as in the open data | Other address | Nothing found |
+|---|---|---|---|
+| Full name with its legal form | 63 | 8 | 49 |
+| **Name and town** | **65** | **4** | **51** |
+
+I looked at the four other addresses by hand: two entries in the open data are mistyped, and two lead to a company of the same name in another
+town, while the finder names the one from the right town. So 69 of 120 were found and none was wrong. With the weaker proof, a Müller
+GmbH was taken for another one. The median was 5 seconds per company, 15 companies are looked up side by side.
 
 ## Skimming before reading
 

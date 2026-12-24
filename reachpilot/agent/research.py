@@ -15,7 +15,8 @@ from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 from reachpilot.web.fetcher import Fetcher, PageResult, start_url
 
-PRIORITY = ("impressum", "imprint", "kontakt", "contact", "karriere", "jobs", "career", "ueber-uns", "about", "team")
+PRIORITY = ("impressum", "imprint", "legal-notice", "legal notice", "legal")
+PRIORITY += ("kontakt", "contact", "karriere", "jobs", "career", "ueber-uns", "about", "team")
 MAX_CHARS = 12_000
 GENERIC = {"online", "eigene", "eigenes", "eigener", "vorhanden", "mindestens", "maximal", "moeglich", "restaurant", "betrieb"}
 
@@ -166,11 +167,12 @@ def read_pages(
     site_links = list(dict.fromkeys(site_links))[:80]
     allowed = {u for u, _ in site_links}
 
-    # pages about the user's own criteria first (e.g. "Reservierung"), then contact data
+    # pages about the user's own criteria first (e.g. "Reservierung"), then contact data; who sells needs the imprint most
     choice = _topic_links(site_links, profile, 1)
-    choice += [u for u in _heuristic_links(site_links, max_pages) if u not in choice][: max_pages - 1 - len(choice)]
+    known = [u for u in _heuristic_links(site_links, max_pages) if u not in choice]
+    choice = [*known[:1], *choice, *known[1:]][: max_pages - 1] if profile.mode == "sales" else (choice + known)[: max_pages - 1]
     if llm and site_links and len(choice) < min(2, max_pages - 1):  # unusual page names: let the model choose
-        listing = "\n".join(f"- {u} ({t})" for u, t in site_links)
+        listing = "\n".join(f"- {u} ({' '.join(t.split())})" for u, t in site_links)
         try:
             picked = llm.complete(PICK_SYSTEM, f"User offer: {profile.offer_summary}\n\nLinks:\n{listing}", LinkChoice)
             choice += [u for u in picked.urls if u in allowed and u not in choice]
@@ -189,7 +191,7 @@ def read_pages(
 
 
 _NOT_FOR_US = re.compile(r"^(datenschutz|dsgvo|dsb|privacy|webmaster|no-?reply|abuse|hostmaster|postmaster|rechnung\w*|invoice)", re.I)
-_PHONE = re.compile(r"(?:tel(?:efon)?|fon|phone|mobil|ruf(?:nummer)?|anruf\w*|zentrale)\b[^\d+\n]{0,15}\n?\s*(\+?[(\d][\d ()/\-–.]{6,22}\d)", re.I)
+_PHONE = re.compile(r"(?:tel(?:efon)?|fon|phone|mobil|ruf(?:nummer)?|anruf\w*|zentrale)\b[^\d+(\n]{0,15}\n?\s*(\+?[(\d][\d ()/\-–.]{6,22}\d)", re.I)
 _JOBS = re.compile(r"^(jobs?|bewerb\w*|karriere|career|personal|recruit\w*|hr|ausbildung)\b", re.I)
 
 

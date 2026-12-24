@@ -19,14 +19,18 @@ from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepar
 from reachpilot.concepts import BY_ID, TREE, WHO, get
 from reachpilot.db import get_session
 from reachpilot.desk import desk, follow_up, history, in_words
+from reachpilot.firm import firms, sender_of, usual_sender
 from reachpilot.frames import picture_idea
 from reachpilot.i18n import translator
 from reachpilot.me import load_me
 from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Organisation, Post
+from reachpilot.occasions import money
+from reachpilot.path import consent_of, plan
+from reachpilot.pipeline import PLACES
 from reachpilot.profile import TargetProfile, missing_fields
 from reachpilot.rag import add_document, extract_text
 from reachpilot.said import speaker
-from reachpilot.send.policy import advice
+from reachpilot.send.policy import advice, is_legal_person
 from reachpilot.services import user_agent
 from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing, suitable
 from reachpilot.sources.base import Candidate
@@ -60,12 +64,18 @@ def day(context, value: str | date) -> str:
     return f"{DAYS[lang][d.weekday()]}, {in_words(d) if lang == 'de' else f'{d.day} {month_name[d.month]}'}"
 
 
+@pass_context
+def euro(context, value: float) -> str:
+    text = money(value)
+    return text if context.get("lang", "de") == "de" else f"€{text[:-2].replace('.', ',')}"
+
+
 def local(value: datetime) -> str:
     """Times are stored in UTC and shown in the time of this computer."""
     return (value if value.tzinfo else value.replace(tzinfo=UTC)).astimezone().strftime("%d.%m.%Y, %H:%M")
 
 
-templates.env.filters |= {"safe_url": safe_url, "tel": tel, "day": day, "local": local}
+templates.env.filters |= {"safe_url": safe_url, "tel": tel, "day": day, "local": local, "euro": euro}
 router = APIRouter()
 
 
@@ -77,12 +87,14 @@ def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLRespons
     lang = language(request)
     with Session(request.app.state.engine) as session:
         waiting = desk(session).open  # for the number next to "Today"
+        companies = firms(session)
     shared = {
         "lang": lang,
         "t": translator(lang),
         "own": speaker(lang),
         "tracks": TRACK_STATES,
         "waiting": waiting,
+        "firm_name": companies[0][1].short if len(companies) == 1 else translator(lang)("nav_firm") if companies else "",
         "quick": getattr(request.app.state.services, "quick", False),
         "lang_url": str(request.url.include_query_params(lang="de" if lang == "en" else "en").replace(scheme="", netloc="")),
     }
@@ -156,6 +168,7 @@ async def create(
     if csv is not None and csv.filename:
         csv_text = (await csv.read()).decode("utf-8-sig", errors="replace")
     camp = Campaign(mode=mode, concept=concept, description=description.strip(), csv_text=csv_text, status="drafting")
+    camp.sender_id = usual_sender(session, concept)
     session.add(camp)
     session.commit()
     session.refresh(camp)
@@ -211,6 +224,7 @@ def _intake(request: Request, session: Session, camp: Campaign, profile: TargetP
         p=profile,
         questions=get(camp.concept, camp.mode).questions,
         has_docs=session.exec(select(Document)).first() is not None,
+        senders=firms(session),
         answers=answers or {},
         missing=missing_fields(profile, bool(camp.csv_text)),
         tried=status != 200,
@@ -293,7 +307,7 @@ def switch(campaign_id: int, request: Request, to: str = Form(...), session: Ses
     old = session.get(Campaign, campaign_id)
     if old is None or to not in ("audience", "sales", "inquiry") or to == old.mode:
         raise HTTPException(404)
-    camp = Campaign(mode=to, concept=get("", to).id, description=old.description, status="drafting")
+    camp = Campaign(mode=to, concept=get("", to).id, description=old.description, status="drafting", sender_id=old.sender_id)
     session.add(camp)
     session.commit()
     session.refresh(camp)
@@ -320,8 +334,11 @@ async def start(campaign_id: int, request: Request, session: Session = Depends(g
     if form.get("details", "").strip():
         details.append(form["details"].strip())
     lists = ("job_titles", "industries", "regions", "keywords", "exclusions", "nice_to_have", "roles_to_address")
+    where = [str(x) for x in raw.getlist("sources") if x in PLACES]
+    chosen = {"sources": where or ["map"], "small_only": "small_only" in form} if "where" in form else {}
     profile = old.model_copy(
         update={k: _items(form[k]) for k in lists if k in form}
+        | chosen
         | {
             "offer_summary": form.get("offer_summary", "").strip(),
             "must_have": [x.strip(" -•") for x in form.get("must_have", "").splitlines() if x.strip(" -•")],
@@ -335,6 +352,8 @@ async def start(campaign_id: int, request: Request, session: Session = Depends(g
             "details": "\n".join(details),
         }
     )
+    if form.get("sender", "").isdigit():
+        camp.sender_id = int(form["sender"]) if int(form["sender"]) in {i for i, _ in firms(session)} else 0
     if missing_fields(profile, bool(camp.csv_text)):
         shown = profile.model_copy(update={"details": form.get("details", "").strip()})
         return _intake(request, session, camp, shown, answers, 422)
@@ -356,6 +375,7 @@ def refine(campaign_id: int, request: Request, session: Session = Depends(get_se
     camp = Campaign(
         mode=old.mode, concept=old.concept, description=old.description, csv_text=old.csv_text, profile_json=old.profile_json, status=status
     )
+    camp.sender_id = old.sender_id
     session.add(camp)
     session.commit()
     session.refresh(camp)
@@ -408,17 +428,28 @@ def org(org_id: int, request: Request, session: Session = Depends(get_session)):
     data["campaign_id"] = o.campaign_id
     camp = session.get(Campaign, o.campaign_id)
     first = {c["kind"]: c["value"] for c in reversed(data["contacts"])}
-    me = load_me(session, request.app.state.services.sender_name)
+    me = sender_of(session, camp, request.app.state.services.sender_name)
     concept = get(camp.concept, camp.mode)
     tabs = TABS[camp.mode]
+    step_by_step = camp.mode != "job_application" and concept.who in ("company", "group")
+    path = plan(session, o, camp, me) if step_by_step else []
     extra = {
+        "path": path,
+        "consent": consent_of(session, org_id),
+        "person": next((c["value"] for c in data["contacts"] if c["kind"] == "person" and c["source_url"] == "selbst eingetragen"), "")
+        or first.get("person", ""),
+        "maybe_alone": camp.mode == "sales" and not is_legal_person(o.name),
+        "open_tab": "linkedin" if any(s.state == "done" for s in path) else data["message"]["channel"] if data["message"] else "linkedin",
         "tabs": tabs,
         "hints": {key: advice(camp.mode, concept.who, key) for key in tabs},
         "place": first.get("address", ""),
         "phone": first.get("phone", ""),
         "form": first.get("form", ""),
-        "entries": history(session, org_id),
-        "again": follow_up(session, o, "\n".join([me.name, *me.reach])),
+        "entries": (entries := history(session, org_id)),
+        # who was only connected with has seen no offer yet: there the next step says what to write
+        "again": ""
+        if any(s.state == "done" for s in path) and not any(e.kind in ("sent", "call") for e in entries)
+        else follow_up(session, o, "\n".join(me.signature)),
     }
     return render(request, "org.html", o=data, m=data["message"], mode=view["mode"], page="org", **extra, **_look(camp))
 

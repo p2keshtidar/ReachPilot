@@ -9,6 +9,8 @@ from reachpilot.concepts import get
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import Chunk
+from reachpilot.occasions import headed, opener, spoken
+from reachpilot.people import hello as greet
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 
@@ -467,22 +469,36 @@ def _drop_guessed_expansions(body: str, own: str) -> str:
     return re.sub(r"([\w-]*[a-zäöüß][\w-]*) \(([A-Z]{2,6})\)", fix, body)
 
 
+def _after_comma(text: str) -> str:
+    """'Guten Tag, Wir prüfen' is wrong in German."""
+    small = r"^(Ich|Wir|Meine?[mnrs]?|Unser\w*|Bei|In|Im|Am|An|Auf|Für|Seit|Nach|Vor|Von|Mit|Wegen|Zum?|Zur|Der|Die|Das)\b"
+    return re.sub(small, lambda m: m.group(1).lower(), text)
+
+
 def finish(
-    letter: Letter, profile: TargetProfile, cand: Candidate, sender: str, pairs: list[Match], text: str = "", reach: list[str] | None = None
+    letter: Letter,
+    profile: TargetProfile,
+    cand: Candidate,
+    sender: str,
+    pairs: list[Match],
+    text: str = "",
+    reach: list[str] | None = None,
+    person: str = "",
 ) -> Draft:
-    """Greeting, sign-off and the short variants need no model, and code makes no slips in names or numbers."""
+    """Greeting, sign-off and the short variants need no model, and code makes no slips in names or numbers. person: who is written to."""
     job = profile.mode == "job_application"
     title = clean_title(cand.title or "")
     core = _SIGN_OFF.sub("", _GREETING.sub("", letter.body.strip())).strip()
-    first = opening(pairs, profile, text)
-    if not first:
-        first = f"ich interessiere mich für Ihre Stelle „{title}“." if job and title else ""
     concept = get(profile.concept, profile.mode)
     we = concept.who in ("company", "group")
+    occasion = cand.raw.get("occasion")
+    first = opener(occasion, we) if occasion else opening(pairs, profile, text)
+    if not first:
+        first = f"ich interessiere mich für Ihre Stelle „{title}“." if job and title else ""
     ask_for = concept.ask or "Über eine Einladung zu einem Gespräch freue ich mich."
     call_for = concept.call
     if we:
-        first, ask_for, call_for = first.replace("habe ich", "haben wir", 1), as_we(ask_for), as_we(call_for)
+        first, ask_for, call_for = first if occasion else first.replace("habe ich", "haben wir", 1), as_we(ask_for), as_we(call_for)
     if job:  # what the user wrote for this very purpose must not get lost
         own_words = [x.strip() for x in profile.details.splitlines() if x.strip() and "? " not in x]
         core = " ".join([core, *(x for x in own_words if len(_tokens(x) & _tokens(core)) < 0.5 * max(len(_tokens(x)), 1))]).strip()
@@ -490,29 +506,28 @@ def finish(
     if job and pairs and not shown and len(core.split()) < 18:  # too much had to be cut: let the documents speak for themselves
         core = f"{core} Dazu passt aus meinem Lebenslauf: „{pairs[0].proof.rstrip(' .;,')}“.".strip()
     if not first:
-        core = re.sub(
-            r"^(Ich|Wir|Meine?[mnrs]?|Unser\w*|Bei|In|Im|Am|An|Auf|Für|Seit|Nach|Vor|Von|Mit|Wegen|Zum?|Zur|Der|Die|Das)\b",
-            lambda m: m.group(1).lower(),
-            core,
-        )  # follows the comma of the greeting
+        core = _after_comma(core)
     core = "\n\n".join(x for x in (first, core, ask_for) if x)
-    hello = "Sehr geehrte Damen und Herren," if job else "Guten Tag,"
+    hello = "Sehr geehrte Damen und Herren," if job else greet(person)
     bye = "\n".join(["Mit freundlichen Grüßen", *([sender] if sender else []), *(reach or [])])
     me = f"Guten Tag, hier ist {sender}." if sender else "Guten Tag."
     regards = "Viele Grüße" + (f", {sender}" if sender else "")
     goal = _first_sentence(for_recipient(profile.offer_summary, profile.mode) or profile.offer_summary)
     if job and profile.from_map:
         call = f"{me} {goal} {call_for}"
-        note = f"Guten Tag, {goal} Ich freue mich über einen kurzen Austausch. {regards}"
+        note = f"Guten Tag, {_after_comma(goal)} Ich freue mich über einen kurzen Austausch. {regards}"
     elif job:
         about = f"Ihre Stelle „{title}“" if title else f"eine Stelle bei {cand.name}"
         call = f"{me} Ich interessiere mich für {about}. Ist sie noch offen, und an wen darf ich meine Unterlagen schicken?"
         note = f"Guten Tag, {about} passt gut zu dem, was ich suche. Ich freue mich über einen kurzen Austausch. {regards}"
     else:
         ask = call_for
-        call = f"{me} {goal} {ask}"
-        note = f"Guten Tag, {goal} {ask} {regards}"
+        why = f" {spoken(occasion)}" if occasion else ""
+        call = f"{me}{why} {goal} {ask}"
+        note = f"{greet(person)} {_after_comma(goal)} {ask} {regards}"
     subject = letter.subject.strip() or f"{'Eine Idee für' if profile.mode == 'sales' else 'Anfrage an'} {cand.name}"
+    if occasion:
+        subject = headed(occasion)
     if job and profile.from_map:
         subject = "Initiativbewerbung"
     elif job and title:
@@ -554,13 +569,16 @@ def write_message(
     documents: str = "",
     reach: list[str] | None = None,
     quick: bool = False,
+    person: str = "",
+    proof: list[str] | None = None,
 ) -> Draft:
     """text: what was read about the organisation. documents: the user's full documents, to find the best proof in.
-    reach: phone, email and website of the sender, put below the name."""
+    reach: phone, email and website of the sender, put below the name. proof: proven statements of the company the user writes for."""
     own = "\n---\n".join([c.text for c in user_chunks] + ([profile.details] if profile.details else []))
     if profile.mode == "sales":
-        documents = own = "\n".join(x for x in (profile.details, about_the_offer(documents or own, profile.offer_summary)) if x.strip())
-    if profile.mode == "inquiry" or (profile.mode == "sales" and len(own.split()) < 8):
+        about = "\n".join(proof) if proof else about_the_offer(documents or own, profile.offer_summary)
+        documents = own = "\n".join(x for x in (profile.details, about) if x.strip())
+    if profile.mode == "inquiry" or (profile.mode == "sales" and len(own.split()) < 8 and not proof):
         # the request or the offer itself is the message: with nothing else to go on, a model would only embellish it
         answers = [d.split("? ", 1)[-1].strip() for d in profile.details.splitlines()]
         wish = " ".join([for_recipient(profile.offer_summary, profile.mode), *answers]).strip()
@@ -572,6 +590,7 @@ def write_message(
             [],
             text,
             reach,
+            person,
         )
     everything = f"{own}\n{documents}\n{profile.offer_summary}"
     pairs: list[Match] = []
@@ -581,14 +600,17 @@ def write_message(
         about_me = for_recipient(profile.offer_summary, profile.mode)
         told = " ".join(x.strip() for x in profile.details.splitlines() if x.strip() and "? " not in x)  # not the questions of the form
         body = f"{about_me} {told} Gern stelle ich mich bei Ihnen vor.".strip()
-        return finish(Letter(subject="Initiativbewerbung", body=re.sub(r"\s+", " ", body)), profile, cand, sender_name, [], text, reach)
+        return finish(Letter(subject="Initiativbewerbung", body=re.sub(r"\s+", " ", body)), profile, cand, sender_name, [], text, reach, person)
     if profile.mode == "job_application" and not (documents or own).strip():  # without a CV a model invents one: say what is known
         body = f"{for_recipient(profile.offer_summary, profile.mode)} Meine Unterlagen schicke ich Ihnen gern zu.".strip()
-        return finish(Letter(subject=f"Bewerbung als {clean_title(cand.title or '')}", body=body), profile, cand, sender_name, [], text, reach)
-    if quick:  # proven passages only; the language model writes its version when there is time
-        me = about_the_offer(documents or own, profile.offer_summary) if profile.mode == "sales" else ""
-        body = f"{for_recipient(profile.offer_summary, profile.mode)} {' '.join(passages(me)[:2])}".strip()
-        return finish(Letter(subject="", body=body), profile, cand, sender_name, pairs, text, reach)
+        applying = Letter(subject=f"Bewerbung als {clean_title(cand.title or '')}", body=body)
+        return finish(applying, profile, cand, sender_name, [], text, reach, person)
+    # proven passages only. The language model writes its version when there is time, but not in the name of a company: a small one
+    # claimed "years of experience with energy storage" there. The occasion, the offer and checked facts are all such a letter needs.
+    if quick or (profile.mode == "sales" and proof is not None):
+        me = proof or (passages(about_the_offer(documents or own, profile.offer_summary)) if profile.mode == "sales" else [])
+        body = f"{for_recipient(profile.offer_summary, profile.mode)} {' '.join(me[:2])}".strip()
+        return finish(Letter(subject="", body=body), profile, cand, sender_name, pairs, text, reach, person)
     system = SYSTEM.format(language="German" if language == "de" else "English")
     user = _prompt(profile, cand, facts, own, sender_name, pairs)
     # first-person sentences may also mention facts about the organisation (e.g. "I read that you have 60 seats")
@@ -614,4 +636,4 @@ def write_message(
     letter.body = repair_words(_drop_guessed_expansions(letter.body, everything), everything)
     if profile.mode == "job_application":
         letter.body = tighten(_SIGN_OFF.sub("", _GREETING.sub("", letter.body.strip())))
-    return finish(letter, profile, cand, sender_name, pairs, text, reach)
+    return finish(letter, profile, cand, sender_name, pairs, text, reach, person)

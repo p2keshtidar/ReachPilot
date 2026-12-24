@@ -3,7 +3,6 @@
 import hashlib
 import json
 import logging
-import math
 import re
 import threading
 import time
@@ -14,6 +13,7 @@ from pathlib import Path
 import httpx
 
 from reachpilot.embed import fold
+from reachpilot.geo import bearing, km_between
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 
@@ -277,17 +277,6 @@ def _matches(word: str, key: str) -> bool:
     return word in {key, key + "s", key + "n", key + "en"} if len(key) <= 4 else word.startswith(key)
 
 
-def _km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    x = math.radians(lon2 - lon1) * math.cos(math.radians((lat1 + lat2) / 2))
-    return 6371 * math.hypot(x, math.radians(lat2 - lat1))
-
-
-def _bearing(lat1: float, lon1: float, lat2: float, lon2: float) -> int:
-    """Direction as on a compass: 0 = north, 90 = east."""
-    x = (lon2 - lon1) * math.cos(math.radians((lat1 + lat2) / 2))
-    return round(math.degrees(math.atan2(x, lat2 - lat1))) % 360
-
-
 def osm_filters(industries: list[str], keywords: list[str]) -> list[str]:
     filters: list[str] = []
     for ind in industries:
@@ -371,6 +360,13 @@ class OSMSource:
         if not hits:
             raise ValueError(f"Ort nicht gefunden: {place}")
         return float(hits[0]["lat"]), float(hits[0]["lon"])
+
+    def position(self, place: str) -> tuple[float, float] | None:
+        """Where a town lies, for sources that have no map of their own."""
+        try:
+            return self._geocode(place)
+        except (httpx.HTTPError, ValueError):
+            return None
 
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
         if not profile.regions:
@@ -488,10 +484,10 @@ class OSMSource:
             if not tags.get("name"):
                 continue
             pos = el if "lat" in el else el.get("center") or {}
-            km = round(_km(lat, lon, pos["lat"], pos["lon"]), 1) if "lat" in pos else None
+            km = round(km_between(lat, lon, pos["lat"], pos["lon"]), 1) if "lat" in pos else None
             place = {}
             if km is not None:
-                place = {"km": km, "deg": _bearing(lat, lon, pos["lat"], pos["lon"]), "from": region, "lat": pos["lat"], "lon": pos["lon"]}
+                place = {"km": km, "deg": bearing(lat, lon, pos["lat"], pos["lon"]), "from": region, "lat": pos["lat"], "lon": pos["lon"]}
             out.append(
                 Candidate(
                     name=tags["name"],

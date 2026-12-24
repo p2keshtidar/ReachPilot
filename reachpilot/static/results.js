@@ -151,7 +151,7 @@ if (polish) {
   const look = async () => {
     try {
       const c = await api("GET", polish.dataset.polish);
-      if (c.progress.includes("Alle Texte sind fertig")) {
+      if (c.progress.includes("Die KI ist fertig")) {
         const again = Object.assign(document.createElement("button"), { type: "button", className: "quiet", textContent: polish.dataset.reloadText });
         again.addEventListener("click", () => location.reload());
         polish.replaceChildren(`${polish.dataset.done} `, again);

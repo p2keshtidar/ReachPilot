@@ -6,7 +6,7 @@ from sqlmodel import Field, SQLModel
 
 MODES = ("job_application", "sales", "inquiry", "audience")  # audience = social media, see social.py
 LEGAL_BASES = ("none", "consent", "existing_customer", "inquiry_request", "job_posting")
-CONTACT_KINDS = ("email", "phone", "form", "address")
+CONTACT_KINDS = ("email", "phone", "form", "address", "person")
 MESSAGE_STATUSES = ("draft", "approved", "sent", "blocked", "failed")
 
 
@@ -28,6 +28,15 @@ class Campaign(SQLModel, table=True):
     watch: bool = False  # look for new matches once a day, see watch.py
     last_run: str = ""  # ISO time in UTC
     seen: str = ""  # when the user last looked at the results
+    sender_id: int = 0  # the company the user writes for, 0 for themselves
+
+
+class Sender(SQLModel, table=True):
+    """A company the user works for, see firm.py."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: datetime = Field(default_factory=_now)
+    data_json: str = "{}"
 
 
 class Organisation(SQLModel, table=True):
@@ -50,7 +59,7 @@ class Organisation(SQLModel, table=True):
 class Contact(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     organisation_id: int = Field(foreign_key="organisation.id", index=True)
-    kind: str  # email | phone | form | address
+    kind: str  # email | phone | form | address | person
     value: str
     source_url: str = ""
     legal_basis: str = "none"
@@ -107,7 +116,7 @@ class Entry(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     organisation_id: int = Field(foreign_key="organisation.id", index=True)
     created_at: datetime = Field(default_factory=_now)
-    kind: str  # state | note | call | reply | sent
+    kind: str  # state | note | call | reply | sent | step | consent | occasion
     text: str = ""
 
 
@@ -159,6 +168,7 @@ class Message(SQLModel, table=True):
     status: str = "draft"
     block_reason: str = ""
     sent_at: datetime | None = None
+    edited: bool = False  # the user changed the text: no later run replaces it
 
 
 class Document(SQLModel, table=True):

@@ -17,7 +17,20 @@
       <input type="date" id="due" data-due="{{ o.id }}" value="{{ o.due }}">
     </div>
 
-    {% if o.fit %}
+    {% if o.occasion %}
+    <h2>{{ t('occasion') }}</h2>
+    <div class="panel">
+      {{ parts.occasion(o.occasion, own) }}
+      <dl class="facts">
+        {% if o.occasion.buyer %}<dt>{{ t('occasion_buyer') }}</dt><dd>{{ o.occasion.buyer }}</dd>{% endif %}
+        {% if o.occasion.kind == 'research' and o.occasion.value %}<dt>{{ t('occasion_money') }}</dt><dd>{{ o.occasion.value|euro }}</dd>{% endif %}
+        {% if o.size %}<dt>{{ t('occasion_size') }}</dt><dd>{{ t('size_' ~ o.size) }}</dd>{% endif %}
+      </dl>
+      <p class="small last"><a href="{{ (o.occasion.documents or o.occasion.link)|safe_url }}" rel="noopener">{{ t('occasion_documents' if o.occasion.documents else 'occasion_source') }}</a></p>
+    </div>
+    {% endif %}
+
+    {% if o.fit and o.fit.criteria %}
     <h2>{{ t('criteria') }}</h2>
     <div class="panel">
       {% if o.fit.reason %}<p class="first">{{ own(o.fit.reason) }}</p>{% endif %}
@@ -40,12 +53,19 @@
         {% else %}<span></span>{% endif %}
       </div>
       {% else %}<p class="muted first last">{{ t('no_contacts') }}</p>{% endfor %}
+      {% if mode != 'job_application' %}<details class="to-whom"><summary>{{ t('person_set') }}</summary>
+      <form data-json="/api/orgs/{{ o.id }}/person" data-method="PUT">
+        <div class="pair even"><div><label class="field" for="person-name">{{ t('person_name') }}</label><input type="text" id="person-name" name="name" required minlength="3" maxlength="80" value="{{ person.split(', ')[0] }}"></div>
+        <div><label class="field" for="person-role">{{ t('person_role') }}</label><input type="text" id="person-role" name="role" maxlength="80" value="{{ person.split(', ')[1] if ', ' in person }}"></div></div>
+        <p class="hint">{{ t('person_help') }}</p>
+        <button class="secondary">{{ t('save') }}</button>
+      </form></details>{% endif %}
     </div>
 
     <h2>{{ t('facts') }}</h2>
     <div class="panel">
       {% if o.facts and o.about %}
-      {% if not o.fit or o.about != o.fit.reason %}<p class="first">{{ own(o.about) }}</p>{% endif %}
+      {% if not o.fit or not o.fit.criteria or o.about != o.fit.reason %}<p class="first">{{ own(o.about) }}</p>{% endif %}
       <dl class="facts">
         {% if o.facts.products_or_services %}<dt>{{ t('fact_offer') }}</dt><dd>{{ o.facts.products_or_services|join(', ') }}</dd>{% endif %}
         {% if o.facts.open_roles %}<dt>{{ t('fact_roles') }}</dt><dd>{{ o.facts.open_roles|join(', ') }}</dd>{% endif %}
@@ -55,7 +75,7 @@
       {% for q in o.facts.relevant_quotes %}<blockquote class="muted">„{{ q }}“</blockquote>{% endfor %}
       {% else %}<p class="muted first last">{{ own(o.research_reason) or t('no_facts') }}</p>{% endif %}
       {% if o.research_sources %}
-      <p class="small muted">{{ t('sources') }}: {% for s in o.research_sources %}<a href="{{ s|safe_url }}" rel="noopener">{{ loop.index }}</a> {% endfor %}, <a href="{{ o.source_url|safe_url }}" rel="noopener">{{ o.source }}</a></p>
+      <p class="small muted">{{ t('sources') }}: {% for s in o.research_sources %}<a href="{{ s|safe_url }}" rel="noopener">{{ loop.index }}</a> {% endfor %}, <a href="{{ o.source_url|safe_url }}" rel="noopener">{{ t('from_' ~ o.source) }}</a></p>
       {% endif %}
     </div>
     <p class="thumbs big">
@@ -67,17 +87,19 @@
 
   <section>
     <h2 class="first">{{ t('message') }} {% if m %}<span class="tag {{ m.status }}">{{ t(m.status) }}</span>{% endif %}</h2>
-    {% if m %}
-    {% if m.block_reason %}<p class="blocked-reason">{{ own(m.block_reason) }}</p>{% endif %}
+    {% if m or path %}
+    {% if m and m.block_reason %}<p class="blocked-reason">{{ own(m.block_reason) }}</p>{% endif %}
     <div class="tabs" role="tablist">
       {% for key in tabs %}
-      <button type="button" role="tab" id="t-{{ key }}" aria-controls="tab-{{ key }}" aria-selected="{{ 'true' if key == m.channel else 'false' }}">{{ t(key) }}{% if key == m.channel %} ✓{% endif %}</button>
+      <button type="button" role="tab" id="t-{{ key }}" aria-controls="tab-{{ key }}" aria-selected="{{ 'true' if key == open_tab else 'false' }}">{{ t(key) }}{% if m and key == m.channel %} ✓{% endif %}</button>
       {% endfor %}
     </div>
     {% for key in tabs %}
-    <div class="tabpanel panel" id="tab-{{ key }}" role="tabpanel" aria-labelledby="t-{{ key }}" {% if m.channel != key %}hidden{% endif %}>
-      {% if hints[key][i] %}<p class="advice">{{ hints[key][i] }}</p>{% endif %}
-      {% if key == 'email' %}
+    <div class="tabpanel panel" id="tab-{{ key }}" role="tabpanel" aria-labelledby="t-{{ key }}" {% if open_tab != key %}hidden{% endif %}>
+      {% if key == 'call' and maybe_alone %}<p class="blocked-reason">{{ t('call_alone') }}</p>{% endif %}
+      {% if hints[key][i] and not (key == 'linkedin' and path) %}<p class="advice">{{ hints[key][i] }}</p>{% endif %}
+      {% if not m and key != 'linkedin' %}<p class="muted first">{{ t('no_draft') }}</p><button class="go" data-api="/api/orgs/{{ o.id }}/draft">{{ t('write_draft') }}</button>
+      {% elif key == 'email' %}
       <form id="msg-form">
         <label class="field first" for="subject">{{ t('subject') }}</label>
         <input type="text" id="subject" value="{{ m.subject }}">
@@ -105,6 +127,8 @@
         <a class="button secondary" href="/api/orgs/{{ o.id }}/letter.docx">{{ t('as_word') }}</a>
         {% if o.track == 'open' %}<button class="secondary" data-api="/api/orgs/{{ o.id }}/track" data-method="PUT" data-body='{"state":"contacted","via":"letter"}'>{{ t('mark_sent') }}</button>{% endif %}
       </div>
+      {% elif key == 'linkedin' and path %}
+      {{ parts.path(path, o, consent, t) }}
       {% elif key == 'call' %}
       {% if phone %}<p class="first big-number"><a href="tel:{{ phone|tel }}">{{ phone }}</a></p>{% endif %}
       <p class="prewrap" id="call">{{ m.call_script }}</p>

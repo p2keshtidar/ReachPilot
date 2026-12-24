@@ -6,7 +6,7 @@ import re
 from pydantic import BaseModel, Field
 from pydantic.json_schema import SkipJsonSchema
 
-from reachpilot.concepts import get, usual_places
+from reachpilot.concepts import Concept, get, usual_places
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import MODES
@@ -24,7 +24,6 @@ class TargetProfile(BaseModel):
     regions: list[str] = Field(default_factory=list, description="Cities or regions, e.g. 'Frankfurt am Main'.")
     radius_km: int = 50
     company_size: str | None = Field(default=None, description="e.g. '10-200 Mitarbeitende' or null")
-    signals: list[str] = Field(default_factory=list, description="Signals of a good fit, e.g. 'stellt ein'.")
     roles_to_address: list[str] = Field(default_factory=list, description="Who to address, e.g. 'Inhaber'.")
     job_titles: list[str] = Field(
         default_factory=list,
@@ -44,6 +43,9 @@ class TargetProfile(BaseModel):
     concept: str = Field(default="", description="Leave empty.")
     use_documents: bool = Field(default=True, description="Leave true.")
     thorough: SkipJsonSchema[bool] = False  # the language model reads every match itself: minutes instead of seconds
+    sources: SkipJsonSchema[list[str]] = Field(default_factory=list)  # map, awards, research, calls; empty means the usual place
+    trades: SkipJsonSchema[list[str]] = Field(default_factory=list)  # codes for public contracts, see concepts.py
+    small_only: SkipJsonSchema[bool] = False  # no public bodies, no large groups
 
     @property
     def from_map(self) -> bool:
@@ -132,6 +134,8 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Hofladen": r"hofl(?:a|ae)den",
     "Autohaus": r"autoh(?:aus|aeuser)\w*",
     "Krankenhaus": r"krankenh(?:aus|aeuser)\w*|kliniken?",
+    "Hochschule": r"(?:fach)?hochschul\w*|universitaet\w*",
+    "Forschungsinstitut": r"forschungsinstitut\w*|instituten?",
     "Friseur": r"friseur\w*|friseursalon\w*|salons?",
 }
 _TOWARDS = r"\b(?:dass|bei|von|an|fuer|suchen?|erreichen|anschreiben|beliefern|finden|brauchen?|moechten?|ansprechen)\s+"
@@ -145,6 +149,30 @@ def _addressed(low: str) -> list[str]:
     after = " | ".join(m[1] for m in re.finditer(rf"(?={_TOWARDS}((?:\w+[\s,]*){{1,4}}))", low))
     after = re.sub(rf"\b{_THEIRS}\w+", " ", after)
     return [n for n in INDUSTRY_NAMES if re.search(rf"\b(?:{_CALLED.get(n) or re.escape(fold(n)[:7]) + chr(92) + 'w*'})\b", after)]
+
+
+def trades_in(text: str, plan: Concept) -> list[str]:
+    """Kinds of businesses for a search in the open data: those addressed, the usual ones, or any named ('Wir vermitteln Elektriker').
+    Who answers a call for offers is asked for their own trade: a painter who works for schools looks for painting jobs."""
+    from reachpilot.sources.osm import INDUSTRY_NAMES
+
+    low = fold(text)
+    addressed = _addressed(low)
+    said = [n for n in INDUSTRY_NAMES if re.search(rf"\b(?:{_CALLED.get(n) or re.escape(fold(n)[:7]) + chr(92) + 'w*'})\b", low)]
+    return [n for n in said if n not in addressed] if "calls" in plan.sources else addressed or plan.industries or said
+
+
+_TOPIC = re.compile(
+    r"\b(?:entwickeln?|entwickelt|erforschen|erforscht|forschen? (?:an|zu)|arbeiten? an|zum Thema|im Bereich|rund um)\s+"
+    r"(?:eine?[nmr]?\s+|die\s+|den\s+|das\s+)?"
+    r"((?:[a-zäöüß]+e[nrs]?\s+)?[A-ZÄÖÜ][\w-]+(?:\s+(?:und|für|aus|in der|im)\s+[A-ZÄÖÜ][\w-]+)?)"
+)
+
+
+def topics_in(text: str) -> list[str]:
+    """'Wir entwickeln Batteriespeicher', 'die an Wasserstoff forschen': what a research project should be about."""
+    found = [m[1] for m in _TOPIC.finditer(text)] + [m[1] for m in re.finditer(r"\ban\s+([A-ZÄÖÜ][\w-]+)\s+(?:forschen|arbeiten)", text)]
+    return [x for x in dict.fromkeys(found) if not is_known_word(x) and not re.match(r"Partner|Projekt|Kunde|Firma|Betrieb|Neue", x)][:3]
 
 
 def _places(guessed: list[str], description: str, usual: list[str]) -> list[str]:
@@ -240,7 +268,7 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
         logging.getLogger(__name__).warning("profile draft failed: %s", e)
         plan = get(concept, mode)
         known = {"industries": plan.industries, "must_have": plan.must, "nice_to_have": plan.nice, "exclusions": plan.no}
-        return TargetProfile(mode=mode, offer_summary=description.strip(), concept=concept, **known)
+        return TargetProfile(mode=mode, offer_summary=description.strip(), concept=concept, **known, **from_goal(plan))
     low = fold(description)
     # a guessed place would silently search in the wrong city: keep only places the user wrote
     said = set(re.findall(r"[a-z]+", low))
@@ -262,6 +290,10 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
     named = named_fields(description) if mode == "job_application" else []
     titles = list(dict.fromkeys(t for t in [*named, *titles] if t and fold(t) not in {fold(r) for r in regions}))
     goal = description.strip() if len(description) <= 600 else profile.offer_summary  # the user's own words lose nothing
+    plan = get(concept, mode)
+    places = _places(profile.industries, description, plan.industries) or (usual_places(concept) if mode != "job_application" else [])
+    if set(plan.sources) - {"map"}:
+        places = trades_in(description, plan)
     return profile.model_copy(
         update={
             "offer_summary": goal,
@@ -275,12 +307,18 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
             "details": "",
             "concept": concept,
             "use_documents": mode == "job_application",  # for anything else they may belong to another project
-            "industries": _places(profile.industries, description, get(concept, mode).industries)
-            or (usual_places(concept) if mode != "job_application" else []),
+            "industries": places,
+            "keywords": topics_in(description) if plan.sources else profile.keywords,
             "max_results": 15,
             "max_drafts": 5,
         }
+        | from_goal(get(concept, mode))
     )
+
+
+def from_goal(plan: Concept) -> dict:
+    """What the goal knows and nobody has to type: where to look, and which companies are meant."""
+    return {"sources": list(plan.sources), "trades": list(plan.trades), "small_only": plan.small}
 
 
 def missing_fields(profile: TargetProfile, has_csv: bool = False) -> list[str]:
@@ -293,6 +331,7 @@ def missing_fields(profile: TargetProfile, has_csv: bool = False) -> list[str]:
             out.append("job_titles")
         if not profile.regions and not profile.remote_ok:
             out.append("regions")
-    elif not has_csv:
-        out += [f for f in ("industries", "regions") if not getattr(profile, f)]
+    elif not has_csv:  # without a kind of business the map cannot be asked, the open data can
+        needed = ("industries", "regions") if (profile.sources or ["map"]) == ["map"] else ("regions",)
+        out += [f for f in needed if not getattr(profile, f)]
     return out

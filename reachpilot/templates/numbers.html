@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% block title %}{{ t('numbers_title') }} – ReachPilot{% endblock %}
+{% macro table(rows, prefix, head) %}
+<div class="wide"><table class="versus numbers"><thead><tr><th scope="col">{{ head }}</th><th scope="col">{{ t('numbers_contacted') }}</th><th scope="col">{{ t('numbers_answered') }}</th><th scope="col">{{ t('numbers_won') }}</th><th scope="col">{{ t('numbers_days') }}</th></tr></thead><tbody>
+{% for x in rows %}<tr><th scope="row">{{ t(prefix ~ x.key) }}</th><td>{{ x.contacted }}</td>
+  <td><span class="share" aria-hidden="true"><i style="width:{{ (x.share * 100)|round|int }}%"></i></span> {{ t('numbers_of')|format(x.answered, x.contacted) }}</td><td>{{ x.won }}</td><td>{{ x.usual_days if x.usual_days is not none else '–' }}</td></tr>{% endfor %}
+</tbody></table></div>{% endmacro %}
+{% block main %}
+<h1 class="page">{{ t('numbers_title') }}</h1>
+{% if not n.total.contacted %}
+<div class="panel calm"><strong>{{ t('numbers_none') }}</strong><p>{{ t('numbers_none_help') }}</p><a class="button go" href="/today">{{ t('nav_today') }}</a></div>
+{% else %}
+<p class="lead">{% if n.best %}{{ t('numbers_best')|format(t('way_' ~ n.best)) }}{% else %}{{ t('numbers_early')|format(n.total.contacted) }}{% endif %}</p>
+<h2>{{ t('numbers_ways') }}</h2>{{ table(n.ways, 'way_', t('numbers_way')) }}
+{% if n.steps %}<h2>{{ t('numbers_steps') }}</h2>
+<dl class="funnel">{% set most = n.steps|map(attribute=1)|max %}{% for key, times in n.steps %}<div><dt>{{ t('path_' ~ key) }}</dt><dd><span style="width:{{ (times / (most or 1) * 100)|round(1) }}%"></span>{{ times }}</dd></div>{% endfor %}<div><dt>{{ t('numbers_consents') }}</dt><dd><span style="width:{{ (n.consents / (most or 1) * 100)|round(1) }}%"></span>{{ n.consents }}</dd></div></dl>{% endif %}
+{% if n.occasions|length > 1 %}<h2>{{ t('numbers_occasions') }}</h2>{{ table(n.occasions, 'why_', t('occasion')) }}{% endif %}
+<h2>{{ t('numbers_weeks') }}</h2>
+{% set high = n.weeks|map(attribute=1)|max or 1 %}
+<ol class="weeks">{% for start, times in n.weeks %}<li><span class="col" style="height:{{ (times / high * 100)|round|int }}%"></span><b>{{ times }}</b><small>{{ start.day }}.{{ start.month }}.</small></li>{% endfor %}</ol>
+<h2>{{ t('numbers_searches') }}</h2>
+<ul class="history">{% for camp, x in n.searches %}<li><span><a href="/campaigns/{{ camp.id }}">{{ camp.description|truncate(90, False, '…', 0) }}</a></span><span class="muted small">{{ t('numbers_line')|format(x.contacted, x.answered, x.won) }}</span></li>{% endfor %}</ul>
+{% endif %}
+<div class="actions"><a class="button secondary" href="/api/crm.csv">{{ t('numbers_crm') }}</a></div>
+<p class="hint">{{ t('numbers_crm_help') }}</p>
+{% endblock %}

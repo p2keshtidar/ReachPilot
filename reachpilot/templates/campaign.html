@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
 {% set i = 1 if lang == 'en' else 0 %}
-{% block title %}{{ c.description[:40] }} – ReachPilot{% endblock %}
+{% block title %}{{ c.description|truncate(45, False, '…', 0) }} – ReachPilot{% endblock %}
 {% block main %}
 {{ parts.way(k, who, t, i) }}
 <h1 class="page">{{ c.description }}</h1>
@@ -40,6 +40,7 @@
   {% endif %}
   {% if letters %}<a class="button {{ 'secondary' if by_mail else 'go' }}" href="/campaigns/{{ c.id }}/letters">{{ t('print_letters') }} ({{ letters }})</a>{% endif %}
   {% if phones %}<a class="button secondary" href="/campaigns/{{ c.id }}/calls">{{ t('calls_start') }} ({{ phones }})</a>{% endif %}
+  {% if c.mode in ['sales', 'inquiry'] and k.who in ['company', 'group'] and hits|selectattr('track', 'equalto', 'open')|rejectattr('due')|list %}<button class="secondary" title="{{ t('linkedin_plan_help') }}" data-api="/api/campaigns/{{ c.id }}/linkedin" data-body='{"per_day":2}'>{{ t('linkedin_plan') }}</button>{% endif %}
   <button class="secondary bell" aria-pressed="{{ 'true' if c.watch else 'false' }}" title="{{ t('watch_help') }}" data-api="/api/campaigns/{{ c.id }}/watch" data-method="PUT" data-body='{"on":{{ 'false' if c.watch else 'true' }}}'>{{ t('watch_on' if c.watch else 'watch_off') }}</button>
   <details class="more"><summary>{{ t('more') }}</summary><div>
     <a class="button secondary" href="/api/campaigns/{{ c.id }}/matches.csv">{{ t('export') }}</a>
@@ -56,7 +57,7 @@
 </div>{% endif %}
 <p id="send-report" class="muted small" aria-live="polite"></p>
 
-{% if c.status == 'ready' and 'Die KI feilt noch an' in c.progress and 'Alle Texte sind fertig' not in c.progress %}<p class="muted" data-polish="/api/campaigns/{{ c.id }}" data-done="{{ t('polished') }}" data-reload-text="{{ t('reload') }}" aria-live="polite">{{ t('polishing') }}</p>{% endif %}
+{% if c.status == 'ready' and 'Ergebnisse stehen. Die KI' in c.progress and 'Die KI ist fertig' not in c.progress %}<p class="muted" data-polish="/api/campaigns/{{ c.id }}" data-done="{{ t('polished') }}" data-reload-text="{{ t('reload') }}" aria-live="polite">{{ t('polishing') }}</p>{% endif %}
 {% if ': Fehler (' in c.progress %}<div class="notice"><strong>{{ t('source_failed') }}</strong>{{ t('source_failed_help') }}</div>{% endif %}
 {% set legal %}{% if c.mode == 'sales' and hits %}<details class="panel hint-box"><summary>{{ t('legal_title') }}</summary><p>{{ t('legal_text') }}</p></details>{% endif %}{% endset %}
 {% if not around and not (hits|length > 3) %}{{ legal }}{% endif %}
@@ -83,6 +84,7 @@
     <div class="org">
       <a href="/orgs/{{ o.id }}">{{ o.name }}</a>
       <span class="sub">{{ [o.title, o.city]|select|join(', ') }}{% if km is not none %}{{ ', ' if o.title or o.city }}{{ '%g'|format(km)|replace('.', t('decimal')) }} km{% endif %}</span>
+      {% if o.occasion %}{{ parts.occasion(o.occasion, own) }}{% endif %}
       {% if new_since and o.found > new_since %}<span class="tag fresh">{{ t('new') }}</span>{% endif %}
       {% if o.elsewhere %}<span class="tag partial">{{ t('elsewhere') }}: {{ t('track_' ~ o.elsewhere.state) }}</span>{% endif %}
       {% if o.fit and o.fit.criteria %}{{ parts.criteria(o.fit.criteria, t, own) }}{% endif %}

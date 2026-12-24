@@ -372,7 +372,7 @@ def test_no_temp_agencies_means_no_temp_agencies():
     BAJobSource(httpx.Client()).search(p, limit=50)
     asked = route.calls[0].request.url.params
     assert (asked["zeitarbeit"], asked["pav"], asked["angebotsart"]) == ("false", "false", "1")
-    agency = POSTING.model_copy(update={"name": "AKP Personalüberlassung GmbH"})
+    agency = POSTING.model_copy(update={"name": "QMW Personalüberlassung GmbH"})
     assert check_fit(p, agency, "Python", judge()).rejected
     hidden = check_fit(p, POSTING, "Python. Wir stellen im Rahmen der Arbeitnehmerüberlassung ein.", judge())
     assert hidden.rejected and "Arbeitnehmerüberlassung" in hidden.criteria[0]["evidence"]

@@ -201,7 +201,7 @@ def test_database_of_an_earlier_version_still_opens(tmp_path):
     path = tmp_path / "old.db"
     init_db(f"sqlite:///{path}").dispose()
     with sqlite3.connect(path) as c:
-        for column in ("concept", "watch", "last_run", "seen"):
+        for column in ("concept", "watch", "last_run", "seen", "sender_id"):
             c.execute(f"ALTER TABLE campaign DROP COLUMN {column}")
         c.execute(
             "INSERT INTO campaign (created_at, mode, description, profile_json, status, progress, batch_approved, csv_text) "

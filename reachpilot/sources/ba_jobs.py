@@ -5,6 +5,7 @@ import base64
 import httpx
 
 from reachpilot.embed import fold
+from reachpilot.geo import km_between, place_from
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import AGENCY_WISH, Candidate
 
@@ -17,6 +18,17 @@ MAX_TITLES, MAX_REGIONS, MAX_KEYWORDS, MAX_SKILLS = 4, 3, 3, 2
 
 def _clean(text: str | None) -> str:
     return (text or "").replace("\ufffd", "").strip()
+
+
+def _workplace(job: dict, centre: dict | None, region: str) -> tuple[str, dict]:
+    """Town and position of the workplace nearest to the searched one: a posting can list twenty towns, and the first may be far away."""
+    spots = job.get("stellenlokationen") or []
+    placed = [s for s in spots if s.get("breite") and s.get("laenge")]
+    if not centre or not placed:
+        return ((spots[0].get("adresse") or {}).get("ort") or "" if spots else ""), {}
+    lat, lon = centre["lat"], centre["lon"]
+    best = min(placed, key=lambda s: km_between(lat, lon, s["breite"], s["laenge"]))
+    return (best.get("adresse") or {}).get("ort") or "", place_from((lat, lon), (best["breite"], best["laenge"]), region)
 
 
 class BAJobSource:
@@ -74,22 +86,25 @@ class BAJobSource:
             names = params.pop("_names")
             r = self.client.get(self.URL, params=params, headers=HEADERS, timeout=30)
             r.raise_for_status()
-            for position, job in enumerate(r.json().get("ergebnisliste") or []):
+            answer = r.json()
+            centre = next(iter((answer.get("woOutput") or {}).get("koordinaten") or []), None) if "wo" in params else None
+            for position, job in enumerate(answer.get("ergebnisliste") or []):
                 employer, refnr = _clean(job.get("firma")), job.get("referenznummer", "")
                 if not employer or refnr in found:
                     continue
                 if profile.remote_ok and "wo" not in params and not job.get("homeofficemoeglich"):
                     continue
-                places = [(p.get("adresse") or {}).get("ort", "") for p in job.get("stellenlokationen") or []]
+                town, place = _workplace(job, centre, params.get("wo", ""))
                 found[refnr] = Candidate(
                     name=employer,
-                    city=places[0] if places else "",
+                    city=town,
                     title=_clean(job.get("stellenangebotsTitel")) or job.get("hauptberuf"),
                     legal_basis="job_posting",
                     source=self.name,
                     source_url=self.DETAIL.format(refnr=refnr),
                     distance_km=job.get("entfernung") if "wo" in params else None,
-                    raw={
+                    raw=({"_place": place} if place else {})
+                    | {
                         "refnr": refnr,
                         "position": position,  # rank on the job board itself, the baseline in scripts/evaluate_real.py
                         "job_url": job.get("externeURL"),

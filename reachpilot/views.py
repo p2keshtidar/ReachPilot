@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from sqlmodel import Session, func, select
 
 from reachpilot.models import Campaign, Contact, Feedback, FitResult, Message, Organisation, Post, Research, Score, Track
+from reachpilot.occasions import headline, lines
 
 _TECHNICAL = re.compile(r"Inhaltlich ähnlich|In deiner Region|Kontaktadresse vorhanden|\d+ ?% deiner")  # true, but no help in a list
 
@@ -67,7 +68,9 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
                 "found": org.found,
                 "source": org.source,
                 "source_url": org.source_url,
-                "place": json.loads(org.raw_json).get("_place"),
+                "place": (raw := json.loads(org.raw_json)).get("_place"),
+                "occasion": raw["occasion"] | {"lines": lines(raw["occasion"]), "text": headline(raw["occasion"])} if raw.get("occasion") else None,
+                "size": raw.get("size", "") if raw.get("occasion") else "",
                 "score": round(score.value, 4) if score else 0.0,
                 "reasons": (reasons := json.loads(score.reasons_json) if score else []),
                 "why": [r for r in reasons if not _TECHNICAL.match(r)][:2],
@@ -140,4 +143,13 @@ def radar(orgs: list[dict], size: int = 320) -> dict | None:
             }
         )
     rings = [{"r": round(outer * math.sqrt(i / 3), 1), "km": f"{ring * i:g}".replace(".", ",")} for i in (1, 2, 3)]
+
+    def covered(deg: int) -> int:
+        """How many matches the three labels would hide in this direction."""
+        at = [(middle + x["r"] * math.sin(math.radians(deg)), middle - x["r"] * math.cos(math.radians(deg))) for x in rings]
+        return sum(abs(d["x"] - x) < 30 and abs(d["y"] - y) < 19 for x, y in at for d in dots)
+
+    clear = math.radians(min((180, 150, 210, 120, 240, 90, 270, 60, 300, 30, 330, 0), key=covered))
+    for x in rings:
+        x |= {"x": round(middle + x["r"] * math.sin(clear), 1), "y": round(middle - x["r"] * math.cos(clear), 1)}
     return {"size": size, "middle": middle, "from": centre, "rings": rings, "dots": dots[::-1]}  # the best match is drawn last, on top

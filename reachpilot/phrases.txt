@@ -1375,3 +1375,177 @@ Unsere Hochschule sucht Schüler für eine Befragung
 Wer nimmt an unserer Schlafstudie teil
 Participants for our study
 People to fill in my thesis survey
+
+[firms-company-foerdermittel-und-finanzierung-anbieten]
++ Fördermittelberatung, Förderberatung, Fördermittelberater, Zuschüsse beantragen für Kunden, Förderanträge schreiben, Forschungszulage, FZulG, BSFZ, ZIM, KMU-innovativ, EIC Accelerator, Horizon Europe, Innovationsförderung, Investitionszuschuss, GRW, Verwendungsnachweis, Mittelabruf, Mandanten für Fördermittel, Avalkredit, Bürgschaften vermitteln, Kautionsversicherung, Mezzanine, Factoring anbieten, Finanzierungsvermittler, Finanzierungen vermitteln, Förderdarlehen, Forschungsförderung, steuerliche Förderung, Investoren vermitteln, Beteiligungskapital vermitteln, Venture Capital für Mittelständler, Forschungskonsortien bilden, Verbundprojekte entwickeln, Technologietransfer, Förderpotenzial prüfen, grant consulting, R&D tax credit, funding advice
+Wir beraten Unternehmen zu Fördermitteln und suchen neue Mandanten
+Wir beantragen die Forschungszulage für Mittelständler
+Unsere Firma schreibt Förderanträge für andere Unternehmen
+Fördermittelberatung sucht Kunden
+Wir begleiten Investitionen mit Zuschüssen
+Wir vermitteln Bürgschaften und Kredite an Betriebe
+Wir finanzieren Aufträge von Bauunternehmen vor
+Firmen, die forschen und keine Förderung nutzen
+Wir helfen bei ZIM-Anträgen
+Unsere Beratung findet Zuschüsse für neue Maschinen
+Wir bieten Factoring für Handwerksbetriebe an
+We advise companies on grants and look for clients
+We help firms claim the R&D tax credit
+
+[firms-company-it-und-ki-einfuehren]
++ Systemhaus, IT-Beratung, IT-Dienstleister, IT-Betreuung anbieten, Managed Services, KI einführen, KI-Beratung, KI-Lösungen für Firmen, Chatbots für Unternehmen, Prozessautomatisierung, RPA, ERP einführen, ERP-Beratung, CRM einführen, Warenwirtschaft einführen, Softwareeinführung, Deploy Service, Forward Deploy, Implementierungspartner, Digitalisierung im Mittelstand, IT-Sicherheit anbieten, Penetrationstest, NIS2, Datenschutzbeauftragter extern, Cloud Migration, digital transformation services, AI consulting, managed IT services
+Wir führen Software in mittelständischen Betrieben ein
+Wir bringen KI in Unternehmen
+Unser Systemhaus sucht neue Firmenkunden
+Wir automatisieren Abläufe in Büros und suchen Firmen
+Wir implementieren ERP-Systeme bei Herstellern
+Als externer Datenschutzbeauftragter suche ich Unternehmen
+Wir prüfen die IT-Sicherheit von Firmen
+Wir bieten IT-Betreuung für kleine Betriebe an
+Firmen, die ihre Prozesse digitalisieren wollen
+Wir programmieren KI-Anwendungen für Produktionsbetriebe
+We introduce AI in small companies
+Our IT company looks for business clients
+
+[firms-company-unternehmen-beraten]
++ Beratungsunternehmen, Consultingfirma, wir beraten Unternehmen, wir beraten Betriebe, Beratungsmandate, Beratungskunden, Lean Management anbieten, Prozessberatung, Organisationsberatung, Strategieberatung anbieten, Nachhaltigkeitsberatung, Klimabilanz erstellen, CO2-Bilanz für Firmen, Energieaudit, Energieberatung für Unternehmen, ESG-Beratung, ISO 9001 Beratung, Zertifizierung begleiten, Arbeitssicherheit anbieten, Sicherheitsfachkraft extern, Markteintritt begleiten, Export begleiten, Markteintritt USA, Businesspläne schreiben, Machbarkeitsstudie, Geschäftsmodell entwickeln, Gründungen begleiten, Interim Manager, freiberuflicher Berater, consulting firm, sustainability consulting, market entry
+Wir sind eine Unternehmensberatung und suchen Mittelständler als Kunden
+Wir beraten Betriebe zu Abläufen und Kosten
+Als Interim Manager suche ich Firmen
+Unsere Beratung erstellt Klimabilanzen für Unternehmen
+Wir begleiten Firmen zur ISO-Zertifizierung
+Wir bieten Arbeitssicherheit für Baufirmen an
+Wir begleiten Unternehmen beim Eintritt in neue Märkte
+Ich bin Unternehmensberater und brauche neue Mandate
+Wir machen Energieaudits für die Industrie
+Beratungsfirma sucht wachsende Unternehmen
+We are a consulting firm looking for clients
+We help companies enter the US market
+
+[firms-company-personal-und-weiterbildung-anbieten]
++ Personalberatung, unsere Personalvermittlung, wir vermitteln Fachkräfte, wir vermitteln Personal, Zeitarbeitsfirma sucht Kunden, Recruiting als Dienstleistung, Active Sourcing anbieten, Fachkräfte aus dem Ausland vermitteln, Firmen mit offenen Stellen, Schulungen anbieten, Seminare für Firmen, Inhouse-Schulung, Mitarbeiterschulung anbieten, Corporate Academy, Firmenakademie, E-Learning für Unternehmen, Führungskräftetraining anbieten, betriebliche Gesundheitsförderung anbieten, Trainer sucht Firmen, Coaching für Firmen anbieten, we place staff, corporate training provider
+Wir vermitteln Fachkräfte an Unternehmen
+Unsere Personalberatung sucht Firmen mit offenen Stellen
+Wir bieten Schulungen für Mitarbeitende an
+Als Trainer suche ich Firmen, die Seminare buchen
+Wir bauen Akademien für Unternehmen auf
+Wir vermitteln Elektriker an Handwerksbetriebe
+Unsere Zeitarbeitsfirma will neue Kunden gewinnen
+Wir bieten Weiterbildung für Industriebetriebe an
+Ich vermittle Ingenieure an Maschinenbauer
+Gesundheitskurse für Belegschaften anbieten
+We recruit engineers for companies
+We offer training for teams
+
+[firms-company-mehr-umsatz-fuer-firmen]
++ unsere Werbeagentur, unsere Marketingagentur, Webagentur, Webdesigner sucht Firmenkunden, Websites für Betriebe, SEO anbieten, Google Ads für Firmen, Social Media für Unternehmen anbieten, Leadgenerierung anbieten, Vertrieb als Dienstleistung, Vertriebsagentur, Terminvereinbarung für Firmen, Telemarketing anbieten, Callcenter Dienstleistung, Imagefilm für Firmen drehen, Markenberatung, Onlineshop bauen für Händler, marketing agency, web design for businesses, lead generation service
+Unsere Agentur macht Werbung für mittelständische Betriebe
+Wir bauen Websites für Firmen und suchen Kunden
+Wir übernehmen den Vertrieb für andere Unternehmen
+Unsere Marketingagentur braucht neue Kunden
+Wir machen Firmen bei Google sichtbar
+Wir drehen Imagefilme für Unternehmen
+Wir gewinnen Leads für andere Firmen
+Wir betreuen Social Media für Handwerksbetriebe
+Wir bauen Onlineshops für Händler
+Our agency makes websites for small companies
+We generate leads for other businesses
+
+[firms-company-material-und-technik-liefern]
++ Baustoffhandel, Baustoffe verkaufen, Baumaschinen vermieten, Maschinenverleih, Gerüste vermieten, Container vermieten, Werkzeuge verkaufen, Arbeitsbühnen, Laborgeräte verkaufen, Messtechnik anbieten, Sensoren verkaufen, Industriebedarf, Großhandel sucht Abnehmer, Firmen mit neuen Aufträgen beliefern, Baustellen beliefern, Mietpark, building materials supplier, equipment rental, lab equipment supplier
+Wir vermieten Baumaschinen und suchen Baufirmen
+Unser Baustoffhandel sucht Firmen mit großen Aufträgen
+Wir liefern Material an Handwerksbetriebe auf Baustellen
+Wir verkaufen Laborgeräte an forschende Firmen
+Gerüstverleih sucht Bauunternehmen
+Wir beliefern Betriebe, die gerade einen Auftrag gewonnen haben
+Wir bieten Messtechnik für Entwicklungsabteilungen
+Container und Toiletten für Baustellen vermieten
+Industriebedarf an Werkstätten verkaufen
+We rent out construction machines
+We supply labs with equipment
+
+[firms-company-ausschreibungen-finden]
++ Ausschreibung, Ausschreibungen, Ausschreibungen finden, öffentliche Ausschreibung, Vergabeverfahren, Vergabeplattform, Bekanntmachung, Auftragsbekanntmachung, Angebot abgeben, Bieter, Bieterverfahren, mitbieten, Submission, Los, Leistungsverzeichnis, VOB, UVgO, EU-weite Ausschreibung, Teilnahmewettbewerb, Präqualifikation, laufende Vergaben, tenders, call for tenders, public procurement, bid
+Welche öffentlichen Ausschreibungen passen zu uns
+Wir suchen Ausschreibungen für Malerarbeiten
+Aktuelle Vergaben im Tiefbau
+Wir möchten an Ausschreibungen teilnehmen
+Ausschreibungen für IT-Dienstleistungen
+Wo finde ich Aufträge, die gerade ausgeschrieben sind
+Unser Planungsbüro sucht laufende Vergabeverfahren
+Ausschreibungen für Schülerbeförderung
+Angebote für öffentliche Aufträge abgeben
+Reinigungsaufträge, die gerade ausgeschrieben werden
+Find public tenders for our trade
+Open calls for tenders for software
+
+[firms-company-nachunternehmer-werden]
++ Subunternehmer, Nachunternehmer, Nachunternehmen, Unterauftrag, Unteraufträge, Generalunternehmer, Hauptauftragnehmer, freie Kapazitäten, Kolonne, Kapazitäten frei, für andere Firmen arbeiten, Bauleiter sucht Nachunternehmer, subcontractor, subcontracting, general contractor
+Wir arbeiten gern als Subunternehmer für größere Firmen
+Generalunternehmer gesucht, die Nachunternehmer brauchen
+Unser Betrieb hat Kapazitäten frei
+Unteraufträge im Trockenbau
+Wir suchen Hauptauftragnehmer, die uns beauftragen
+Elektrobetrieb übernimmt Teile größerer Aufträge
+Als Nachunternehmer auf Baustellen arbeiten
+Welche Firmen haben große Aufträge und brauchen Unterstützung
+Unsere Kolonne sucht Arbeit bei Baufirmen
+We want to work as a subcontractor
+Find general contractors who need help
+
+[firms-company-forschungspartner-finden]
++ Konsortium, Konsortialpartner, Konsortium aufbauen, Verbundprojekt, Verbundpartner, Forschungspartner, Projektpartner EU, EU-Projekt, Horizon-Antrag, ZIM-Projekt Partner, Industriepartner, Anwendungspartner, Validierungspartner, Technologiepartner Forschung, Fraunhofer, Lehrstuhl, gemeinsamer Förderantrag, Pilotanwender, consortium, research partner, project partner, Horizon Europe partner
+Wir suchen Partner für ein EU-Forschungsprojekt
+Konsortium für einen Förderantrag aufbauen
+Industriepartner für ein Verbundprojekt gesucht
+Institut, das mit uns einen Antrag bei Horizon Europe stellt
+Forschungspartner für Batterietechnik
+Wir brauchen einen Anwendungspartner für unser Forschungsvorhaben
+Hochschule für ein ZIM-Kooperationsprojekt
+Wer forscht in unserer Region an Wasserstoff
+Partner für einen gemeinsamen Förderantrag
+Research partners for a joint proposal
+Build a consortium for Horizon Europe
+
+[firms-company-empfehlungspartner-gewinnen]
++ Empfehlungspartner, Multiplikator, Multiplikatoren, Tippgeber, Empfehlungsmarketing, Empfehlungsnetzwerk, weiterempfehlen, Provision für Empfehlungen, Steuerberater empfehlen uns, Banken empfehlen uns, Kammer, Verband als Partner, Gründerzentrum, Technologiezentrum, Wirtschaftsförderung, referral partner, referral network, multipliers
+Steuerberater sollen uns ihren Mandanten empfehlen
+Wir suchen Multiplikatoren für unsere Beratung
+Banken, die uns an ihre Firmenkunden weiterempfehlen
+Empfehlungspartner gegen Provision
+Wer kann uns bei Unternehmen empfehlen
+Wir möchten mit Gründerzentren zusammenarbeiten, damit sie uns weiterempfehlen
+Kanzleien als Tippgeber gewinnen
+Netzwerk aus Leuten, die uns Kunden schicken
+Verbände sollen ihren Mitgliedern von uns erzählen
+Referral partners for our business
+Tax advisers who recommend us
+
+[people-company-kunden-ueber-linkedin-gewinnen]
++ LinkedIn, Xing, Social Selling, Linkedin-Beiträge für die Firma, Entscheider erreichen, Geschäftsführer erreichen, Kunden über soziale Medien, B2B Social Media, Unternehmensseite, Company Page, Corporate Influencer, Personal Branding für den Vertrieb, Anfragen über LinkedIn, Fallstudien posten, Webinar füllen, inbound leads, LinkedIn strategy, B2B content
+Wir wollen über LinkedIn Kunden gewinnen
+Entscheider sollen uns auf LinkedIn kennenlernen
+LinkedIn-Beiträge für unsere Beratung
+Unser Vertrieb soll auf LinkedIn sichtbar werden
+Geschäftsführer über soziale Medien erreichen
+Wir möchten auf LinkedIn Fallbeispiele zeigen
+Anfragen über Xing bekommen
+Mitarbeitende sollen für uns auf LinkedIn schreiben
+Leute für unser Webinar auf LinkedIn gewinnen
+Win B2B customers on LinkedIn
+LinkedIn posts that bring us leads
+
+[firms-company-foerdermittel-bekommen]
++ Zuschuss bekommen, Förderung bekommen, Fördermittel für unseren Betrieb, Zuschuss für unsere Firma, Förderung beantragen, welche Förderung gibt es, Hilfe beim Förderantrag, Förderberater gesucht, Zuschuss für neue Maschine, Förderung für Digitalisierung, Investitionszuschuss für uns, staatliche Unterstützung, Subvention, get a grant, subsidy for our company
+Welche Zuschüsse gibt es für unseren Betrieb
+Wir brauchen Hilfe beim Förderantrag
+Wer berät uns zu Förderprogrammen
+Wir möchten eine neue Maschine und suchen einen Zuschuss
+Fördermittel für die Digitalisierung unserer Firma
+Können wir die Forschungszulage bekommen
+Berater für Förderanträge gesucht
+Unterstützung vom Staat für unseren Umbau
+Gibt es Geld für unsere Solaranlage auf dem Firmendach
+Get a grant for our company
+Somebody who helps us with funding applications

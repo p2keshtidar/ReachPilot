@@ -56,7 +56,15 @@ def name_key(c: Candidate) -> str:
     return f"{slug(c.name)}|{slug(c.city)}"
 
 
+def call_title(c: Candidate) -> str:
+    """A town that asks for two offers is two matches: what counts is the call, not the town hall."""
+    occasion = c.raw.get("occasion") or {}
+    return slug(occasion["title"])[:90] if occasion.get("kind") == "call" else ""
+
+
 def dedupe_key(c: Candidate) -> str:
+    if call := call_title(c):
+        return f"{name_key(c)}|{call}"
     if c.website:
         dom = registrable_domain(c.website)
         if dom and dom not in SHARED_DOMAINS:
@@ -65,7 +73,7 @@ def dedupe_key(c: Candidate) -> str:
 
 
 def all_keys(c: Candidate) -> set[str]:
-    return {dedupe_key(c), name_key(c)}
+    return {dedupe_key(c)} if call_title(c) else {dedupe_key(c), name_key(c)}
 
 
 def _same(a: str | None, b: str | None) -> bool:

@@ -68,7 +68,7 @@ def test_quick_search_needs_no_language_model_and_the_texts_come_later(engine):
         services.llm.builders[Letter] = lambda u: Letter(subject="x", body=better)
         assert polish(s, cid, services) == 1
         assert better in s.exec(select(Message)).one().body and '"hiring":true' in s.exec(select(Research)).one().facts_json
-        assert "Alle Texte sind fertig" in s.get(Campaign, cid).progress and polish(s, cid, services) == 0
+        assert "Die KI ist fertig" in s.get(Campaign, cid).progress and polish(s, cid, services) == 0
 
 
 @respx.mock

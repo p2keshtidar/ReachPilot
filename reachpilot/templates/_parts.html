@@ -8,6 +8,8 @@
 
 {% macro criteria(items, t, own, quotes=False) %}<ul class="criteria">{% for k in items %}<li class="{{ k.verdict }}">{{ own(k.text) }}{% if quotes %}: {{ t(k.verdict) }}{% if k.evidence %}<br><span class="muted small">„{{ own(k.evidence) }}“</span>{% endif %}{% else %} <span class="sr">({{ t(k.verdict) }})</span>{% endif %}</li>{% endfor %}</ul>{% endmacro %}
 
+{% macro occasion(x, own) %}<p class="occasion"><strong>{{ own(x.lines[0]) }}</strong> {{ x.lines[1] }}{% if x.lines[2] %} <span class="muted">{{ own(x.lines[2]) }}</span>{% endif %}</p>{% endmacro %}
+
 {% macro rewrite(target, address, t) %}<div class="rewrite" data-rewrite="{{ target }}" data-address="{{ address }}"><span>{{ t('rewrite') }}</span>{% for x in ['shorter', 'friendlier', 'formal'] %}<button type="button" class="chip" value="{{ x }}">{{ t('rewrite_' ~ x) }}</button>{% endfor %}<button type="button" class="quiet" data-undo hidden>{{ t('undo') }}</button></div>{% endmacro %}
 
 {% macro radar(r, t) %}
@@ -16,7 +18,7 @@
     {% for ring in r.rings %}<circle class="ring" cx="{{ r.middle }}" cy="{{ r.middle }}" r="{{ ring.r }}"/>{% endfor %}
     <circle class="here" cx="{{ r.middle }}" cy="{{ r.middle }}" r="5"/>
     {% for d in r.dots %}<a href="/orgs/{{ d.id }}" data-dot="{{ d.id }}"><title>{{ d.rank }}. {{ d.name }}, {{ '%g'|format(d.km)|replace('.', t('decimal')) }} km</title><circle class="dot {{ 'good' if d.good }}" cx="{{ d.x }}" cy="{{ d.y }}" r="11"/><text x="{{ d.x }}" y="{{ d.y + 4 }}">{{ d.rank }}</text></a>{% endfor %}
-    {% for ring in r.rings %}<text class="km" x="{{ r.middle }}" y="{{ r.middle + ring.r + 4 }}">{{ ring.km }} km</text>{% endfor %}
+    {% for ring in r.rings %}<text class="km" x="{{ ring.x }}" y="{{ ring.y + 4 }}">{{ ring.km }} km</text>{% endfor %}
   </svg>
   <figcaption><strong>{{ t('around') }} {{ r['from'] }}</strong> {{ t('radar_help') }}</figcaption>
 </figure>
@@ -34,4 +36,34 @@
     {% if 'läuft auf Akku' in c.progress %}<p class="small">{{ t('on_battery') }}</p>{% endif %}
   </div>
 </section>
+{% endmacro %}
+
+{% macro path(steps, o, consent, t) %}
+<p class="hint first">{{ t('path_intro') }}</p>
+<ol class="path">{% for s in steps %}
+  <li class="{{ s.state }}"{% if s.state == 'now' %} aria-current="step"{% endif %}>
+    <details{% if s.state == 'now' %} open{% endif %}><summary>{{ t('path_' ~ s.key) }} <span class="light {{ s.light }}">{{ t('light_done' if s.state == 'done' else 'light_' ~ s.light) }}</span></summary>
+    <p class="muted">{{ t('path_' ~ s.key ~ '_help') }}</p>
+    {{ path_step(s, o, consent, t) }}
+    </details></li>{% endfor %}
+</ol>{% endmacro %}
+
+{% macro path_step(s, o, consent, t) %}
+{% if s.key == 'notice' %}
+<form data-comment><label class="field" for="post-{{ o.id }}">{{ t('comment_paste') }}</label><textarea id="post-{{ o.id }}" class="short" maxlength="6000" required></textarea>
+  <button class="secondary">{{ t('comment_write') }}</button>
+  <ul class="answers" data-answers data-label="{{ t('comment_text') }}" data-copy-text="{{ t('copy') }}" data-done="{{ t('copied') }}"></ul>
+  <p class="hint" data-wait hidden aria-live="polite">{{ t('comment_writing') }}</p></form>
+{% elif s.key == 'offer' and s.light == 'stop' %}<p class="blocked-reason">{{ t('path_offer_stop') }}</p>
+{% elif s.text %}<p class="prewrap copy-text" id="path-{{ s.key }}-{{ o.id }}">{{ s.text }}</p>
+<button type="button" class="secondary" data-copy="#path-{{ s.key }}-{{ o.id }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button>{% if s.limit %} <span class="muted small">{{ t('path_length')|format(s.text|length, s.limit) }}</span>{% endif %}
+{% endif %}
+{% if s.key == 'offer' and consent %}<p class="muted small">{{ consent }}</p>{% endif %}
+{% if s.key == 'ask' and not consent %}
+<form data-json="/api/orgs/{{ o.id }}/consent" class="consent"><label class="field" for="consent-{{ o.id }}">{{ t('consent_words') }}</label>
+  <div class="with-button"><input type="text" id="consent-{{ o.id }}" name="words" required maxlength="600" placeholder="{{ t('consent_example') }}">
+  <select name="way" aria-label="{{ t('consent_way') }}">{% for w in ['LinkedIn', 'Xing', 'E-Mail', 'Telefon', 'Gespräch'] %}<option value="{{ w }}">{{ t('consent_' ~ w) }}</option>{% endfor %}</select>
+  <button class="go">{{ t('consent_save') }}</button></div><p class="hint">{{ t('consent_help') }}</p></form>
+{% endif %}
+{% if s.state != 'done' and not (s.key == 'offer' and s.light == 'stop') %}<div class="actions last"><button class="{{ 'go' if s.state == 'now' else 'secondary' }}" data-api="/api/orgs/{{ o.id }}/step" data-body='{"key":"{{ s.key }}"}'>{{ t('path_done_' ~ s.key) }}</button></div>{% endif %}
 {% endmacro %}

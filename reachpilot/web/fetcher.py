@@ -6,6 +6,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from html import unescape
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
@@ -14,7 +15,7 @@ from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from reachpilot.security import is_public
 
-MAX_BYTES = 200_000
+MAX_BYTES = 1_500_000  # the link to the imprint is often the last thing on a heavy page
 
 
 @dataclass
@@ -24,6 +25,7 @@ class PageResult:
     text: str = ""
     links: list[tuple[str, str]] = field(default_factory=list)
     reason: str | None = None
+    about: str = ""  # what the site says about itself in one line, for search engines
 
 
 # Embedded booking tools leave no words in the page text, yet they answer "does it already have online booking?"
@@ -75,18 +77,34 @@ def html_to_text(html: str, base_url: str) -> tuple[str, list[tuple[str, str]]]:
         if href.lower().startswith("mailto:"):
             mails.append(href[7:].split("?")[0])
         elif href and not href.startswith(("#", "javascript:", "tel:")):
-            links.append((urljoin(base_url, href).split("#")[0], a.text(strip=True)))
+            links.append((urljoin(base_url, href).split("#")[0], a.text(separator="\n", strip=True)))  # a card has a title and a line below it
     tools = booking_tools(tree)
     for node in tree.css("script, style, noscript, svg, template"):
         node.decompose()
     body = tree.body or tree.root
     text = body.text(separator="\n", strip=True) if body else ""
+    if len(text) < 200:  # the page is put together by scripts: at least its title says who it is
+        title, about = tree.css_first("title"), tree.css_first('meta[name="description"]')
+        text = "\n".join(x for x in (title.text(strip=True) if title else "", (about.attributes.get("content") or "") if about else "", text) if x)
     text = "\n".join(line for line in (raw.strip() for raw in text.splitlines()) if line)  # blank lines would eat the length limit
     if mails:
         text += "\n" + "\n".join(f"E-Mail: {m}" for m in mails)
     if tools:
         text = f"Online-Buchung / Online-Reservierung vorhanden über: {', '.join(tools)}\n" + text  # first, so no length limit cuts it
     return text, links
+
+
+_ABOUT = re.compile(r"<meta\b[^>]*\b(?:name|property)\s*=\s*[\"'](?:og:)?description[\"'][^>]*>", re.I)
+
+
+def about_line(html: str) -> str:
+    """The description a site gives to search engines: usually the best single sentence about a company."""
+    for tag in _ABOUT.findall(html[:200_000]):
+        m = re.search(r"\bcontent\s*=\s*(\"([^\"]*)\"|'([^']*)')", tag, re.I)
+        line = " ".join(unescape(m[2] or m[3] or "").split()) if m else ""
+        if len(line.split()) >= 5:
+            return line[:300]
+    return ""
 
 
 def start_url(website: str | None) -> str:
@@ -124,7 +142,7 @@ class Fetcher:
                 self.sleep(wait)
         self._last[host] = self.now()
 
-    def _request(self, url: str) -> httpx.Response:
+    def _request(self, url: str, patience: float = 15) -> httpx.Response:
         host = urlsplit(url).hostname or ""
         with self._locks[host]:  # several sites are read at the same time, but never one site twice at once
             for hop in range(6):
@@ -132,7 +150,7 @@ class Fetcher:
                     raise httpx.UnsupportedProtocol("Adresse im eigenen Netz")
                 if hop == 0:  # following a redirect is part of the same visit
                     self._wait(host)
-                r = self.client.get(url, headers={"User-Agent": self.user_agent}, timeout=15, follow_redirects=False)
+                r = self.client.get(url, headers={"User-Agent": self.user_agent}, timeout=patience, follow_redirects=False)
                 if not r.has_redirect_location:
                     return r
                 url = str(r.next_request.url)  # every hop is checked, a redirect could lead inside
@@ -140,12 +158,12 @@ class Fetcher:
                     raise httpx.UnsupportedProtocol("Weiterleitung auf eine andere Adressart")
             raise httpx.TooManyRedirects("Zu viele Weiterleitungen", request=r.request)
 
-    def allowed(self, url: str) -> bool:
+    def allowed(self, url: str, patience: float = 15) -> bool:
         parts = urlsplit(url)
         base = f"{parts.scheme}://{parts.netloc}"
         if base not in self._robots:
             try:
-                r = self._request(base + "/robots.txt")
+                r = self._request(base + "/robots.txt", patience)
                 if r.status_code == 200:
                     rp = RobotFileParser()
                     rp.parse(r.text.splitlines())
@@ -158,11 +176,12 @@ class Fetcher:
         rp = self._robots[base]
         return True if rp is None else rp.can_fetch(self.user_agent, url)
 
-    def get(self, url: str) -> PageResult:
+    def get(self, url: str, patience: float = 15) -> PageResult:
+        """patience: seconds to wait for an answer, less for a mere guess."""
         known = self._pages.get(url)
         if known and self.now() - known[0] < self.keep_s:
             return known[1]
-        page = self._load(url)
+        page = self._load(url, patience)
         if page.ok:
             if len(self._pages) > 600:  # enough for a few searches, not for a whole day
                 self._pages.clear()
@@ -174,11 +193,11 @@ class Fetcher:
         found = self._pages.get(start_url(website))
         return found[1] if found and self.now() - found[0] < self.keep_s else None
 
-    def _load(self, url: str) -> PageResult:
-        if not self.allowed(url):
+    def _load(self, url: str, patience: float = 15) -> PageResult:
+        if not self.allowed(url, patience):
             return PageResult(url, ok=False, reason="robots.txt verbietet den Abruf")
         try:
-            r = self._request(url)
+            r = self._request(url, patience)
         except httpx.HTTPError as e:
             return PageResult(url, ok=False, reason=f"nicht erreichbar ({type(e).__name__})")
         if r.status_code >= 400:
@@ -186,5 +205,6 @@ class Fetcher:
         ctype = r.headers.get("content-type", "text/html")
         if "html" not in ctype and "text" not in ctype:
             return PageResult(url, ok=False, reason=f"kein HTML ({ctype})")
-        text, links = html_to_text(r.text[:MAX_BYTES], str(r.url))
-        return PageResult(str(r.url), ok=True, text=text, links=links)
+        html = r.text[:MAX_BYTES]
+        text, links = html_to_text(html, str(r.url))
+        return PageResult(str(r.url), ok=True, text=text, links=links, about=about_line(html))

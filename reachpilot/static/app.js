@@ -27,7 +27,8 @@ document.addEventListener("click", async (e) => {
         const out = document.querySelector(b.dataset.report);
         out.textContent = Object.entries(res).map(([k, v]) => `${k}: ${v}`).join("   ");
       }
-      if (!b.dataset.stay) { keepPlace(b); location.reload(); }
+      if (b.dataset.go) location.href = b.dataset.go;
+      else if (!b.dataset.stay) { keepPlace(b); location.reload(); }
     } catch (err) { toast(err.message, true); } finally { b.disabled = false; }
   }
   const tab = e.target.closest("[role=tab]");
@@ -55,7 +56,7 @@ document.addEventListener("change", async (e) => {
 });
 
 // Intake form: suggestions from the model. A click adds one to its field; nothing is added on its own.
-const box = document.querySelector("[data-assist]");
+const box = document.querySelector("[data-assist]:not([hidden])");
 if (box) {
   const form = document.querySelector("form.intake");
   const text = box.querySelector("[data-text]").dataset;
@@ -97,6 +98,31 @@ if (box) {
   };
   again.addEventListener("click", load);
   load();
+}
+
+// How many companies the open data hold for the form as it is: counted again after every change.
+const counting = document.querySelector("form[data-places]");
+if (counting) {
+  const split = (name) => (counting.elements[name]?.value || "").split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
+  let timer, tries = 0;
+  const ask = async () => {
+    let r;
+    try {
+      r = await api("POST", counting.dataset.places, { industries: split("industries"), regions: split("regions"),
+        radius_km: Math.min(Math.max(parseInt(counting.elements.radius_km.value) || 50, 1), 200), small_only: !!counting.elements.small_only?.checked });
+    } catch { return; }
+    for (const out of counting.querySelectorAll("[data-many]")) {
+      const n = r[out.dataset.many];
+      out.textContent = n === null || n === undefined ? "" : counting.dataset.one.replace("%s", n.toLocaleString(document.documentElement.lang));
+    }
+    if (Object.values(r).includes(null) && tries++ < 12) timer = setTimeout(ask, 1500); // the archives are still being loaded
+  };
+  counting.addEventListener("input", (e) => {
+    if (!["industries", "regions", "radius_km", "small_only"].includes(e.target.name)) return;
+    clearTimeout(timer);
+    timer = setTimeout(ask, 350);
+  });
+  ask();
 }
 
 // Shorter, friendlier, more formal: the new text replaces the old one, one click brings it back.
@@ -163,6 +189,42 @@ document.querySelectorAll("form[data-json]").forEach((form) => form.addEventList
     await api(form.dataset.method || "POST", form.dataset.json, Object.fromEntries(new FormData(form)));
     if (form.dataset.done) toast(form.dataset.done); else location.reload();
   } catch (err) { toast(err.message, true); }
+}));
+
+// A company sets itself up: its website is read once, then its page opens.
+document.querySelectorAll("form[data-firm-site]").forEach((form) => form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const state = form.querySelector("[data-firm-state]"), before = state.textContent;
+  const button = form.querySelector("button");
+  state.textContent = form.dataset.busy;
+  button.disabled = true;
+  try { location.href = `/firm/${(await api("POST", "/api/firms", { website: form.elements.website.value })).id}`; }
+  catch (err) { toast(err.message, true); state.textContent = before; button.disabled = false; }
+}));
+
+// Comments on a post the user copied: hand-made ones at once, the version of the language model a little later. All stay editable.
+document.querySelectorAll("form[data-comment]").forEach((form) => form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const post = form.querySelector("textarea").value, list = form.querySelector("[data-answers]"), wait = form.querySelector("[data-wait]");
+  const add = (text) => {
+    const area = Object.assign(document.createElement("textarea"), { className: "short", value: text });
+    area.setAttribute("aria-label", list.dataset.label);
+    const copy = Object.assign(document.createElement("button"), { type: "button", className: "secondary", textContent: list.dataset.copyText });
+    copy.addEventListener("click", async () => { await navigator.clipboard.writeText(area.value); copy.textContent = list.dataset.done; setTimeout(() => (copy.textContent = list.dataset.copyText), 1500); });
+    const item = document.createElement("li");
+    item.append(area, copy);
+    list.append(item);
+  };
+  try {
+    const first = await api("POST", "/api/comment", { post });
+    if (!first.texts) return;
+    list.replaceChildren();
+    first.texts.forEach(add);
+    wait.hidden = false;
+    const more = await api("POST", "/api/comment", { post, model: true });
+    more.texts.forEach(add);
+  } catch (err) { toast(err.message, true); }
+  wait.hidden = true;
 }));
 
 // Is the language model there? Asked once per page, only where it matters.

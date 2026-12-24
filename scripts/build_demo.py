@@ -68,7 +68,17 @@ SCENARIOS = [
         },
         "choices": {"platforms": ["Instagram", "Facebook"], "address": "du", "voice": "wir", "per_week": "2", "weeks": "2"},
     },
+    {  # an invented consultancy: its profile comes from its invented website, the companies from the invented open data
+        "mode": "sales",
+        "concept": "firms-company-foerdermittel-und-finanzierung-anbieten--forschungszulage",
+        "title": {"de": "Für eine Firma, mit Anlass", "en": "For a company, with an occasion"},
+        "description": "Kompass Förderberatung sucht im Raum Frankfurt Firmen, die etwas Neues entwickeln.",
+        "website": "kompass-foerderberatung.example",
+        "form": {},
+        "choices": {"where": "1", "sources": ["research", "awards"], "small_only": "on"},
+    },
 ]
+FIRM = len(SCENARIOS)  # number of the example with the company
 
 
 def form_values(page: str) -> dict[str, str]:
@@ -105,8 +115,13 @@ def wait(client: TestClient, cid: int, done: tuple[str, ...]) -> dict:
 
 
 def run_scenarios(client: TestClient) -> None:
+    client.put("/api/me", json=ME)
     for s in SCENARIOS:
-        page = client.post("/campaigns", data={"concept": s["concept"], "description": s["description"]})
+        if "website" in s:
+            firm = client.post("/api/firms", json={"website": s["website"]}).json()["id"]
+            page = client.post(f"/firm/{firm}/start", data={"offer": 0, "way": "firms", "region": "Frankfurt am Main", "radius": "50"})
+        else:
+            page = client.post("/campaigns", data={"concept": s["concept"], "description": s["description"]})
         s["id"] = int(page.url.path.rsplit("/", 1)[1])
         wait(client, s["id"], ("intake",))
         # the form is shown the way a user would leave it, so that the recorded search belongs to it
@@ -129,9 +144,14 @@ def run_scenarios(client: TestClient) -> None:
             continue
         lists = ("job_titles", "industries", "regions", "nice_to_have", "keywords")
         now = {k: [x.strip() for x in s["values"].get(k, "").split(",") if x.strip()] for k in lists}
-        now |= {"offer_summary": s["values"]["offer_summary"], "must_have": [s["form"]["must_have"]], "radius_km": int(s["values"]["radius_km"])}
+        now |= {"offer_summary": s["values"]["offer_summary"], "radius_km": int(s["values"]["radius_km"])}
+        now["must_have"] = [s["form"]["must_have"]] if "must_have" in s["form"] else []
         s["assist"] = client.post(f"/api/campaigns/{s['id']}/assist", json=now | {"employment_type": s["values"].get("employment_type", "")}).json()
-        client.post(f"/campaigns/{s['id']}/start", data=s["values"] | {"max_drafts": "20", "use_documents": "on"})
+        if "website" in s:  # counted while the form is filled in, and shown again in the demo
+            s["counts"] = client.post(f"/api/campaigns/{s['id']}/places", json={k: now[k] for k in ("regions", "radius_km")}).json()
+            for lang in ("de", "en"):
+                s["intake"][lang] = re.sub(r'(name="sources" value="awards" )', r"\1checked ", s["intake"][lang])
+        client.post(f"/campaigns/{s['id']}/start", data=s["values"] | {"max_drafts": "20", "use_documents": "on"} | s.get("choices", {}))
         s["result"] = wait(client, s["id"], ("ready", "failed"))
         if board := client.app.state.services.live.get(s["id"]):
             s["live"] = board.view()
@@ -155,12 +175,22 @@ def use_the_desk(client: TestClient) -> None:
     client.put(f"/api/orgs/{sales[0]['id']}/track", json={"state": "contacted", "via": "letter"})
     client.put(f"/api/orgs/{sales[0]['id']}/track", json={"due": date.today().isoformat()})
     client.post(f"/api/orgs/{sales[1]['id']}/call", json={"outcome": "interested", "note": "Möchte die Preise sehen"})
+    found = [o["id"] for o in SCENARIOS[FIRM - 1]["result"]["organisations"]]
+    for key in ("find", "notice", "connect"):
+        client.post(f"/api/orgs/{found[0]}/step", json={"key": key})
+    client.put(f"/api/orgs/{found[0]}/track", json={"due": date.today().isoformat()})
+    for i in found[1:3]:
+        client.put(f"/api/orgs/{i}/track", json={"state": "contacted", "via": "letter"})
+    client.post(f"/api/orgs/{found[1]}/consent", json={"words": "Ja, rufen Sie mich gern an.", "way": "Telefon"})
 
 
 PAGES = [  # address on the server -> file in the demo
     (r"/", "index.html"),
     (r"/today", "today.html"),
     (r"/documents", "documents.html"),
+    (r"/numbers", "numbers.html"),
+    (r"/firm(?:/\d+)?", "firm.html"),
+    (r"/firm/\d+/start", f"form-{FIRM}.html"),
     (r"/campaigns/(\d+)", r"results-\1.html"),
     (r"/campaigns/(\d+)/form", r"form-\1.html"),
     (r"/campaigns/(\d+)/start", r"results-\1.html"),
@@ -175,6 +205,8 @@ FILES = [
     (r"/api/campaigns/(\d+)/matches\.csv", r"matches-\1.csv"),
     (r"/api/campaigns/(\d+)/posts\.(\w+)", r"posts-\1.\2"),
     (r"/api/campaigns/(\d+)/assist", r"assist-\1.json"),
+    (r"/api/campaigns/(\d+)/places", r"places-\1.json"),
+    (r"/api/crm\.csv", "crm.csv"),
     (r"/api/orgs/(\d+)/letter\.docx", r"letter-\1.docx"),
 ]
 
@@ -201,7 +233,7 @@ def static(html: str, lang: str, page: str) -> str:
 
     html = re.sub(r'\s*<a href="/settings[^"]*".*?</a>', "", html, flags=re.S)
     html = re.sub(r'(action="(/campaigns/\d+/start)")', r'\1 data-result="\2"', html)
-    html = re.sub(r'\b(href|src|action|data-assist|data-result)="(/[^"#]*)(#[^"]*)?"', link, html)
+    html = re.sub(r'\b(href|src|action|data-assist|data-places|data-result)="(/[^"#]*)(#[^"]*)?"', link, html)
     html = re.sub(r'href="https?://[^"]*\.example[^"]*"', 'href="#" data-invented="1"', html)  # invented sites do not exist
     text = {
         "de": "Online-Demo mit erfundenen Firmen und aufgezeichneten Antworten eines echten Sprachmodells.",
@@ -231,20 +263,26 @@ def write_site(client: TestClient, model: str) -> None:
                 (DIST / f"posts-{s['id']}.{kind}").write_text(client.get(f"{api}/posts.{kind}").text, encoding="utf-8", newline="")
             continue
         (DIST / f"assist-{s['id']}.json").write_text(json.dumps(s["assist"], ensure_ascii=False), encoding="utf-8")
+        if "counts" in s:
+            (DIST / f"places-{s['id']}.json").write_text(json.dumps(s["counts"]), encoding="utf-8")
         for kind in ("calls", "matches"):
             (DIST / f"{kind}-{s['id']}.csv").write_text(client.get(f"{api}/{kind}.csv").text, encoding="utf-8")
-        last = s["result"]["organisations"][-1]["id"]
-        answer = client.post(f"/api/orgs/{last}/reply", json={"text": REPLIES[s["mode"]]}).json()
-        client.put(f"/api/orgs/{last}/track", json={"state": "open", "due": ""})
-        (DIST / f"reply-{s['mode']}.json").write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
+        if "website" not in s:  # the reply of the other sales example is enough
+            last = s["result"]["organisations"][-1]["id"]
+            answer = client.post(f"/api/orgs/{last}/reply", json={"text": REPLIES[s["mode"]]}).json()
+            client.put(f"/api/orgs/{last}/track", json={"state": "open", "due": ""})
+            (DIST / f"reply-{s['mode']}.json").write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
         for o in s["result"]["organisations"]:
             word = client.get(f"/api/orgs/{o['id']}/letter.docx")
             if word.status_code == 200:
                 (DIST / f"letter-{o['id']}.docx").write_bytes(word.content)
+    (DIST / "crm.csv").write_text(client.get("/api/crm.csv").text, encoding="utf-8")
     templates.env.loader = ChoiceLoader([templates.env.loader, FileSystemLoader(SITE)])
     shown = [x | {"door": BY_ID[x["concept"]].door} for x in SCENARIOS]
-    forms = {s["mode"]: f"form-{s['id']}.html" for s in SCENARIOS}
-    goals = json.dumps({"pages": forms, "modes": {c.id: c.mode for c in TREE}}, separators=(",", ":"))
+    forms = {s["mode"]: f"form-{s['id']}.html" for s in SCENARIOS if "website" not in s} | {"company": f"form-{FIRM}.html"}
+    with_reason = [c.id for c in TREE if set(c.sources) - {"map"}]
+    modes = {c.id: "company" if c.id in with_reason else c.mode for c in TREE}
+    goals = json.dumps({"pages": forms, "modes": modes}, separators=(",", ":"))
     for lang in ("de", "en"):
         out = DIST if lang == "de" else DIST / "en"
         out.mkdir(exist_ok=True)
@@ -254,9 +292,11 @@ def write_site(client: TestClient, model: str) -> None:
             return r.text if r.status_code == 200 else ""
 
         examples = templates.env.get_template("examples.html").render(lang=lang, scenarios=shown, model=model)
-        start = re.sub(r'<section id="previous">.*?</section>', lambda m, x=examples: x, page("/"), flags=re.S)
+        start = re.sub(r'<section class="for-firm">.*?</section>', "", page("/"), flags=re.S)
+        start = re.sub(r'<section id="previous">.*?</section>', lambda m, x=examples: x, start, flags=re.S)
         start = start.replace("</main>", f'<script type="application/json" id="demo-pages">{goals}</script></main>')
         pages = {"index.html": start, "today.html": page("/today"), "documents.html": page("/documents")}
+        pages |= {"numbers.html": page("/numbers"), "firm.html": page("/firm/1")}
         for s in SCENARIOS:
             progress = json.dumps(speaker(lang)(s["result"]["progress"]).splitlines(), ensure_ascii=False).replace("</", "<\\/")
             data = f'<script type="application/json" id="demo-progress">{progress}</script>'

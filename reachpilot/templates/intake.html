@@ -14,7 +14,10 @@
 <p class="lead">{{ t('intake_lead') }}</p>
 {% if k.tip[0] %}<div class="notice">{{ k.tip[1 if lang == 'en' else 0] }}</div>{% endif %}
 {% if not has_docs and c.mode == 'job_application' %}<div class="notice">{{ t('no_docs') }} <a href="/documents">{{ t('nav_docs') }}</a></div>{% endif %}
-<div class="panel assist" data-assist="/api/campaigns/{{ c.id }}/assist" aria-live="polite">
+{% set job = c.mode == 'job_application' and not p.from_map %}
+{% set places = ['calls'] if 'calls' in k.sources else ['map', 'awards', 'research'] if c.mode in ['sales', 'inquiry'] and k.who == 'company' else [] %}
+{% set open = p.sources|reject('equalto', 'map')|list %}
+<div class="panel assist"{% if open and 'map' not in p.sources %} hidden{% endif %} data-assist="/api/campaigns/{{ c.id }}/assist" aria-live="polite">
   <strong>{{ t('ai_title') }}</strong>
   <p class="muted small" data-state>{{ t('ai_wait') }}</p>
   <ul data-warnings></ul><div data-chips></div>
@@ -22,11 +25,12 @@
   <template data-text data-none="{{ t('ai_none') }}" data-done="{{ t('ai_help') }}" data-wait="{{ t('ai_wait') }}" data-failed="{{ t('ai_failed') }}"
     data-job_titles="{{ t('f_job_titles') }}" data-industries="{{ t('f_industries') }}" data-nice_to_have="{{ t('f_nice') }}"></template>
 </div>
-{% set job = c.mode == 'job_application' and not p.from_map %}
-<form method="post" action="/campaigns/{{ c.id }}/start" class="intake">
+<form method="post" action="/campaigns/{{ c.id }}/start" class="intake"{% if places %} data-places="/api/campaigns/{{ c.id }}/places" data-one="{{ t('where_many') }}"{% endif %}>
   <label class="field" for="offer_summary">{{ t('f_goal_job' if c.mode == 'job_application' else 'f_goal') }}</label>
   <textarea id="offer_summary" name="offer_summary" class="short">{{ p.offer_summary }}</textarea>
   {{ need('offer_summary') }}
+  {% if senders and not job %}<label class="field" for="sender">{{ t('f_sender') }}</label>
+  <select id="sender" name="sender"><option value="0">{{ t('f_sender_me') }}</option>{% for id, f in senders %}<option value="{{ id }}" {% if id == c.sender_id %}selected{% endif %}>{{ f.firm }}</option>{% endfor %}</select>{% endif %}
   {% if job %}
   {{ text('job_titles', 'f_job_titles', p.job_titles|join(', '), 'f_job_titles_help') }}
   <label class="field" for="employment_type">{{ t('f_employment') }}</label>
@@ -35,12 +39,20 @@
     {% for k in ['Werkstudent', 'Praktikum', 'Ausbildung', 'Vollzeit', 'Teilzeit', 'Minijob'] %}<option {% if p.employment_type == k %}selected{% endif %}>{{ k }}</option>{% endfor %}
   </select>
   {% else %}
-  {{ text('industries', 'f_industries', p.industries|join(', '), 'f_industries_help') }}
+  {% if places|length > 1 %}
+  <fieldset class="where"><legend class="field">{{ t('f_where') }}</legend><input type="hidden" name="where" value="1">
+    {% for x in places %}<label><input type="checkbox" name="sources" value="{{ x }}" {% if x in (p.sources or ['map']) %}checked{% endif %}><span><strong>{{ t('where_' ~ x) }}{% if x != 'map' %} <output data-many="{{ x }}"></output>{% endif %}</strong>{{ t('where_' ~ x ~ '_help') }}</span></label>{% endfor %}
+  </fieldset>
+  {% endif %}
+  {{ text('industries', 'f_trade' if places == ['calls'] else 'f_industries', p.industries|join(', '), 'f_trade_help' if open else 'f_industries_help') }}
   {% endif %}
   <div class="pair">
     <div>{{ text('regions', 'f_regions', p.regions|join(', ')) }}</div>
     <div>{{ text('radius_km', 'f_radius', p.radius_km) }}</div>
   </div>
+  {% if places|length > 1 %}<label class="check"><input type="checkbox" name="small_only" {% if p.small_only %}checked{% endif %}> {{ t('f_small') }}</label>{% endif %}
+  {% if open %}{{ text('keywords', 'f_topic', p.keywords|join(', '), 'f_topic_help') }}{% endif %}
+  {% if places == ['calls'] %}<p class="hint"><output data-many="calls"></output> {{ t('where_calls') }}</p>{% endif %}
   {% if job %}<label class="check"><input type="checkbox" name="remote_ok" {% if p.remote_ok %}checked{% endif %}> {{ t('f_remote') }}</label>{% endif %}
   <label class="field" for="must_have">{{ t('f_must') }}</label>
   <textarea id="must_have" name="must_have" class="short">{{ p.must_have|join('\n') }}</textarea>
@@ -55,7 +67,7 @@
   <details class="extra" {% if p.nice_to_have or p.exclusions or p.details or tried %}open{% endif %}><summary>{{ t('f_extra') }}</summary>
   {{ text('nice_to_have', 'f_nice', p.nice_to_have|join(', ')) }}
   {{ text('exclusions', 'f_exclusions', p.exclusions|join(', '), 'f_exclusions_help') }}
-  {{ text('keywords', 'f_keywords', p.keywords|join(', ')) }}
+  {% if not open %}{{ text('keywords', 'f_keywords', p.keywords|join(', ')) }}{% endif %}
   <label class="field" for="details">{{ t('f_details') }}</label>
   <textarea id="details" name="details" class="short">{{ p.details }}</textarea>
   {% if has_docs %}<label class="check"><input type="checkbox" name="use_documents" {% if p.use_documents %}checked{% endif %}> {{ t('b_docs') }}</label>{% endif %}

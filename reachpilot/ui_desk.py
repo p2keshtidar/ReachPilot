@@ -1,6 +1,6 @@
 """Pages for everything after the search: today, calls, comparison, letters and printed notices."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -11,6 +11,8 @@ from reachpilot.concepts import get
 from reachpilot.db import get_session
 from reachpilot.desk import desk, follow_up
 from reachpilot.models import Campaign, Organisation, Post
+from reachpilot.numbers import count
+from reachpilot.path import next_step, plan
 from reachpilot.send.policy import advice
 from reachpilot.ui import render
 from reachpilot.views import campaign_view
@@ -21,10 +23,21 @@ router = APIRouter()
 @router.get("/today", response_class=HTMLResponse)
 def today(request: Request, session: Session = Depends(get_session)):
     d = desk(session)
-    me = sender(request, session)
-    signature = "\n".join([me.name, *me.reach])
-    texts = {x.org.id: follow_up(session, x.org, signature) for x in d.due if x.track.state == "contacted"}
-    return render(request, "today.html", page="today", d=d, texts=texts, day=date.today())
+    texts, on_the_way = {}, {}
+    for x in d.due:
+        me = sender(request, session, x.campaign)
+        if step := next((s for s in plan(session, x.org, x.campaign, me) if s.state == "now"), None) if next_step(session, x.org.id) else None:
+            on_the_way[x.org.id] = step
+        elif x.track.state == "contacted":
+            texts[x.org.id] = follow_up(session, x.org, "\n".join(me.signature))
+    later = (date.today() + timedelta(days=3)).isoformat()
+    return render(request, "today.html", page="today", d=d, texts=texts, on_the_way=on_the_way, day=date.today(), later=later)
+
+
+@router.get("/numbers", response_class=HTMLResponse)
+def numbers(request: Request, session: Session = Depends(get_session)):
+    """Which way brings answers, counted from the history."""
+    return render(request, "numbers.html", page="today", n=count(session))
 
 
 @router.get("/campaigns/{campaign_id}/calls", response_class=HTMLResponse)

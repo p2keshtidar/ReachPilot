@@ -7,6 +7,14 @@
     <span class="sub">{{ x.campaign.description|truncate(90, False, '…', 0) }}</span></div>
   <span class="tag {{ 'partial' if now and x.days > 0 }}">{% if x.days == 0 %}{{ t('due_today') }}{% elif x.days == 1 %}{{ t('due_day') }}{% elif x.days > 1 %}{{ t('due_days')|format(x.days) }}{% else %}{{ x.track.due|day }}{% endif %}</span>
   {% if now %}
+  {% if on_the_way.get(x.org.id) %}{% set s = on_the_way[x.org.id] %}
+  <p><strong>{{ t('path_next') }}: {{ t('path_' ~ s.key) }}</strong> <span class="light {{ s.light }}">{{ t('light_' ~ s.light) }}</span></p>
+  {% if s.text and s.light != 'stop' %}<details open><summary>{{ t('path_text') }}</summary><p class="prewrap copy-text" id="step-{{ x.org.id }}">{{ s.text }}</p>
+    <button class="secondary" data-copy="#step-{{ x.org.id }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button></details>{% endif %}
+  <div class="actions last">{% if s.light != 'stop' %}<button class="go" data-api="/api/orgs/{{ x.org.id }}/step" data-body='{"key":"{{ s.key }}"}'>{{ t('path_done_' ~ s.key) }}</button>{% endif %}
+    <a class="button secondary" href="/orgs/{{ x.org.id }}">{{ t('today_look') }}</a>
+    <button class="secondary" data-api="/api/orgs/{{ x.org.id }}/track" data-method="PUT" data-body='{"due":"{{ later }}"}'>{{ t('remind_later') }}</button></div>
+  {% else %}
   <p class="muted">{{ t('due_' ~ (x.track.state if x.track.state in ['answered', 'contacted'] else 'open')) }}
     {% if x.contacts.phone %}<a href="tel:{{ x.contacts.phone|tel }}">{{ x.contacts.phone }}</a>{% endif %}</p>
   {% if texts.get(x.org.id) %}<details><summary>{{ t('follow_up') }}</summary><p class="prewrap" id="f-{{ x.org.id }}">{{ texts[x.org.id] }}</p>
@@ -16,6 +24,7 @@
     <button class="secondary" data-api="/api/orgs/{{ x.org.id }}/track" data-method="PUT" data-body='{"due":"{{ later }}"}'>{{ t('remind_later') }}</button>
     <button class="secondary" data-api="/api/orgs/{{ x.org.id }}/track" data-method="PUT" data-body='{"due":""}'>{{ t('remind_done') }}</button>
   </div>
+  {% endif %}
   {% endif %}
 </li>
 {% endmacro %}
@@ -46,5 +55,6 @@
 <ul class="history">{% for camp, what, n in d.waiting %}<li><span><a href="/campaigns/{{ camp.id }}">{{ camp.description|truncate(90, False, '…', 0) }}</a></span><span class="muted small">{{ t('waiting_drafts')|format(n) if n else t('waiting_intake') }}</span></li>{% endfor %}</ul>{% endif %}
 
 {% if d.counts.values()|sum %}<h2>{{ t('funnel_title') }}</h2>
-<dl class="funnel">{% set most = d.counts.values()|max %}{% for x in tracks if d.counts[x] %}<div><dt>{{ t('track_' ~ x) }}</dt><dd><span style="width:{{ (d.counts[x] / most * 100)|round(1) }}%"></span>{{ d.counts[x] }}</dd></div>{% endfor %}</dl>{% endif %}
+<dl class="funnel">{% set most = d.counts.values()|max %}{% for x in tracks if d.counts[x] %}<div><dt>{{ t('track_' ~ x) }}</dt><dd><span style="width:{{ (d.counts[x] / most * 100)|round(1) }}%"></span>{{ d.counts[x] }}</dd></div>{% endfor %}</dl>
+<p><a href="/numbers">{{ t('numbers_link') }}</a></p>{% endif %}
 {% endblock %}

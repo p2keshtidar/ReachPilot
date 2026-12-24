@@ -4,7 +4,9 @@
 # - goal               German | English > base plan in concepts.py | attributes
 #   * micro goal       German | English | attributes (inherits everything from its goal)
 # attributes: ex=example; ind=kinds of businesses on the map; must=criteria; nice=wishes;
-#             no=words that rule somebody out; type=employment type; plat=platforms; words=other search words
+#             no=words that rule somebody out; type=employment type; plat=platforms; words=other search words;
+#             from=where to look (map, awards, research, calls); cpv=beginnings of the codes for public contracts; small=yes|no;
+#             km=usual distance; role=who decides; with=what the user deals with, as it stands after "mit"
 
 @ firms, person
 = Arbeit und Ausbildung | Work and training
@@ -131,12 +133,54 @@
 - Händler und Vertriebspartner | Retailers and resellers > resellers | nice=regionale Produkte, Manufaktur; words=Wiederverkäufer, Vertriebspartner, Franchise; ex=Wir stellen Seife aus regionalen Zutaten her und suchen Läden in Franken, die sie verkaufen.
   * Ladengeschäfte | Shops | ind=Einzelhandel; words=Läden, Boutiquen, Hofläden, Geschäfte
   * Großhandel | Wholesale | ind=Großhandel; words=Großhändler
+= Geschäftskunden mit Anlass | Business clients with an occasion
+- Fördermittel und Finanzierung anbieten | Offer grants and financing > clients | from=research; role=Geschäftsführung, Leitung Entwicklung, kaufmännische Leitung; with=Fördermitteln für den Mittelstand; words=Fördermittelberatung, Förderberatung, Zuschüsse; ex=Wir beraten Mittelständler in Berlin zu Fördermitteln und möchten neue Mandanten gewinnen.
+  * Forschungszulage | R&D tax allowance | with=der Forschungszulage; words=FZulG, BSFZ, Forschungsförderung, steuerliche Förderung
+  * Innovationsprojekte | Innovation projects | with=der Förderung von Innovationsprojekten; words=ZIM, EIC, Horizon, Verbundprojekt, KMU-innovativ
+  * Investitionen und Standorte | Investments and sites | from=map, awards; ind=Hersteller; cpv=42 34 31 44; nice=Neubau, Erweiterung, neuer Standort, Investition; with=der Förderung von Investitionen; words=GRW, Investitionszuschuss, neue Halle, Maschinenkauf
+  * Kredite und Bürgschaften | Loans and guarantees | from=awards; cpv=45 71 42 34; with=der Finanzierung größerer Aufträge; role=Geschäftsführung, kaufmännische Leitung; words=Bürgschaft, Avalkredit, Mezzanine, Darlehen, Liquidität, Vorfinanzierung
+- IT und KI einführen | Introduce IT and AI > clients | from=awards, map; ind=Hersteller, Handwerk; role=Geschäftsführung, IT-Leitung; with=der Einführung von Software im Mittelstand; words=Digitalisierung, IT-Beratung, Systemhaus, Implementierung, Rollout; ex=Wir führen KI und Software in mittelständischen Betrieben in Stuttgart ein.
+  * KI und Automatisierung | AI and automation | with=KI im Mittelstand; words=Künstliche Intelligenz, Automatisierung, RPA, Chatbot, Prozessautomatisierung
+  * ERP, CRM und Fachsoftware | ERP, CRM and business software | with=der Einführung von ERP und CRM; words=ERP, CRM, Warenwirtschaft, SAP
+  * Datenschutz und IT-Sicherheit | Data protection and IT security | with=IT-Sicherheit im Mittelstand; words=Datenschutz, DSGVO, Cybersicherheit, NIS2, Penetrationstest
+  * Unterauftrag bei IT-Dienstleistern | Subcontract for IT companies | from=awards; ind=Software; cpv=72 48; with=Softwareentwicklung; words=Nearshoring, Softwareentwicklung, Freelancer
+- Unternehmen beraten | Advise companies > clients | from=awards, map; ind=Hersteller; role=Geschäftsführung; with=der Beratung von Mittelständlern; words=Beratungsunternehmen, Consulting, Berater; ex=Wir sind eine Unternehmensberatung in Leipzig und suchen Mittelständler, die wachsen.
+  * Abläufe und Kosten | Processes and costs | with=Abläufen und Kosten in Betrieben; words=Prozessoptimierung, Lean, Organisation
+  * Nachhaltigkeit und Energie | Sustainability and energy | nice=Nachhaltigkeit, Energie, Umwelt; with=Energie und Nachhaltigkeit in Betrieben; words=CO2, Klimabilanz, ESG, Energieaudit
+  * Qualität und Arbeitssicherheit | Quality and safety at work | from=awards; cpv=45 42 44; with=Qualität und Arbeitssicherheit; words=ISO 9001, Zertifizierung, Audit, Arbeitsschutz
+  * Neue Märkte und Export | New markets and export | from=research; with=dem Eintritt in neue Märkte; words=Markteintritt, Internationalisierung, USA, Ausland
+- Personal und Weiterbildung anbieten | Offer staff and training > clients | from=awards; role=Geschäftsführung, Personalleitung; with=der Suche nach Fachkräften; words=Personalberatung, Recruiting, Schulungen; ex=Wir vermitteln Fachkräfte an Handwerksbetriebe in Hannover.
+  * Fachkräfte vermitteln | Place skilled staff | cpv=45 50 71 72; with=der Vermittlung von Fachkräften; words=Personalvermittlung, Headhunter, Recruiter, Personaldienstleister
+  * Schulungen und Akademie | Training and academy | from=awards, map; ind=Hersteller; nice=Weiterbildung, Schulung, Ausbildung; with=betrieblicher Weiterbildung; words=Weiterbildung, Corporate Academy, Seminar, E-Learning, Trainer
+- Mehr Umsatz für Firmen | More sales for companies > clients | from=awards, map; ind=Hersteller, Handwerk; role=Geschäftsführung, Marketingleitung; with=Marketing und Vertrieb für Betriebe; words=Werbeagentur, Marketingagentur, Vertriebsagentur; ex=Unsere Agentur in Köln macht Websites und Werbung für mittelständische Betriebe.
+  * Website und Werbung | Website and advertising | with=Websites und Werbung für Betriebe; words=Webdesign, SEO, Google, Webseiten, Social Media Agentur
+  * Vertrieb aufbauen | Build up sales | with=dem Aufbau von Vertrieb; words=Leadgenerierung, Vertriebsaufbau, Terminvereinbarung, Kaltakquise als Dienstleistung
+  * Gewinner öffentlicher Aufträge | Winners of public contracts | from=awards; with=Firmen, die für die öffentliche Hand arbeiten; words=Referenzen, Auftragsgewinner
+- Material und Technik liefern | Supply material and equipment > clients | from=awards; role=Geschäftsführung, Einkauf; with=der Belieferung von Betrieben; words=Baustoffe, Maschinen, Großhändler, Mietgeräte; ex=Wir verkaufen und vermieten Baumaschinen in Kassel.
+  * An Baufirmen | To builders | cpv=45; words=Baustoffe, Gerüst, Baumaschinen, Bauunternehmen
+  * An Labore und Entwickler | To labs and developers | from=research; words=Laborgeräte, Messtechnik, Sensoren, Prototypen
+= Öffentliche Aufträge | Public contracts
+- Ausschreibungen finden | Find calls for tenders > tenders | from=calls; words=Ausschreibung, öffentlicher Auftrag, Vergabe, Bieter; ex=Wir sind ein Malerbetrieb in Kassel und möchten für Schulen und Behörden arbeiten.
+  * Bau und Handwerk | Building and trades | cpv=45 507 51; words=Elektriker, Maler, Dachdecker, Tiefbau, Handwerksbetrieb, Heizung, Fenster
+  * Planung und Gutachten | Planning and surveys | cpv=71; words=Architekt, Ingenieur, Statik, Vermessung, Bauleitung
+  * IT und Software | IT and software | cpv=72 48 302; words=Softwareentwicklung, Programmierung, Server, Hardware, Webseite
+  * Beratung und Forschung | Consulting and research | cpv=794 793 73 751; words=Beratung, Studie, Evaluation, Moderation, Unternehmensberatung
+  * Schulung und Bildung | Training and education | cpv=80; words=Kurse, Weiterbildung, Sprachkurse, Seminare, Trainer
+  * Reinigung und Gebäude | Cleaning and buildings | cpv=909 7999 5070; words=Gebäudereinigung, Hausmeister, Winterdienst
+  * Garten und Landschaft | Gardens and landscape | cpv=77 451127; words=Grünpflege, Baumpflege, Gärtner
+  * Lieferungen | Supplies | cpv=39 33 30 34 22 18 44 31 38; words=Möbel, Fahrzeuge, Geräte, Material
+  * Transport und Verkehr | Transport | cpv=60 63 64; words=Schülerverkehr, Spedition, Kurier, Bus, Fahrdienst
+  * Werbung, Druck und Veranstaltung | Advertising, printing and events | cpv=7934 798 22 7995 924; words=Agentur, Kampagne, Flyer, Messe
+  * Verpflegung | Catering | cpv=55 15; words=Kantine, Schulessen, Mittagessen
+  * Gesundheit und Soziales | Health and social services | cpv=85; words=Betreuung, Pflege, Jugendhilfe
+- Nachunternehmer werden | Work as a subcontractor > clients | from=awards; small=no; cpv=45 71 50; role=Bauleitung, Einkauf; with=Arbeiten als Nachunternehmer; words=Subunternehmer, Unterauftrag, Nachunternehmer; ex=Wir sind ein Elektrobetrieb in Kassel mit acht Leuten und arbeiten gern als Nachunternehmer.
 - Öffentliche Auftraggeber | Public clients > customers | nice=Ausschreibungen, Vergabe; ind=Behörde; words=Kommune, Stadt; ex=Wir reinigen Büros und möchten in Karlsruhe für öffentliche Gebäude arbeiten.
 = Geld und Wachstum | Money and growth
 - Investoren finden | Find investors > investors | nice=Beteiligung, Portfolio, Startups; words=Kapital, Finanzierung, Startup, Venture Capital, Business Angel; ex=Wir entwickeln in Darmstadt eine Software für Pflegedienste und suchen 300.000 Euro für den Start.
   * Risikokapital | Venture capital | ind=Investor; words=Wagniskapital, Seed, Finanzierungsrunde
   * Beteiligungsgesellschaft | Private equity | ind=Investor; must=Beteiligung; words=Anteile, beteiligen
   * Regionale Förderer | Regional funding | ind=Bank, Stiftung; words=Förderung, Fördermittel, Förderbank; nice=Förderung, Gründer
+- Fördermittel bekommen | Get a grant > advisor | nice=Fördermittel, Zuschuss, Forschungszulage; ind=Unternehmensberatung; words=Zuschuss, Förderung, Förderberatung, Forschungszulage; ex=Unsere Schreinerei in Siegen möchte eine neue Halle bauen und sucht Hilfe bei Zuschüssen.
 - Bankkredit | Bank loan > advisor | nice=Firmenkunden, Finanzierung; ind=Bank; must=Firmenkunden; words=Kredit, Darlehen; ex=Unsere Schreinerei in Siegen braucht 80.000 Euro für eine neue Maschine.
 - Nachfolge oder Verkauf | Succession or sale > advisor | ind=Unternehmensberatung; must=Nachfolge; words=Übernahme, Unternehmensverkauf; ex=Ich gebe meinen Malerbetrieb in Aachen in zwei Jahren ab und suche eine Nachfolge.
 = Recht, Steuern, Beratung | Law, tax, advice
@@ -172,6 +216,13 @@
   * Gegenseitig empfehlen | Recommend each other | words=Empfehlungen, Kunden schicken
   * Gemeinsames Angebot | Joint offer | words=Paket, gemeinsam anbieten
   * Forschung und Hochschule | Research and universities | ind=Hochschule, Forschungsinstitut; words=forschen, Universität, Institut; nice=Forschungsprojekte, Kooperation
+- Forschungspartner finden | Find research partners > partners | from=research; km=100; words=Konsortium, Verbundprojekt, Förderprojekt, Technologiepartner; ex=Wir entwickeln Batteriespeicher in Dresden und suchen Partner für ein EU-Projekt.
+  * Firmen | Companies | small=yes; words=Mittelständler, Anwendungspartner, Industriepartner
+  * Hochschulen und Institute | Universities and institutes | from=research, map; ind=Hochschule, Forschungsinstitut; words=Universität, Fraunhofer, Lehrstuhl
+- Empfehlungspartner gewinnen | Win referral partners > partners | ind=Steuerberater, Bank; nice=Firmenkunden, Mittelstand, Unternehmen; words=Multiplikatoren, Empfehlungen, Tippgeber; ex=Wir beraten Firmen in Bremen zu Fördermitteln und suchen Steuerberater, die uns empfehlen.
+  * Steuerberater und Kanzleien | Tax advisers and law firms | ind=Steuerberater, Anwalt; words=Steuerkanzlei
+  * Banken | Banks | ind=Bank; nice=Firmenkunden, Gründer; words=Sparkasse, Volksbank, Firmenkundenberater
+  * Gründerzentren und Coworking | Start-up centres and coworking | ind=Coworking; words=Inkubator, Technologiezentrum
 - Personal über Partner finden | Staff through partners > partners | words=Personalvermittlung, Mitarbeiter; ex=Unsere Gärtnerei in Celle findet keine Auszubildenden und sucht Hilfe dabei.
   * Personalvermittler | Recruiters | ind=Personalvermittlung; words=Zeitarbeit, Headhunter, Recruiter, Leiharbeiter; nice=Arbeitgeber, Vermittlung
   * Schulen und Hochschulen | Schools and universities | ind=Schule, Hochschule; words=Azubi, Nachwuchs
@@ -281,6 +332,11 @@
   * Dienstleistung | Service
   * Podcast, Blog oder Buch | Podcast, blog or book | words=Hörer, Leser, Veröffentlichung, Podcast, Blog, Buch
   * Aktion oder Saison | Special offer or season | words=Rabatt, Weihnachten
+- Kunden über LinkedIn gewinnen | Win customers on LinkedIn > selling | words=LinkedIn, Xing, Social Selling, Entscheider, B2B; ex=Wir beraten Mittelständler zu Fördermitteln und möchten, dass Geschäftsführer uns bei LinkedIn kennen.
+  * Fachwissen zeigen | Show what you know | words=Expertenstatus, Fachbeiträge
+  * Ergebnisse zeigen | Show results | words=Fallstudie, Referenzprojekt, Case Study
+  * Zum Webinar einladen | Invite to a webinar | words=Webinar, Online-Vortrag
+  * Das Team sprechen lassen | Let the team speak | words=Mitarbeitende, Corporate Influencer
 - Stammkunden halten | Keep regular customers > topic | plat=Newsletter; words=Kundenbindung; ex=Wir haben eine Weinhandlung in Speyer und möchten Kunden zeigen, was es Neues gibt.
 - Vor Ort sichtbar werden | Be visible locally > local | nice=Aushang, Flyer, Schwarzes Brett; words=Flyer, Aushang, Plakat; ex=Wir bieten kostenlose Fahrradchecks in Worms an und suchen Orte, die unseren Aushang zeigen.
 = Mitarbeiter finden | Find staff

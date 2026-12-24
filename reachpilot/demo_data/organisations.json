@@ -286,5 +286,399 @@
    "description": "Du sortierst Post, pflegst Mieterakten und vereinbarst Besichtigungen. Bewerbung an jobs@hafenpark.example",
    "raw": {}
   }
+ ],
+ "vergabe": [
+  {
+   "name": "Falkner Elektrotechnik GmbH",
+   "city": "Frankfurt am Main",
+   "website": "https://www.falkner-elektro.example/",
+   "source": "vergabe",
+   "source_url": "https://vergabe.example/falkner-elektro",
+   "match": "exact",
+   "distance_km": 2.4,
+   "raw": {
+    "_place": {
+     "km": 2.4,
+     "deg": 310,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Elektroarbeiten für die Erweiterung der Grundschule am Riedbogen.",
+    "size": "small",
+    "street": "Musterweg 4",
+    "postcode": "60385",
+    "city": "Frankfurt am Main",
+    "occasion": {
+     "kind": "award",
+     "title": "Elektroarbeiten für die Erweiterung der Grundschule am Riedbogen",
+     "buyer": "Stadt Beispielheim",
+     "value": 612000,
+     "day": -6,
+     "link": "https://vergabe.example/falkner-elektro",
+     "count": 1,
+     "since": -6,
+     "strength": 0.923
+    }
+   }
+  },
+  {
+   "name": "Holzbau Brandt GmbH",
+   "city": "Bad Vilbel",
+   "website": "https://www.holzbau-brandt.example/",
+   "source": "vergabe",
+   "source_url": "https://vergabe.example/holzbau-brandt",
+   "match": "exact",
+   "distance_km": 9.8,
+   "raw": {
+    "_place": {
+     "km": 9.8,
+     "deg": 25,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Zimmerer- und Holzbauarbeiten für eine Kindertagesstätte.",
+    "size": "small",
+    "street": "Beispielgasse 11",
+    "postcode": "61118",
+    "city": "Bad Vilbel",
+    "occasion": {
+     "kind": "award",
+     "title": "Zimmerer- und Holzbauarbeiten für eine Kindertagesstätte",
+     "buyer": "Gemeinde Musterau",
+     "value": 284000,
+     "day": -12,
+     "link": "https://vergabe.example/holzbau-brandt",
+     "count": 1,
+     "since": -12,
+     "strength": 0.897
+    }
+   }
+  },
+  {
+   "name": "Rheinblick Gebäudereinigung GmbH",
+   "city": "Offenbach am Main",
+   "website": "https://www.rheinblick-reinigung.example/",
+   "source": "vergabe",
+   "source_url": "https://vergabe.example/rheinblick-reinigung",
+   "match": "exact",
+   "distance_km": 7.1,
+   "raw": {
+    "_place": {
+     "km": 7.1,
+     "deg": 95,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Unterhaltsreinigung in elf Verwaltungsgebäuden.",
+    "size": "medium",
+    "street": "Fantasieallee 20",
+    "postcode": "63065",
+    "city": "Offenbach am Main",
+    "occasion": {
+     "kind": "award",
+     "title": "Unterhaltsreinigung in elf Verwaltungsgebäuden",
+     "buyer": "Kreis Beispielland",
+     "value": 930000,
+     "day": -19,
+     "link": "https://vergabe.example/rheinblick-reinigung",
+     "count": 1,
+     "since": -19,
+     "strength": 0.866
+    }
+   }
+  },
+  {
+   "name": "Kern & Lindner Metallbau GmbH",
+   "city": "Hanau",
+   "website": "https://www.kern-lindner.example/",
+   "source": "vergabe",
+   "source_url": "https://vergabe.example/kern-lindner",
+   "match": "exact",
+   "distance_km": 18.6,
+   "raw": {
+    "_place": {
+     "km": 18.6,
+     "deg": 80,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Metallbau- und Verglasungsarbeiten am Bürgerhaus.",
+    "size": "small",
+    "street": "Probestraße 7",
+    "postcode": "63450",
+    "city": "Hanau",
+    "occasion": {
+     "kind": "award",
+     "title": "Metallbau- und Verglasungsarbeiten am Bürgerhaus",
+     "buyer": "Stadt Musterfeld",
+     "value": 455000,
+     "day": -33,
+     "link": "https://vergabe.example/kern-lindner",
+     "count": 1,
+     "since": -33,
+     "strength": 0.803
+    }
+   }
+  },
+  {
+   "name": "Grünwerk Taunus GmbH",
+   "city": "Oberursel",
+   "website": "https://www.gruenwerk-taunus.example/",
+   "source": "vergabe",
+   "source_url": "https://vergabe.example/gruenwerk-taunus",
+   "match": "exact",
+   "distance_km": 14.2,
+   "raw": {
+    "_place": {
+     "km": 14.2,
+     "deg": 330,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Landschaftsbauarbeiten für einen Schulhof.",
+    "size": "micro",
+    "street": "Testplatz 2",
+    "postcode": "61440",
+    "city": "Oberursel",
+    "occasion": {
+     "kind": "award",
+     "title": "Landschaftsbauarbeiten für einen Schulhof",
+     "buyer": "Stadt Beispielheim",
+     "value": 176000,
+     "day": -41,
+     "link": "https://vergabe.example/gruenwerk-taunus",
+     "count": 1,
+     "since": -41,
+     "strength": 0.768
+    }
+   }
+  }
+ ],
+ "cordis": [
+  {
+   "name": "Lumora Photonics GmbH",
+   "city": "Darmstadt",
+   "website": "https://www.lumora-photonics.example/",
+   "source": "cordis",
+   "source_url": "https://projekte.example/lumora-photonics",
+   "match": "exact",
+   "distance_km": 26.4,
+   "raw": {
+    "_place": {
+     "km": 26.4,
+     "deg": 180,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Light-based sensors for early detection of water pollution.",
+    "size": "small",
+    "street": "Laborweg 3",
+    "postcode": "64293",
+    "city": "Darmstadt",
+    "occasion": {
+     "kind": "research",
+     "title": "Light-based sensors for early detection of water pollution",
+     "acronym": "LICHTBLICK",
+     "role": "coordinator",
+     "start": -690,
+     "end": 310,
+     "value": 824000,
+     "link": "https://projekte.example/lumora-photonics",
+     "count": 1,
+     "strength": 0.93
+    }
+   }
+  },
+  {
+   "name": "Aerovolt Speicher GmbH",
+   "city": "Frankfurt am Main",
+   "website": "https://www.aerovolt.example/",
+   "source": "cordis",
+   "source_url": "https://projekte.example/aerovolt",
+   "match": "exact",
+   "distance_km": 4.0,
+   "raw": {
+    "_place": {
+     "km": 4.0,
+     "deg": 220,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Second-life batteries for small wind farms.",
+    "size": "small",
+    "street": "Akkustraße 18",
+    "postcode": "60326",
+    "city": "Frankfurt am Main",
+    "occasion": {
+     "kind": "research",
+     "title": "Second-life batteries for small wind farms",
+     "acronym": "STILLWATT",
+     "role": "participant",
+     "start": -850,
+     "end": 150,
+     "value": 391000,
+     "link": "https://projekte.example/aerovolt",
+     "count": 1,
+     "strength": 0.93
+    }
+   }
+  },
+  {
+   "name": "Medivox Systems GmbH",
+   "city": "Mainz",
+   "website": "https://www.medivox.example/",
+   "source": "cordis",
+   "source_url": "https://projekte.example/medivox",
+   "match": "exact",
+   "distance_km": 34.9,
+   "raw": {
+    "_place": {
+     "km": 34.9,
+     "deg": 255,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Speech analysis for early signs of heart failure.",
+    "size": "small",
+    "street": "Ingelweg 9",
+    "postcode": "55116",
+    "city": "Mainz",
+    "occasion": {
+     "kind": "research",
+     "title": "Speech analysis for early signs of heart failure",
+     "acronym": "KLARTON",
+     "role": "participant",
+     "start": -580,
+     "end": 420,
+     "value": 265000,
+     "link": "https://projekte.example/medivox",
+     "count": 1,
+     "strength": 0.8
+    }
+   }
+  },
+  {
+   "name": "Feldrobotik Wetterau GmbH",
+   "city": "Friedberg",
+   "website": "https://www.feldrobotik.example/",
+   "source": "cordis",
+   "source_url": "https://projekte.example/feldrobotik",
+   "match": "exact",
+   "distance_km": 27.5,
+   "raw": {
+    "_place": {
+     "km": 27.5,
+     "deg": 15,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Lightweight robots that weed without herbicides.",
+    "size": "small",
+    "street": "Ackerpfad 1",
+    "postcode": "61169",
+    "city": "Friedberg",
+    "occasion": {
+     "kind": "research",
+     "title": "Lightweight robots that weed without herbicides",
+     "acronym": "BEIKRAUT",
+     "role": "coordinator",
+     "start": -905,
+     "end": 95,
+     "value": 1100000,
+     "link": "https://projekte.example/feldrobotik",
+     "count": 1,
+     "strength": 0.93
+    }
+   }
+  }
+ ],
+ "ausschreibungen": [
+  {
+   "name": "Stadt Beispielheim",
+   "city": "Frankfurt am Main",
+   "source": "ausschreibungen",
+   "source_url": "https://vergabe.example/auftrag-1",
+   "distance_km": 3.0,
+   "raw": {
+    "_place": {
+     "km": 3.0,
+     "deg": 40,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Anstrich von Klassenräumen und Fluren in zwei Grundschulen, Ausführung in den Sommerferien.",
+    "occasion": {
+     "kind": "call",
+     "title": "Malerarbeiten in zwei Grundschulen",
+     "day": -9,
+     "until": 28,
+     "link": "https://vergabe.example/auftrag-1",
+     "documents": "https://vergabe.example/auftrag-1/unterlagen",
+     "strength": 0.9
+    }
+   }
+  },
+  {
+   "name": "Kreis Beispielland",
+   "city": "Offenbach am Main",
+   "source": "ausschreibungen",
+   "source_url": "https://vergabe.example/auftrag-2",
+   "distance_km": 8.2,
+   "raw": {
+    "_place": {
+     "km": 8.2,
+     "deg": 100,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Konzeption, Entwicklung und Wartung einer barrierefreien Webanwendung mit Schnittstelle zum Fachverfahren.",
+    "occasion": {
+     "kind": "call",
+     "title": "Entwicklung einer Webanwendung für Bürgeranfragen",
+     "day": -9,
+     "until": 21,
+     "link": "https://vergabe.example/auftrag-2",
+     "documents": "https://vergabe.example/auftrag-2/unterlagen",
+     "strength": 0.85
+    }
+   }
+  },
+  {
+   "name": "Musterstadt Klinikum",
+   "city": "Hanau",
+   "source": "ausschreibungen",
+   "source_url": "https://vergabe.example/auftrag-3",
+   "distance_km": 19.3,
+   "raw": {
+    "_place": {
+     "km": 19.3,
+     "deg": 75,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Tägliche Reinigung von 4.200 Quadratmetern Bürofläche, Vertragslaufzeit zwei Jahre.",
+    "occasion": {
+     "kind": "call",
+     "title": "Unterhaltsreinigung der Verwaltungsgebäude",
+     "day": -9,
+     "until": 35,
+     "link": "https://vergabe.example/auftrag-3",
+     "documents": "https://vergabe.example/auftrag-3/unterlagen",
+     "strength": 0.8
+    }
+   }
+  },
+  {
+   "name": "Gemeinde Musterau",
+   "city": "Bad Vilbel",
+   "source": "ausschreibungen",
+   "source_url": "https://vergabe.example/auftrag-4",
+   "distance_km": 10.4,
+   "raw": {
+    "_place": {
+     "km": 10.4,
+     "deg": 20,
+     "from": "Frankfurt am Main"
+    },
+    "about": "Starkstrom- und Schwachstromanlagen für ein Feuerwehrhaus mit vier Stellplätzen.",
+    "occasion": {
+     "kind": "call",
+     "title": "Elektroarbeiten für den Neubau eines Feuerwehrhauses",
+     "day": -9,
+     "until": 17,
+     "link": "https://vergabe.example/auftrag-4",
+     "documents": "https://vergabe.example/auftrag-4/unterlagen",
+     "strength": 0.75
+    }
+   }
+  }
  ]
 }

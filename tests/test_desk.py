@@ -17,12 +17,13 @@ from reachpilot.addresses import find_address, find_addresses, from_tags, lines
 from reachpilot.app import create_app
 from reachpilot.db import init_db
 from reachpilot.desk import desk
+from reachpilot.geo import bearing
 from reachpilot.letters import build
 from reachpilot.me import Me
 from reachpilot.models import Campaign, Contact, Entry, Message, Organisation, Post, Score, Track
 from reachpilot.settings import Settings
 from reachpilot.sources.base import Candidate
-from reachpilot.sources.osm import OSMSource, _bearing
+from reachpilot.sources.osm import OSMSource
 from reachpilot.views import radar
 from tests.test_pipeline import make_services
 
@@ -117,7 +118,7 @@ def test_calls_come_one_by_one(app):
     camp, (first, second) = seed(app, n=2)
     page = app.get(f"/campaigns/{camp}/calls").text
     assert "Trattoria 0" in page and 'href="tel:+496912 34"' not in page and 'href="tel:+49691234"' in page and "Noch 2 von 2" in page
-    assert "konkreten Grund" in page  # the legal hint is part of the page
+    assert "konkreter Grund" in page  # the legal hint is part of the page
     r = app.post(f"/api/orgs/{first}/call", json={"outcome": "interested", "note": "will Preise"}).json()
     assert r["state"] == "answered" and r["due"] == (TODAY + timedelta(days=1)).isoformat()
     assert "Trattoria 1" in app.get(f"/campaigns/{camp}/calls").text
@@ -244,7 +245,7 @@ def test_address_from_the_map():
 
 
 def test_radar_shows_distance_and_direction():
-    assert _bearing(50, 8, 51, 8) == 0 and _bearing(50, 8, 50, 9) == 90
+    assert bearing(50, 8, 51, 8) == 0 and bearing(50, 8, 50, 9) == 90
     orgs = [{"id": i, "name": "x", "score": 0.7, "place": {"km": i, "deg": 90, "from": "Mainz"}} for i in (1, 2, 3)]
     r = radar(orgs)
     assert r["from"] == "Mainz" and [x["km"] for x in r["rings"]] == ["1", "2", "3"]

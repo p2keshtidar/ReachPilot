@@ -9,10 +9,12 @@ import httpx
 from reachpilot.embed import Embedder, make_embedder, make_matcher
 from reachpilot.live import Boards
 from reachpilot.llm import LLMProvider, make_llm
+from reachpilot.opendata import OpenData
 from reachpilot.send.channels import EmailChannel
 from reachpilot.settings import Settings
 from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Source
+from reachpilot.sources.open_data import AwardSource, CallSource, ResearchSource
 from reachpilot.sources.osm import OSMSource
 from reachpilot.web.fetcher import Fetcher
 
@@ -49,10 +51,13 @@ def make_services(settings: Settings) -> Services:
         return demo_services(settings)
     client = httpx.Client(timeout=30)
     ua = user_agent(settings)
+    osm = OSMSource(client, ua, Path(settings.data_dir) / "map")
+    data = OpenData(client, Path(settings.data_dir) / "open")
+    public = {s.name: s(data, client, osm.position) for s in (AwardSource, CallSource, ResearchSource)}
     return Services(
         llm=make_llm(settings),
         embedder=make_embedder(settings),
-        sources={"arbeitsagentur": BAJobSource(client), "openstreetmap": OSMSource(client, ua, Path(settings.data_dir) / "map")},
+        sources={"arbeitsagentur": BAJobSource(client), "openstreetmap": osm, **public},
         fetcher=Fetcher(client, ua, settings.fetch_delay_s, check_address=True),
         email_channel=EmailChannel.from_settings(settings),
         sender_name=settings.sender_name,
