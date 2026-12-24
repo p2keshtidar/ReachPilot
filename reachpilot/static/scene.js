@@ -82,12 +82,12 @@ function person(x, i) {
   return `<g transform="translate(${x} 0)"><g class="person p${i % 4}" style="--n:${i}"><circle cy="-22" r="6"/><path d="M-8 0v-7a8 8 0 0 1 16 0v7Z"/>${talk}</g></g>`;
 }
 
-function town({ kinds, door, km, alone }, middleAt, low, from) {
+function town({ kinds, door, km, alone, matches }, middleAt, low, from) {
   const many = Math.max(2, Math.min(5, Math.round(1.6 + Math.log2(Math.max(km || 25, 5) / 6))));
-  const known = kinds.length > 0;
-  const middle = known ? Array.from({ length: alone ? 1 : Math.max(many, kinds.length) }, (_, i) => kinds[i % kinds.length]) : EVERYDAY;
+  const known = kinds.length > 0 || Boolean(matches);
+  const middle = matches ? matches.map((m) => m.kind) : known ? Array.from({ length: alone ? 1 : Math.max(many, kinds.length) }, (_, i) => kinds[i % kinds.length]) : EVERYDAY;
   const row = [];
-  middle.forEach((kind, i) => { if (i) row.push([FILLERS[(i * 4) % FILLERS.length], false]); row.push([kind, known]); });
+  middle.forEach((kind, i) => { if (i) row.push([matches ? (i % 2 ? "tree" : "fir") : FILLERS[(i * 4) % FILLERS.length], false]); row.push([kind, known, i]); });
   const wide = (list) => list.reduce((sum, [kind]) => sum + BUILDINGS[kind][0] + 9, 0);
   for (let i = 0; wide(row) < 2300; i++) { // the rest of the town on both sides
     const left = FILLERS[(i * 5 + 1) % FILLERS.length];
@@ -101,11 +101,11 @@ function town({ kinds, door, km, alone }, middleAt, low, from) {
     x = Math.max(middleAt - own / 2, from) - before;
   }
   const winter = document.documentElement.dataset.season === "winter";
-  const out = row.map(([kind, mine], i) => {
+  const out = row.map(([kind, mine, nr], i) => {
     const [width, drawing] = BUILDINGS[kind], at = x;
     x += width + 9;
     if (at > 1560 || at + width < -360) return "";
-    return `<g transform="translate(${Math.round(at)} 0)"><g class="b${mine ? " mine" : ""}" style="--d:${Math.round(Math.abs(at + width / 2 - middleAt) / 2.6)}ms;--n:${i % 7}">${winter ? `<g class="snow" transform="translate(0 -4)">${drawing}</g>` : ""}${drawing}</g></g>`;
+    return `<g transform="translate(${Math.round(at)} 0)"><g class="b${mine ? " mine" : ""}" data-kind="${kind}"${nr === undefined ? "" : ` data-nr="${nr}"`} style="--d:${Math.round(Math.abs(at + width / 2 - middleAt) / 2.6)}ms;--n:${i % 7}">${winter ? `<g class="snow" transform="translate(0 -4)">${drawing}</g>` : ""}${drawing}</g></g>`;
   });
   const crowd = door === "people" ? Array.from({ length: 11 }, (_, i) => person(334 + i * 53 + ((i * 17) % 13), i)).join("") : "";
   return out.join("") + `<g class="crowd">${crowd}</g>`;
@@ -136,7 +136,7 @@ const LAYERS = [ // name, share of the camera's way, drawing with the street at 
   ["ground", 0.72, () => `<g class="towns" transform="translate(0 262)"></g><rect class="street" x="-900" y="262" width="3200" height="60"/><path class="snowline" d="M-900 262q60-5 120 0t140 0 160 0 120 0 160 0 140 0 120 0 160 0 140 0 160 0 120 0 140 0 160 0 140 0 160 0 140 0 160 0 140 0 160 0 140 0 160 0v5H-900Z"/><path class="dashes" d="M-900 277H2300"/>
     <g class="car" transform="translate(0 281)"><g><path class="headlight" d="M38-9l88-9v20l-88-5Z"/><path d="M0-4v-7a3 3 0 0 1 3-3h4l5-7h14l7 7h4a4 4 0 0 1 4 4v6Z" class="roof"/><path d="M11-14l3-4h4v4ZM20-18h4l4 4h-8Z" class="paper"/><circle cx="10" cy="-4" r="4" class="dark"/><circle cx="32" cy="-4" r="4" class="dark"/></g></g>
     <g class="board" transform="translate(276 262)"></g>`],
-  ["air", 0.9, () => '<g class="flight"><g class="bob"><path class="spot" d="M34 6-70 196H138Z"/><g class="tow"></g><path d="M0 0c8-9 24-11 42-11l10-13h7l-4 14c12 1 20 4 24 9-6 6-18 8-34 8l-12 13h-8l5-14C18 6 6 5 0 0Z" class="plane"/><path d="M58-6h9l5 4H58Z" class="paper"/><circle class="prop" cx="80" cy="0" r="9"/><circle class="blink" cx="52" cy="-24" r="2.500"/></g></g>'],
+  ["air", 0.9, () => '<g class="flight"><g class="steer"><g class="bob"><path class="spot" d="M34 6-70 196H138Z"/><g class="tow"></g><path d="M0 0c8-9 24-11 42-11l10-13h7l-4 14c12 1 20 4 24 9-6 6-18 8-34 8l-12 13h-8l5-14C18 6 6 5 0 0Z" class="plane"/><path d="M58-6h9l5 4H58Z" class="paper"/><circle class="prop" cx="80" cy="0" r="9"/><circle class="blink" cx="52" cy="-24" r="2.500"/></g></g></g>'],
   ["front", 1.35, () => `<defs><linearGradient id="lamplight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></linearGradient><linearGradient id="headlight"><stop offset="0" stop-color="#fff3c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs><g transform="translate(0 290)">${[-420, -130, 160, 450, 1010, 1300, 1590].map(post).join("")}${near(-190, 1.3)}${near(1405, 1.5)}${near(-560, 1.7)}${near(1760, 1.2)}</g>`],
 ];
 
@@ -198,19 +198,26 @@ class Scene {
     if (own) Object.assign(now, { kinds: [own], alone: true });
     this.state = now;
     if (now.door !== old.door || first) document.body.dataset.door = this.root.dataset.door = now.door || "firms";
-    if (first || now.door !== old.door || now.km !== old.km || String(now.kinds) !== String(old.kinds)) this.build();
+    if (first || now.door !== old.door || now.km !== old.km || String(now.kinds) !== String(old.kinds) || now.matches !== old.matches) this.build();
     if (first || now.place !== old.place || now.km !== old.km) this.post();
     if (first || now.banner !== old.banner) this.tow(first || !now.again);
   }
 
   build() {
     const place = this.svg.querySelector(".towns");
+    if (this.state.matches) place.replaceChildren();
     for (const g of place.children) { g.classList.add("gone"); setTimeout(() => g.remove(), 420); }
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     const beside = this.big && matchMedia("(min-width: 56rem)").matches; // next to the headline, not below it
     const start = this.big ? -400 : 470; // room for the town sign
     g.innerHTML = town(this.state, beside ? 800 : this.big ? 600 : 760, beside, start);
     place.append(g);
+    if (this.state.matches) g.querySelectorAll(".b[data-nr]").forEach((b) => { // the number of the match hangs above its house
+      const own = b.getBBox(), tag = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      tag.setAttribute("class", "nr-tag");
+      tag.innerHTML = `<circle cx="${own.x + own.width / 2}" cy="${own.y - 13}" r="11"/><text x="${own.x + own.width / 2}" y="${own.y - 8.500}">${+b.dataset.nr + 1}</text>`;
+      b.append(tag);
+    });
   }
 
   post() { // the yellow sign at the entrance of every German town
@@ -326,6 +333,15 @@ class Weather {
     puff();
   }
 
+  shower(x, y, wide) { // whoever pokes a cloud gets wet, or snowed on
+    const snow = this.kind === "snow";
+    for (let i = 0; i < 70; i++) {
+      const life = 60 + Math.random() * 60;
+      this.sparks.push({ x: x + (Math.random() - 0.5) * wide, y: y + Math.random() * 12, vx: (Math.random() - 0.5) * 0.6, vy: snow ? 0.6 + Math.random() : 3 + Math.random() * 2, fall: snow ? 0.01 : 0.12, drag: 1, r: snow ? 2.4 : 1.4, grow: 0, life, full: life, strong: 0.95, colour: snow ? "#fff" : "#9fc4ff" });
+    }
+    this.wake();
+  }
+
   burst(x, y, colours, many = 72) {
     for (let i = 0; i < many; i++) {
       const a = (i / many) * Math.PI * 2 + Math.random() * 0.2, v = 2.8 + Math.random() * 3.4, life = 48 + Math.random() * 34;
@@ -352,6 +368,7 @@ const kindOfName = (name) => { const low = `${plainText(name).replace(/[^a-z0-9]
 // A small building next to every match: what kind of place it is, at a glance.
 document.querySelectorAll("[data-lot]").forEach((lot) => {
   const kind = kindOfName(lot.dataset.lot) || kindsIn(lot.dataset.usual)[0] || "office";
+  lot.dataset.kind = kind;
   lot.innerHTML = `<svg><g class="mine">${BUILDINGS[kind][1]}</g></svg>`;
   const b = lot.querySelector("g").getBBox();
   if (b.width) lot.firstChild.setAttribute("viewBox", `${b.x - 3} ${b.y - 3} ${b.width + 6} ${b.height + 3}`);
@@ -359,6 +376,13 @@ document.querySelectorAll("[data-lot]").forEach((lot) => {
 
 const sceneRoot = document.querySelector("[data-scene]");
 if (sceneRoot) window.scene = new Scene(sceneRoot);
+const listed = [...document.querySelectorAll(".match")].slice(0, innerWidth < 760 ? 4 : 8);
+if (window.scene && listed.length) { // the best matches stand in the town, each as a house of its own
+  window.scene.set({ matches: listed.map((row) => {
+    const link = row.querySelector(".org > a");
+    return { kind: row.querySelector("[data-lot]")?.dataset.kind || "office", name: link.textContent, sub: row.querySelector(".sub")?.textContent.trim() || "", link, row };
+  }) });
+}
 if (sceneRoot) {
   const html = document.documentElement, de = html.lang === "de";
   const stop = Object.assign(document.createElement("button"), { type: "button", className: "still-switch" });

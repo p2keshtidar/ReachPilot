@@ -13,7 +13,8 @@
 {% macro rewrite(target, address, t) %}<div class="rewrite" data-rewrite="{{ target }}" data-address="{{ address }}"><span>{{ t('rewrite') }}</span>{% for x in ['shorter', 'friendlier', 'formal'] %}<button type="button" class="chip" value="{{ x }}">{{ t('rewrite_' ~ x) }}</button>{% endfor %}<button type="button" class="quiet" data-undo hidden>{{ t('undo') }}</button></div>{% endmacro %}
 
 {% macro scene(v, k=None, banner='', words='', place='', km='', name='', lit=none) %}<div class="scene" data-scene{% if lit is not none %} data-lit="{{ lit|round(3) }}"{% endif %} data-door="{{ k.door if k else 'firms' }}" data-words="{{ words or ((k.words + k.industries + [k.title[0], k.area[0]])|join(' ') if k else '') }}" data-banner="{{ banner }}" data-name="{{ name }}" data-place="{{ place }}" data-km="{{ km }}"></div>
-<script type="module" src="/static/scene.js?v={{ v }}"></script>{% endmacro %}
+<script type="module" src="/static/scene.js?v={{ v }}"></script>
+<script type="module" src="/static/play.js?v={{ v }}"></script>{% endmacro %}
 
 {% macro open_now(week) %}{% if week %}<span class="tag now" data-week='{{ week.data()|tojson }}' hidden></span>{% endif %}{% endmacro %}
 
@@ -22,7 +23,7 @@
 
 {% macro radar(r, t) %}
 <figure class="radar">
-  <svg viewBox="0 0 {{ r.size }} {{ r.size }}" role="group" aria-label="{{ t('around') }} {{ r['from'] }}">
+  <svg viewBox="0 0 {{ r.size }} {{ r.size }}" data-far="{{ r.far }}" data-outer="{{ r.outer }}" role="group" aria-label="{{ t('around') }} {{ r['from'] }}">
     {% for ring in r.rings %}<circle class="ring" cx="{{ r.middle }}" cy="{{ r.middle }}" r="{{ ring.r }}"/>{% endfor %}
     <circle class="here" cx="{{ r.middle }}" cy="{{ r.middle }}" r="5"/>
     {% for d in r.dots %}<a href="/orgs/{{ d.id }}" data-dot="{{ d.id }}"><title>{{ d.rank }}. {{ d.name }}, {{ '%g'|format(d.km)|replace('.', t('decimal')) }} km</title><circle class="dot {{ 'good' if d.good }}" cx="{{ d.x }}" cy="{{ d.y }}" r="11"/><text x="{{ d.x }}" y="{{ d.y + 4 }}">{{ d.rank }}</text></a>{% endfor %}

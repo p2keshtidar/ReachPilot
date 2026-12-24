@@ -42,6 +42,7 @@
   {% endif %}
   {% if letters %}<a class="button {{ 'secondary' if by_mail else 'go' }}" href="/campaigns/{{ c.id }}/letters">{{ t('print_letters') }} ({{ letters }})</a>{% endif %}
   {% if phones %}<a class="button secondary" href="/campaigns/{{ c.id }}/calls">{{ t('calls_start') }} ({{ phones }})</a>{% endif %}
+  {% if hits|length > 2 %}<button type="button" class="secondary" data-deck>{{ t('deck_start') }}</button>{% endif %}
   {% if around %}<a class="button secondary" href="/campaigns/{{ c.id }}/tour">{{ t('tour_start') }}</a>{% endif %}
   {% if c.mode in ['sales', 'inquiry'] and k.who in ['company', 'group'] and hits|selectattr('track', 'equalto', 'open')|rejectattr('due')|list %}<button class="secondary" title="{{ t('linkedin_plan_help') }}" data-api="/api/campaigns/{{ c.id }}/linkedin" data-body='{"per_day":2}'>{{ t('linkedin_plan') }}</button>{% endif %}
   <button class="secondary bell" aria-pressed="{{ 'true' if c.watch else 'false' }}" title="{{ t('watch_help') }}" data-api="/api/campaigns/{{ c.id }}/watch" data-method="PUT" data-body='{"on":{{ 'false' if c.watch else 'true' }}}'>{{ t('watch_on' if c.watch else 'watch_off') }}</button>
@@ -80,6 +81,13 @@
   <select data-sort aria-label="{{ t('sort') }}">{% for x in ['score', 'km', 'name'] if x != 'km' or around %}<option value="{{ x }}">{{ t('sort_' ~ x) }}</option>{% endfor %}</select>
   {% if hits|selectattr('hours')|list|length > 2 %}<label class="chip only-open"><input type="checkbox" data-open-only> {{ t('open_only') }} <span data-open-count></span></label>{% endif %}
 </div>
+<p id="far-state" class="far-state" role="status" hidden data-text="{{ t('far_state') }}"><span></span> <button type="button" class="quiet">{{ t('far_all') }}</button></p>
+<dialog class="deck" id="deck" aria-label="{{ t('deck_start') }}" data-left="{{ t('deck_left') }}" data-done="{{ t('deck_done') }}">
+  <header><p class="muted" data-count aria-live="polite"></p><button type="button" class="quiet" data-close>{{ t('deck_close') }}</button></header>
+  <div class="deck-table"></div>
+  <div class="deck-buttons"><button type="button" class="secondary" data-go="0">👎 {{ t('no_fit') }}</button><button type="button" class="secondary" data-go="skip">{{ t('deck_later') }}</button><button type="button" class="go" data-go="1">👍 {{ t('fits') }}</button></div>
+  <p class="muted small">{{ t('deck_help') }}</p>
+</dialog>
 <form action="/compare" method="get" id="compare">
 <ol class="matches">
   {% for o in hits %}
@@ -125,4 +133,4 @@
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}{% if odd_days %}{{ parts.open_words(odd_days, t, static_version) }}{% endif %}<script type="module" src="/static/{{ 'live' if c.status == 'running' and 'Prüfung fertig' not in c.progress else 'results' }}.js?v={{ static_version }}"></script>{% endblock %}
+{% block scripts %}{% if odd_days %}{{ parts.open_words(odd_days, t, static_version) }}{% endif %}<script type="module" src="/static/{{ 'live' if c.status == 'running' and 'Prüfung fertig' not in c.progress else 'results' }}.js?v={{ static_version }}"></script>{% if c.status != 'running' %}<script type="module" src="/static/deck.js?v={{ static_version }}"></script>{% endif %}{% endblock %}

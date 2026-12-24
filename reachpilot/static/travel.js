@@ -10,9 +10,27 @@
     html.dataset.season = ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"][now.getMonth()];
     html.style.setProperty("--sun", Math.max(0, Math.min(1, (hour - rise) / (set - rise))).toFixed(3));
   };
-  light();
-  dark.addEventListener("change", light);
-  setInterval(light, 60000);
+  // Whoever drags the sun decides about the time of day, until the tab is closed. part: 0 = left edge, 1 = right edge
+  const own = light;
+  let pulled = null;
+  try { pulled = JSON.parse(sessionStorage.getItem("reachpilot-sun")); } catch { /* private window */ }
+  const now = () => {
+    own();
+    if (pulled === null) return;
+    html.dataset.time = pulled < 0.1 || pulled > 0.9 ? "night" : pulled < 0.26 ? "dawn" : pulled > 0.74 ? "dusk" : "day";
+    html.style.setProperty("--sun", pulled);
+  };
+  window.daylight = (part) => {
+    if (part !== undefined) {
+      pulled = part;
+      try { if (part === null) sessionStorage.removeItem("reachpilot-sun"); else sessionStorage.setItem("reachpilot-sun", part); } catch { /* private window */ }
+      now();
+    }
+    return pulled;
+  };
+  now();
+  dark.addEventListener("change", now);
+  setInterval(now, 60000);
   try { if (localStorage.getItem("reachpilot-still")) html.dataset.still = ""; } catch { /* private window */ }
 
   // From one page to the next the camera drives along the street. Into a running search it dives into the town, on the way back it turns round.

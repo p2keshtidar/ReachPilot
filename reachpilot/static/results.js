@@ -7,15 +7,50 @@ if (matches) {
   const sort = document.querySelector("[data-sort]");
   const rows = [...matches.children];
   const dot = (row) => document.querySelector(`[data-dot="${row.id.slice(6)}"]`);
+  let reach = Infinity; // how far the circle on the radar has been pulled, in km
   const apply = () => rows.forEach((row) => {
     row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || Boolean(state.value && row.dataset.state !== state.value)
-      || Boolean(onlyOpen?.checked && row.querySelector("[data-week]")?.dataset.now !== "open");
+      || Boolean(onlyOpen?.checked && row.querySelector("[data-week]")?.dataset.now !== "open")
+      || Number(row.dataset.km) > reach;
     dot(row)?.toggleAttribute("hidden", row.hidden);
   });
   filter.addEventListener("input", apply);
   state.addEventListener("change", apply);
   onlyOpen?.addEventListener("change", apply);
   document.addEventListener("clock", apply);
+  const around = document.querySelector(".radar svg[data-far]"), said = document.getElementById("far-state");
+  if (around) {
+    const middle = around.viewBox.baseVal.width / 2, outer = +around.dataset.outer, far = +around.dataset.far;
+    const make = (tag, set) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in set) n.setAttribute(k, set[k]); return n; };
+    const shade = make("path", { class: "beyond", "fill-rule": "evenodd" }), circle = make("circle", { class: "reach", cx: middle, cy: middle });
+    const knob = make("g", { class: "knob", tabindex: 0, role: "slider", "aria-label": "km", "aria-valuemin": 0, "aria-valuemax": far });
+    knob.append(make("circle", { r: 11 }), make("path", { d: "M-3-4-7 0l4 4M3-4 7 0 3 4" }));
+    around.prepend(shade); around.append(circle, knob);
+    const nice = (km) => km.toLocaleString(document.documentElement.lang, { maximumFractionDigits: km < 10 ? 1 : 0 });
+    const pull = (r) => {
+      r = Math.max(14, Math.min(outer, r));
+      const km = far * (r / outer) ** 2, all = r > outer - 2;
+      reach = all ? Infinity : km;
+      circle.setAttribute("r", r);
+      knob.setAttribute("transform", `translate(${middle + r} ${middle})`);
+      knob.setAttribute("aria-valuenow", km.toFixed(1)); knob.setAttribute("aria-valuetext", `${nice(km)} km`);
+      shade.setAttribute("d", all ? "" : `M0 0H${2 * middle}V${2 * middle}H0ZM${middle - r} ${middle}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`);
+      apply();
+      said.hidden = all;
+      const count = rows.filter((x) => !x.hidden).length;
+      said.firstElementChild.textContent = said.dataset.text.replace("%s", nice(km)).replace("%s", count);
+      return r;
+    };
+    let now = pull(outer);
+    const at = (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(around.getScreenCTM().inverse()); return Math.hypot(p.x - middle, p.y - middle); };
+    knob.addEventListener("pointerdown", (e) => { e.preventDefault(); knob.setPointerCapture(e.pointerId); knob.focus({ preventScroll: true }); });
+    knob.addEventListener("pointermove", (e) => { if (knob.hasPointerCapture(e.pointerId)) now = pull(at(e)); });
+    knob.addEventListener("keydown", (e) => {
+      const by = { ArrowLeft: -6, ArrowDown: -6, ArrowRight: 6, ArrowUp: 6 }[e.key];
+      if (by) { e.preventDefault(); now = pull(now + by); }
+    });
+    said.querySelector("button").addEventListener("click", () => { now = pull(outer); knob.focus({ preventScroll: true }); });
+  }
   const order = {
     score: (a, b) => b.dataset.score - a.dataset.score,
     km: (a, b) => a.dataset.km - b.dataset.km,

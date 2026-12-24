@@ -174,3 +174,10 @@ def test_a_better_day_is_suggested(client, monkeypatch):
     tuesday = client.get(f"{client.search}/tour?day=2027-01-12").text
     assert "hätten mehr Betriebe geöffnet" in tuesday and "dann geschlossen" in tuesday
     assert "dann geschlossen" not in client.get(f"{client.search}/tour").text  # nobody asked for a day: a good one is chosen
+
+
+def test_the_result_page_can_be_touched(client):
+    page = client.get(client.search).text
+    assert "/static/play.js" in page and "/static/deck.js" in page and "data-deck" in page and 'id="deck"' in page
+    far, outer = (float(page.split(f'data-{x}="')[1].split('"')[0]) for x in ("far", "outer"))
+    assert far >= max(o["place"]["km"] for o in client.get(f"/api{client.search}").json()["organisations"]) and 0 < outer < 160

@@ -155,4 +155,12 @@ def radar(orgs: list[dict], size: int = 320) -> dict | None:
     clear = math.radians(min((180, 150, 210, 120, 240, 90, 270, 60, 300, 30, 330, 0), key=covered))
     for x in rings:
         x |= {"x": round(middle + x["r"] * math.sin(clear), 1), "y": round(middle - x["r"] * math.cos(clear), 1)}
-    return {"size": size, "middle": middle, "from": centre, "rings": rings, "dots": dots[::-1]}  # the best match is drawn last, on top
+    return {
+        "size": size,
+        "middle": middle,
+        "far": ring * 3,
+        "outer": outer,
+        "from": centre,
+        "rings": rings,
+        "dots": dots[::-1],
+    }  # the best match is drawn last, on top

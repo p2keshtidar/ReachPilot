@@ -18,7 +18,7 @@ data about public contracts and research projects.*
 | | |
 |---|---|
 | **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 113 goals and 313 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
-| **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are. | ![Results](docs/screenshot-results.png) |
+| **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are, and a circle on it sets the distance. Or swipe through the matches like cards: every answer teaches the ranking. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
 | **Compare what came back.** Several restaurants have answered? Prices per person are multiplied by your group, with the sum shown, the cheapest first. What is not certain is not added up. | ![Replies compared](docs/screenshot-answers.png) |
@@ -170,6 +170,7 @@ flowchart LR
 | `agent/fit.py`, `agent/triage.py`, `ranking.py` | Verdicts with verified quotes, sorting titles, score and learning. |
 | `writer.py`, `rag.py`, `agent/rewrite.py` | Grounded messages, your documents, changing tone and length. |
 | `static/scene.js`, `static/travel.js` | The town above every page, without a library: seven layers with a camera, the light of the hour, the weather of the season, and the drive from one page to the next. |
+| `static/play.js`, `static/deck.js` | What can be touched: houses that stand for matches, the plane, the sun, the distance on the radar, and the matches as a pile of cards. |
 | `static/route.js` | The form as four stops. |
 | `social.py`, `frames.py` | Posting plans, claim checks, hand-written question posts, picture ideas. |
 | `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
@@ -184,7 +185,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 874 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 875 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py

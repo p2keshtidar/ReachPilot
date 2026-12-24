@@ -660,3 +660,31 @@ html:active-view-transition-type(dive)::view-transition-new(root) { animation: s
     html:not([data-still]) .match .lot svg { animation: grow linear both; animation-timeline: view(); animation-range: entry 10% entry 110%; } @keyframes grow { from { scale: 1 0; } }
   }
 }
+
+/* The town can be touched, see play.js */
+.scene { touch-action: pan-y; cursor: default; }
+.scene :is(.b, .bob, .orb, .cloud, .car g) { pointer-events: auto; cursor: pointer; } .scene :is(.bob, .orb) { cursor: grab; touch-action: none; } .scene :is(.bob, .orb):active { cursor: grabbing; } .scene :is(.spot, .halo, .headlight, .snow, .crowd) { pointer-events: none; }
+.sign-pull .board { pointer-events: auto; cursor: ew-resize; touch-action: none; } .sign-pull .board .plate { stroke-width: 3.5; }
+.scene .b { transform-box: fill-box; transform-origin: bottom; transition: translate .25s cubic-bezier(.2, 1.6, .4, 1), opacity .3s; } .scene .b:is(:hover, .lit) { translate: 0 -7px; } .scene .b.shut { opacity: .28; }
+.scene .dimmed { fill: var(--deep) !important; }
+.scene .nr-tag circle { fill: var(--paper); stroke: var(--deep); stroke-width: 2; } .scene .nr-tag text { font: 800 12px var(--font); fill: #10223d; text-anchor: middle; } .scene .b:is(:hover, .lit) .nr-tag circle { fill: var(--lamp); }
+.scene-tip { position: absolute; z-index: 3; transform: translate(-50%, -100%); max-width: 19rem; padding: .45rem .8rem; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: .92rem; line-height: 1.35; pointer-events: none; text-align: center; }
+.scene-tip span { display: block; opacity: .75; font-size: .84rem; } .scene-tip span:empty { display: none; }
+.door { transition: transform .25s ease-out; will-change: transform; }
+
+/* the circle on the radar */
+.radar .beyond { fill: var(--surface); opacity: .82; } .radar .reach { fill: none; stroke: var(--people); stroke-width: 2; stroke-dasharray: 5 5; pointer-events: none; }
+.radar .knob { cursor: ew-resize; touch-action: none; outline: none; } .radar .knob circle { fill: var(--people); } .radar .knob path { fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .radar .knob:focus-visible circle { stroke: var(--ink); stroke-width: 3; }
+.far-state { margin: 0 0 .8rem; padding: .5rem .9rem; border-radius: 10px; background: var(--people-soft); }
+
+/* the matches as a pile of cards */
+.deck { width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100svh - 1.5rem); padding: 1.2rem 1.4rem 1rem; border: 0; border-radius: 22px; background: var(--bg); color: var(--ink); overflow: visible; }
+.deck::backdrop { background: rgba(5, 11, 30, .72); } .deck header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; } .deck header p { margin: 0; font-weight: 600; }
+.deck-table { position: relative; display: grid; min-height: 21rem; margin: 1rem 0; } .deck-table:empty { min-height: 0; }
+.deck-card { grid-area: 1 / 1; position: relative; z-index: calc(9 - var(--i)); display: grid; grid-template-columns: auto 1fr; gap: .6rem 1rem; align-content: start; padding: 1.3rem; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--rule); touch-action: pan-y; cursor: grab; user-select: none;
+  transform: translateY(calc(var(--i) * 12px)) scale(calc(1 - var(--i) * .045)); transition: transform .3s cubic-bezier(.2, 1.3, .4, 1); }
+.deck-card.held { transition: none; cursor: grabbing; } .deck-card .org { grid-column: 1 / -1; } .deck-card .org > a { font-size: 1.3rem; } .deck-card .fit { justify-self: end; } .deck-card .lot { height: 5.6rem; width: 6.6rem; }
+.stamp { position: absolute; top: 1.2rem; font-size: 3.2rem; opacity: 0; } .stamp.yes { left: 45%; opacity: max(0, var(--lean, 0)); rotate: -10deg; } .stamp.no { left: 45%; opacity: max(0, calc(var(--lean, 0) * -1)); rotate: 10deg; }
+.deck-buttons { display: grid; grid-template-columns: 1fr auto 1fr; gap: .6rem; } .deck > p:last-child { margin: .7rem 0 0; text-align: center; }
+@media (max-width: 760px) { .deck-buttons button { padding-inline: .6rem; } }
+@media (prefers-reduced-motion: reduce) { .deck-card, .scene .b, .door { transition: none; } }
