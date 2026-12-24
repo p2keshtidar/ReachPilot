@@ -1,5 +1,5 @@
 <section id="previous">
-<h2>{{ 'Fünf fertige Beispiele' if lang == 'de' else 'Five finished examples' }}</h2>
+<h2>{{ 'Sechs fertige Beispiele' if lang == 'de' else 'Six finished examples' }}</h2>
 <div class="concept-list demo-list">
 {% for s in scenarios %}<a class="concept" data-door="{{ s.door }}" href="/campaigns/{{ s.id }}/form"><strong>{{ s.title[lang] }}</strong><span>„{{ s.description }}“</span></a>
 {% endfor %}</div>

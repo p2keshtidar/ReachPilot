@@ -21,7 +21,7 @@ data about public contracts and research projects.*
 | **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
 | **Write when there is a reason.** Who has just won a public contract, who works in an EU research project, who asks for offers right now: official open data give every message a true first sentence instead of a cold one. | ![Companies with an occasion](docs/screenshot-occasions.png) |
-| **Set it up for a company in seconds.** Enter a web address. ReachPilot takes over address, offers and facts from there, and every offer becomes a search or a posting plan. | ![A company and its offers](docs/screenshot-company.png) |
+| **Set it up for a company in seconds.** Enter a web address. ReachPilot takes over address, offers and facts from there. Every offer becomes a search, or a posting plan made of good paragraphs from the company's own articles, word for word and with a link. | ![A company and its offers](docs/screenshot-company.png) |
 | **From a stranger to a conversation on LinkedIn**, one step at a time, two people a day: whom to look for, what to write, what is allowed at this point. An offer only after a documented yes. | ![The way over LinkedIn](docs/screenshot-linkedin.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
 | **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. A page with numbers shows which way brings answers. | ![Today](docs/screenshot-today.png) |
@@ -86,7 +86,7 @@ tick "Check thoroughly".
 ## Online demo
 
 `python scripts/build_demo.py` builds a static demo in `dist/`: invented businesses, real answers of Llama 3.1 that were recorded once
-(`--record`), and the goal finder running live in the browser. No server, nothing stored, nothing loaded from third parties.
+(`--record`, or `--missing` for new answers only), and the goal finder running live in the browser. No server, nothing stored, nothing loaded from third parties.
 `.github/workflows/demo.yml` publishes it on GitHub Pages once Pages is switched on and the repository variable `DEMO` is `on`.
 
 ## Quick start (demo, no API key, no internet)
@@ -157,6 +157,7 @@ flowchart LR
 | `agent/fit.py`, `agent/triage.py`, `ranking.py` | Verdicts with verified quotes, sorting titles, score and learning. |
 | `writer.py`, `rag.py`, `agent/rewrite.py` | Grounded messages, your documents, changing tone and length. |
 | `social.py`, `frames.py` | Posting plans, claim checks, hand-written question posts, picture ideas. |
+| `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
 | `desk.py`, `replies.py`, `letters.py`, `watch.py` | Reminders and history, reading replies, letters for a window envelope, standing searches. |
 | `send/` | Which channel is allowed, and sending email. |
 | `security.py` | Keeps other websites and private network addresses out. |
@@ -165,12 +166,13 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 689 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 707 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py
 python scripts/evaluate_titles.py
 python scripts/evaluate_homepages.py
+python scripts/evaluate_firms.py
 ```
 
 Measurements of the goal finder, the reply reader, the skimming and the ranking are in [docs/eval.md](docs/eval.md).

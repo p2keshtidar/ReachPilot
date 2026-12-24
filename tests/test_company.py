@@ -14,7 +14,7 @@ from reachpilot.agent.comment import Comment, comment_on, suggestions, wrong_wit
 from reachpilot.app import create_app
 from reachpilot.concepts import BY_ID, get
 from reachpilot.desk import easter, is_workday
-from reachpilot.firm import Firm, Offer, goal_for, in_a_sentence, read_firm
+from reachpilot.firm import Firm, Offer, firms, goal_for, in_a_sentence, read_firm
 from reachpilot.i18n import translator
 from reachpilot.llm.base import LLMError
 from reachpilot.llm.fake import FakeLLM
@@ -78,6 +78,30 @@ def test_one_web_address_fills_the_profile():
         read_firm("www.gibt-es-nicht.example", fetcher())
 
 
+def test_an_imprint_may_name_others_too():
+    from reachpilot.firm import _NOT_ONE, _card, _legal_name
+
+    text = "Impressum\nGestaltung: Bunte Pixel GmbH\nAnbieter: kranich Technik GmbH\nEin Unternehmen der Große Holding AG"
+    assert _legal_name(text, "kranich.example") == "kranich Technik GmbH" and _legal_name(text, "andere.example") == "Bunte Pixel GmbH"
+    assert _legal_name("nichts", "x.example") == "" and _legal_name("GmbH & Co. KG in Bonn", "x.example") == ""
+    assert _legal_name("Tätigkeit der Falk AG", "x.example") == "Falk AG"
+    assert _legal_name("Verband der Vereine Muster e. V.", "muster.example") == "Verband der Vereine Muster e. V."
+    assert _card("01\nDachgauben\nGauben einbauen, erneuern oder reparieren") == ("Dachgauben", "Gauben einbauen, erneuern oder reparieren")
+    no = ("karriere", "it-fachkraft (m/w/d)", "standort aachen", "termin vereinbaren", "alle stellenangebote", "leistungen")
+    assert all(_NOT_ONE.search(x) for x in no)
+    assert not any(_NOT_ONE.search(x) for x in ("forschungszulage", "steildaecher", "beratung & planung", "kundenservice am telefon"))
+
+
+def test_a_site_without_separate_offers_still_has_one():
+    page = '<head><meta name="description" content="Wir reparieren Uhren in ganz Hessen."></head><body>Solo GmbH</body>'
+
+    def answer(request):
+        return httpx.Response(200, html=page) if request.url.path == "/" else httpx.Response(404)
+
+    f = read_firm("www.solo.example", Fetcher(httpx.Client(transport=httpx.MockTransport(answer)), "test", delay_s=0))
+    assert f.firm == "Solo GmbH" and [(o.name, o.pitch) for o in f.offers] == [("Unser Angebot", "Wir reparieren Uhren in ganz Hessen.")]
+
+
 def test_an_offer_becomes_a_sentence():
     assert in_a_sentence(Offer(name="X", pitch="Wir prüfen Ihre Anlage.")) == "Wir prüfen Ihre Anlage."
     text = in_a_sentence(Offer(name="Förderdarlehen", pitch="Zinsgünstige Darlehen für Betriebe."))
@@ -113,6 +137,41 @@ def test_from_the_website_to_a_filled_form(app):
     assert app.delete(f"/api/firms/{firm_id}").json() == {"deleted": firm_id} and app.get(f"/firm/{firm_id}").status_code == 404
     with Session(app.app.state.engine) as s:
         assert {c.sender_id for c in s.exec(select(Campaign))} == {0}
+
+
+def test_the_website_can_be_read_again_without_losing_changes(app):
+    firm_id = app.post("/api/firms", json={"website": "kompass.example"}).json()["id"]
+    mine = {"website": "kompass.example", "firm": "Kompass GmbH", "facts": ["Eins."], "offers": [{"name": "Forschungszulage", "pitch": "Mein Text."}]}
+    app.put(f"/api/firms/{firm_id}", json=mine)
+    assert app.post(f"/api/firms/{firm_id}/read").json() == {"new_offers": 1}
+    with Session(app.app.state.engine) as s:
+        f = firms(s)[0][1]
+    assert [(o.name, o.pitch) for o in f.offers][0] == ("Forschungszulage", "Mein Text.") and f.offers[1].name == "KI einführen"
+    assert f.firm == "Kompass GmbH" and f.street == "Musterweg 5" and f.facts[0] == "Eins." and len(f.facts) == 2
+    assert f.offers[0].link == f"{SITE}leistungen/zulage"
+    app.put(f"/api/firms/{firm_id}", json=mine | {"website": "www.gibt-es-nicht.example"})
+    with Session(app.app.state.engine) as s:
+        assert firms(s)[0][1].offers[0].link == f"{SITE}leistungen/zulage"  # the form does not know the page of an offer
+    assert app.post(f"/api/firms/{firm_id}/read").status_code == 422
+
+
+def test_a_company_sees_the_public_calls_for_its_trade(app):
+    from reachpilot.sources.open_data import CallSource
+
+    class Calls(CallSource):
+        def __init__(self): ...
+        def count(self, profile):
+            return 7 if (profile.industries, profile.regions, profile.radius_km) == (["Dachdecker"], ["Kassel"], 50) else 0
+
+    app.app.state.services.sources["ausschreibungen"] = Calls()
+    firm_id = app.post("/api/firms", json={"website": "kompass.example"}).json()["id"]
+    assert "Ausschreibungen für" not in app.get("/firm").text  # nobody asks the state for grant advice
+    app.put(f"/api/firms/{firm_id}", json={"firm": "Kramer GmbH", "city": "Kassel", "about": "Ihr Dachdecker für Kassel und Umgebung."})
+    assert "7 offene Ausschreibungen für Dachdecker" in app.get("/firm").text
+    form = app.post(f"/firm/{firm_id}/start", data={"offer": 0, "way": "calls", "region": "Kassel", "radius": "50"}).text
+    assert 'value="Dachdecker"' in form and "Ihr Dachdecker für Kassel" in form
+    with Session(app.app.state.engine) as s:
+        assert s.exec(select(Campaign)).one().concept == "firms-company-ausschreibungen-finden"
 
 
 def test_letters_come_from_the_company_and_go_to_a_person(app):

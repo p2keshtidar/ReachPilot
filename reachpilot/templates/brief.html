@@ -24,6 +24,9 @@
   <label class="field" for="facts">{{ t('b_facts') }}</label>
   <textarea id="facts" name="facts">{{ b.facts }}</textarea>
   <p class="hint">{{ t('b_facts_help') }}</p>
+  {% if not k.single %}<label class="field" for="articles">{{ t('b_articles') }}</label>
+  <input type="text" id="articles" name="articles" inputmode="url" maxlength="300" value="{{ b.articles }}" placeholder="www.meine-firma.de/blog">
+  <p class="hint">{{ t('b_articles_help') }}</p>{% endif %}
   {% if has_docs %}<label class="check"><input type="checkbox" name="use_documents" {% if b.use_documents %}checked{% endif %}> {{ t('b_docs') }}</label>{% endif %}
   <label class="field" for="next_step">{{ t('b_next') }}</label>
   <input type="text" id="next_step" name="next_step" value="{{ b.next_step }}">

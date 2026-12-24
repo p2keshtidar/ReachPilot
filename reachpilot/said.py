@@ -153,6 +153,8 @@ _RULES = [
     ),
     (r"Neue Suchwörter von der KI: (.*) \((\d+) weitere passende Stellen\)", r"New search words from the AI: \1 (\2 more fitting jobs)"),
     (r"(\d+) Themen gefunden", r"\1 topics found"),
+    (r"Ich lese eure Artikel und suche gute Absätze", "Reading your articles and looking for good paragraphs"),
+    (r"(\d+) passende Seiten gelesen, (\d+) Absätze taugen für Beiträge", r"\1 matching pages read, \2 paragraphs are good enough for posts"),
     (r"Dein Laptop läuft auf Akku\..*", "Your laptop runs on battery. Plugged in, the local AI is much faster."),
     (
         r"Titel verglichen: (\d+) gelesen, (\d+) passen genau, (\d+) aus anderen Bereichen entfernt",

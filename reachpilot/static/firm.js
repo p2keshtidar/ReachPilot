@@ -17,12 +17,8 @@ document.querySelector("[data-offers]")?.addEventListener("keydown", (e) => { if
 const form = document.getElementById("firm-form");
 document.querySelector("[data-add-offer]")?.addEventListener("click", () => {
   const list = document.querySelector(".edit-offers");
-  const first = list.querySelector("[data-edit-offer]");
-  if (!first) return;
-  const copy = first.cloneNode(true);
-  copy.querySelectorAll("[data-key]").forEach((x) => { if (x.type === "checkbox") x.checked = true; else if (x.tagName !== "SELECT") x.value = ""; });
-  list.append(copy);
-  copy.querySelector('[data-key="name"]').focus();
+  list.append(document.getElementById("new-offer").content.cloneNode(true));
+  list.lastElementChild.querySelector('[data-key="name"]').focus();
 });
 form?.addEventListener("submit", async (e) => {
   e.preventDefault();

@@ -393,7 +393,7 @@ button.chip small { color: var(--muted); font-weight: 400; }
 .move input { width: auto; padding: .4rem .5rem; }
 .day h2 .muted { font-weight: 400; }
 .posts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
-.post textarea { min-height: 13rem; margin-top: .75rem; }
+.post textarea { min-height: 8rem; margin-top: .75rem; field-sizing: content; }
 .post .actions { margin: .75rem 0 0; }
 
 @media (max-width: 1000px) {

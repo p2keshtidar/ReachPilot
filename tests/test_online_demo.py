@@ -87,3 +87,10 @@ def test_everything_after_the_search_is_there(site):
     replies = {mode: json.loads((site / f"reply-{mode}.json").read_text(encoding="utf-8")) for mode in ("job_application", "sales", "inquiry")}
     assert {mode: r["kind"] for mode, r in replies.items()} == {"job_application": "appointment", "sales": "interest", "inquiry": "offer"}
     assert 'class="radar"' in (site / "results-3.html").read_text(encoding="utf-8")
+
+
+def test_the_company_quotes_its_own_articles(site):
+    plan = (site / "results-6.html").read_text(encoding="utf-8")
+    assert plan.count("Fachwissen") >= 4 and "Dafür sind wir zu klein.“" in plan
+    assert "bekannt werden" not in (site / "posts-6.csv").read_text(encoding="utf-8")  # the aim is for ReachPilot, not for the readers
+    assert 'value="kompass-foerderberatung.example"' in (site / "form-6.html").read_text(encoding="utf-8")

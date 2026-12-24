@@ -96,7 +96,8 @@ def run_in_background(app, campaign_id: int) -> None:
         if camp.mode == "audience":
             if not camp.profile_json:
                 camp.profile_json = draft_brief(camp.description, app.state.services.llm, camp.concept).model_dump_json()
-            run_plan(s, campaign_id, app.state.services.llm)
+            services = app.state.services
+            run_plan(s, campaign_id, services.llm, fetcher=services.fetcher, matcher=services.matcher)
             return
         run_campaign(s, campaign_id, app.state.services)
         look_again(s, campaign_id, app.state.services)

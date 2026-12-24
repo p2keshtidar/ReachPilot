@@ -26,6 +26,7 @@ class PageResult:
     links: list[tuple[str, str]] = field(default_factory=list)
     reason: str | None = None
     about: str = ""  # what the site says about itself in one line, for search engines
+    heading: str = ""  # the title above the text
 
 
 # Embedded booking tools leave no words in the page text, yet they answer "does it already have online booking?"
@@ -97,14 +98,28 @@ def html_to_text(html: str, base_url: str) -> tuple[str, list[tuple[str, str]]]:
 _ABOUT = re.compile(r"<meta\b[^>]*\b(?:name|property)\s*=\s*[\"'](?:og:)?description[\"'][^>]*>", re.I)
 
 
+def _without_signs(line: str) -> str:
+    """'Netzwerke ▷ Beratung ✓ Planung ✅ Einbau' is made for search results: in a letter it reads 'Netzwerke. Beratung, Planung, Einbau'."""
+    line = re.sub(r"\s*[▷►➤▶➔➜»]+\s*", ". ", line)
+    line = re.sub(r"\s*(?:[✓✔✅☑★☆•❤☎✆✉\U0001F5F8\U0001F44D\U0001F4DE]\uFE0F?)+\s*", ", ", line)
+    return re.sub(r"([.,:!?])(?:\s*[.,])+", r"\1", line).strip(" ,.") + ("." if line.rstrip().endswith(".") else "")
+
+
 def about_line(html: str) -> str:
     """The description a site gives to search engines: usually the best single sentence about a company."""
     for tag in _ABOUT.findall(html[:200_000]):
         m = re.search(r"\bcontent\s*=\s*(\"([^\"]*)\"|'([^']*)')", tag, re.I)
         line = " ".join(unescape(m[2] or m[3] or "").split()) if m else ""
         if len(line.split()) >= 5:
-            return line[:300]
+            return _without_signs(line[:300])
     return ""
+
+
+def heading_of(html: str) -> str:
+    """The only big heading of a page. Several of them name the website, not the page."""
+    found = re.findall(r"<h1\b[^>]*>(.*?)</h1>", html, re.I | re.S)
+    line = " ".join(unescape(re.sub(r"<[^>]+>", " ", found[0])).split()) if len(found) == 1 else ""
+    return line[:160]
 
 
 def start_url(website: str | None) -> str:
@@ -113,6 +128,17 @@ def start_url(website: str | None) -> str:
         return ""
     url = website if "://" in website else f"https://{website}"
     return url if urlsplit(url).path else f"{url}/"
+
+
+def open_site(website: str, fetcher: "Fetcher") -> PageResult:
+    """The page a typed address leads to. Some servers answer with www only, some without encryption only."""
+    start = start_url(website.strip())
+    parts = urlsplit(start)
+    host, rest = parts.hostname or "", parts.path or "/"
+    tries = [start, f"http://{host}{rest}"] if host.startswith("www.") else [start, f"https://www.{host}{rest}", f"http://{host}{rest}"]
+    pages = (fetcher.get(u) for u in tries) if host else iter(())
+    first = next(pages, PageResult(start, ok=False, reason="keine Adresse"))
+    return first if first.ok else next((p for p in pages if p.ok), first)
 
 
 class Fetcher:
@@ -207,4 +233,4 @@ class Fetcher:
             return PageResult(url, ok=False, reason=f"kein HTML ({ctype})")
         html = r.text[:MAX_BYTES]
         text, links = html_to_text(html, str(r.url))
-        return PageResult(str(r.url), ok=True, text=text, links=links, about=about_line(html))
+        return PageResult(str(r.url), ok=True, text=text, links=links, about=about_line(html), heading=heading_of(html))

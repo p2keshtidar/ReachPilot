@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from reachpilot.articles import SENTENCE
 from reachpilot.embed import Embedder, fold
 from reachpilot.employers import MOST_STAFF, PUBLIC_WISH, is_corporation, is_public_body, staff_in
 from reachpilot.llm.base import LLMProvider
@@ -317,7 +318,7 @@ def weight_of(occasion: dict) -> float:
 def quoted_notice(about: str, title: str, wanted: str) -> str:
     """The sentence of a public notice that has most to do with the user's trade, unless it only repeats the title."""
     want, known = {w[:6] for w in norm(wanted).split() if len(w) > 4}, set(norm(title).split())
-    parts = [s.strip() for s in re.split(r"(?<=[.!?])\s+", about) if 5 <= len(s.split()) <= 32 and not _NOT_TELLING.search(s)]
+    parts = [s.strip() for s in SENTENCE.split(about) if 5 <= len(s.split()) <= 32 and not _NOT_TELLING.search(s)]
     parts = [s for s in parts if len(set(norm(s).split()) - known) >= 4]
     if not parts:
         return ""

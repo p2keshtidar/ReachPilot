@@ -152,7 +152,13 @@ document.querySelectorAll("[data-day]").forEach((field) => field.addEventListene
 document.querySelectorAll("[data-post]").forEach((card) => {
   const area = card.querySelector("textarea");
   const save = card.querySelector("[data-save-post]");
-  area.addEventListener("input", () => (card.querySelector("[data-count]").textContent = area.value.length));
+  const grow = () => { // browsers without field-sizing
+    if (CSS.supports("field-sizing", "content")) return;
+    area.style.height = "auto";
+    area.style.height = `${area.scrollHeight + 4}px`;
+  };
+  grow();
+  area.addEventListener("input", () => { card.querySelector("[data-count]").textContent = area.value.length; grow(); });
   save.addEventListener("click", async () => {
     const old = save.textContent;
     try { await api("PATCH", `/api/posts/${card.dataset.post}`, { text: area.value }); save.textContent = "✓"; } catch (err) { toast(err.message, true); }

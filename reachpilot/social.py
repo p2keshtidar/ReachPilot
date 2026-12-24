@@ -10,16 +10,19 @@ import re
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from difflib import SequenceMatcher
+from itertools import zip_longest
 from typing import Literal
 
 from pydantic import BaseModel, Field, create_model
 from sqlmodel import Session, select
 
+from reachpilot.articles import Article, alike, as_post, find_articles, passages, strength
 from reachpilot.concepts import get
-from reachpilot.embed import fold
+from reachpilot.embed import Embedder, fold
 from reachpilot.frames import frames
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import Campaign, Document, Post
+from reachpilot.web.fetcher import Fetcher
 from reachpilot.writer import _LINK, _PLACEHOLDER, _SENTENCE, about_the_offer, unsupported_body_sentences
 
 log = logging.getLogger(__name__)
@@ -57,6 +60,7 @@ FORMATS = {  # rotated in code: an offer only every fourth time, otherwise a pla
     "Profil": "a short, honest introduction of the writer and what they wish for, only from the facts, without clichés",
     "Aufruf": "a call to join in: what for, what people can expect, who is welcome, only from the facts",
 }
+ARTICLE = "Fachwissen"  # a passage of the sender's own article, word for word, see articles.py
 WITH_STEP = ("Angebot", "Termin", "Stelle", "Aufruf", "Gesuch", "Profil")  # these carry the user's own call to action
 COUNTDOWN = (28, 21, 14, 7, 3, 1)  # days before an event
 GIVES = ("Checkliste", "Frage")
@@ -84,6 +88,8 @@ class Brief(BaseModel):
     start: str = ""  # ISO date
     concept: str = ""
     event_date: str = ""  # ISO date, only for events
+    articles: str = ""  # website, blog or article of the sender's own: good passages become posts
+    page: str = ""  # the page of the offer the posts are about
 
 
 USUAL = ("LinkedIn", "Instagram", "Facebook", "X", "TikTok", "Newsletter")  # what the model may suggest
@@ -136,7 +142,8 @@ GIVE_FIRST = "This post does not advertise. Do not mention the sender, an offer,
 _HYPE = re.compile(
     r"\b(garantier\w*|einzigartig\w*|weltweit führend\w*|marktführer\w*|nr\. ?1|nummer (1|eins)|revolution\w*|risikofrei\w*|"
     r"d(?:ie|as|er) beste[nrsm]?|100 ?%|unschlagbar\w*|gesünder|heilt|schmerzfrei|erfahrene[nr]?|perfekte?[nrs]?|"
-    r"experte?n?|expertin|flexib(?:el|le[nrs]?)|innovativ\w*|qualifizierte?[nrs]?|umweltfreundlich\w*)\b",
+    r"experte?n?|expertin|flexib(?:el|le[nrs]?)|innovativ\w*|qualifizierte?[nrs]?|umweltfreundlich\w*|vertrauenswürdig\w*|zuverlässig\w*|"
+    r"kompetent\w*|maßgeschneidert\w*)\b",
     re.I,
 )
 _HEARSAY = re.compile(
@@ -209,6 +216,7 @@ _CASUAL = re.compile(r"\b(du|dir|dich|deine?[nmrs]?|euch|euer|eure?[nmrs]?)\b", 
 _GOAL_LEAK = re.compile(
     r"\b(möchten?|wollen?|will)\b[^.!?]*\b(erreichen|erfahren|gesehen werden|bekannter?|kennt|kennen|gewinnen|verkaufen|anbieten)\b", re.I
 )
+_AIM = re.compile(r"\bsoll(?:en|te|ten)?\b[^.!?]*\b(?:bekannt\w*|gefunden|gesehen|erfahren|kennen(?:lernen)?|erreichen|erreicht)\b", re.I)
 _DATE_TWICE = re.compile(r"\s*\((?:\d\d\.){2}\d{4}\)")
 _CLICHE = re.compile(
     r"\bzögern? (Sie )?(bitte )?nicht\b|auf (Ihre|deine|eure) (Anwesenheit|Teilnahme)|mit (uns|mir) in Kontakt|"
@@ -221,7 +229,8 @@ _CLICHE = re.compile(
 def clumsy_sentences(text: str, address: str) -> list[str]:
     """True, but it reads badly: wrong form of address, the user's own aim told to the readers, empty phrases."""
     wrong = _CASUAL if address == "Sie" else _FORMAL
-    return [x.strip() for x in _SENTENCE.split(text) if x.strip() and (wrong.search(x) or _GOAL_LEAK.search(x) or _CLICHE.search(x))]
+    leaks = (wrong, _GOAL_LEAK, _AIM, _CLICHE)
+    return [x.strip() for x in _SENTENCE.split(text) if x.strip() and any(p.search(x) for p in leaks)]
 
 
 def bad_sentences(text: str, facts: str) -> list[str]:
@@ -381,6 +390,12 @@ def missing(brief: Brief) -> list[str]:
     return out
 
 
+def told(goal: str) -> str:
+    """What the goal says about the offer. 'Kompass soll bekannter werden.' is meant for ReachPilot, not for the readers."""
+    kept = " ".join(x for x in _SENTENCE.split(goal.strip()) if x.strip() and not _AIM.search(x))
+    return kept if len(kept.split()) >= 4 else goal.strip()
+
+
 def facts_for(brief: Brief, documents: str) -> str:
     """Only what belongs to this goal: a restaurant's posts must not draw on somebody's CV."""
     own = about_the_offer(documents, f"{brief.goal} {brief.facts}") if documents and brief.use_documents else ""
@@ -388,13 +403,14 @@ def facts_for(brief: Brief, documents: str) -> str:
     if brief.event_date:
         d = date.fromisoformat(brief.event_date)
         when = f"Der Termin ist am {WEEKDAYS[d.weekday()]}, {d.day}. {MONTHS[d.month - 1]} {d.year} ({d:%d.%m.%Y})."
-    return "\n".join(x for x in (brief.goal, when, brief.facts, own) if x.strip())
+    return "\n".join(x for x in (told(brief.goal), when, brief.facts, own) if x.strip())
 
 
 def fact_topics(brief: Brief, facts: str) -> list[Topic]:
     """Every fact is a topic of its own: nothing to invent. The goal comes second, where the first offer is planned."""
-    lines = [x.strip(" -•*") for x in facts.splitlines() if len(x.split()) >= 3 and x.strip() != brief.goal.strip()]
-    lines.insert(1, brief.goal.strip())
+    goal = told(brief.goal)
+    lines = [x.strip(" -•*") for x in facts.splitlines() if len(x.split()) >= 3 and x.strip() != goal]
+    lines.insert(1, goal)
     title = [" ".join(x.split()[:9]).rstrip(".,;") + (" …" if len(x.split()) > 9 else "") for x in lines]
     return [Topic(title=t, point=x) for t, x in zip(title, lines, strict=True)]
 
@@ -501,7 +517,41 @@ class Frames:
         return ""
 
 
-def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Callable[[str], None] | None = None) -> None:
+def from_articles(brief: Brief, fetcher: Fetcher, matcher: Embedder | None = None) -> list[tuple[str, str, str]]:
+    """Title, address and passage, the strongest first. Neighbouring posts come from different articles and tell different things."""
+    topic = brief.subject or told(brief.goal)
+    found = find_articles(brief.articles, topic, fetcher, matcher) if brief.articles.strip() else []
+    if brief.page and brief.page not in {a.url.rstrip("/") for a in found}:
+        page = fetcher.get(brief.page)
+        found += [Article(title=page.heading or topic, url=page.url, passages=own)] if page.ok and (own := passages(page.text, topic, 2)) else []
+    wrong = _CASUAL if brief.address == "Sie" else _FORMAL
+    good = [[(a.title, a.url, p) for p in a.passages if not wrong.search(p) and not _avoided(p, brief)] for a in found]
+    rows = [sorted((x for x in row if x), key=lambda x: -strength(x[2], topic)) for row in zip_longest(*good)]
+    fresh, again = [], []
+    for item in (x for row in rows for x in row):
+        (again if any(alike(item[2], x[2]) for x in fresh) else fresh).append(item)
+    return fresh + again
+
+
+def with_articles(plan: list[tuple[date, str]], most: int) -> list[tuple[date, str]]:
+    """Own knowledge instead of general questions. Every second question stays, and so does what carries the offer."""
+    out, questions = [], 0
+    for day, kind in plan:
+        questions += kind == "Frage"
+        keep = kind in WITH_STEP or (kind == "Frage" and questions % 2 == 0) or most == 0
+        most -= not keep
+        out.append((day, kind if keep else ARTICLE))
+    return out
+
+
+def run_plan(
+    session: Session,
+    campaign_id: int,
+    llm: LLMProvider,
+    progress: Callable[[str], None] | None = None,
+    fetcher: Fetcher | None = None,
+    matcher: Embedder | None = None,
+) -> None:
     camp = session.get(Campaign, campaign_id)
 
     def note(line: str) -> None:
@@ -524,19 +574,34 @@ def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Cal
             camp.status = "ready"
             note("Fertig")
             return
+        own, asked = [], {}
+        if fetcher and (brief.articles.strip() or brief.page):
+            note("Ich lese eure Artikel und suche gute Absätze")
+            own = from_articles(brief, fetcher, matcher)
+            note(f"{len({url for _, url, _ in own})} passende Seiten gelesen, {len(own)} Absätze taugen für Beiträge")
+            plan = with_articles(plan, len(own))
         ready = Frames(brief)
-        given = {i: text for i, (_, kind) in enumerate(plan) if kind in GIVES and (text := ready.take(kind))}
-        useful = sum(kind in GIVES for _, kind in plan) - len(given)
+        asking = [x for x in own if x[2].endswith("?")]  # a passage that ends with a question makes the better question post
+        for i, (_, kind) in enumerate(plan if own else []):
+            if kind == "Frage" and asking and len(own) > sum(k == ARTICLE for _, k in plan):
+                own.remove(asking[0])
+                asked[i] = asking.pop(0)
+        given = {i: text for i, (_, kind) in enumerate(plan) if kind in GIVES and i not in asked and (text := ready.take(kind))}
+        useful = sum(kind in GIVES for _, kind in plan) - len(given) - len(asked)
         free = find_topics(brief, facts, useful, llm) if useful else []
-        about = sum(kind not in GIVES for _, kind in plan)
+        about = sum(kind not in (*GIVES, ARTICLE) for _, kind in plan)
         ours = find_topics(brief, facts, about, llm, about_us=True) if about else []
-        first = [t for t in ours if t.point == brief.goal.strip()]  # the invitation itself opens an event, a vacancy or a call
+        first = [t for t in ours if t.point == told(brief.goal)]  # the invitation itself opens an event, a vacancy or a call
         if first and plan[0][1] in ("Termin", "Stelle", "Aufruf", "Gesuch", "Profil"):
             ours.remove(first[0])
             ours.insert(0, first[0])
-        topics = []
+        topics, quoted = [], {}
         for i, (day, kind) in enumerate(plan):
-            if i in given:
+            if kind == ARTICLE or i in asked:
+                title, url, passage = asked.get(i) or own.pop(0)
+                quoted[len(topics)] = (passage, url)
+                topics.append((day, kind, Topic(title=title, point=passage)))
+            elif i in given:
                 kind = "Checkliste" if "•" in given[i] else "Frage"
                 topics.append((day, kind, Topic(title=_title(given[i]), point=given[i])))
             elif source := (free if kind in GIVES else ours):
@@ -544,11 +609,18 @@ def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Cal
         if not topics:
             raise LLMError("Die KI hat keine Themen gefunden. Beschreibe Ziel und Zielgruppe etwas genauer.")
         note(f"{len(topics)} Themen gefunden")
-        for day, kind, topic in topics:
+        for number, (day, kind, topic) in enumerate(topics):
             for platform in brief.platforms:
                 post = Post(campaign_id=campaign_id, platform=platform, day=day.isoformat(), kind=kind, topic=topic.title)
                 try:
                     try:
+                        if number in quoted:
+                            passage, url = quoted[number]
+                            tags = [brief.subject.title().replace(" ", "")] if len(brief.subject.split()) <= 2 else []
+                            post.text = assemble(as_post(passage, brief.address, number), tags, f"Mehr dazu: {url}", platform)
+                            session.add(post)
+                            note(f"✓ {platform}: {topic.title}")
+                            continue
                         if topic.point in given.values():
                             post.text = assemble(topic.point, [], "", platform)
                             session.add(post)

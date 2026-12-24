@@ -308,6 +308,8 @@ def test_the_company_decides_how_it_is_spelled():
 def test_what_a_site_says_about_itself():
     assert about_line('<meta property="og:description" content="Wir bauen Messger&auml;te f&uuml;r Labore.">') == "Wir bauen Messgeräte für Labore."
     assert about_line('<meta name="description" content="Start">') == ""
+    signs = '<meta name="description" content="Ihr Partner für Netzwerke ▷ Beratung ✓ Planung, ✅ Einbau ✅ ">'
+    assert about_line(signs) == "Ihr Partner für Netzwerke. Beratung, Planung, Einbau"
     text, _ = html_to_text("<html><head><title>Falk Elektro</title></head><body><div id='app'></div></body></html>", "https://x.example/")
     assert text == "Falk Elektro"  # the page itself is put together by scripts
 

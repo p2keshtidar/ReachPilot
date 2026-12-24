@@ -14,6 +14,8 @@
     {% if shown|length > 9 %}<div><label for="offer-filter">{{ t('firm_filter') }}</label><input type="search" id="offer-filter" data-offers></div>{% endif %}
   </div>
   <input type="hidden" name="way" value="firms"><input type="hidden" name="offer" value="0">
+  {% if trades and calls != 0 %}<div class="panel offer chance"><div><h3>{{ t('firm_calls')|format(calls ~ ' ' if calls else '', trades|join(', ')) }}</h3><p class="muted">{{ t('firm_calls_help') }}</p></div>
+    <button class="go" data-offer="0" data-way="calls">{{ t('firm_calls_go') }}</button></div>{% endif %}
   {% if not shown %}<p class="muted">{{ t('firm_no_offers') }}</p>{% endif %}
   {% for title, items in groups %}
   <section class="offer-group"><h2>{{ title }} <span class="muted">{{ items|length }}</span></h2>
@@ -29,7 +31,7 @@
 {% if searches %}<h2>{{ t('previous') }}</h2>
 <ul class="history narrow">{% for c in searches %}<li><span><a href="/campaigns/{{ c.id }}">{{ c.description }}</a></span><span class="muted small">{{ c.created_at|local }}</span></li>{% endfor %}</ul>{% endif %}
 
-<details class="extra firm-edit" {% if not f.name %}open{% endif %}><summary>{{ t('firm_edit') }}</summary>
+<details class="extra firm-edit" {% if not f.name or not shown %}open{% endif %}><summary>{{ t('firm_edit') }}</summary>
 <form id="firm-form" data-firm="{{ firm_id }}" data-done="{{ t('saved') }}">
   {% macro field(key, kind='text') %}<div><label class="field" for="firm-{{ key }}">{{ t('firm_' ~ key) }}</label><input type="{{ kind }}" id="firm-{{ key }}" name="{{ key }}" maxlength="120" value="{{ f[key] }}"></div>{% endmacro %}
   <p class="hint">{{ t('firm_edit_help') }}</p>
@@ -41,15 +43,16 @@
   <p class="hint">{{ t('firm_facts_help') }}</p>
   <h2>{{ t('firm_offers_title') }}</h2>
   <ul class="plain edit-offers">
-    {% for o in f.offers %}
-    <li class="edit-offer" data-edit-offer><label class="check"><input type="checkbox" data-key="on" {% if o.on %}checked{% endif %}> {{ t('firm_offer_on') }}</label>
-      <input type="text" data-key="name" maxlength="120" value="{{ o.name }}" aria-label="{{ t('firm_offer_name') }}">
-      <textarea class="short" data-key="pitch" maxlength="600" aria-label="{{ t('firm_offer_pitch') }}">{{ o.pitch }}</textarea>
-      <select data-key="concept" aria-label="{{ t('firm_offer_goal') }}">{% for g in goals %}<option value="{{ g.id }}" {% if g.id == o.concept %}selected{% endif %}>{{ g.title[i] }}</option>{% endfor %}</select></li>
-    {% endfor %}
+    {% macro offer(o) %}<li class="edit-offer" data-edit-offer><label class="check"><input type="checkbox" data-key="on" {% if o.on %}checked{% endif %}> {{ t('firm_offer_on') }}</label>
+      <input type="text" data-key="name" maxlength="120" value="{{ o.name }}" placeholder="{{ t('firm_offer_name') }}" aria-label="{{ t('firm_offer_name') }}">
+      <textarea class="short" data-key="pitch" maxlength="600" placeholder="{{ t('firm_offer_pitch') }}" aria-label="{{ t('firm_offer_pitch') }}">{{ o.pitch }}</textarea>
+      <select data-key="concept" aria-label="{{ t('firm_offer_goal') }}">{% for g in goals %}<option value="{{ g.id }}" {% if g.id == o.concept %}selected{% endif %}>{{ g.title[i] }}</option>{% endfor %}</select></li>{% endmacro %}
+    {% for o in f.offers %}{{ offer(o) }}{% endfor %}
   </ul>
+  <template id="new-offer">{{ offer({'on': True, 'name': '', 'pitch': '', 'concept': 'firms-company-kunden-gewinnen'}) }}</template>
   <button type="button" class="secondary" data-add-offer>{{ t('firm_offer_add') }}</button>
   <div class="actions"><button class="go">{{ t('save') }}</button>
+    {% if f.website %}<button type="button" class="secondary" data-api="/api/firms/{{ firm_id }}/read" title="{{ t('firm_again_help') }}">{{ t('firm_again') }}</button>{% endif %}
     <button type="button" class="quiet" data-api="/api/firms/{{ firm_id }}" data-method="DELETE" data-confirm="{{ t('firm_delete_ask') }}" data-go="/firm">{{ t('firm_delete') }}</button></div>
 </form></details>
 {% endblock %}

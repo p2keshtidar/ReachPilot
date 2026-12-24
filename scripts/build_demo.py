@@ -2,6 +2,7 @@
 
 python scripts/build_demo.py            uses demo_site/recorded.json, no model needed (this runs on GitHub)
 python scripts/build_demo.py --record   asks the model from .env again and saves its answers first
+python scripts/build_demo.py --missing  asks it only for answers that are not recorded yet, and drops those nobody needs any more
 """
 
 import argparse
@@ -77,13 +78,22 @@ SCENARIOS = [
         "form": {},
         "choices": {"where": "1", "sources": ["research", "awards"], "small_only": "on"},
     },
+    {  # the same company on LinkedIn: good paragraphs of its own articles become posts
+        "mode": "audience",
+        "concept": "people-company-kunden-ueber-linkedin-gewinnen",
+        "title": {"de": "Beiträge aus eigenen Artikeln", "en": "Posts from your own articles"},
+        "description": "Kompass Förderberatung möchte auf LinkedIn mit Fachwissen zur Forschungszulage auffallen.",
+        "website": "kompass-foerderberatung.example",
+        "form": {},
+        "choices": {"platforms": ["LinkedIn"], "address": "Sie", "voice": "wir", "per_week": "2", "weeks": "3"},
+    },
 ]
-FIRM = len(SCENARIOS)  # number of the example with the company
+FIRM = len(SCENARIOS) - 1  # number of the example with the company, its posts follow
 
 
 def form_values(page: str) -> dict[str, str]:
     form = page[page.index('class="intake"') :]
-    values = {n: unescape(v) for n, v in re.findall(r'<input type="text"[^>]*name="(\w+)" value="([^"]*)"', form)}
+    values = {n: unescape(v) for n, v in re.findall(r'<input type="text"[^>]*?name="(\w+)"[^>]*? value="([^"]*)"', form)}
     values |= {n: unescape(v) for n, v in re.findall(r'<textarea[^>]*name="(\w+)"[^>]*>(.*?)</textarea>', form, re.S)}
     chosen = re.search(r"<option selected>(\w+)</option>", form)
     return values | ({"employment_type": chosen.group(1)} if chosen else {})
@@ -106,20 +116,22 @@ def choose(html: str, choices: dict) -> str:
 
 
 def wait(client: TestClient, cid: int, done: tuple[str, ...]) -> dict:
-    limit = time.monotonic() + (600 if "--record" in sys.argv else 60)
+    limit = time.monotonic() + (60 if len(sys.argv) < 2 else 600)
     while (data := client.get(f"/api/campaigns/{cid}").json())["status"] not in done:
         if data["status"] == "failed" or time.monotonic() > limit:  # most often an answer that is not recorded yet
-            raise RuntimeError(f"Search {cid} did not finish, try --record: {data['progress'][-300:]}")
+            raise RuntimeError(f"Search {cid} did not finish, try --missing: {data['progress'][-300:]}")
         time.sleep(0.2)
     return data
 
 
 def run_scenarios(client: TestClient) -> None:
     client.put("/api/me", json=ME)
+    firm = 0
     for s in SCENARIOS:
         if "website" in s:
-            firm = client.post("/api/firms", json={"website": s["website"]}).json()["id"]
-            page = client.post(f"/firm/{firm}/start", data={"offer": 0, "way": "firms", "region": "Frankfurt am Main", "radius": "50"})
+            firm = firm or client.post("/api/firms", json={"website": s["website"]}).json()["id"]
+            way = "people" if s["mode"] == "audience" else "firms"
+            page = client.post(f"/firm/{firm}/start", data={"offer": 0, "way": way, "region": "Frankfurt am Main", "radius": "50"})
         else:
             page = client.post("/campaigns", data={"concept": s["concept"], "description": s["description"]})
         s["id"] = int(page.url.path.rsplit("/", 1)[1])
@@ -137,7 +149,8 @@ def run_scenarios(client: TestClient) -> None:
         if s["mode"] == "audience":
             for lang in ("de", "en"):
                 s["intake"][lang] = choose(s["intake"][lang], s["choices"])
-            client.post(f"/campaigns/{s['id']}/start", data={"goal": s["description"], "tone": "locker"} | s["form"] | s["choices"])
+            asked = s["values"] if "website" in s else {"goal": s["description"], "tone": "locker"} | s["form"]
+            client.post(f"/campaigns/{s['id']}/start", data=asked | s["choices"])
             s["result"] = wait(client, s["id"], ("ready", "failed"))
             if s["result"]["status"] == "failed":
                 raise SystemExit(f"Scenario audience failed:\n{s['result']['progress']}")
@@ -279,9 +292,10 @@ def write_site(client: TestClient, model: str) -> None:
     (DIST / "crm.csv").write_text(client.get("/api/crm.csv").text, encoding="utf-8")
     templates.env.loader = ChoiceLoader([templates.env.loader, FileSystemLoader(SITE)])
     shown = [x | {"door": BY_ID[x["concept"]].door} for x in SCENARIOS]
-    forms = {s["mode"]: f"form-{s['id']}.html" for s in SCENARIOS if "website" not in s} | {"company": f"form-{FIRM}.html"}
+    forms = {s["mode"]: f"form-{s['id']}.html" for s in SCENARIOS if "website" not in s}
+    forms |= {"company": f"form-{FIRM}.html", "posts": f"form-{FIRM + 1}.html"}
     with_reason = [c.id for c in TREE if set(c.sources) - {"map"}]
-    modes = {c.id: "company" if c.id in with_reason else c.mode for c in TREE}
+    modes = {c.id: "company" if c.id in with_reason else "posts" if c.plan == "selling" else c.mode for c in TREE}
     goals = json.dumps({"pages": forms, "modes": modes}, separators=(",", ":"))
     for lang in ("de", "en"):
         out = DIST if lang == "de" else DIST / "en"
@@ -328,15 +342,17 @@ def write_site(client: TestClient, model: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--record", action="store_true")
+    parser.add_argument("--missing", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         settings = Settings(_env_file=None, demo=True, db_url=f"sqlite:///{tmp}/demo.db", data_dir=tmp, fetch_delay_s=0)
         services = demo_services(settings)
         real = Settings()
-        services.llm = RecordingLLM(make_llm(real)) if args.record else ReplayLLM(RECORDED)
+        known = json.loads(RECORDED.read_text(encoding="utf-8"))["answers"] if args.missing else None
+        services.llm = RecordingLLM(make_llm(real), known) if args.record or args.missing else ReplayLLM(RECORDED)
         with TestClient(create_app(settings, services=services)) as client:
             run_scenarios(client)
-            if args.record:
+            if args.record or args.missing:
                 name = {"ollama": real.ollama_model, "anthropic": real.anthropic_model, "openai": real.openai_model}.get(real.llm, real.llm)
                 services.llm.save(RECORDED, name)
             write_site(client, json.loads(RECORDED.read_text(encoding="utf-8"))["model"])

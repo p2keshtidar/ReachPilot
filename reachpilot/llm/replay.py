@@ -11,9 +11,16 @@ def _key(system: str, user: str, schema: type) -> str:
     return hashlib.sha256(f"{schema.__name__}\n{system}\n{user}".encode()).hexdigest()[:24]
 
 
+def _play(found: dict, schema: type[T]) -> T:
+    if "error" in found:
+        raise LLMError(found["error"])
+    return schema.model_validate(found["answer"])
+
+
 class RecordingLLM:
-    def __init__(self, inner: LLMProvider) -> None:
-        self.inner, self.answers = inner, {}
+    def __init__(self, inner: LLMProvider, known: dict | None = None) -> None:
+        """known: answers of an earlier recording. The model is asked only for what is missing there."""
+        self.inner, self.known, self.answers = inner, known or {}, {}
 
     @property
     def usage(self) -> Usage:
@@ -21,6 +28,9 @@ class RecordingLLM:
 
     def complete(self, system: str, user: str, schema: type[T]) -> T:
         key = _key(system, user, schema)
+        if key in self.known:
+            self.answers[key] = self.known[key]
+            return _play(self.known[key], schema)
         try:
             answer = self.inner.complete(system, user, schema)
         except LLMError as e:
@@ -41,7 +51,5 @@ class ReplayLLM:
     def complete(self, system: str, user: str, schema: type[T]) -> T:
         found = self.answers.get(_key(system, user, schema))
         if found is None:
-            raise KeyError(f"No recorded answer for {schema.__name__}. Prompts or demo data changed: run python scripts/build_demo.py --record")
-        if "error" in found:
-            raise LLMError(found["error"])
-        return schema.model_validate(found["answer"])
+            raise KeyError(f"No recorded answer for {schema.__name__}. Prompts or demo data changed: run python scripts/build_demo.py --missing")
+        return _play(found, schema)

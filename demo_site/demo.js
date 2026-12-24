@@ -104,8 +104,12 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector("main h1").after(p);
   }
 
-  // every offer of the invented company leads to the recorded search
-  document.querySelector("form.offers")?.addEventListener("submit", (e) => { e.preventDefault(); location.href = e.target.getAttribute("action"); });
+  // every offer of the invented company leads to the recorded search, or to the recorded posts
+  document.querySelector("form.offers")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const search = e.target.getAttribute("action");
+    location.href = e.target.elements.way.value === "people" ? search.replace(/\d+/, (n) => +n + 1) : search;
+  });
 
   const form = document.querySelector("form.intake");
   form?.addEventListener("submit", async (e) => {

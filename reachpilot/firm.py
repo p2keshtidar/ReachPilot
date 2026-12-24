@@ -12,13 +12,14 @@ from sqlmodel import Session, select
 
 from reachpilot.addresses import find_address, lines
 from reachpilot.agent.research import Reading, contacts_in
+from reachpilot.articles import SENTENCE
 from reachpilot.concepts import BY_ID, TREE, Concept
 from reachpilot.dedupe import registrable_domain
 from reachpilot.embed import fold
-from reachpilot.homepage import imprint_link
+from reachpilot.homepage import imprint_link, like
 from reachpilot.me import Me, load_me
 from reachpilot.models import Campaign, Sender
-from reachpilot.web.fetcher import Fetcher, PageResult, start_url
+from reachpilot.web.fetcher import Fetcher, PageResult, open_site
 
 SELLING = ("clients", "customers", "resellers", "tenders")  # goals an offer can lead to
 _LEGAL_NAME = re.compile(
@@ -37,6 +38,7 @@ class Offer(BaseModel):
     name: str = Field(max_length=120)
     pitch: str = Field("", max_length=600)  # one or two sentences, as they may stand in a letter
     concept: str = ""  # the goal in the tree it leads to
+    link: str = Field("", max_length=300)  # its own page
     on: bool = True  # shown on the page of the company
 
 
@@ -82,7 +84,13 @@ def _usual_goal(offers: list[Offer]) -> str:
     return best if times >= 3 and times >= 0.4 * goals.total() else "firms-company-kunden-gewinnen"
 
 
-_MORE = re.compile(r"^(?:mehr|weiter|details?|zum? |zur |jetzt|hier|lesen|ansehen|entdecken|learn|read|more)\b|^\W*$", re.I)
+_MORE = re.compile(r"^(?:mehr|weiter|details?|zum? |zur |jetzt|hier|lesen|ansehen|entdecken|learn|read|more)\b|^[\W\d]*$", re.I)
+_NOT_ONE = re.compile(  # pages about the company, not something a customer can buy
+    r"\(?\b[mwfdx] ?[/|] ?[mwfdx]\b|\bstellen(?:angebote?|anzeigen?|markt)\b|^uebersicht\b|updates?$|^standorte?\b|"
+    r"\b(?:vereinbaren|anfragen|buchen|kontaktieren|bewerben)$|"
+    r"^(?:karriere|jobs?|stellen|ausbildung|(?:unsere )?leistungen|angebote?|produkte|services?|loesungen|themen|branchen|kunden|partner|"
+    r"referenzen|zertifikate|downloads?|suche|menue?|startseite|home)$"
+)
 
 
 def _card(label: str) -> tuple[str, str]:
@@ -117,7 +125,7 @@ def _facts(pages: list[PageResult]) -> list[str]:
     out: list[str] = []
     for page in pages:
         for line in page.text.splitlines():
-            for s in re.split(r"(?<=[a-zäöüß)%€]\.)\s+|(?<=[!?])\s+", line):
+            for s in SENTENCE.split(line):
                 words = s.split()
                 if not 5 <= len(words) <= 30 or s[-1] not in ".!" or not re.search(r"\d", s) or re.search(r"@|\+49|HRB|\bUSt|\b\d{5}\b|§|©", s):
                     continue
@@ -126,21 +134,35 @@ def _facts(pages: list[PageResult]) -> list[str]:
     return list(dict.fromkeys(out))[:12]
 
 
+_BEFORE = re.compile(  # "Tätigkeit der Falk AG", "Betreiber: Falk AG"
+    r"^(?:(?:Mit|Tätigkeit\w*|Anbieter\w*|Betreiber\w*|Herausgeber\w*|Inhaber\w*|Geschäftsführ\w*|Website|Webseite|Impressum|Firma|Verantwortlich\w*|Copyright|"
+    r"Angaben|Kontakt|Seite\w*|Angebot\w*|Eigentümer\w*|Diese|Unsere|Willkommen|Datenschutz\w*)\s+(?:(?:der|die|des|dem|den|von|bei|zur|ist|für)\s+)*)+",
+)
+
+
+_ONLY_FORM = re.compile(r"(?:g?GmbH|UG|AG|KG|OHG|SE|eG|GbR|mbH|Co\.?|e\. ?[VK]\.|[&+\s])+")  # "GmbH & Co. KG" alone is no name
+
+
+def _legal_name(text: str, host: str) -> str:
+    """An imprint may also name the web agency, the parent company or a partner. The one that fits the address of the website counts."""
+    label = re.escape(host.split(".")[0])  # some write themselves in small letters: "zollsoft GmbH"
+    small = rf"\b({label}[\w .&+-]{{0,40}}?[ \t]+(?:g?GmbH(?: & Co\.? KG)?|UG|AG|KG|SE|OHG|e\.K\.))(?!\w)"
+    names = [_BEFORE.sub("", " ".join(m[1].split())) for m in (*_LEGAL_NAME.finditer(text), *re.finditer(small, text, re.I))]
+    names = [n for n in dict.fromkeys(names) if not _ONLY_FORM.fullmatch(n)]
+    fitting = next((n for n in names if like(host, n)), "")
+    return fitting or (names[0] if len(names) == 1 or text.find(names[0]) < 400 else "") if names else ""
+
+
 def read_firm(website: str, fetcher: Fetcher) -> Firm:
     """Everything a website says about its owner that a letter needs. Raises ValueError if it cannot be read."""
-    start = start_url(website.strip())
-    host = urlsplit(start).hostname or ""
-    tries = [start, f"https://www.{host}/", f"http://{host}/"] if host and not host.startswith("www.") else [start, f"http://{host}/"]
-    home = next((p for p in (fetcher.get(u) for u in tries if u) if p.ok), None) or (fetcher.get(start) if start else None)
-    if home is None or not home.ok:
-        raise ValueError(f"Die Website lässt sich nicht lesen: {home.reason if home else 'keine Adresse'}")
+    home = open_site(website, fetcher)
+    if not home.ok:
+        raise ValueError(f"Die Website lässt sich nicht lesen: {home.reason}")
     here = registrable_domain(home.url)
     link = imprint_link(home)
     imprint = fetcher.get(link) if link else home
     text = imprint.text if imprint.ok else home.text
-    named = _LEGAL_NAME.search(text) or _LEGAL_NAME.search(home.text)
-    label = re.escape(here.split(".")[0])  # some write themselves in small letters: "zollsoft GmbH"
-    named = named or re.search(rf"\b({label}[\w .&+-]{{0,40}}?[ \t]+(?:g?GmbH(?: & Co\.? KG)?|UG|AG|KG|SE|OHG|e\.K\.))(?!\w)", text, re.I)
+    company = _legal_name(f"{text}\n{home.text}", here)
     place = lines(find_address(text) or "")
     code, _, city = (place[-1] if len(place) > 1 else "").partition(" ")
     reach = contacts_in(Reading([imprint if imprint.ok else home, home]))
@@ -162,23 +184,30 @@ def read_firm(website: str, fetcher: Fetcher) -> Firm:
     for url, label in cards:
         name, pitch = _card(label)
         path = url.split("?")[0].rstrip("/")
-        if not name or _NO_OFFER.search(fold(url)) or path in {p.url.rstrip("/") for p in pages if not pitch and p.about == ""}:
+        if (
+            not name
+            or _NOT_ONE.search(fold(name))
+            or _NO_OFFER.search(fold(url))
+            or path in {p.url.rstrip("/") for p in pages if not pitch and p.about == ""}
+        ):
             continue
         known = offers.get(path)
         if known is None and fold(name) not in {fold(o.name) for o in offers.values()}:
-            offers[path] = Offer(name=name[:120], pitch=pitch)
+            offers[path] = Offer(name=name[:120], pitch=pitch, link=path[:300])
         elif known and not known.pitch:
             known.pitch = pitch
     about_page = next((u for u, t in home.links if re.search(r"ueber|about|unternehmen", fold(u)) and registrable_domain(u) == here), "")
     more = [p for p in ([fetcher.get(about_page)] if about_page else []) if p.ok]
     listed = list(offers.values())[:MOST_OFFERS]
+    if not listed and home.about:  # a site without separate offers still says in one line what it is about
+        listed = [Offer(name="Unser Angebot", pitch=home.about, link=home.url.rstrip("/"))]
     for o in listed:
         o.concept = goal_for(o.name, o.pitch)
     usual = _usual_goal(listed)
     for o in listed:
         o.concept = o.concept or usual
     return Firm(
-        firm=" ".join(named[1].split()) if named else here,
+        firm=company or here,
         street=place[0] if len(place) > 1 else "",
         postcode=code,
         city=city,
@@ -189,6 +218,23 @@ def read_firm(website: str, fetcher: Fetcher) -> Firm:
         facts=_facts([home, *more, *pages]),
         offers=listed,
     )
+
+
+def read_again(old: Firm, new: Firm) -> Firm:
+    """What the website says today, added to the profile. Nothing the user has written is replaced."""
+    known = {fold(o.name): o for o in old.offers}
+    for o in new.offers:
+        mine = known.get(fold(o.name))
+        if mine is None:
+            old.offers.append(o)
+        else:
+            mine.pitch, mine.link = mine.pitch or o.pitch, o.link
+    old.offers = old.offers[:60]
+    old.facts = list(dict.fromkeys([*old.facts, *new.facts]))[:40]
+    for key in ("firm", "street", "postcode", "city", "phone", "email", "about"):
+        if not getattr(old, key):
+            setattr(old, key, getattr(new, key))
+    return old
 
 
 def firms(session: Session) -> list[tuple[int, Firm]]:

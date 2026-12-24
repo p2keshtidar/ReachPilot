@@ -101,6 +101,23 @@ I looked at the four other addresses by hand: two entries in the open data are m
 town, while the finder names the one from the right town. So 69 of 120 were found and none was wrong. With the weaker proof, a Müller
 GmbH was taken for another one. The median was 5 seconds per company, 15 companies are looked up side by side.
 
+## Filling the profile of a company from its website
+
+`scripts/evaluate_firms.py` reads the websites of 100 small and medium winners of public contracts, chosen at random, and compares the result
+with the official notice (24 December 2026):
+
+| | Found |
+|---|---|
+| Website could be read | 98 of 100, median 5.4 s |
+| Same postal code as in the notice | 80 of 98 |
+| Same name, or one contained in the other | 70 of 98 |
+| Phone number and email address | 82 of 98 each |
+| At least one offer | 81 of 98, 5.6 on average |
+
+I read all 28 differing names. Most are the parent company or another spelling ("AWO" for "Arbeiterwohlfahrt"). In a dozen cases the imprint
+names no legal form, then the web address stands in for the name. The first run also took "Tätigkeit der AG" and "GmbH & Co. KG" for names, which
+is fixed. Austrian and Swiss postal codes are not read yet. So the form asks the user to check everything once.
+
 ## Skimming before reading
 
 Real search on 24 December 2026: lawyers for tenancy law within 25 km of Bonn, 205 on the map, eight read in full.

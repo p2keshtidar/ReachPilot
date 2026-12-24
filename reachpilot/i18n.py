@@ -21,6 +21,13 @@ STRINGS: dict[str, tuple[str, str]] = {
     ),
     "b_platforms": ("Wo?", "Where?"),
     "b_facts": ("Welche Fakten dürfen vorkommen?", "Which facts may be used?"),
+    "b_articles": ("Eigene Artikel im Internet", "Your own articles on the web"),
+    "b_articles_help": (
+        "Adresse eurer Website, eures Blogs oder eines Artikels. Gute Absätze daraus werden wörtlich zu Beiträgen, mit Link zum Artikel. "
+        "Nimm nur Texte, die dir oder deiner Firma gehören.",
+        "Address of your website, blog or an article. Good paragraphs become posts word for word, with a link to the article. "
+        "Only use texts that belong to you or your company.",
+    ),
     "b_facts_help": (
         "Eine Aussage pro Zeile, auch Preise und Zahlen. Die KI darf nur behaupten, was hier oder oben steht.",
         "One statement per line, including prices and numbers. The AI may only claim what is written here or above.",
@@ -529,6 +536,14 @@ STRINGS: dict[str, tuple[str, str]] = {
     "firm_filter": ("Angebote filtern", "Filter offers"),
     "firm_find": ("Firmen finden", "Find companies"),
     "firm_post": ("Beiträge planen", "Plan posts"),
+    "firm_again": ("Website noch einmal lesen", "Read the website again"),
+    "firm_again_help": ("Ergänzt neue Angebote und Fakten. Deine Änderungen bleiben.", "Adds new offers and facts. Your changes stay."),
+    "firm_calls": ("%soffene Ausschreibungen für %s", "%sopen public calls for %s"),
+    "firm_calls_help": (
+        "Städte und Behörden im Umkreis suchen gerade Angebote. Hier darfst du dich ohne Einwilligung melden.",
+        "Towns and authorities nearby are asking for offers right now. Here you may get in touch without prior consent.",
+    ),
+    "firm_calls_go": ("Ausschreibungen ansehen", "See the calls"),
     "firm_no_offers": ("Noch keine Angebote. Trag unten ein, was die Firma anbietet.", "No offers yet. Enter below what the company offers."),
     "firm_edit": ("Angaben prüfen und ändern", "Check and change the details"),
     "firm_edit_help": (
