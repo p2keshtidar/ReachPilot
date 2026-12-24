@@ -524,3 +524,14 @@ button.chip small { color: var(--muted); font-weight: 400; }
   .part > .notice:first-child { margin-top: .8rem; }
   .found .best { position: static; display: inline-block; margin-left: .5rem; }
 }
+
+/* replies side by side */
+.people-count { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-bottom: 1.2rem; } .people-count input { width: 7rem; } .people-count label { font-weight: 700; }
+.quotes { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
+.quote { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem); gap: .3rem 1.5rem; }
+.quote > :is(dl, details) { grid-column: 1 / -1; }
+.quote-who a { font-weight: 700; font-size: 1.15rem; } .quote-who .sub { display: block; color: var(--muted); }
+.quote-price strong { display: block; font-size: 1.7rem; letter-spacing: -.02em; line-height: 1.15; } .quote-price .small { display: block; }
+.quote-bar { display: block; height: .5rem; border-radius: 99px; background: var(--accent-soft); margin-top: .4rem; overflow: hidden; } .quote-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.quote.no { opacity: .75; }
+@media (max-width: 40rem) { .quote { grid-template-columns: minmax(0, 1fr); } }

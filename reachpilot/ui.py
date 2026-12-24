@@ -24,11 +24,12 @@ from reachpilot.frames import picture_idea
 from reachpilot.i18n import translator
 from reachpilot.intent import micro_goal
 from reachpilot.me import load_me
-from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Organisation, Post
+from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Entry, Organisation, Post
 from reachpilot.occasions import money
 from reachpilot.path import consent_of, plan
 from reachpilot.pipeline import PLACES
 from reachpilot.profile import TargetProfile, missing_fields
+from reachpilot.quotes import euros
 from reachpilot.rag import add_document, extract_text
 from reachpilot.said import speaker
 from reachpilot.send.policy import advice, is_legal_person
@@ -76,7 +77,7 @@ def local(value: datetime) -> str:
     return (value if value.tzinfo else value.replace(tzinfo=UTC)).astimezone().strftime("%d.%m.%Y, %H:%M")
 
 
-templates.env.filters |= {"safe_url": safe_url, "tel": tel, "day": day, "local": local, "euro": euro}
+templates.env.filters |= {"safe_url": safe_url, "tel": tel, "day": day, "local": local, "euro": euro, "eur": euros}
 router = APIRouter()
 
 
@@ -199,6 +200,15 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
     has = {kind: [o for o in fresh if any(c["kind"] == kind for c in o["contacts"])] for kind in ("phone", "address")}
     extra = {
         "new_since": new_since,
+        "replies": len(
+            set(
+                session.exec(
+                    select(Entry.organisation_id)
+                    .join(Organisation, Organisation.id == Entry.organisation_id)
+                    .where(Organisation.campaign_id == campaign_id, Entry.kind == "reply")
+                )
+            )
+        ),
         "around": radar(hits),
         "phones": len(has["phone"]) if camp.mode != "job_application" else 0,
         "letters": sum(1 for o in has["address"] if o["message"] and o["message"]["body"] and o["message"]["channel"] == "letter"),

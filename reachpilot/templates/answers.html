@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% block title %}{{ t('answers_title') }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, k, t('answers_count')|format(quotes|length) if quotes|length != 1 else t('answers_one'), (c.profile.industries or [])|join(' '), (c.profile.regions or [''])[0]) }}</div>{% endblock %}
+{% block main %}
+<p class="muted small"><a href="/campaigns/{{ c.id }}">← {{ t('results') }}</a></p>
+<h1 class="page">{{ t('answers_title') }}</h1>
+<p class="lead">{{ c.description }}</p>
+{% if not quotes %}<div class="panel calm"><strong>{{ t('answers_none') }}</strong><p>{{ t('answers_none_help') }}</p><a class="button go" href="/campaigns/{{ c.id }}">{{ t('results') }}</a></div>{% else %}
+{% if ask_people %}<form class="people-count" method="get"><label for="people">{{ t('answers_people') }}</label><input type="number" id="people" name="people" min="1" max="5000" value="{{ people or '' }}"><button class="secondary">{{ t('answers_count_go') }}</button></form>{% endif %}
+<ol class="quotes">
+{% for q in quotes %}
+<li class="panel quote {{ 'no' if q.kind == 'decline' }}">
+  <div class="quote-who"><a href="/orgs/{{ q.org }}">{{ q.name }}</a><span class="sub">{{ q.city }}</span>{% if q.total and q.total == cheapest and priced > 1 %} <span class="tag sent">{{ t('answers_cheapest') }}</span>{% endif %}</div>
+  <div class="quote-price">{% if q.total %}<strong>{{ q.total|eur }}</strong>{% if q.how %}<span class="muted small">{{ q.how }}</span>{% endif %}<span class="quote-bar" aria-hidden="true"><i style="width:{{ (q.total / dearest * 100)|round(1) }}%"></i></span>
+    {% elif q.kind == 'decline' %}<span class="muted">{{ own('Eine Absage') }}</span>{% elif q.amounts %}<span class="muted small">{{ t('answers_unsure') }}</span>{% else %}<span class="muted">{{ t('answers_no_price') }}</span>{% endif %}</div>
+  <dl class="facts">
+    {% if q.amounts and (q.amounts|length > 1 or not q.total or q.how) %}<dt>{{ t('answers_amounts') }}</dt><dd>{% for a in q.amounts %}{{ a.words }}{{ ' ' ~ t('per_' ~ a.per) if a.per }}{% if not a.counts %} <span class="muted">({{ t('answers_extra') }})</span>{% endif %}{{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+    {% if q.dates %}<dt>{{ t('answers_dates') }}</dt><dd>{{ q.dates|join('; ') }}</dd>{% endif %}
+    {% if q.questions %}<dt>{{ t('answers_questions') }}</dt><dd>{% for x in q.questions %}{{ x }}{{ ' ' if not loop.last }}{% endfor %}</dd>{% endif %}
+  </dl>
+  <details><summary>{{ t('answers_text') }}</summary><p class="prewrap">{{ q.said }}</p></details>
+</li>
+{% endfor %}
+</ol>
+<p class="hint">{{ t('answers_help') }}</p>
+{% endif %}
+{% endblock %}

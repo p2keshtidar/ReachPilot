@@ -70,6 +70,7 @@
   <button type="button" class="quiet" hidden>{{ t('tune_reset') }}</button></fieldset>{% endif %}{% endset %}
 <div class="{{ 'beside' if around or tune }}">
 <section>
+{% if replies %}<a class="strip-today" href="/campaigns/{{ c.id }}/answers">{{ t('answers_strip')|format(replies) if replies > 1 else t('answers_strip_one') }} <strong>{{ t('answers_go') }}</strong></a>{% endif %}
 <h2>{{ t('results') }} ({{ hits|length }})</h2>
 {% if hits %}
 <div class="tools">

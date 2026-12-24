@@ -13,6 +13,7 @@ from reachpilot.desk import desk, follow_up
 from reachpilot.models import Campaign, Organisation, Post
 from reachpilot.numbers import count
 from reachpilot.path import next_step, plan
+from reachpilot.quotes import group_size, quotes_for
 from reachpilot.send.policy import advice
 from reachpilot.ui import render
 from reachpilot.views import campaign_view
@@ -70,6 +71,21 @@ def compare(request: Request, session: Session = Depends(get_session)):
     checks = {o["id"]: {k["text"]: k for k in (o["fit"] or {}).get("criteria", [])} for o in orgs}
     camp = session.get(Campaign, first.campaign_id)
     return render(request, "compare.html", page="campaign", c=view, orgs=orgs, wanted=wanted, checks=checks, door=get(camp.concept, camp.mode).door)
+
+
+@router.get("/campaigns/{campaign_id}/answers", response_class=HTMLResponse)
+def answers(campaign_id: int, request: Request, session: Session = Depends(get_session)):
+    """All replies to one search side by side, with prices for the whole group."""
+    camp, view = session.get(Campaign, campaign_id), campaign_view(session, campaign_id)
+    typed, profile = request.query_params.get("people", ""), view["profile"]
+    said = " ".join([camp.description, *(profile.get("must_have") or []), profile.get("details") or ""])
+    people = int(typed) if typed.isdigit() and 0 < int(typed) <= 5000 else group_size(said)
+    found = quotes_for(session, campaign_id, people)
+    totals = [q.total for q in found if q.total and q.kind != "decline"]
+    extra = {"cheapest": min(totals, default=0), "dearest": max((q.total for q in found if q.total), default=1), "priced": len(totals)}
+    extra |= {"people": people, "ask_people": any(a.per == "person" for q in found for a in q.amounts)}
+    concept = get(camp.concept, camp.mode)
+    return render(request, "answers.html", page="campaign", c=view, quotes=found, k=concept, door=concept.door, **extra)
 
 
 @router.get("/orgs/{org_id}/letter", response_class=HTMLResponse)

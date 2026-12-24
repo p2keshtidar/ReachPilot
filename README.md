@@ -21,6 +21,7 @@ data about public contracts and research projects.*
 | **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
+| **Compare what came back.** Several restaurants have answered? Prices per person are multiplied by your group, with the sum shown, the cheapest first. What is not certain is not added up. | ![Replies compared](docs/screenshot-answers.png) |
 | **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. A page with numbers shows which way brings answers. | ![Today](docs/screenshot-today.png) |
 
 For reaching many people it plans posts for social media, notices with tear-off strips, classified ads and profile texts: with a
@@ -166,6 +167,7 @@ flowchart LR
 | `static/scene.js`, `static/route.js` | The town that changes with the search, drawn as SVG without a library, and the form as four stops. |
 | `social.py`, `frames.py` | Posting plans, claim checks, hand-written question posts, picture ideas. |
 | `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
+| `quotes.py` | Prices from replies side by side, for the whole group. |
 | `desk.py`, `replies.py`, `letters.py`, `watch.py` | Reminders and history, reading replies, letters for a window envelope, standing searches. |
 | `send/` | Which channel is allowed, and sending email. |
 | `security.py` | Keeps other websites and private network addresses out. |
@@ -174,7 +176,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 718 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 728 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py

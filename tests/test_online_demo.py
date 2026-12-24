@@ -83,7 +83,7 @@ def test_everything_after_the_search_is_there(site):
     assert "Nachfassen und antworten (2)" in today and re.search(r'href="match-\d+\.html"', today)
     assert (site / "compare-2.html").read_text(encoding="utf-8").count('<th scope="col"') >= 6
     assert 'class="sheet"' in (site / "letters-2.html").read_text(encoding="utf-8")
-    assert "Danken und etwas fragen" in today and "1 von 2" in (site / "numbers.html").read_text(encoding="utf-8")
+    assert "Danken und etwas fragen" in today and "von 3" in (site / "numbers.html").read_text(encoding="utf-8")
     replies = {mode: json.loads((site / f"reply-{mode}.json").read_text(encoding="utf-8")) for mode in ("job_application", "sales", "inquiry")}
     assert {mode: r["kind"] for mode, r in replies.items()} == {"job_application": "appointment", "sales": "interest", "inquiry": "offer"}
     assert 'class="radar"' in (site / "results-3.html").read_text(encoding="utf-8")
@@ -105,3 +105,8 @@ def test_the_town_and_the_route_run_without_a_server(site):
 def test_every_match_has_its_building(site):
     found = (site / "results-5.html").read_text(encoding="utf-8")
     assert found.count("data-lot=") == found.count('class="rank"') and 'data-lot="Holzbau Brandt GmbH ' in found
+
+
+def test_replies_stand_side_by_side(site):
+    page = (site / "answers-3.html").read_text(encoding="utf-8")
+    assert "40 × 33 € + 120 €" in page and "1.440 €" in page and page.count("am günstigsten") == 1

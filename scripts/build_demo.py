@@ -182,8 +182,20 @@ REPLIES = {
 }
 
 
+ANSWERS = [  # to the party search, so that the page with all replies has something to compare
+    "Guten Tag, gern! Unser Nebenraum kostet 120 € am Abend, das Menü 33 € pro Person. Der 11. Dezember wäre noch frei.",
+    "Hallo, für Ihre Feier bieten wir ein Buffet für 41 € pro Person an, der Raum kostet nichts extra. Wir erheben 200 € Kaution. "
+    "Wie viele von Ihnen essen vegetarisch?",
+    "Guten Tag, leider sind wir im Dezember schon ausgebucht.",
+]
+
+
 def use_the_desk(client: TestClient) -> None:
     """A little history, so that "Today" has something to show."""
+    party = next(s for s in SCENARIOS if s["mode"] == "inquiry")["result"]["organisations"]
+    for o, text in zip(party, ANSWERS, strict=False):
+        client.post(f"/api/orgs/{o['id']}/reply", json={"text": text})
+        client.put(f"/api/orgs/{o['id']}/track", json={"due": ""})
     client.put("/api/me", json=ME)
     sales = next(s for s in SCENARIOS if s["mode"] == "sales")["result"]["organisations"]
     client.put(f"/api/orgs/{sales[0]['id']}/track", json={"state": "contacted", "via": "letter"})
@@ -207,6 +219,7 @@ PAGES = [  # address on the server -> file in the demo
     (r"/firm/\d+/start", f"form-{FIRM}.html"),
     (r"/campaigns/(\d+)", r"results-\1.html"),
     (r"/campaigns/(\d+)/form", r"form-\1.html"),
+    (r"/campaigns/(\d+)/answers", r"answers-\1.html"),
     (r"/campaigns/(\d+)/start", r"results-\1.html"),
     (r"/campaigns/(\d+)/(letters|calls)", r"\2-\1.html"),
     (r"/campaigns/(\d+)/calls\?skip=.*", r"calls-\1.html"),
@@ -328,6 +341,8 @@ def write_site(client: TestClient, model: str) -> None:
                 continue
             ids = [o["id"] for o in s["result"]["organisations"]]
             pages[f"compare-{s['id']}.html"] = page("/compare?" + "&".join(f"id={i}" for i in ids) + "&all=1")
+            if s["mode"] != "audience":
+                pages[f"answers-{s['id']}.html"] = page(f"/campaigns/{s['id']}/answers")
             pages[f"letters-{s['id']}.html"] = page(f"/campaigns/{s['id']}/letters")
             pages[f"calls-{s['id']}.html"] = page(f"/campaigns/{s['id']}/calls")
             for i in ids:
