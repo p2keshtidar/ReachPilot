@@ -1,0 +1,716 @@
+# Other ways to reach somebody. Read by ways.py, new ones need no programming.
+# = id | German title | English title
+# for=     groups: sell, resell, partner, sponsor, press, invest, job, ask, book, home (firms) or offer, event, hire, members, topic, visible, donate, survey, wanted (people)
+# needs=   what has to be known about the match: address, phone, person, occasion, hours, hiring, website, legal (a GmbH, AG or club, not one person)
+# not=     kinds of recipients it is wrong for: public (offices and schools)
+# contact= no if nobody has been reached by it yet
+# light=   go (allowed without asking first) | care (read the note)
+# time=   minutes of work
+# wait=  days until asking again
+# why= / law=   German | English
+# Everything below "text" is the text in German. {name} the organisation, {hallo} the greeting, {ich} who is writing, {angebot} the offer in a sentence,
+# {ort} the town, {anlass} the occasion, {gruss} the end. A line whose word is not known is left out. [Square brackets] are filled in by the user.
+
+= besuch | Kurz persönlich vorbeigehen | Drop in for two minutes
+for=sell, resell, partner, sponsor, job, ask, home
+needs=address, hours
+not=public
+light=care
+time=20
+wait=5
+why=Ein Gesicht bleibt länger im Kopf als ein Brief. Die App kennt die Öffnungszeiten: Geh kurz nach dem Öffnen, nie zur Hauptzeit. | A face is remembered longer than a letter. The app knows the opening hours: go soon after opening, never at the busiest time.
+law=Besuche sind grundsätzlich erlaubt. Sag gleich, worum es geht, achte auf Schilder wie „Keine Vertreterbesuche“ und geh beim ersten Nein. | Visits are generally allowed. Say at once what it is about, respect signs that forbid sales visits, and leave at the first no.
+text
+Guten Tag, ich möchte Sie nicht lange aufhalten. {ich}
+{angebot}
+Wer ist bei Ihnen dafür die richtige Person, und wann passt es ihr am besten?
+[Ist niemand da: Karte dalassen und nach dem Namen fragen]
+
+= postkarte | Eine Postkarte von Hand schreiben | Write a postcard by hand
+for=sell, partner, sponsor, invest, job, home
+needs=address
+light=go
+time=10
+wait=10
+why=Kaum jemand bekommt noch Post mit Handschrift. Drei Sätze genügen, und niemand muss einen Umschlag öffnen. | Hardly anybody still gets handwritten post. Three sentences are enough, and nobody has to open an envelope.
+law=Post ist ohne Einwilligung erlaubt, bis jemand widerspricht. Auf einer Karte liest jeder mit, also nichts Vertrauliches. | Post is allowed without consent until somebody objects. Everybody can read a card, so nothing confidential.
+text
+{hallo}
+{anlass}
+{angebot}
+Darf ich Sie dazu anrufen? Eine kurze Nachricht an [Telefon oder E-Mail] genügt.
+{gruss}
+
+= antwortkarte | Brief mit Antwortkarte | Letter with a reply card
+for=sell, partner, sponsor, invest
+needs=address
+light=go
+time=15
+wait=14
+why=Der sauberste Weg zu einer Einwilligung: Die andere Seite kreuzt an, ob und wie sie von dir hören möchte. | The cleanest way to get consent: the other side ticks whether and how they want to hear from you.
+law=Heb die Karte auf. Sie ist dein Nachweis, dass du anrufen oder mailen darfst. | Keep the card. It is your proof that you may call or email.
+text
+Antwort an [dein Name und deine Adresse]
+Von: {name}
+☐ Rufen Sie mich bitte an. Am besten passt: ____________ Nummer: ____________
+☐ Schicken Sie mir mehr dazu per E-Mail an: ____________
+☐ Zurzeit nicht. Fragen Sie im ____________ noch einmal.
+☐ Bitte melden Sie sich nicht mehr.
+Datum, Name, Unterschrift: ____________
+
+= beobachtung | Drei Dinge, die dir aufgefallen sind | Three things you noticed
+for=sell
+needs=address, website
+light=go
+time=30
+wait=8
+why=Du gibst etwas, bevor du etwas willst. Drei ehrliche Beobachtungen zeigen mehr Können als jede Broschüre. | You give before you ask. Three honest observations show more skill than any brochure.
+law=Schreib nur, was du wirklich gesehen hast, und mach niemanden schlecht. Per Post ohne Einwilligung erlaubt. | Write only what you really saw, and do not talk anybody down. Allowed by post without consent.
+text
+{hallo}
+ich habe mir {name} von außen angesehen, so wie es Ihre Kunden tun. Drei Dinge sind mir aufgefallen:
+1. Das ist gut gelöst: [was dir gefallen hat]
+2. Das kostet Sie vermutlich Kunden: [was du gesehen hast]
+3. Das ließe sich an einem Nachmittag ändern: [dein Vorschlag]
+Machen Sie damit, was Sie möchten, auch ohne mich.
+{angebot}
+Wenn Sie darüber sprechen möchten, freue ich mich über einen Anruf.
+{gruss}
+
+= gratulation | Zum Anlass gratulieren | Congratulate on the occasion
+for=sell, partner, invest
+needs=address, occasion
+light=go
+time=5
+wait=10
+why=Du meldest dich, weil gerade etwas passiert ist. Kein Angebot in der ersten Nachricht, nur ein ehrlicher Glückwunsch und eine Frage. | You write because something has just happened. No offer in the first message, only honest congratulations and a question.
+law=Auch ein Glückwunsch ist Werbung, wenn du etwas verkaufen willst. Also per Post, nicht per E-Mail. | Congratulations count as advertising too if you want to sell something. So send them by post, not by email.
+text
+{hallo}
+{anlass}
+Mich interessiert, wie Sie das angehen: Was ist dabei gerade die größte Aufgabe?
+{ich} Wenn ich dabei etwas beitragen kann, melden Sie sich gern.
+{gruss}
+
+= vorstellung | Dich vorstellen lassen | Get introduced
+for=sell, partner, sponsor, invest, press, job
+contact=no
+light=go
+time=10
+wait=6
+why=Ein Satz von jemandem, dem die andere Seite vertraut, wirkt stärker als zehn eigene Briefe. Frag Kunden, Lieferanten, Vereinsfreunde. | One sentence from somebody they trust works better than ten letters of your own. Ask customers, suppliers, friends from the club.
+law=Bitte den gemeinsamen Kontakt, erst dort zu fragen. Gib keine fremden Nummern weiter. | Ask the mutual contact to check with them first. Do not pass on other people's numbers.
+text
+Hallo [Vorname],
+du kennst doch Leute bei {name}. Ich würde dort gern jemanden kennenlernen.
+Kurz worum es geht: {angebot}
+Magst du dort fragen, ob ich mich melden darf? Du kannst diesen Text einfach weiterleiten:
+„[Vorname Nachname] möchte euch kurz etwas zeigen. Darf ich euch bekannt machen?“
+Danke dir!
+[Dein Vorname]
+
+= nachbarreferenz | Mit einem Beispiel aus der Nachbarschaft | With an example from next door
+for=sell, resell
+needs=address
+light=go
+time=15
+wait=8
+why=„Das machen die zwei Straßen weiter auch“ überzeugt mehr als jede Zahl aus der Ferne. | “The people two streets away do it too” convinces more than any number from far away.
+law=Nenne einen Kunden nur, wenn er zugestimmt hat. Die Zahlen müssen stimmen. | Only name a customer who has agreed. The figures have to be true.
+text
+{hallo}
+[Betrieb in der Nähe] in {ort} hatte ein Problem, das viele kennen: [Problem in einem Satz].
+Seit [Monat] ist das anders: [Ergebnis mit einer Zahl].
+{angebot}
+Fragen Sie dort gern nach, [Name] weiß Bescheid. Und wenn es für Sie auch passt, zeige ich es Ihnen in 15 Minuten.
+{gruss}
+
+= probe | Zwei Wochen kostenlos ausprobieren lassen | Offer two weeks for free
+for=sell, resell
+needs=address
+light=go
+time=10
+wait=8
+why=Wer ohne Risiko testen kann, muss dir nicht glauben. Ein festes Ende macht es ehrlich. | People who can test without risk do not have to believe you. A fixed end keeps it honest.
+law=Der Test darf nicht von selbst ein bezahlter Vertrag werden. | The test must not turn into a paid contract by itself.
+text
+{hallo}
+{angebot}
+Statt es zu erklären, würde ich es Sie lieber ausprobieren lassen: zwei Wochen, kostenlos, bei Ihnen vor Ort. Danach endet es von selbst.
+Ich richte alles ein und hole es wieder ab. Sie sagen mir nur, was gut war und was nicht.
+Passt Ihnen ein Start in der Woche vom [Datum]?
+{gruss}
+
+= muster | Ein Muster vorbeibringen | Bring a sample
+for=resell, sell
+needs=address, hours
+not=public
+light=care
+time=25
+wait=5
+why=Was man anfassen, riechen oder probieren kann, braucht keine Broschüre. | What people can touch, smell or taste needs no brochure.
+law=Eine kleine Probe ist in Ordnung. Ämter, Schulen und viele große Firmen dürfen nichts annehmen, dort frag vorher. | A small sample is fine. Offices, schools and many large companies may not accept anything, so ask first there.
+text
+Guten Tag, {ich}
+Ich lasse Ihnen gern ein Muster da: {angebot}
+Probieren Sie es in Ruhe aus. Ich komme am [Wochentag] noch einmal vorbei und frage, was Sie davon halten.
+Wer entscheidet bei Ihnen über neue Produkte?
+
+= expertenfrage | Um ein kurzes Interview bitten | Ask for a short interview
+for=sell, partner, invest, press
+needs=address
+light=care
+time=15
+wait=7
+why=Menschen erzählen gern von ihrer Arbeit. Du lernst, was der Branche fehlt, und ihr kennt euch danach. | People like to talk about their work. You learn what their trade needs, and afterwards you know each other.
+law=Nur wenn es das Interview wirklich gibt und du es veröffentlichst. Ein vorgeschobenes Interview ist Täuschung. | Only if the interview is real and you will publish it. A pretended interview is deception.
+text
+{hallo}
+ich schreibe für [Blog, Podcast oder Newsletter] über Betriebe in {ort} und möchte {name} vorstellen.
+Drei Fragen, zwanzig Minuten: Wie hat es angefangen? Was hat sich in den letzten Jahren geändert? Was wünschen Sie sich von Ihren Kunden?
+Sie lesen den Text, bevor er erscheint. Offen gesagt: {ich}
+Hätten Sie in den nächsten zwei Wochen Zeit?
+{gruss}
+
+= rat | Um Rat fragen statt verkaufen | Ask for advice instead of selling
+for=sell, partner, invest, job
+needs=address
+light=care
+time=10
+wait=7
+why=Eine ehrliche Frage öffnet mehr Türen als ein Angebot. Und die Antwort macht dein Angebot besser. | An honest question opens more doors than an offer. And the answer makes your offer better.
+law=Sag offen, dass du etwas anbietest. Wer das verschweigt, verstößt gegen das Wettbewerbsrecht. | Say openly that you offer something. Hiding it breaks competition law.
+text
+{hallo}
+{ich} {angebot}
+Bevor ich damit weitergehe, möchte ich von jemandem hören, der den Alltag kennt: Was wäre für {name} daran nützlich, und was wäre überflüssig?
+Zehn Minuten am Telefon oder zwei Sätze auf diesem Blatt helfen mir sehr. Es geht mir wirklich um Ihre Meinung.
+{gruss}
+
+= fruehstueck | Zu einem Frühstück einladen | Invite to a breakfast
+for=sell, partner, sponsor, invest
+needs=address
+not=public
+light=go
+time=30
+wait=6
+why=Lade fünf bis acht Betriebe aus der Gegend ein. Sie kommen auch wegen der anderen, und du bist die Person, die alle zusammengebracht hat. | Invite five to eight local businesses. They also come to meet the others, and you are the person who brought them together.
+law=Per Post einladen. Halte das Essen einfach, Ämter und Schulen dürfen oft nichts annehmen. | Invite by post. Keep the food simple, offices and schools often may not accept anything.
+text
+{hallo}
+am [Datum] von 8 bis 9 Uhr lade ich sieben Betriebe aus {ort} zu Kaffee und Brötchen ein: [Adresse].
+Kein Vortrag, nur eine Frage an alle: [eine Frage, die alle beschäftigt].
+{ich} Um 9 Uhr ist wirklich Schluss.
+Sind Sie dabei? Eine kurze Antwort bis [Datum] reicht.
+{gruss}
+
+= gemeinsame-aktion | Eine gemeinsame Aktion vorschlagen | Suggest a joint campaign
+for=partner, sponsor, resell
+needs=address
+light=go
+time=20
+wait=7
+why=Zwei Betriebe mit denselben Kunden und ohne Konkurrenz erreichen zusammen doppelt so viele, für das halbe Geld. | Two businesses with the same customers and no rivalry reach twice as many together, for half the money.
+law=Wer mitmacht, muss auf dem Aushang stehen. Bei einem Gewinnspiel gehören die Bedingungen dazu. | Everybody involved has to be named on the notice. A prize draw needs its conditions in writing.
+text
+{hallo}
+unsere Kunden sind oft auch Ihre Kunden. Mein Vorschlag für vier Wochen im [Monat]:
+Wer bei Ihnen kauft, bekommt bei uns [Vorteil], und umgekehrt. Ein gemeinsames Plakat, zwei Stapel Karten, fertig.
+{angebot}
+Druck und Gestaltung übernehme ich. Danach zählen wir die Karten und entscheiden, ob wir weitermachen.
+Wollen wir das in zehn Minuten bei Ihnen besprechen?
+{gruss}
+
+= erst-kunde | Zuerst selbst Kunde sein | Be a customer first
+for=sell, partner, resell, job
+needs=hours
+contact=no
+light=go
+time=40
+wait=3
+why=Wer schon einmal dort gekauft, gegessen oder angerufen hat, schreibt danach einen besseren Brief. Und kennt einen Namen. | Whoever has bought, eaten or called there once writes a better letter afterwards. And knows a name.
+law=Verstell dich nicht. Wenn du gefragt wirst, sag, was du machst. | Do not pretend. If they ask, say what you do.
+text
+Vor dem Besuch notieren:
+- Was sehe ich zuerst, wenn ich hereinkomme oder die Website öffne?
+- Wo muss ich warten, wo wird es umständlich?
+- Wer hat mir geholfen, und wie heißt die Person?
+Danach in den Brief: „Letzte Woche war ich bei Ihnen. [Name] hat mir geholfen, und mir ist aufgefallen, dass [Beobachtung].“
+
+= video | Ein Video von einer Minute | A one-minute video
+for=sell, partner, invest, job
+needs=address
+light=go
+time=30
+wait=7
+why=Du zeigst dich und das Haus der anderen auf dem Bildschirm. So sieht jeder, dass es nicht an hundert Leute ging. | You show yourself and their own website on the screen. So everybody can see that it did not go to a hundred people.
+law=Der Link kommt in den Brief, zum Beispiel als QR-Code. Per E-Mail nur mit Einwilligung. | Put the link into the letter, for example as a QR code. By email only with consent.
+text
+[Sekunde 0] Guten Tag nach {ort}! Dieses Video ist nur für {name}.
+[Sekunde 8] {ich}
+[Sekunde 15] Ich habe mir Ihre Website angesehen, hier: [zeigen, was dir aufgefallen ist]
+[Sekunde 35] {angebot}
+[Sekunde 50] Wenn Sie das interessiert, schreiben Sie mir einfach „ja“ an [Telefon oder E-Mail]. Einen schönen Tag!
+
+= messe | Auf einer Messe oder einem Markt treffen | Meet at a fair or market
+for=sell, resell, partner, job
+light=go
+time=15
+wait=14
+why=Dort sind alle gekommen, um zu reden. Zehn Minuten am Stand ersetzen drei Briefe. | Everybody there has come to talk. Ten minutes at a stand replace three letters.
+law=Frag am Stand, ob du danach eine E-Mail schicken darfst, und notiere Datum und Name. | Ask at the stand whether you may send an email afterwards, and write down date and name.
+text
+{hallo}
+ich bin am [Datum] auf [Messe oder Markt] und möchte Ihren Stand besuchen.
+{ich} {angebot}
+Passt es Ihnen gegen [Uhrzeit], wenn es ruhiger ist? Sonst komme ich einfach vorbei.
+{gruss}
+
+= paeckchen | Ein kleines Päckchen mit einer Idee | A small parcel with an idea
+for=sell, partner
+needs=address, legal
+not=public
+light=care
+time=30
+wait=6
+why=Ein Päckchen wird immer geöffnet. Der Gegenstand muss zu deiner Botschaft passen, nicht teuer sein. | A parcel always gets opened. The object has to fit your message, it should not be expensive.
+law=Bleib bei Kleinigkeiten, viele Firmen haben Regeln für Geschenke. Nie an Ämter, Schulen oder Kliniken. | Keep it small, many companies have rules for gifts. Never to offices, schools or hospitals.
+text
+{hallo}
+in diesem Päckchen steckt [Gegenstand, zum Beispiel ein Teebeutel]. So lange, wie [der Tee zieht], dauert es zu zeigen, was ich meine:
+{angebot}
+Hätten Sie dafür in der Woche vom [Datum] fünf Minuten?
+{gruss}
+
+= empfehlung-tauschen | Zuerst jemanden empfehlen | Recommend somebody first
+for=partner
+light=go
+time=10
+wait=10
+why=Schick den ersten Kunden, bevor du um einen bittest. | Send the first customer before you ask for one.
+law=Frag deinen Kunden, bevor du seinen Namen weitergibst. Eine Provision musst du offen nennen. | Ask your customer before you pass on the name. A commission has to be stated openly.
+text
+{hallo}
+eine Kundin von mir braucht genau das, was Sie machen. Ich habe ihr {name} genannt, sie meldet sich vermutlich diese Woche.
+{ich}
+Falls bei Ihnen einmal jemand nach [deine Leistung] fragt, freue ich mich, wenn Sie an mich denken.
+{gruss}
+
+= dankeschoen-paket | Dem Sponsor zeigen, was er bekommt | Show sponsors what they get
+for=sponsor
+needs=address
+light=go
+time=20
+wait=8
+why=Betriebe fragen sich: Wer sieht das? Drei feste Pakete mit klarer Gegenleistung machen das Ja leicht. | Businesses ask: who will see it? Three fixed packages with a clear return make it easy to say yes.
+law=Sobald der Betrieb eine Werbeleistung bekommt, ist es Sponsoring und keine Spende. Klärt das vor der Quittung. | As soon as the business gets advertising in return, it is sponsoring and not a donation. Sort that out before the receipt.
+text
+{hallo}
+{angebot}
+So können Sie dabei sein:
+- 50 Euro: Ihr Name auf der Dankestafel am [Datum]
+- 200 Euro: dazu Ihr Logo auf dem Plakat, [Anzahl] Stück in {ort}
+- 500 Euro: dazu ein Foto mit der Gruppe und Ihr Banner am Platz
+Oder Sie helfen mit einer Sache, die Sie übrig haben. Danach schicken wir Ihnen Bilder und sagen, was Ihr Beitrag möglich gemacht hat.
+Welcher Weg passt zu {name}?
+{gruss}
+
+= kinder-schreiben | Die Gruppe selbst schreiben lassen | Let the group write themselves
+for=sponsor
+needs=address
+light=go
+time=30
+wait=8
+why=Ein Bild oder Brief von denen, um die es geht, hängt danach oft noch Jahre im Laden. | A picture or letter from those it is about often hangs in the shop for years.
+law=Fotos und Namen von Kindern nur, wenn die Eltern zugestimmt haben. | Photos and names of children only with the consent of their parents.
+text
+{hallo}
+wir sind [Name der Gruppe] aus {ort}. Das hier haben wir für Sie gemalt.
+{angebot}
+Uns fehlt noch: [genau eine Sache]
+Wenn Sie uns helfen, laden wir Sie zu [Fest oder Spiel] ein und Sie bekommen den Platz ganz vorn.
+[Unterschriften der Gruppe]
+
+= exklusiv | Eine Geschichte zuerst anbieten | Offer a story first
+for=press
+light=go
+time=20
+wait=3
+why=Redaktionen nehmen Geschichten, die noch niemand hat. Gib einer Zeitung drei Tage Vorsprung. | Editors take stories nobody else has. Give one paper a head start of three days.
+law=Halte dich daran: Bis zu dem genannten Tag bekommt niemand sonst die Geschichte. | Stick to it: until the day you named, nobody else gets the story.
+text
+{hallo}
+ich habe eine Geschichte aus {ort}, die noch nirgends stand:
+[Was passiert, in einem Satz mit einer Zahl oder einem Gegensatz]
+Ansprechen können Sie [Name und Rolle], Fotos sind am [Datum] um [Uhrzeit] möglich.
+Bis [Datum] biete ich sie nur Ihnen an. Haben Sie Interesse?
+{gruss}
+
+= fototermin | Zu einem Bild einladen | Invite to a picture
+for=press, sponsor
+light=go
+time=15
+wait=2
+why=Lokalzeitungen brauchen Fotos mit Menschen, die etwas tun. Plane den Moment, nicht die Rede. | Local papers need photos of people doing something. Plan the moment, not the speech.
+law=Wer auf dem Bild ist, muss es vorher wissen. | Everybody in the picture has to know beforehand.
+text
+{hallo}
+am [Datum] um [Uhrzeit] gibt es in {ort} ein Bild, das es nur einmal gibt: [was man sieht].
+Dabei sind [Namen und Rollen]. Nach zehn Minuten ist alles vorbei.
+{angebot}
+Kommt jemand von Ihnen? Sonst schicke ich danach drei Fotos und fünf Zeilen Text zur freien Verwendung.
+{gruss}
+
+= zahl-aus-der-gegend | Mit einer Zahl aus der Gegend | With a number from the region
+for=press, partner
+light=go
+time=45
+wait=5
+why=Eine kleine eigene Zählung ist Nachricht genug: „Sieben von zwanzig Spielplätzen sind kaputt.“ | A small count of your own is news enough: “Seven of twenty playgrounds are broken.”
+law=Sag dazu, wann und wie du gezählt hast. | Say when and how you counted.
+text
+{hallo}
+wir haben in {ort} nachgezählt: [Zahl und was sie bedeutet].
+Gezählt haben wir am [Datum], so: [wie]. Die Liste schicke ich gern mit.
+{angebot}
+Für Rückfragen erreichen Sie mich unter [Telefon].
+{gruss}
+
+= probetag | Einen Probetag anbieten | Offer a trial day
+for=job
+light=go
+time=10
+wait=6
+why=Ein Tag Mitarbeiten sagt beiden mehr als jede Mappe. | One day of working together tells both sides more than any folder.
+law=Vereinbart vorher schriftlich, ob es ein Kennenlernen ohne Arbeitspflicht oder bezahlte Arbeit ist, auch wegen der Unfallversicherung. | Agree in writing beforehand whether it is getting to know each other without duties or paid work, also because of accident insurance.
+text
+{hallo}
+{angebot}
+Papier sagt wenig darüber, wie jemand arbeitet. Darf ich einen Tag bei Ihnen mitlaufen? Dann sehen Sie, ob es passt, und ich auch.
+Ich habe Zeit am [Datum] oder [Datum] und bin ab [Uhrzeit] da.
+{gruss}
+
+= arbeitsprobe | Eine Arbeitsprobe mitschicken | Send a sample of your work
+for=job
+light=go
+time=60
+wait=7
+why=Löse eine kleine echte Aufgabe des Betriebs, statt zu schreiben, dass du es könntest. | Solve one small real task of the business instead of writing that you could.
+law=Zeig nur eigene Arbeit und nichts Vertrauliches von früheren Arbeitgebern. | Show only your own work and nothing confidential from former employers.
+text
+{hallo}
+statt nur zu schreiben, was ich kann, habe ich etwas für {name} ausprobiert:
+[Was du gemacht hast, in zwei Sätzen, mit Link oder Bild]
+Gebraucht habe ich dafür [Zeit]. Was ich mit mehr Wissen über Ihren Alltag anders machen würde: [ein Punkt]
+{angebot}
+Darf ich es Ihnen zeigen?
+{gruss}
+
+= infogespraech | Um ein Gespräch über den Beruf bitten | Ask for a chat about the job
+for=job
+light=go
+time=10
+wait=6
+why=Frag nicht nach einer Stelle, sondern nach dem Alltag. Aus vielen dieser Gespräche wird später ein „Wir suchen übrigens gerade“. | Do not ask for a job, ask about everyday work. Many of these talks end with “by the way, we are looking”.
+law=Sag offen, dass du dich beruflich umsiehst. | Say openly that you are looking around for work.
+text
+{hallo}
+{angebot}
+Ich überlege, ob die Arbeit bei einem Betrieb wie {name} zu mir passt. Darf ich jemandem aus Ihrem Team drei Fragen stellen?
+Wie sieht ein normaler Tag aus? Was ist schwerer, als man denkt? Was sollte man vorher können?
+15 Minuten am Telefon oder bei einem Kaffee, wann es Ihnen passt.
+{gruss}
+
+= wiedervorlage | Nach einer Absage in Kontakt bleiben | Stay in touch after a no
+for=job, sell, partner, ask
+contact=no
+light=go
+time=5
+wait=60
+why=Oft war nur der Zeitpunkt falsch. Wer freundlich bleibt, wird als Erstes angerufen. | Often only the timing was wrong. Whoever stays friendly gets the first call.
+law=Hat jemand „bitte nicht mehr melden“ gesagt, gilt das. Klick dann auf „Nicht mehr kontaktieren“. | If somebody said “please do not contact us again”, that counts. Then click “Do not contact again”.
+text
+{hallo}
+danke für Ihre ehrliche Antwort. Ich verstehe, dass es gerade nicht passt.
+Darf ich in [drei] Monaten noch einmal fragen? Falls sich vorher etwas ändert, erreichen Sie mich unter [Telefon].
+Bis dahin alles Gute für {name}!
+{gruss}
+
+= fotos-schicken | Fotos und Maße gleich mitschicken | Send photos and sizes right away
+for=ask
+light=go
+time=10
+wait=3
+why=Betriebe antworten zuerst denen, bei denen sie nicht nachfragen müssen. Drei Fotos sparen den ersten Termin. | Businesses answer first where they need not ask back. Three photos save the first visit.
+text
+{hallo}
+{angebot}
+Damit Sie es gleich einschätzen können:
+- Fotos: eins von weitem, eins von nahem, eins mit Zollstock
+- Maße: [Länge mal Breite mal Höhe]
+- Adresse und Stockwerk: [Ort, Stockwerk, Parkmöglichkeit]
+- Gewünschte Zeit: [von bis], flexibel um [Tage]
+Was würde das ungefähr kosten, und wann hätten Sie Zeit?
+{gruss}
+
+= drei-gleiche-fragen | Drei Betrieben dieselben Fragen stellen | Ask three firms the same questions
+for=ask, book
+light=go
+time=10
+wait=4
+why=Nur mit denselben Fragen lassen sich Antworten vergleichen. Die Antworten trägst du hier ein, die App rechnet. | Only the same questions make answers comparable. Enter the answers here and the app does the sums.
+text
+{hallo}
+{angebot}
+Ich frage drei Betriebe und möchte fair vergleichen. Können Sie mir bitte kurz sagen:
+1. Was kostet es insgesamt, und was kommt vielleicht noch dazu?
+2. Wann wäre der früheste Termin?
+3. Was müsste ich selbst vorbereiten?
+Ich entscheide mich bis [Datum] und sage Ihnen in jedem Fall Bescheid.
+{gruss}
+
+= warteliste | Auf die Warteliste und flexibel sein | Join the waiting list and be flexible
+for=book, home
+light=go
+time=5
+wait=14
+why=Viele freie Plätze entstehen durch Absagen am selben Tag. Wer schnell kann, bekommt sie. | Many free places come from cancellations on the same day. Whoever can come quickly gets them.
+text
+{hallo}
+{angebot}
+Falls gerade alles belegt ist: Setzen Sie mich bitte auf die Warteliste. Ich kann auch kurzfristig, innerhalb von [zwei Stunden], und erreiche Sie schnell.
+Am besten passt mir [Tage und Uhrzeiten], Telefon [Nummer].
+Darf ich am [Datum] noch einmal nachfragen?
+{gruss}
+
+= ruhige-zeit | Eine ruhige Zeit vorschlagen | Suggest a quiet time
+for=book, ask
+light=go
+time=5
+wait=4
+why=Dienstagmittag oder Januar: Wer dann kommt, bekommt eher einen Platz und oft einen besseren Preis. | Tuesday noon or January: whoever comes then gets a place more easily, and often a better price.
+text
+{hallo}
+{angebot}
+Wir sind beim Termin flexibel. Wann ist es bei Ihnen eher ruhig, und machen Sie uns dann einen besseren Preis?
+Möglich wären zum Beispiel [Tag] oder [Tag].
+{gruss}
+
+= selbstauskunft | Dich in fünf Zeilen vorstellen | Introduce yourself in five lines
+for=home
+light=go
+time=15
+wait=3
+why=Vermieter lesen zuerst: Wer ist das, wie viele, ab wann, wie sicher ist die Miete? Beantworte genau das. | Landlords read first: who is it, how many, from when, how safe is the rent? Answer exactly that.
+law=Schick keine Ausweiskopie und keine Schufa vor der Besichtigung. | Do not send copies of your ID or credit reports before the viewing.
+text
+{hallo}
+{angebot}
+Kurz zu mir: [Name, Alter, Beruf seit wann], [Anzahl] Personen, [Haustiere oder keine], Nichtraucher [ja oder nein].
+Einziehen kann ich ab [Datum], ich möchte mindestens [Jahre] bleiben.
+Unterlagen bringe ich zur Besichtigung mit. Wann darf ich kommen?
+{gruss}
+
+# --- many people at once -------------------------------------------------------------------------------------------------------------------------
+
+= infostand | Ein Tisch auf dem Markt | A table at the market
+for=offer, members, donate, hire, survey
+light=care
+time=240
+why=Vier Stunden mit einer Mitmachfrage bringen mehr Gespräche als ein Monat Beiträge. | Four hours with a question to join in bring more talks than a month of posts.
+law=Ein Tisch auf der Straße braucht eine Genehmigung der Stadt. Frag zwei bis vier Wochen vorher. | A table in the street needs a permit from the town. Ask two to four weeks ahead.
+text
+Schild am Tisch: „[Eine Frage, auf die jeder eine Antwort hat]“
+Jeder klebt einen Punkt auf Ja oder Nein. Während die Leute kleben, sagst du:
+„Danke! Wir fragen, weil [dein Anliegen in einem Satz].“
+Zum Mitnehmen: eine Karte mit [Termin oder Website], keine Broschüre.
+
+= abreisszettel | Aushang mit Abreißzetteln | Notice with tear-off strips
+for=wanted, members, offer, survey, hire
+light=go
+time=20
+why=Der kleine Zettel wandert in die Tasche, ein QR-Code wird vergessen. Fünf fehlende Streifen zeigen: Hier haben schon andere zugegriffen. | The strip goes into a pocket, a QR code is forgotten. A few missing strips show that others were interested.
+law=Frag, bevor du etwas aufhängst. Nimm eine eigene E-Mail-Adresse und keinen Nachnamen. | Ask before you put anything up. Use a separate email address and no surname.
+text
+Oben, groß: [Wen oder was du suchst, in fünf Wörtern]
+Mitte: [Wer du bist, was du vorhast, wann und wo, drei kurze Sätze]
+Unten zehn Streifen: [Stichwort und E-Mail-Adresse]
+Gute Orte: Bäckerei, Bibliothek, Waschsalon, Sportverein, Supermarkt.
+
+= freund-mitbringen | Jeder bringt jemanden mit | Everybody brings somebody
+for=members, event, offer
+light=go
+time=10
+why=Die meisten kommen, weil ein Freund sie mitnimmt. Mach das zum Anlass, nicht zum Zufall. | Most people come because a friend takes them along. Make that the occasion, not a coincidence.
+text
+Am [Datum] ist bei uns Mitbringtag: Kommt mit jemandem, der noch nie da war.
+Für alle Neuen ist es kostenlos, und wer jemanden mitbringt, bekommt [Kleinigkeit].
+Keine Anmeldung, keine Verpflichtung. Um [Uhrzeit] geht es los, [Adresse].
+
+= bewertung-bitten | Im richtigen Moment um eine Bewertung bitten | Ask for a review at the right moment
+for=offer, topic
+light=care
+time=10
+why=Direkt nach einem Lob sagen die meisten Ja. Eine Woche später denkt niemand mehr daran. | Right after praise most people say yes. A week later nobody thinks of it.
+law=Mündlich oder auf einer Karte darfst du bitten. Per E-Mail nur mit Einwilligung. Bewertungen gegen Geschenk oder Verlosung sind riskant. | You may ask in person or on a card. By email only with consent. Reviews in return for gifts or prize draws are risky.
+text
+Persönlich: „Das freut mich! Würden Sie das in zwei Sätzen bei [Portal] schreiben? Das hilft anderen bei der Entscheidung.“
+Auf der Karte zum Mitgeben:
+„Waren Sie zufrieden? Dann erzählen Sie es weiter: [QR-Code]
+Waren Sie es nicht? Dann sagen Sie es bitte mir: [Name, Telefon]“
+
+= fremdes-publikum | Bei jemandem mit eigenem Publikum auftreten | Appear before somebody else's audience
+for=topic, offer, visible, event
+light=go
+time=30
+why=Statt ein Jahr Leser zu sammeln, sprichst du einmal zu denen, die es schon gibt: Podcast, Newsletter, Vereinsabend. | Instead of collecting readers for a year you speak once to those who are already there: podcast, newsletter, club evening.
+law=Bezahlte Auftritte müssen als Anzeige gekennzeichnet sein. | Paid appearances have to be marked as advertising.
+text
+Hallo [Name],
+ich lese und höre [Podcast oder Newsletter] gern, zuletzt [Folge oder Ausgabe].
+Für eure Leute hätte ich ein Thema, das zu [Thema dort] passt: „[Titel mit einem Nutzen]“
+Drei Punkte, die man danach sofort anwenden kann: [1], [2], [3].
+Das ist kein Werbeauftritt, am Ende nenne ich nur einmal meinen Namen. Hättet ihr Interesse?
+
+= taegliche-frage | Eine Woche lang jeden Tag eine Frage beantworten | Answer one question a day for a week
+for=topic, visible, offer
+light=go
+time=60
+why=Sammle die sieben Fragen, die dir jeder stellt. Eine Woche lang jeden Tag eine Antwort, und die Leute kommen am nächsten Tag wieder. | Collect the seven questions everybody asks you. One answer a day for a week, and people come back the next day.
+text
+Montag: „Diese Woche beantworte ich jeden Tag eine Frage, die ich ständig höre. Heute: [Frage 1]“
+[Antwort in vier Sätzen, mit einem Beispiel aus dieser Woche]
+„Morgen: [Frage 2]. Welche Frage fehlt euch?“
+Sonntag: alle sieben Antworten in einem Beitrag, als Bild zum Speichern.
+
+= vorher-nachher | Den Weg zeigen, nicht nur das Ergebnis | Show the way, not only the result
+for=offer, topic, donate, visible
+light=go
+time=20
+why=Drei Bilder vom selben Platz: Anfang, Mitte, Ende. Man versteht die Arbeit, ohne ein Wort zu lesen. | Three pictures from the same spot: start, middle, end. People understand the work without reading a word.
+law=Bei Fotos in fremden Räumen frag vorher den Besitzer. | Ask the owner before you take photos in somebody else's rooms.
+text
+Bild 1: So sah es am [Datum] aus. [Was das Problem war]
+Bild 2: Nach [Zeit] war der schwierigste Teil: [was]
+Bild 3: Heute. [Was sich für die Menschen geändert hat, mit einer Zahl]
+Frage zum Schluss: Was würdet ihr als Nächstes angehen?
+
+= countdown | Die letzten zehn Tage erzählen | Tell the last ten days
+for=event, donate, offer
+light=go
+time=40
+why=Jeden Tag ein kleiner Schritt der Vorbereitung. Wer dabei war, will das Ende sehen. | One small step of preparation every day. Whoever followed it wants to see the end.
+text
+Noch 10 Tage: [Was gerade noch fehlt]
+Noch 7 Tage: [Wer mitmacht, ein Bild und ein Satz]
+Noch 3 Tage: [Was schiefgegangen ist und wie ihr es gelöst habt]
+Morgen: [Uhrzeit, Ort, was man mitbringen soll]
+Heute: [Ein Bild vom Aufbau, „Wir sind da. Kommt vorbei.“]
+
+= tag-im-leben | Einen echten Arbeitstag zeigen | Show a real working day
+for=hire, topic
+light=go
+time=30
+why=Bewerber fragen sich: Wie ist es dort wirklich? Zeig sechs Momente mit Uhrzeit, auch den anstrengenden. | Applicants wonder what it is really like. Show six moments with the time, including the hard one.
+law=Das Team muss mit Bildern und Namen einverstanden sein. | The team has to agree to pictures and names.
+text
+6:40 Uhr: [Name] schließt auf. [Ein Bild]
+9:15 Uhr: [Die erste echte Aufgabe]
+12:00 Uhr: [Pause, was es zu essen gibt]
+14:30 Uhr: [Der anstrengende Teil, ehrlich gesagt]
+16:00 Uhr: [Worauf ihr heute stolz seid]
+Uns fehlt noch jemand im Team. Einen Tag mitlaufen? [Telefon, Name]
+
+= mitarbeiter-werben | Das eigene Team fragen | Ask your own team
+for=hire
+light=go
+time=15
+why=Gute Leute kennen gute Leute. Gib dem Team einen Text, den man in zehn Sekunden weiterschicken kann. | Good people know good people. Give the team a text they can pass on in ten seconds.
+law=Eine Prämie gehört in eine kurze schriftliche Regel, für alle gleich. | A bonus belongs in a short written rule, the same for everybody.
+text
+Hallo zusammen, wir suchen [Stelle, Stunden, ab wann].
+Kennt ihr jemanden, mit dem ihr selbst gern arbeiten würdet? Dann schickt das hier weiter:
+„Bei uns wird [Stelle] frei, [Stunden], [ein Grund, warum es gut ist]. Ruf einfach [Name] an: [Telefon]. Ohne Mappe.“
+Klappt es und die Person bleibt über die Probezeit, gibt es [Prämie] für euch.
+
+= tuer-zu-tuer-hilfe | Mit etwas Nützlichem klingeln | Ring the bell with something useful
+for=members, donate, survey, wanted
+light=care
+time=120
+why=Klingel in der eigenen Straße, nicht in der fremden. Eine Frage, eine Einladung, fertig. | Ring in your own street, not in a strange one. One question, one invitation, done.
+law=Geh beim ersten Nein. Wer Geld an der Haustür sammelt, braucht in manchen Bundesländern eine Erlaubnis und immer einen Ausweis der Gruppe. | Leave at the first no. Collecting money at the door needs a permit in some states and always a card of the group.
+text
+„Guten Tag, ich wohne in Nummer [Hausnummer]. Wir wollen hier in der Straße [Vorhaben].
+Was fänden Sie dabei wichtig?“ [zuhören und aufschreiben]
+„Am [Datum] treffen wir uns um [Uhrzeit] bei [Ort]. Kommen Sie dazu?“
+Karte dalassen: Termin, Ort, Vorname.
+
+= gewinnspiel | Eine kleine Verlosung | A small prize draw
+for=offer, event
+light=care
+time=30
+why=Verlose genau das, was du anbietest. Dann machen nur Leute mit, die es wirklich mögen. | Give away exactly what you offer. Then only people who like it take part.
+law=Nenne Veranstalter, Ende, Gewinn, wer mitmachen darf und wie gewählt wird. Koppel es nicht an eine Bewertung. | Name the organiser, the end, the prize, who may take part and how the winner is chosen. Do not tie it to a review.
+text
+Wir verlosen [genau dein Angebot, zum Beispiel ein Frühstück für zwei].
+Mitmachen: Schreib bis [Datum] in einen Kommentar, [einfache Frage].
+Mitmachen dürfen alle ab 18 mit Wohnsitz in Deutschland. Am [Datum] lost [Name] aus, wir melden uns per Nachricht. Keine Barauszahlung.
+Veranstalter: [Name und Adresse]. Die Plattform hat damit nichts zu tun.
+
+= meilenstein | Ein Ziel mit Zwischenschritten | A goal with milestones
+for=donate, members
+light=go
+time=15
+why=„Noch 3 von 20 Fenstern“ bewegt mehr als „Wir brauchen 4.000 Euro“. Zerlege das Ziel in Dinge, die man sieht. | “3 of 20 windows to go” moves people more than “we need 4,000 euros”. Break the goal into things people can see.
+law=Sag, was passiert, wenn das Ziel nicht erreicht wird. | Say what happens if the goal is not reached.
+text
+Unser Ziel: [Vorhaben]. Ein [Teil] kostet [Betrag] Euro.
+Geschafft: [Anzahl] von [Anzahl]. Es fehlen noch [Anzahl].
+Wer einen [Teil] übernimmt, darf [Namen darauf schreiben oder den Platz aussuchen].
+Kommt nicht alles zusammen, dann [was ihr stattdessen macht].
+
+= ergebnis-versprechen | Teilnehmern das Ergebnis versprechen | Promise participants the result
+for=survey
+light=go
+time=10
+why=Leute geben Zeit, wenn sie erfahren, was herauskommt. Sag ehrlich, wie lange es dauert. | People give their time if they learn what comes out. Say honestly how long it takes.
+law=Sag, welche Daten du speicherst, wofür und wann du sie löschst. | Say which data you store, what for and when you delete them.
+text
+Ich möchte herausfinden, [Frage in einem Satz].
+Es dauert [Minuten] Minuten, ohne Namen. Gelöscht wird alles am [Datum].
+Alle, die mitmachen, bekommen danach das Ergebnis auf einer Seite.
+Hier geht es los: [Link]. Bis [Datum] brauche ich noch [Anzahl] Antworten.
+
+= profil-ordnen | Zuerst das eigene Profil ordnen | Tidy your own profile first
+for=visible, topic
+light=go
+time=30
+why=Wer deinen Beitrag mag, schaut auf dein Profil. In fünf Sekunden muss klar sein, wobei du hilfst. | Whoever likes your post looks at your profile. Within five seconds it has to be clear what you help with.
+text
+Zeile unter dem Namen: Ich helfe [wem] dabei, [was besser wird].
+Erster Absatz: [Ein Beispiel aus diesem Jahr mit einer Zahl]
+Danach drei Belege: [Projekt], [Zeugnis oder Kurs], [Stimme eines Kollegen]
+Letzte Zeile: Schreib mir, wenn du [Anlass]. Ich antworte innerhalb von zwei Tagen.
+
+= stammplatz | Jede Woche zur selben Zeit am selben Ort | Same place, same time, every week
+for=wanted, members
+light=go
+time=90
+why=Bekanntschaften entstehen durch Wiederholung. Wer dreimal kommt, wird beim vierten Mal gegrüßt. | People get to know each other by repetition. Whoever comes three times is greeted the fourth time.
+law=Trefft euch anfangs dort, wo andere Leute sind. | At first, meet where other people are around.
+text
+Jeden [Wochentag] ab [Uhrzeit] sitze ich im [Café oder Park] am Tisch mit [Erkennungszeichen, zum Beispiel ein Schachbrett].
+Wer Lust auf [Thema oder Spiel] hat, setzt sich einfach dazu. Ohne Anmeldung, auch nur für zehn Minuten.
+[Vorname]
+
+= erste-nachricht | Eine erste Nachricht, die beantwortet wird | A first message that gets an answer
+for=wanted
+light=go
+time=5
+why=Eine Sache aus dem Text des anderen, eine über dich, eine leichte Frage. Mehr braucht es nicht. | One thing from their text, one about you, one easy question. That is all it takes.
+law=Schreib höchstens ein zweites Mal. Keine Antwort ist auch eine Antwort. | Write a second time at most. No answer is an answer too.
+text
+Hallo [Name],
+du schreibst, dass du [eine Sache aus dem Text]. Das kenne ich: [ein Satz über dich].
+Ich bin [Vorname], [was du in der Woche gern machst].
+Was ist dir lieber: [Möglichkeit 1] oder [Möglichkeit 2]? Ich hätte am [Tag] Zeit.

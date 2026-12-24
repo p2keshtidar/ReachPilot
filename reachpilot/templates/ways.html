@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% block title %}{{ t('ways_page')|format(many) }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, None, t('ways_page')|format(many)) }}</div>{% endblock %}
+{% block main %}
+<h1 class="page">{{ t('ways_page')|format(many) }}</h1>
+<p class="lead">{{ t('ways_page_lead') }}</p>
+<nav class="way-groups" aria-label="{{ t('ways_whom') }}">{% for key, name in groups.items() %}<a class="chip" href="#to-{{ key }}">{{ name[i] }}</a>{% endfor %}</nav>
+{% for key, name, list in by_group %}<section id="to-{{ key }}"><h2>{{ name[i] }} <span class="muted">{{ list|length }}</span></h2>
+{% set shown = [] %}{% for w in list %}{% set _ = shown.append(w.model_copy(update={'id': key ~ '-' ~ w.id})) %}{% endfor %}{{ parts.ways(shown, t, i, first=99) }}</section>{% endfor %}
+{% endblock %}

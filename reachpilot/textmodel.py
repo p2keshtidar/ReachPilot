@@ -43,7 +43,7 @@ class TextModel:
         labels = self.model.classes_
         return [(str(labels[i]), float(values[i])) for i in np.argsort(-values)]
 
-    def small(self, keep: int = 400) -> dict:
+    def small(self, keep: int = 290) -> dict:
         """The strongest weights per label, about 1 % of all, for browsers: the online demo has no server (demo_site/goals.js).
         Features carry a number in front: 0 for words, 1 for groups of letters, because both are scaled on their own."""
         union, svm = self.model.steps[0][1], self.model.steps[1][1]

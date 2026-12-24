@@ -34,6 +34,7 @@ from reachpilot.people import hello, with_titles
 from reachpilot.replies import Reply, read_reply
 from reachpilot.send.channels import safe_cell
 from reachpilot.views import campaign_view
+from reachpilot.ways import take, ways
 
 router = APIRouter(prefix="/api")
 
@@ -72,6 +73,22 @@ def track(org_id: int, data: TrackIn, session: Session = Depends(get_session)) -
     session.commit()
     row = track_of(session, org_id)
     return {"state": row.state, "due": row.due}
+
+
+class WayIn(BaseModel):
+    way: str = Field(max_length=40)
+
+
+@router.post("/orgs/{org_id}/way")
+def go_a_way(org_id: int, data: WayIn, session: Session = Depends(get_session)) -> dict:
+    """The user dropped in, sent a postcard, asked for an introduction: note it and ask again after a while."""
+    org = find_org(session, org_id)
+    way = next((w for w in ways() if w.id == data.way), None)
+    if way is None:
+        raise HTTPException(404, "Diesen Weg gibt es nicht.")
+    due = take(session, org, way)
+    session.commit()
+    return {"state": track_of(session, org_id).state, "due": due}
 
 
 class VisitsIn(BaseModel):

@@ -17,7 +17,7 @@ data about public contracts and research projects.*
 
 | | |
 |---|---|
-| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 113 goals and 313 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
+| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 157 goals and 397 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
 | **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are, and a circle on it sets the distance. Or swipe through the matches like cards: every answer teaches the ranking. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
@@ -47,6 +47,10 @@ a voice and a face that moves. The review is not an opinion of the model. Rules 
 it happened, with fillers, share of speech and words per minute.
 
 ![A practice call with a face that listens](docs/screenshot-train.png)
+
+**49 ways to get through to somebody.** A letter is only one of them. Drop in for two minutes, enclose a reply card, send a one-minute video, get introduced, or congratulate on a contract just won. For every match the app picks the ways that fit what it knows, fills in the text, marks what is left for you and says what German law allows. Whatever you tried shows up in the history and in the numbers. The ideas stand in a plain text file.
+
+![Ways that fit one match, with the text filled in](docs/screenshot-ways.png)
 
 **Big undertakings.** "We are getting married in Potsdam" starts five searches at once: venue, catering, photos, flowers, hair. Place, date and
 number of guests are entered once, and one page shows what is found and what is done. Weddings, moving house, starting a company, renovating,
@@ -212,7 +216,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 942 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 1027 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py

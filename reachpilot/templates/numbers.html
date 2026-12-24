@@ -3,7 +3,7 @@
 {% block title %}{{ t('numbers_title') }} – ReachPilot{% endblock %}
 {% macro table(rows, prefix, head) %}
 <div class="wide"><table class="versus numbers"><thead><tr><th scope="col">{{ head }}</th><th scope="col">{{ t('numbers_contacted') }}</th><th scope="col">{{ t('numbers_answered') }}</th><th scope="col">{{ t('numbers_won') }}</th><th scope="col">{{ t('numbers_days') }}</th></tr></thead><tbody>
-{% for x in rows %}<tr><th scope="row">{{ t(prefix ~ x.key) }}</th><td>{{ x.contacted }}</td>
+{% for x in rows %}<tr><th scope="row">{{ own('Weg gegangen: ' ~ x.key).split(': ', 1)[1] if x.key[:1].isupper() else t(prefix ~ x.key) }}</th><td>{{ x.contacted }}</td>
   <td><span class="share" aria-hidden="true"><i style="width:{{ (x.share * 100)|round|int }}%"></i></span> {{ t('numbers_of')|format(x.answered, x.contacted) }}</td><td>{{ x.won }}</td><td>{{ x.usual_days if x.usual_days is not none else '–' }}</td></tr>{% endfor %}
 </tbody></table></div>{% endmacro %}
 {% macro stream(n) %}{% set a, b, c = n.total.contacted, n.total.answered, n.total.won %}{% set hb, hc = (b / a * 150)|round(1), (c / a * 150)|round(1) %}
@@ -19,7 +19,7 @@
 {% if not n.total.contacted %}
 <div class="panel calm"><strong>{{ t('numbers_none') }}</strong><p>{{ t('numbers_none_help') }}</p><a class="button go" href="/today">{{ t('nav_today') }}</a></div>
 {% else %}
-<p class="lead">{% if n.best %}{{ t('numbers_best')|format(t('way_' ~ n.best)) }}{% else %}{{ t('numbers_early')|format(n.total.contacted) }}{% endif %}</p>
+<p class="lead">{% if n.best %}{{ t('numbers_best')|format(own('Weg gegangen: ' ~ n.best).split(': ', 1)[1] if n.best[:1].isupper() else t('way_' ~ n.best)) }}{% else %}{{ t('numbers_early')|format(n.total.contacted) }}{% endif %}</p>
 <h2>{{ t('numbers_flow') }}</h2>
 <div class="panel stream-panel">{{ stream(n) }}{% if n.total.contacted > n.total.answered %}<p class="last">{{ t('numbers_quiet')|format(n.total.contacted - n.total.answered) }} <a href="/today">{{ t('numbers_quiet_go') }}</a></p>{% endif %}</div>
 <h2>{{ t('numbers_ways') }}</h2>{{ table(n.ways, 'way_', t('numbers_way')) }}

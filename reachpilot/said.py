@@ -30,6 +30,7 @@ _FIXED = {
     "Sammelfreigabe gibt es nur für Bewerbungen. Bei Akquise wird jede Nachricht einzeln freigegeben.": "Only applications can be approved together. "
     "For sales, every message is approved on its own.",
     "Diesen Treffer gibt es nicht mehr.": "This match no longer exists.",
+    "Diesen Weg gibt es nicht.": "There is no such way.",
     "Diese Firma gibt es nicht mehr.": "This company no longer exists.",
     "Schreib auf, was genau gesagt wurde.": "Write down what exactly was said.",
     "Füge den ganzen Beitrag ein, dann findet sich ein Punkt zum Anknüpfen.": "Paste the whole post, then there is a point to pick up.",
@@ -84,6 +85,12 @@ def _month(german: str) -> str:
     return _MONTHS.get(german, german)
 
 
+def _way_name(german: str) -> str:
+    from reachpilot.ways import ways  # it needs the writer, and that one needs nothing from here
+
+    return next((w.title[1] for w in ways() if w.title[0] == german), german)
+
+
 def _reported(m: re.Match) -> str:
     more = f", {m[4]} contracts since {_month(m[5])} {m[6]}" if m[4] else ""
     return f"published on {m[1]} {_month(m[2])} {m[3]}{more}"
@@ -121,6 +128,7 @@ _RULES = [
     (r"Über sich selbst: (.*)", r"About themselves: \1"),
     (r"Aus der Bekanntmachung: (.*)", r"From the notice: \1"),
     (r"Höchstens ([\d.]+) Mitarbeitende", r"At most \1 staff"),
+    (r"Weg gegangen: (.*)", lambda m: f"Took this way: {_way_name(m[1])}"),
     # occasions from the open data, see occasions.py
     (r"Öffentlicher Auftrag(?: über ([\d.]+) €)?", lambda m: f"Public contract worth €{m[1].replace('.', ',')}" if m[1] else "Public contract"),
     (r"gemeldet am (\d+)\. (\w+) (\d{4})(?:, (\d+) Aufträge seit (\w+) (\d{4}))?", _reported),

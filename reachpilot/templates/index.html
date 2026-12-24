@@ -60,6 +60,7 @@
 
 {% if waiting %}<a class="strip-today" href="/today">{{ t('today_strip')|format(waiting) if waiting > 1 else t('today_strip_one') }} <strong>{{ t('today_look') }}</strong></a>{% endif %}
 <p class="big-things">{{ t('projects_line') }} <a href="/projects/new">{{ t('projects_link') }}</a></p>
+<p class="big-things">{{ t('ways_link') }} <a href="/ways">{{ t('ways_link_go') }}</a></p>
 <p class="big-things">{{ t('spot_link') }} <a href="/spot">{{ t('spot_link_go') }}</a></p>
 {% if projects %}<section class="your-projects"><h2>{{ t('projects_yours') }}</h2><div class="concept-list">{% for x in projects %}<a class="concept" href="/projects/{{ x.id }}"><strong>{{ x.title }}</strong><span>{{ x.place }}, {{ x.created_at|local }}</span></a>{% endfor %}</div></section>{% endif %}
 <section id="previous">{% if campaigns %}

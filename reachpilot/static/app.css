@@ -809,3 +809,12 @@ body:has(#city) { overflow: hidden; height: 100svh; display: flex; flex-directio
 
 .training :is(.talk-open, .train > header, .hero) { display: none; }
 .training main#main { padding-top: 1.6rem; } @media (min-width: 761px) { .training .train-stage { height: calc(100svh - 8.5rem); } .training .train-lines { max-height: none; } }
+
+/* other ways to reach somebody, see ways.txt */
+.ways { display: grid; gap: .5rem; } .more-ways > summary { padding: .5rem .2rem; font-weight: 600; } .more-ways[open] > summary { margin-bottom: .3rem; } .more-ways > .way { margin-bottom: .5rem; }
+.way { background: var(--surface); border-radius: 16px; } .way > summary { padding: .85rem 1.1rem; cursor: pointer; list-style: none; border-radius: 16px; } .way > summary::-webkit-details-marker { display: none; }
+.way > summary { font-weight: 400; } .way > summary strong { font: 700 1.1rem/1.3 var(--display); margin-right: .4rem; } .way .why { display: block; color: var(--muted); font-size: .94rem; margin-top: .15rem; max-width: 70ch; } .way > summary:hover { background: var(--raised); }
+.way > :not(summary) { margin-left: 1.1rem; margin-right: 1.1rem; } .way .actions { margin-block: .9rem 1.1rem; align-items: center; } .way[data-gone] > summary strong { color: var(--muted); } .way .light { margin: 0 .3rem 0 0; }
+.way-text { color: var(--ink); padding: 1rem 1.1rem; border-radius: 12px; background: var(--raised); line-height: 1.65; }
+.gap { background: color-mix(in oklab, #ffd35c 32%, transparent); border-radius: 5px; padding: .05em .25em; cursor: text; outline-offset: 1px; } .gap.filled { background: none; padding-inline: 0; box-shadow: inset 0 -1px var(--rule); } .gap:focus { outline: 2px solid var(--accent); }
+.way-groups { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1rem; } a.chip { background: var(--accent-soft); color: var(--ink); font-weight: 600; font-size: .92rem; padding: .3rem .8rem; border-radius: 999px; text-decoration: none; } a.chip:hover { box-shadow: 0 0 0 2px var(--accent); }

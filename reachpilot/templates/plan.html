@@ -48,6 +48,7 @@
   </div>
 </section>
 {% else %}<p class="muted">{{ own(c.progress.splitlines()[-1]) if c.progress else t('empty_results') }}</p>{% endfor %}
+{% if ways %}<section><h2>{{ t('ways_beside') }}</h2><p class="muted">{{ t('ways_beside_lead') }}</p>{{ parts.ways(ways, t, i) }}</section>{% endif %}
 <details class="after"><summary class="muted">{{ t('log') }}</summary><div class="progress">{{ own(c.progress) }}</div></details>
 {% endif %}
 {% endblock %}

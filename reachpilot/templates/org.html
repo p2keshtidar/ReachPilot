@@ -162,6 +162,10 @@
       <button class="secondary" data-copy="#again" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div>
     {% endif %}
 
+    {% if ways %}<h2>{{ t('ways_title') }}</h2>
+    <p class="muted">{{ t('ways_lead') }}</p>
+    {{ parts.ways(ways, t, i, o, gone) }}{% endif %}
+
     <h2>{{ t('reply_title') }}</h2>
     <form class="panel" id="reply-form" data-org="{{ o.id }}" data-mode="{{ mode }}">
       <label class="hint" for="reply">{{ t('reply_help') }}</label>

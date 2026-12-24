@@ -63,3 +63,52 @@ person-praxis-finden--tierarzt | Tierarzt | Vet | Bei uns zieht ein Hund ein und
 person-tier-versorgen--hundeschule | Hundeschule | Dog training | Bei uns zieht ein Hund ein und wir suchen {in} eine Hundeschule.
 person-tier-versorgen--futter-und-zubehoer | Zubehör | Supplies | Bei uns zieht ein Hund ein und wir suchen {in} ein Geschäft für Futter und Zubehör.
 person-tier-versorgen--tierpension | Betreuung | Boarding | Bei uns zieht ein Hund ein und wir suchen {in} eine Betreuung für den Urlaub.
+
+= traumhaus | Haus verkaufen und umziehen | Selling a house and moving | haus verkaufen und umziehen, haus verkaufen und kleiner, elternhaus auflösen, elternhaus verkaufen, sell house and move
+person-haus-oder-wohnung-verkaufen | Verkauf | Sale | Wir möchten {in} ein Haus verkaufen und suchen ein Maklerbüro, das den Wert einschätzt.
+person-entruempeln-und-entsorgen--haushalt-aufloesen | Räumen | Clearing out | Wir müssen {in} ein Haus ausräumen und suchen Hilfe {am}.
+person-umziehen | Umzug | Movers | Wir ziehen um und suchen {in} eine Umzugsfirma {am}.
+person-notar-finden | Notar | Notary | Wir verkaufen ein Haus und brauchen {in} ein Notariat für den Kaufvertrag.
+
+= barrierefrei | Zu Hause alt werden | Growing old at home | eltern werden alt, eltern brauchen hilfe, mutter braucht hilfe, vater braucht hilfe, zu hause alt werden, pflegefall, growing old at home
+person-wohnung-barrierefrei-machen--bad-umbauen | Bad | Bathroom | Wir möchten {in} ein Bad barrierefrei umbauen lassen {am}.
+person-betreuung-finden--pflege-fuer-angehoerige | Pflege | Care | Wir suchen {in} einen Pflegedienst für ein Familienmitglied {am}.
+person-beratungsstelle-finden--pflege-und-alter | Beratung | Advice | Wir suchen {in} eine Beratung zu Pflege und Hilfen im Alter.
+person-reinigung-finden--wohnung-und-treppenhaus | Haushalt | Housekeeping | Wir suchen {in} eine Hilfe, die regelmäßig die Wohnung putzt.
+
+= energiewende | Haus auf neue Energie umstellen | New energy for the house | haus energetisch sanieren, weg vom gas, weg vom öl, energetische sanierung, energieautark, new energy for the house
+person-haus-planen--energieberatung | Beratung | Advice | Wir möchten ein Haus {in} umrüsten und suchen eine Energieberatung.
+person-energie-sparen-am-haus--solaranlage | Solaranlage | Solar panels | Wir suchen {in} einen Betrieb für eine Solaranlage mit Speicher {am}.
+person-energie-sparen-am-haus--waermepumpe | Wärmepumpe | Heat pump | Wir suchen {in} einen Betrieb, der eine Wärmepumpe einbaut {am}.
+person-energie-sparen-am-haus--daemmung-und-fenster | Dämmung | Insulation | Wir suchen {in} einen Betrieb für Dämmung und neue Fenster {am}.
+
+= gartenfest | Großer Geburtstag | A big birthday | runder geburtstag, großer geburtstag, geburtstag planen, geburtstag feiern gäste, plan birthday
+person-ort-fuer-eine-feier--geburtstag | Ort | Venue | Wir suchen {in} einen Ort für einen Geburtstag {fuer} {am}.
+person-dienstleister-fuer-die-feier--catering | Essen | Catering | Wir suchen {in} ein Catering für einen Geburtstag {fuer} {am}.
+person-dienstleister-fuer-die-feier--fotograf | Fotos | Photos | Wir suchen {in} jemanden, der auf einem Geburtstag fotografiert {am}.
+person-geschenk-finden--etwas-besonderes | Geschenk | Present | Wir suchen {in} ein besonderes Geschenk für einen runden Geburtstag.
+
+= laden | Neuer Laden wird bekannt | Getting a new shop known | laden bekannt machen, geschäft bekannt machen, neueröffnung planen, eröffnung planen, café bekannt machen, get shop known
+company-mit-firmen-in-der-nachbarschaft-arbeiten--nach-dem-einzug-vorstellen | Nachbarn | Neighbours | Wir eröffnen {in} und möchten uns den Betrieben in der Nähe vorstellen {am}.
+company-presse-erreichen--zeitung | Zeitung | Newspaper | Wir eröffnen {in} und möchten, dass die Zeitung darüber berichtet {am}.
+company-gemeinsame-aktion-vor-ort--gutscheine-und-stempelkarte | Gutscheine | Vouchers | Wir eröffnen {in} und suchen Läden für eine gemeinsame Gutscheinaktion {am}.
+company-empfehlungspartner-gewinnen | Empfehlungen | Referrals | Wir eröffnen {in} und suchen Betriebe, die uns weiterempfehlen.
+
+= team | Ein Team aufbauen | Building a team | team aufbauen, viele mitarbeiter einstellen, team vergrößern, personal aufbauen, build a team
+company-personal-ueber-partner-finden--personalvermittler | Vermittlung | Recruiters | Wir stellen {in} mehrere Leute ein und suchen eine Personalvermittlung {am}.
+company-nachwuchs-ueber-schulen-finden--schulen | Schulen | Schools | Wir möchten {in} über Schulen Auszubildende finden {am}.
+company-vorteile-fuer-das-team-aushandeln--sport-und-gesundheit | Vorteile | Perks | Wir suchen {in} ein Studio mit einem Preis für unsere Mitarbeiter.
+company-unterkunft-fuer-mitarbeiter-finden | Unterkunft | Accommodation | Wir stellen {in} neue Leute ein und suchen Zimmer für die erste Zeit {am}.
+
+= turnier | Turnier ausrichten | Hosting a tournament | turnier ausrichten, turnier organisieren, turnier planen, vereinsturnier, host a tournament
+group-raum-finden--training | Halle | Hall | Wir richten {in} ein Turnier aus und suchen eine Halle {fuer} {am}.
+group-helfer-mit-gewerbe--verpflegung | Essen | Food | Wir richten {in} ein Turnier aus und suchen jemanden für die Verpflegung {fuer} {am}.
+group-preise-fuer-eine-tombola | Preise | Prizes | Wir richten {in} ein Turnier aus und suchen Preise für die Sieger {am}.
+group-ausruestung-und-trikots--fuer-eine-mannschaft | Trikots | Shirts | Unsere Mannschaft braucht {in} neue Trikots und sucht einen Betrieb, der sie bezahlt.
+group-presse-erreichen | Presse | Press | Wir richten {in} ein Turnier aus und möchten, dass die Zeitung darüber berichtet {am}.
+
+= kunst | Mit Kunst an die Öffentlichkeit | Going public with your art | von meiner kunst leben, meine kunst zeigen, als künstlerin leben, als künstler leben, make a living from art
+person-kunst-ausstellen--in-einer-galerie | Galerie | Gallery | Ich möchte meine Bilder {in} ausstellen und suche eine Galerie {am}.
+person-kunst-ausstellen--in-caf-praxis-oder-bank | Café oder Praxis | Café or practice | Ich möchte meine Bilder {in} in einem Café oder einer Praxis zeigen {am}.
+person-eigene-produkte-in-laeden-bringen--karten-buecher-drucke | Läden | Shops | Ich suche {in} Läden, die Karten und Drucke meiner Bilder verkaufen.
+person-raum-zum-arbeiten-finden | Atelier | Studio | Ich suche {in} ein kleines Atelier zur Miete.

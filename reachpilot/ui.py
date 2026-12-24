@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from jinja2 import pass_context
+from markupsafe import Markup
 from sqlmodel import Session, select
 
 from reachpilot import watch
@@ -40,6 +41,8 @@ from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing, suita
 from reachpilot.sources.base import Candidate
 from reachpilot.tour import centre_of, point_of
 from reachpilot.views import campaign_view, progress_of, radar
+from reachpilot.ways import GROUPS, for_many, for_match, ways
+from reachpilot.ways import done as done_ways
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # after an update the browser must load the new scripts, not the ones it kept
@@ -248,6 +251,28 @@ def town(request: Request, hits: list[dict], order: list[int] = (), most: int = 
     }
 
 
+@router.get("/ways", response_class=HTMLResponse)
+def ways_page(request: Request, to: str = ""):
+    """All the ways to reach somebody, sorted by whom."""
+    shown = {to: GROUPS[to]} if to in GROUPS else GROUPS
+    by_group = [(key, name, [w for w in ways() if key in w.groups]) for key, name in shown.items()]
+    return render(request, "ways.html", page="start", groups=GROUPS, by_group=by_group, to=to if to in GROUPS else "", many=len(ways()))
+
+
+def _gaps(text: str) -> Markup:
+    """What the user has to fill in can be written right into the text. Copying takes what stands there."""
+    parts = re.split(r"(\[[^\]\n]+\])", text)
+    return Markup("").join(
+        Markup('<span class="gap" contenteditable="plaintext-only" role="textbox" spellcheck="false" aria-label="{0}">{0}</span>').format(p)
+        if i % 2
+        else p
+        for i, p in enumerate(parts)
+    )
+
+
+templates.env.filters["gaps"] = _gaps
+
+
 def _look(camp: Campaign) -> dict:
     concept = get(camp.concept, camp.mode)
     return {"k": concept, "door": concept.door, "who": WHO}
@@ -298,7 +323,7 @@ def _audience_page(request: Request, session: Session, camp: Campaign, brief: Br
     days = [(date.fromisoformat(d), list(group)) for d, group in groupby(posts, key=lambda p: p.day)]
     ideas = {p.id: picture_idea(p.platform, p.kind, i // max(len(brief.platforms), 1)) for i, p in enumerate(posts)}
     extra = {"days": days, "weeks": _weeks(days, language(request)), "ideas": ideas, "platforms": PLATFORMS}
-    return render(request, "plan.html", page="campaign", c=camp, b=brief, step=2, **extra, **_look(camp))
+    return render(request, "plan.html", page="campaign", c=camp, b=brief, step=2, ways=for_many(get(camp.concept, camp.mode)), **extra, **_look(camp))
 
 
 def _weeks(days: list[tuple[date, list[Post]]], lang: str) -> list[list[dict]]:
@@ -483,6 +508,8 @@ def org(org_id: int, request: Request, session: Session = Depends(get_session)):
         "maybe_alone": camp.mode == "sales" and not is_legal_person(o.name),
         "open_tab": "linkedin" if any(s.state == "done" for s in path) else data["message"]["channel"] if data["message"] else "linkedin",
         "tabs": tabs,
+        "ways": for_match(session, o, camp, me, hours=bool(data["hours"])),
+        "gone": done_ways(session, org_id),
         "hints": {key: advice(camp.mode, concept.who, key) for key in tabs},
         "place": first.get("address", ""),
         "phone": first.get("phone", ""),

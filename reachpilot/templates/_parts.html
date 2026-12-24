@@ -59,6 +59,20 @@
 </section>
 {% endmacro %}
 
+{% macro ways(list, t, i, org=none, gone=(), first=3) %}
+<div class="ways">
+{% for w in list %}{% if loop.index0 == first and list|length > first + 1 %}<details class="more-ways"><summary>{{ t('ways_more')|format(list|length - first) }}</summary>{% endif %}
+<details class="way"{% if w.id in gone %} data-gone{% endif %}><summary><strong>{{ w.title[i] }}</strong> <span class="muted small">{{ t('ways_minutes')|format(w.minutes) if w.minutes < 90 else t('ways_hours')|format((w.minutes / 60)|round|int) }}</span>{% if w.id in gone %} <span class="tag sent">{{ t('ways_gone') }}</span>{% endif %}
+  <span class="why">{{ w.why[i] }}</span></summary>
+  {% if w.law[i] %}<p class="advice"><span class="light {{ w.light }}">{{ t('ways_' ~ w.light) }}</span> {{ w.law[i] }}</p>{% endif %}
+  <p class="prewrap way-text" id="way-{{ org.id ~ '-' if org }}{{ w.id }}" lang="de">{{ w.text|gaps }}</p>
+  <div class="actions"><button type="button" class="{{ 'secondary' if org else 'go' }}" data-copy="#way-{{ org.id ~ '-' if org }}{{ w.id }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button>
+  {% if org %}<button type="button" class="go" data-api="/api/orgs/{{ org.id }}/way" data-body='{"way":"{{ w.id }}"}'>{{ t('ways_did') }}</button><span class="muted small">{{ t('ways_wait')|format(w.wait) }}</span>{% endif %}</div>
+</details>
+{% endfor %}{% if list|length > first + 1 %}</details>{% endif %}
+</div>
+{% endmacro %}
+
 {% macro path(steps, o, consent, t) %}
 <p class="hint first">{{ t('path_intro') }}</p>
 <ol class="path">{% for s in steps %}

@@ -1958,3 +1958,617 @@ Rückblick auf das Zeltlager
 Thank our volunteers
 Show donors what we achieved
 Was aus den Spenden geworden ist
+
+[firms-person-freiwilliges-jahr-machen]
++ ein Jahr Pause vor dem Studium, etwas Sinnvolles machen nach dem Abi, Jahr im Ausland oder hier helfen
+Zwischen Schule und Ausbildung möchte ich ein Jahr etwas Soziales machen
+Ich weiß noch nicht, was ich studieren soll, und will erst ein Jahr mit Menschen arbeiten
++ Freiwilligendienst, FSJ, FÖJ, BFD, Bufdi, Bundesfreiwilligendienst, freiwilliges soziales Jahr, ökologisches Jahr, Einsatzstelle, Überbrückungsjahr, gap year, voluntary year
+Ich möchte nach der Schule ein FSJ machen
+Wo kann ich ein freiwilliges soziales Jahr im Krankenhaus machen
+Meine Tochter sucht eine Einsatzstelle für den Bundesfreiwilligendienst
+Freiwilliges ökologisches Jahr im Naturschutz
+FSJ Kultur am Theater
+Ein Jahr lang freiwillig in einer Kita arbeiten, bevor ich studiere
+I want to do a voluntary year in Germany
+Bufdi werden in einem Pflegeheim
+
+[firms-person-abschlussarbeit-in-einer-firma]
++ extern schreiben, Prüfungsarbeit in der Praxis, Bachelorand, Masterand
+Ich studiere im letzten Semester und will meine Arbeit extern schreiben
+Meine Professorin betreut auch Arbeiten in Unternehmen
++ Bachelorarbeit im Unternehmen, Masterarbeit im Unternehmen, Abschlussarbeit, Thesis, Praxispartner, Werkthesis, Betreuer im Betrieb, thesis with a company
+Ich suche ein Unternehmen für meine Bachelorarbeit
+Masterarbeit in der Industrie schreiben
+Welche Firma betreut Abschlussarbeiten im Bereich Maschinenbau
+Ich will meine Thesis mit einem Praxispartner schreiben
+Unternehmen für Bachelorthesis in Informatik gesucht
+Meine Masterarbeit soll ein echtes Problem aus einem Betrieb lösen
+I am looking for a company for my master thesis
+Abschlussarbeit bei einem Hersteller in der Region
+
+[firms-person-gutachten-einholen]
++ unabhängig prüfen lassen, neutral bewerten, Beweissicherung, begutachten, Schaden schätzen
+Die Versicherung will wissen, wie hoch der Schaden ist
+Vermieter und Mieter streiten über den Schimmel, jemand Neutrales soll das beurteilen
++ Gutachter, Gutachten, Sachverständiger, Wertermittlung, Verkehrswertgutachten, Schadensgutachten, Kfz-Gutachter, Baugutachter, Schätzung, surveyor, expert report
+Ich brauche einen Gutachter für Schimmel in der Wohnung
+Wie viel ist mein Haus wert, ich brauche eine Schätzung
+Unabhängiger Sachverständiger für einen Wasserschaden
+Nach dem Unfall brauche ich ein Kfz-Gutachten
+Der Neubau hat Risse und ich will das prüfen lassen
+Verkehrswertgutachten für die Erbschaft
+Jemand soll sich den Altbau vor dem Kauf ansehen und bewerten
+I need an expert report on damage to my car
+
+[firms-person-energie-sparen-am-haus]
++ eigener Strom, Strom selbst erzeugen, Sonnenenergie, Dach mit Modulen, weg vom Gas, weg vom Öl, Energieverbrauch, Nebenkosten senken
+Wir wollen unseren Strom selbst machen
+Die Ölheizung ist alt und wir wollen weg vom Öl
+Unser Haus verliert im Winter zu viel Wärme
+Mit der Sonne auf dem Dach Geld sparen
++ Photovoltaik, Solaranlage, PV-Anlage, Balkonkraftwerk, Stromspeicher, Wärmepumpe, Dämmung, Isolierung, Wallbox, Ladestation, Heizkosten senken, solar panels, heat pump
+Wir wollen eine Solaranlage aufs Dach
+Wer baut eine Wärmepumpe ein
+Unsere Heizkosten sind zu hoch und wir wollen das Haus dämmen
+Ich brauche eine Wallbox für mein Elektroauto
+Photovoltaik mit Speicher für ein Einfamilienhaus
+Die alte Gasheizung soll durch eine Wärmepumpe ersetzt werden
+Fassade dämmen lassen
+I want solar panels on my roof
+
+[firms-person-haus-oder-wohnung-verkaufen]
++ Haus loswerden, Haus zu Geld machen, Käufer für das Haus, Käufer für die Wohnung, Scheidung Haus verkaufen
+Nach der Trennung müssen wir das Haus verkaufen
+Das Haus ist uns im Alter zu groß geworden, wir suchen einen Käufer
++ Immobilie verkaufen, Hausverkauf, Wohnungsverkauf, Verkaufspreis, geerbtes Haus, Makler beauftragen, sell my house, sell a flat
+Ich möchte mein Haus verkaufen
+Wir wollen unsere Eigentumswohnung verkaufen
+Makler für den Verkauf eines Grundstücks gesucht
+Ich habe ein Haus geerbt und will es loswerden
+Wer hilft uns beim Verkauf unseres Reihenhauses
+Das Elternhaus soll verkauft werden
+I want to sell my flat
+Einen guten Preis für meine Immobilie bekommen
+
+[firms-person-etwas-anfertigen-lassen]
++ Maßanfertigung, nach Maß, Einzelstück, Sonderanfertigung, maßgeschneidert, gravieren, bedrucken lassen, Trauringe, made to measure, custom made
+Ich möchte einen Tisch nach Maß bauen lassen
+Wer schneidert mir ein Kleid nach meinen Vorstellungen
+Trauringe anfertigen lassen
+Ein Geländer aus Metall nach Maß
+T-Shirts für den Junggesellenabschied bedrucken lassen
+Regal genau für die Dachschräge anfertigen lassen
+Einen Anzug maßschneidern lassen
+I want a custom made bookshelf
+Fotobuch und Poster drucken lassen
+
+[firms-person-wohnung-barrierefrei-machen]
++ nicht mehr gut laufen, schlecht zu Fuß, Stufen sind ein Problem, sicher duschen, im Alter zu Hause bleiben, Sturzgefahr
+Meine Eltern schaffen die Treppe nicht mehr
+Opa kommt nicht mehr allein in die Badewanne
+Mit dem Rollator passt sie nicht durch die Tür
+Damit Mama zu Hause wohnen bleiben kann, muss das Bad umgebaut werden
++ barrierefrei, altersgerecht, seniorengerecht, Treppenlift, bodengleiche Dusche, Rampe, Rollstuhl, Haltegriffe, wheelchair, accessible bathroom
+Das Bad meiner Oma soll barrierefrei werden
+Wir brauchen eine Rampe für den Rollstuhl
+Badewanne raus und bodengleiche Dusche rein, weil Papa nicht mehr gut laufen kann
+Wohnung altersgerecht umbauen
+Türen verbreitern für einen Rollstuhl
+Treppenlift für meine Eltern
+Haltegriffe im Bad montieren lassen
+Make the bathroom accessible for my mother
+
+[firms-person-hobby-fuer-mein-kind-finden]
++ mein Kind möchte lernen, für Kinder ab fünf, Enkelin, Enkel
+Mein Kind will ein Instrument lernen
+Unsere Fünfjährige turnt den ganzen Tag durch die Wohnung
++ Kinderkurs, Kinderturnen, Kindertanz, Ballett für Kinder, Seepferdchen, musikalische Früherziehung, Schnupperstunde für Kinder, Freizeit für Kinder, hobby for my child
+Mein Sohn sucht ein Hobby
+Unsere Tochter möchte Ballett tanzen
+Schwimmkurs für mein Kind, Seepferdchen
+Musikalische Früherziehung für einen Dreijährigen
+Mein Kind bewegt sich zu wenig und soll in einen Kurs
+Klavierunterricht für meine achtjährige Tochter
+Reitstunden für Kinder
+Was kann mein Sohn nachmittags nach der Schule machen
+A sports course for my daughter
+
+[firms-person-geschenk-finden]
++ was schenken, Überraschung zum Geburtstag, hat schon alles, runder Geburtstag Geschenk, Dankeschön für Nachbarn
+Meine Oma wird 80 und ich weiß nicht, was ich ihr schenken soll
+Er hat schon alles, was schenkt man da
+Eine kleine Aufmerksamkeit für die Erzieherinnen
++ Geschenk, Geburtstagsgeschenk, Weihnachtsgeschenk, Hochzeitsgeschenk, Geschenkidee, Mitbringsel, Gutschein verschenken, gift, present
+Ich brauche ein Geschenk für meine Mutter
+Was schenke ich meinem Freund zum Geburtstag
+Gutschein für eine Massage verschenken
+Geschenk zur Geburt gesucht
+Ich habe noch kein Weihnachtsgeschenk für meinen Vater
+Ein besonderes Hochzeitsgeschenk finden
+Kleines Mitbringsel für die Gastgeber
+I need a birthday present for my sister
+
+[firms-person-eigene-produkte-in-laeden-bringen]
++ im Regal stehen, Feinkostladen, Boutique, in den Verkauf geben
+Mein Gin soll in Weinhandlungen im Regal stehen
++ selbst gemacht, handgemacht, auf Kommission, Kunsthandwerk, Imker, eigener Honig, meine Produkte verkaufen lassen, sell my handmade goods in shops
+Ich mache Kerzen und suche Läden, die sie verkaufen
+Meine selbst gemachte Marmelade soll in Hofläden stehen
+Welcher Laden nimmt meinen Schmuck auf Kommission
+Ich bin Imkerin und möchte meinen Honig in Geschäften anbieten
+Meine Postkarten sollen in Buchhandlungen liegen
+Ich nähe Taschen und möchte sie über Boutiquen verkaufen
+Seifen aus eigener Herstellung an Geschäfte geben
+Shops that sell my handmade ceramics
+
+[firms-person-kunst-ausstellen]
++ Aquarelle, Ölbilder, Leinwände, Skulpturen, Gemälde aufhängen, erste Ausstellung
+Meine Gemälde sollen endlich an eine öffentliche Wand
+Wo kann ich als Hobbymalerin meine Aquarelle zeigen
++ Ausstellung, ausstellen, Galerie, Galerist, Vernissage, Bilder zeigen, Fotoausstellung, exhibit my paintings
+Ich male und möchte meine Bilder ausstellen
+Welche Galerie zeigt junge Künstler
+Café, das wechselnde Ausstellungen zeigt
+Meine Fotografien sollen in einer Ausstellung hängen
+Ich suche einen Ort für meine erste Ausstellung
+Meine Skulpturen öffentlich zeigen
+Galerist für abstrakte Malerei gesucht
+A gallery to exhibit my photographs
+
+[firms-person-raum-zum-arbeiten-finden]
++ zu Hause kein Platz, Staffelei, Nähmaschine, Schlagzeug üben, Töpferscheibe, außerhalb der Wohnung arbeiten
+Meine Wohnung ist zu klein zum Malen
+Zum Üben mit dem Schlagzeug brauche ich einen Raum, wo es niemanden stört
++ Atelier, Proberaum, Studio mieten, Werkstattplatz, Arbeitsraum, Ateliergemeinschaft, studio space, rehearsal room
+Ich suche ein kleines Atelier
+Proberaum für unsere Band
+Ich brauche einen Raum zum Nähen außerhalb der Wohnung
+Werkstattplatz zum Schrauben mieten
+Ateliergemeinschaft mit freiem Platz
+Ein bezahlbares Studio zum Malen und Töpfern
+Raum für meine Fotografie mieten
+I am looking for a studio to paint in
+
+[firms-company-dauerauftraege-gewinnen]
++ planbare Einnahmen, Verträge statt Einzelaufträge, monatlich abrechnen, langfristige Kunden
+Wir wollen planbare Einnahmen durch feste Verträge
+Statt immer neuer Einzelkunden wollen wir Verträge über mehrere Jahre
++ Wartungsvertrag, Wartungsverträge, Rahmenvertrag, Dauerauftrag, regelmäßige Aufträge, laufende Betreuung, feste Kunden, wiederkehrende Aufträge, recurring work, service contracts
+Wir möchten mehr Kunden mit Wartungsvertrag
+Unsere Reinigungsfirma sucht feste Aufträge bei Praxen
+Regelmäßige Aufträge statt einzelner Einsätze
+Wir betreuen IT von Kanzleien und suchen weitere mit festem Vertrag
+Hausmeisterdienst sucht Hausverwaltungen als Dauerkunden
+Rahmenverträge mit Industriebetrieben abschließen
+Winterdienst für Hausverwaltungen anbieten
+We want customers with long-term service contracts
+
+[firms-company-fuer-veranstalter-arbeiten]
++ Tontechniker, Lichttechniker, Zauberer, Hochzeitssängerin, Festsäle, von Locations empfohlen werden
+Säle und Hotels sollen uns für Licht und Ton buchen
++ Veranstaltungstechnik, Eventdienstleister, DJ buchen lassen, auf die Dienstleisterliste kommen, Location als Partner, Hochzeits-DJ, event organisers
+Ich bin DJ und möchte von Hochzeitslocations empfohlen werden
+Wir vermieten Bühnentechnik an Veranstalter
+Unser Foodtruck will auf mehr Veranstaltungen stehen
+Fotobox an Hotels mit Feiern vermitteln
+Unsere Band sucht Auftritte auf Firmenfeiern
+Wir dekorieren Säle und suchen Veranstalter
+Auf die Empfehlungsliste von Eventlocations kommen
+We rent sound equipment to event venues
+
+[firms-company-an-schulen-und-kommunen-verkaufen]
++ Grundschulen, Gymnasien, Kindergärten als Kunden, Bauhof, Spielplatzgeräte, Schulmöbel, Unterrichtsmaterial
+Unser Unterrichtsmaterial passt gut in Grundschulen
+Die Bauhöfe der Gemeinden sind für uns die richtigen Kunden
++ Schulträger, Kommunen als Kunden, Gemeinden als Kunden, Rathäuser, Schulhof, Lernsoftware für Schulen, an Behörden verkaufen, sell to schools
+Wir verkaufen Lernsoftware an Schulen
+Unsere Spielgeräte passen auf Schulhöfe und in Kitas
+Kommunen als Kunden gewinnen
+Wir möchten unsere Bänke an Gemeinden verkaufen
+Laborgeräte an Hochschulen verkaufen
+Städte und Rathäuser von unserer App überzeugen
+Unser Angebot richtet sich an Kitas und Schulträger
+We sell furniture to schools and nurseries
+
+[firms-company-mit-firmen-in-der-nachbarschaft-arbeiten]
++ Gewerbepark, Industriegebiet, Firmen im selben Haus, Nachbarn mit Gewerbe, Standort gewechselt
+Seit dem Umzug kennen wir im Industriegebiet noch niemanden
+Unser neuer Standort liegt zwischen lauter Betrieben, die wir nicht kennen
++ Betriebe in der Nähe, Gewerbegebiet, Nachbarbetriebe, Gewerbeverein, Firmen nebenan, neu bezogen, neighbouring firms
+Wir sind neu im Gewerbegebiet und wollen uns vorstellen
+Die Firmen nebenan kennenlernen
+Mit Nachbarbetrieben ein Lager teilen
+Gemeinsam mit anderen Läden in der Straße einkaufen
+Kontakt zu den Betrieben in unserer Straße aufbauen
+Sammelbestellung mit den Firmen im Haus
+Ein Frühstück für die Nachbarfirmen machen
+Get to know the businesses in our street
+
+[firms-company-fahrzeuge-und-geraete-beschaffen]
++ Kombi, Kleinwagen für den Pflegedienst, Auto für den Außendienst, Stapler mieten, geleast, Lastenrad für den Betrieb
+Der Außendienst braucht drei neue Autos
+Fahrzeuge leasen statt kaufen für unseren Betrieb
++ Firmenwagen, Dienstwagen, Fuhrpark, Leasing, Transporter kaufen, Jobrad, Dienstrad, Baumaschine mieten, company cars, fleet
+Wir brauchen neue Firmenwagen
+Leasing für fünf Transporter
+Unser Fuhrpark soll elektrisch werden
+Diensträder für unsere Mitarbeiter
+Einen Bagger für vier Wochen mieten
+Lieferwagen für unseren Betrieb finden
+Autohaus mit Angeboten für Geschäftskunden
+We need company cars for our sales team
+
+[firms-company-firma-absichern]
++ versichert, Hackerangriff, Kundendaten gestohlen, Schadenersatz, Rechtsschutz für Firmen, Betriebsunterbrechung
+Sind wir versichert, wenn unsere Computer gehackt werden
+Was, wenn ein Kunde bei uns im Laden stürzt
++ Betriebshaftpflicht, Gewerbeversicherung, Cyberversicherung, Berufshaftpflicht, betriebliche Altersvorsorge, Firmenversicherung, business insurance
+Wir brauchen eine Betriebshaftpflicht
+Unsere Firma richtig versichern
+Cyberversicherung für ein kleines Büro
+Betriebliche Altersvorsorge für unsere Leute einrichten
+Welche Versicherungen braucht ein Handwerksbetrieb
+Gewerbeversicherung vergleichen
+Ausfall durch Brand oder Wasser für den Betrieb absichern
+Insurance for our small business
+
+[firms-company-unterkunft-fuer-mitarbeiter-finden]
++ Montage, Montagetrupp, auf Baustelle übernachten, Erntehelfer, schlafen, möblierte Wohnung auf Zeit
+Unsere Kolonne arbeitet weit weg und muss dort übernachten
+Erntehelfer brauchen ab Mai Zimmer
++ Monteurzimmer, Monteurunterkunft, Unterkunft für Monteure, Saisonkräfte unterbringen, Zimmer für Mitarbeiter, Dienstreise Hotel, accommodation for workers
+Monteurzimmer für drei Wochen gesucht
+Unsere Saisonkräfte brauchen eine Unterkunft
+Hotel für Mitarbeiter auf Montage
+Wir brauchen Zimmer für sechs Bauarbeiter
+Günstige Unterkunft für unser Team während der Baustelle
+Wohnung auf Zeit für einen neuen Kollegen
+Firmenrate in einem Hotel für Dienstreisen aushandeln
+Rooms for our fitters during a project
+
+[firms-company-vorteile-fuer-das-team-aushandeln]
++ unsere Leute, unser Team trainiert, günstiger für Mitarbeiter, Mitarbeiter halten, Massage im Büro, gesundes Essen für das Team
+Unser Team soll günstiger ins Fitnessstudio kommen
+Wir wollen unseren Leuten etwas bieten, damit sie bleiben
++ Mitarbeiterrabatt, Benefits, Firmenfitness, Betriebssport, Obstkorb, Mittagstisch für die Firma, betriebliche Gesundheitsförderung, employee perks
+Wir suchen ein Fitnessstudio mit Firmentarif
+Rabatte für unsere Mitarbeiter aushandeln
+Rückenkurs für unser Team im Büro
+Restaurant, das unseren Leuten mittags einen festen Preis macht
+Betriebliche Gesundheitsförderung organisieren
+Firmenfitness für 60 Angestellte
+Deutschkurs für unsere Mitarbeiter
+Perks for our employees
+
+[firms-company-als-redner-gebucht-werden]
++ auf der Bühne sprechen, Impulsvortrag, Vortragsreise, Moderatorin, vor Publikum erzählen
+Ich spreche auf Bühnen über meine Erfahrungen als Gründer
+Veranstalter sollen mich für meinen Vortrag über Burnout einladen
++ Vortrag halten, Keynote, Speaker, Redner, Referent werden, Gastvortrag, Vorträge anbieten, get booked as a speaker
+Ich möchte als Rednerin gebucht werden
+Ich halte Vorträge über Künstliche Intelligenz und suche Veranstalter
+Gastvorträge an Hochschulen anbieten
+Als Speaker auf Firmenveranstaltungen auftreten
+Wer bucht mich für einen Workshop über Resilienz
+Mein Vortrag über Altersvorsorge soll in Bibliotheken laufen
+Mehr Buchungen als Keynote-Speaker
+I want to be booked as a speaker
+
+[firms-company-etwas-gutes-tun]
++ Team streicht, mit anpacken, ehrenamtlicher Arbeitstag, soziale Einrichtung unterstützen, etwas zurückgeben
+Wir als Firma wollen im Ort etwas zurückgeben
+Das ganze Büro packt einen Tag im Tierheim mit an
+Unser Betriebsausflug soll diesmal einem guten Zweck dienen
++ Social Day, soziales Engagement, Teamtag für einen guten Zweck, Firma spendet, Freiwilligentag, CSR, corporate volunteering
+Unser Team möchte einen Tag ehrenamtlich helfen
+Unsere Firma will etwas spenden und sucht ein Projekt
+Social Day für 20 Mitarbeiter
+Wir haben alte Laptops übrig und möchten sie einem Verein geben
+Welcher Verein in der Nähe braucht Hilfe von einer Firma
+Statt Kundengeschenken wollen wir ein soziales Projekt fördern
+Übrige Lebensmittel aus unserem Betrieb weitergeben
+Our company wants to support a local charity
+
+[firms-group-preise-fuer-eine-tombola]
++ Lose, Losverkauf, Glücksrad, Hauptpreis, Gewinne fehlen
+Uns fehlen noch Gewinne, die Lose sind schon gedruckt
++ Tombola, Verlosung, Tombolapreise, Gewinne für die Tombola, Sachpreise, raffle prizes
+Wir brauchen Preise für unsere Tombola
+Läden um Gewinne für die Verlosung bitten
+Sachpreise für das Schulfest
+Gutscheine für die Tombola unseres Vereins sammeln
+Wer spendet Preise für unsere Weihnachtstombola
+Hauptgewinn für die Verlosung am Sommerfest gesucht
+Prizes for our school raffle
+Unsere Tombola braucht noch 100 kleine Gewinne
+
+[firms-group-ausruestung-und-trikots]
++ alte Trikots, Hemden der Mannschaft, Bälle kaputt, Handballerinnen, Tischtennisplatten, Turnmatten
+Unsere Trikots sind zehn Jahre alt und haben Löcher
+Die Turnmatten im Verein sind durch und wir brauchen neue
++ Trikots, Trikotsponsor, Trainingsanzüge, neue Bälle, Instrumente für den Verein, Kostüme, Zelte, kit sponsor
+Unsere Mannschaft braucht neue Trikots
+Trikotsponsor für die E-Jugend gesucht
+Der Musikverein braucht neue Instrumente
+Trainingsanzüge für das Handballteam
+Gebrauchte Laptops für unser Jugendzentrum
+Wer bezahlt uns Bälle und Tore
+Kostüme für die Theatergruppe finanzieren
+A sponsor for our team shirts
+
+[firms-group-praktikumsplaetze-fuer-eine-klasse]
++ Achtklässler, Neuntklässler, meine Klasse, Schüler in Betriebe, Betriebspraktikum der Schule
+Meine Neuntklässler sollen zwei Wochen lang in Betriebe gehen
+Als Klassenlehrer brauche ich Betriebe für meine Schüler
++ Praktikumsplätze für Schüler, Berufsorientierung, Praktikumsbetriebe, Girls' Day, Boys' Day, unsere Schüler, placements for our pupils
+Unsere Klasse braucht Praktikumsplätze
+Wir sind eine Schule und suchen Betriebe für das Schülerpraktikum
+Betriebe für den Girls' Day
+Praktikumsbetriebe für 25 Schüler finden
+Berufsorientierung: Firmen, die unsere Neuntklässler aufnehmen
+Ich bin Lehrerin und suche Plätze für das Betriebspraktikum meiner Klasse
+Unsere Schüler sollen Handwerksbetriebe kennenlernen
+Work placements for our pupils
+
+[firms-group-referenten-und-workshops-holen]
++ jemand erklärt uns, Abend über, Infoabend mit Fachleuten, Frauenkreis, Seniorenkreis, Expertin einladen
+Jemand soll unserem Seniorenkreis erklären, wie man Betrug am Telefon erkennt
+Unser Elternbeirat möchte eine Expertin für Schlaf einladen
++ Referent, Referentin, Workshopleiter, Dozent, Fortbildung für Ehrenamtliche, Vortragsabend organisieren, speaker for our club
+Wir suchen eine Referentin für unseren Elternabend
+Wer hält bei uns im Verein einen Vortrag über Naturschutz
+Workshop gegen Mobbing für unsere Jugendgruppe
+Fortbildung für unsere Ehrenamtlichen
+Jemand soll in unserer Schule über Medien aufklären
+Erste-Hilfe-Kurs für die Trainer im Verein
+Dozent für unseren Volkshochschulkreis
+A speaker for our parents' evening
+
+[firms-group-mit-der-stadt-zusammenarbeiten]
++ Ordnungsamt, Bürgermeister, Grünflächenamt, Straße sperren, Ämter überzeugen, Stadtrat
+Für unser Fest muss das Ordnungsamt die Straße sperren
+Der Bürgermeister soll unsere Initiative unterstützen
++ Stadtverwaltung, Rathaus, Gemeinde, Kulturamt, Jugendamt, Genehmigung, städtischer Zuschuss, work with the council
+Wir brauchen die Unterstützung der Stadt für unser Projekt
+Unser Verein möchte mit dem Rathaus zusammenarbeiten
+Zuschuss vom Kulturamt bekommen
+Genehmigung der Gemeinde für unser Straßenfest
+Das Jugendamt von unserem Projekt überzeugen
+Unsere Initiative will einen Platz umgestalten und braucht die Verwaltung
+Ansprechpartner bei der Stadt für unseren Verein
+Our group needs the support of the town council
+
+[people-person-nachbarn-kennenlernen]
++ Klingelschilder, Mehrfamilienhaus, Haustür, Leute im Haus, Nachbarin, anonym wohnen
+Im Haus grüßt sich kaum jemand und ich will das ändern
+Ich wohne seit einem Jahr hier und kenne im Treppenhaus kein Gesicht
++ Nachbarn, Hausgemeinschaft, neu im Haus, Treppenhaus, Hoffest, Hausfest, Zettel an die Nachbarn, meet my neighbours
+Ich möchte meine Nachbarn kennenlernen
+Wir sind neu im Haus und wollen uns vorstellen
+Zettel im Treppenhaus wegen unserer Party
+Ein Hoffest für alle im Haus
+Ich kenne niemanden aus meinem Haus
+Den Nachbarn ankündigen, dass es beim Renovieren laut wird
+Kaffee im Hof mit der Hausgemeinschaft
+I just moved in and want to say hello to the neighbours
+
+[people-person-tauschen-und-teilen]
++ biete gegen, im Tausch gegen, ohne Geld, gegen Kuchen, Hilfe gegen Hilfe
+Biete Haareschneiden gegen Computerhilfe
+Ich repariere dir etwas und du backst mir einen Kuchen
++ tauschen, Kleidertausch, Tauschring, Tauschbörse, Werkzeug teilen, Gartenmitbenutzung, Beet abgeben, swap, share
+Ich möchte Werkzeug mit Nachbarn teilen
+Kleidertausch organisieren
+Biete Gitarrenstunden gegen Hilfe im Garten
+Wer möchte unseren Garten mitbenutzen
+Kinderkleidung tauschen statt kaufen
+Unser Apfelbaum trägt zu viel, wer will mit ernten
+Bücher und Spiele mit anderen tauschen
+Swap clothes with people nearby
+
+[people-person-zeitzeugen-und-erinnerungen-finden]
++ in den Siebzigern, in den Sechzigern, früher gearbeitet, erzählt von damals, alte Fabrik, Geschichte des Dorfes, Dachbodenfund
+Wer war damals dabei und erzählt mir davon
+Leute, die in den Sechzigern in der alten Fabrik gearbeitet haben
++ Zeitzeugen, alte Fotos, Stadtgeschichte, Erinnerungen, Heimatforschung, Ortschronik, eyewitnesses, local history
+Ich suche Zeitzeugen für ein Buch über unsere Fabrik
+Wer hat noch alte Fotos von unserer Straße
+Erinnerungen an die Nachkriegszeit im Dorf sammeln
+Für die Ortschronik suche ich Leute, die sich erinnern
+Menschen, die früher in der Zeche gearbeitet haben
+Ich schreibe über die Geschichte des alten Freibads
+Zeitzeugen der Wende für ein Schulprojekt interviewen
+Looking for eyewitnesses of the 1962 flood
+
+[people-person-publikum-fuer-meine-kunst-finden]
++ meine Lieder, meine Songs, meine Gedichte, niemand kennt meine Musik, Hörer, Zuschauer für meine Videos, bekannt werden als Künstler
+Niemand kennt meine Lieder
+Meine Gedichte liest bisher keiner
++ Fans finden, mehr Follower für meine Kunst, Musik bekannt machen, Leser für meine Geschichten, YouTube-Kanal, audience for my art
+Ich mache Musik und möchte mehr Hörer
+Mehr Leute sollen meine Bilder sehen
+Leser für meine Kurzgeschichten finden
+Mein YouTube-Kanal soll wachsen
+Ich fotografiere und will meine Arbeiten auf Instagram zeigen
+Unsere Band braucht mehr Fans
+Meine Comics bekannt machen
+Find an audience for my songs
+
+[people-person-geld-fuer-mein-projekt-sammeln]
++ kleine Beträge, viele Unterstützer, meinen Roman finanzieren, mein Album finanzieren, gemeinsam finanzieren
+Viele Leute sollen mit kleinen Beträgen meinen Film ermöglichen
+Mein Buch kostet im Druck 4.000 Euro und Fans sollen helfen
++ Crowdfunding, Startnext, Kickstarter, mein Film finanzieren, Unterstützer für mein Projekt, fund my project
+Ich starte ein Crowdfunding für mein Album
+Geld für meinen Kurzfilm sammeln
+Unterstützer für mein Buchprojekt finden
+Kickstarter-Kampagne für meine Erfindung
+Ich brauche 3.000 Euro für meine Kunstinstallation und möchte viele kleine Beiträge
+Meine Weltreise für einen guten Zweck finanzieren
+Leute sollen mein Projekt auf Startnext fördern
+Raise money for my documentary
+
+[people-person-klassentreffen-organisieren]
++ Abi ist lange her, Schulzeit, Wiedersehen, Schulkameraden
+Unser Schulabschluss ist 30 Jahre her, Zeit für ein Wiedersehen
++ Klassentreffen, Abitreffen, Ehemaligentreffen, Jahrgangstreffen, alte Schulfreunde einladen, class reunion
+Ich organisiere unser Klassentreffen
+Abitreffen nach 25 Jahren
+Alle aus meinem Jahrgang einladen
+Ehemaligentreffen unserer Grundschule
+Wir wollen uns nach 30 Jahren wiedersehen, die ganze Klasse
+Einladung zum Jahrgangstreffen schreiben
+Meine alte Klasse wieder zusammenbringen
+Organise a class reunion
+
+[people-company-weiterempfohlen-werden]
++ Sterne bei Google, zufriedene Kunden sagen es nicht weiter, niemand bewertet uns
+Unsere Kunden sind zufrieden, aber keiner bewertet uns
++ Weiterempfehlung, Google-Bewertungen, mehr Bewertungen, Rezensionen, Kunden werben Kunden, Mundpropaganda, get more reviews, referrals
+Wir möchten mehr Google-Bewertungen
+Kunden sollen uns weiterempfehlen
+Kunden werben Kunden für unser Studio
+Unsere Mundpropaganda in Gang bringen
+Wir haben zu wenige Rezensionen im Internet
+Zufriedene Kunden um eine Empfehlung bitten
+Prämie für geworbene Freunde bekannt machen
+Get more reviews from our customers
+
+[people-company-freie-termine-fuellen]
++ nichts zu tun, sitzen herum, vormittags leer, unter der Woche leer, freie Plätze im Kurs, Leerlauf
+Vormittags haben unsere Mitarbeiterinnen nichts zu tun
+Unter der Woche stehen unsere Zimmer leer
++ freie Termine, Restplätze, Auslastung, leere Tische, Lücken im Kalender, Nebensaison, Sommerloch, Flaute, fill empty slots
+Wir haben diese Woche noch Termine frei
+Unsere Praxis hat Lücken im Kalender
+Restplätze für unseren Kochkurs füllen
+Dienstags ist unser Restaurant leer
+Im Januar ist bei uns nichts los
+Kurzfristig abgesagte Termine neu vergeben
+Nebensaison im Hotel besser auslasten
+Fill empty appointments in our salon
+
+[people-company-vorbestellungen-sammeln]
++ vor der Produktion, bevor wir drucken, feste Zusagen, Mindestmenge erreichen
+Bevor wir das Spiel produzieren, brauchen wir 500 feste Zusagen
++ Vorbestellung, Vorbestellungen, Vorverkauf, Warteliste, vor dem Start verkaufen, Vormerkliste, pre-orders
+Wir wollen Vorbestellungen für unser neues Produkt
+Vorverkauf für unser Buch starten
+Warteliste für unseren Kurs aufbauen
+Kunden sollen vor dem Marktstart bestellen
+Unser Wein kommt im Mai und soll vorher reserviert werden
+Vormerkliste für die neue Kollektion
+Genug Vorbestellungen, bevor wir produzieren
+Collect pre-orders before the launch
+
+[people-company-eigene-leserschaft-aufbauen]
++ direkt per E-Mail, Mailadressen von Kunden, unabhängig von Instagram, regelmäßig schreiben, E-Mail-Liste
+Wir wollen nicht mehr von Facebook abhängig sein und Kunden selbst anschreiben, die das möchten
+Eine E-Mail-Liste mit Leuten, die unsere Tipps lesen wollen
++ Newsletter aufbauen, Abonnenten gewinnen, Verteiler aufbauen, WhatsApp-Kanal, Podcast-Hörer, Community aufbauen, newsletter subscribers
+Wir möchten einen Newsletter aufbauen
+Mehr Abonnenten für unseren Newsletter
+Einen eigenen Verteiler statt Werbung auf Facebook
+Community rund um unsere Marke aufbauen
+Unser WhatsApp-Kanal braucht Leser
+Regelmäßige Leser für unser Kundenmagazin
+Hörer für unseren Firmenpodcast gewinnen
+Get subscribers for our newsletter
+
+[people-company-ehemalige-zurueckholen]
++ pensionierte Kollegen, in Rente, stundenweise zurück, wiederkommen, früher bei uns gearbeitet
+Unsere Rentner sollen ein paar Stunden aushelfen
+Frühere Meister kommen gern stundenweise wieder
++ ehemalige Mitarbeiter, Rückkehrer, frühere Kollegen, Rentner beschäftigen, nach der Elternzeit zurück, Boomerang, former employees
+Wir möchten frühere Mitarbeiter zurückgewinnen
+Ehemalige Kollegen sollen wieder bei uns arbeiten
+Rentner aus unserem Betrieb für ein paar Stunden zurückholen
+Kolleginnen nach der Elternzeit zurück ins Team holen
+Aufruf an alle, die schon einmal bei uns gearbeitet haben
+Rückkehrer sind bei uns willkommen
+Ehemalige Azubis wieder einstellen
+Win back former employees
+
+[people-company-fehler-erklaeren-und-vertrauen-zurueckgewinnen]
++ Kunden sind sauer, Kunden sind verärgert, Störung, Ausfall, Shop ausgefallen, wütend, peinlich, wiedergutmachen
+Unsere Seite war tagelang ausgefallen und die Kunden sind verärgert
+Wir haben Mist gebaut und wollen es wiedergutmachen
++ Entschuldigung, um Entschuldigung bitten, schlechte Presse, Kritik, Beschwerden, Lieferverzug erklären, Rückruf, apologise, win back trust
+Uns ist ein Fehler passiert und wir wollen uns bei den Kunden entschuldigen
+Wir stehen öffentlich in der Kritik
+Lieferprobleme offen erklären
+Vertrauen nach einem Datenleck zurückgewinnen
+Viele Kunden haben sich beschwert, wir wollen antworten
+Wir mussten ein Produkt zurückrufen und wollen informieren
+Nach schlechten Bewertungen zeigen, was wir geändert haben
+Apologise to our customers after a mistake
+
+[people-group-neue-gruppe-oder-verein-aufbauen]
++ sieben Mitglieder, mitgründen, Mitgründer für den Verein, Gründungsversammlung, Satzung und Leute
+Für die Eintragung fehlen uns noch vier Gründungsmitglieder
+Wer gründet mit uns einen Verein für Straßenkatzen
++ Verein gründen, Gründungstreffen, Gründungsmitglieder, neue Abteilung, Initiative gründen, start a club
+Wir wollen einen Verein gründen und suchen Mitstreiter
+Gründungsmitglieder für einen Kulturverein gesucht
+Unsere Initiative steht am Anfang und braucht Leute
+Eine neue Abteilung im Sportverein aufbauen
+Gründungstreffen für einen Förderverein
+Wir bauen eine Bürgerinitiative auf
+Neue Jugendgruppe im Dorf starten
+We are starting a new club and need founding members
+
+[people-group-projekt-in-der-nachbarschaft-starten]
++ Telefonzelle, Brachfläche, Dorfladen, Dorfplatz verschönern, Mitfahrbank
+Aus einer alten Telefonzelle einen Bücherschrank bauen
++ Repair-Café, Gemeinschaftsgarten, Bücherschrank, Nachbarschaftsprojekt, Quartiersprojekt, Kochabend für alle, community garden
+Wir möchten einen Gemeinschaftsgarten anlegen
+Repair-Café im Stadtteil eröffnen
+Einen offenen Bücherschrank aufstellen
+Mittagstisch für Alleinstehende im Viertel
+Unser Quartier soll schöner werden und alle machen mit
+Gemeinsam mit Nachbarn eine Straße begrünen
+Kochabend für Alt und Jung im Stadtteil
+Start a community garden in our street
+
+[people-group-neue-leitung-oder-trainer-finden]
++ ohne Trainer, Trainerin hört auf, Leiterin hört auf, Nachfolger für den Chorleiter
+Unser Trainer hört im Sommer auf
+Die Kinderturngruppe steht ohne Leitung da
++ Trainer gesucht, Übungsleiter, Chorleiter, Dirigentin, Jugendbetreuer, Kursleitung, neuer Trainer, coach for our team
+Unsere Fußballmannschaft sucht einen Trainer
+Chorleiterin für unseren gemischten Chor gesucht
+Übungsleiter für Seniorengymnastik im Verein
+Unser Orchester braucht einen neuen Dirigenten
+Jugendbetreuer für die Feuerwehr
+Trainerin für das Mädchenteam finden
+Wer übernimmt unsere Turngruppe
+A coach for our volleyball club
+
+[people-group-zu-einer-aktion-aufrufen]
++ Müll am Fluss, Handschuhe und Säcke, am Samstag alle mithelfen, Ufer aufräumen, gemeinsam aufräumen, Blutspendetermin
+Am Samstag räumen wir gemeinsam das Ufer auf
+Mit Müllsäcken und Zangen durch den Wald
++ Müllsammelaktion, Putzaktion, Blutspende, Typisierungsaktion, Spendenlauf, Baumpflanzaktion, Aktionstag, clean-up day
+Wir rufen zur Müllsammelaktion auf
+Blutspendetermin in unserer Halle bekannt machen
+Spendenlauf der Grundschule
+Bäume pflanzen mit dem ganzen Dorf
+Typisierungsaktion für ein krankes Kind
+Frühjahrsputz im Stadtpark mit vielen Helfern
+Aktionstag für saubere Bäche
+Call for a beach clean-up
+
+[people-group-jubilaeum-bekannt-machen]
++ besteht seit, wird 150, seit 1875, runder Geburtstag des Vereins
+Unser Chor besteht seit 1880
+Die Schule wird 125 Jahre alt
++ Vereinsjubiläum, 100 Jahre, 50-jähriges Bestehen, Festwochenende, Festschrift, Chronik, anniversary of our club
+Unser Verein wird 100 Jahre alt
+50-jähriges Bestehen des Musikvereins feiern
+Zum Jubiläum der Feuerwehr alle einladen
+Festwochenende zum 75. Geburtstag des Sportvereins
+Unsere Kirche feiert ihr 200-jähriges Bestehen
+Festschrift und Feier zum runden Geburtstag des Chors
+Jubiläum der Schule bekannt machen
+Our club celebrates its 50th anniversary

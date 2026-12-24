@@ -17,6 +17,7 @@ from reachpilot.models import Campaign, Contact, Entry, Organisation, Track
 from reachpilot.occasions import headline
 from reachpilot.path import DONE, KEYS, next_step, person_of
 from reachpilot.send.channels import safe_cell
+from reachpilot.ways import DONE as GONE
 
 ENOUGH = 5  # contacts before a share means anything
 WEEKS = 8
@@ -58,6 +59,8 @@ def _way(entry: Entry) -> str:
         return "call"
     if entry.kind == "step" and entry.text == DONE["connect"]:
         return "linkedin"
+    if entry.kind == "sent" and entry.text.startswith(GONE):  # one of the many other ways, see ways.py
+        return entry.text.removeprefix(GONE)
     return _WAY.get(entry.text, "") if entry.kind == "sent" else ""
 
 

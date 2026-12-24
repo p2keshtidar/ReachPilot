@@ -48,6 +48,10 @@ document.addEventListener("click", async (e) => {
   }
 });
 
+// Places to fill in, right in the text: a click marks the whole place, and once something else stands there it looks like the rest.
+document.addEventListener("focusin", (e) => { if (e.target.matches?.(".gap")) getSelection().selectAllChildren(e.target); });
+document.addEventListener("input", (e) => { if (e.target.matches?.(".gap")) e.target.classList.toggle("filled", !/^\[.*\]$/.test(e.target.textContent)); });
+
 document.addEventListener("change", async (e) => {
   const s = e.target.closest("select[data-contact]");
   if (s) {
