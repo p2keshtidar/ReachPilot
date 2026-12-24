@@ -6,7 +6,7 @@
 {% block main %}
 <p class="muted small"><a href="/campaigns/{{ o.campaign_id }}#match-{{ o.id }}">← {{ t('results') }}</a></p>
 <h1 class="page">{{ o.name }}</h1>
-<p class="lead">{{ [o.title, o.city]|select|join(', ') }}{% if o.place and o.place.km is not none %}, {{ '%g'|format(o.place.km)|replace('.', t('decimal')) }} km{% endif %}{% if o.website %}, <a href="{{ o.website|safe_url }}" rel="noopener">{{ o.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a>{% endif %}</p>
+<p class="lead">{% set far = '%g'|format(o.place.km)|replace('.', t('decimal')) ~ ' km' if o.place and o.place.km is not none else '' %}{{ [o.title, o.city, far]|select|join(', ') }}{% if o.website %}{{ ', ' if o.title or o.city or far }}<a href="{{ o.website|safe_url }}" rel="noopener">{{ o.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a>{% endif %}</p>
 {% if o.elsewhere %}<div class="notice"><strong>{{ t('elsewhere') }}: {{ t('track_' ~ o.elsewhere.state) }}</strong><a href="/orgs/{{ o.elsewhere.org }}">{{ o.elsewhere.campaign|truncate(90, False, '…', 0) }}</a></div>{% endif %}
 
 <div class="two">

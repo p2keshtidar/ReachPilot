@@ -169,7 +169,8 @@ flowchart LR
 | `web/fetcher.py`, `agent/skim.py`, `agent/research.py` | Polite fetching, skimming many pages, reading few. |
 | `agent/fit.py`, `agent/triage.py`, `ranking.py` | Verdicts with verified quotes, sorting titles, score and learning. |
 | `writer.py`, `rag.py`, `agent/rewrite.py` | Grounded messages, your documents, changing tone and length. |
-| `static/scene.js`, `static/route.js` | The town that changes with the search, drawn as SVG without a library, and the form as four stops. |
+| `static/scene.js`, `static/travel.js` | The town above every page, without a library: seven layers with a camera, the light of the hour, the weather of the season, and the drive from one page to the next. |
+| `static/route.js` | The form as four stops. |
 | `social.py`, `frames.py` | Posting plans, claim checks, hand-written question posts, picture ideas. |
 | `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
 | `projects.txt`, `projects.py` | Undertakings with several searches. |

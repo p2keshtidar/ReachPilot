@@ -100,32 +100,95 @@ function town({ kinds, door, km, alone }, middleAt, low, from) {
     const before = wide(row.slice(0, centre)), own = wide(row.slice(centre, row.length - [...row].reverse().findIndex((y) => y[1])));
     x = Math.max(middleAt - own / 2, from) - before;
   }
+  const winter = document.documentElement.dataset.season === "winter";
   const out = row.map(([kind, mine], i) => {
     const [width, drawing] = BUILDINGS[kind], at = x;
     x += width + 9;
-    if (at > 1480 || at + width < -280) return "";
-    return `<g transform="translate(${Math.round(at)} 0)"><g class="b${mine ? " mine" : ""}" style="--d:${Math.round(Math.abs(at + width / 2 - middleAt) / 2.6)}ms;--n:${i % 7}">${drawing}</g></g>`;
+    if (at > 1560 || at + width < -360) return "";
+    return `<g transform="translate(${Math.round(at)} 0)"><g class="b${mine ? " mine" : ""}" style="--d:${Math.round(Math.abs(at + width / 2 - middleAt) / 2.6)}ms;--n:${i % 7}">${winter ? `<g class="snow" transform="translate(0 -4)">${drawing}</g>` : ""}${drawing}</g></g>`;
   });
   const crowd = door === "people" ? Array.from({ length: 11 }, (_, i) => person(334 + i * 53 + ((i * 17) % 13), i)).join("") : "";
   return out.join("") + `<g class="crowd">${crowd}</g>`;
 }
 
+// --- depth: every layer is a picture of its own, so that the camera only has to move them ------------------------------------------------
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || "still" in document.documentElement.dataset;
+const some = (seed) => { const x = Math.sin(seed * 127.1) * 43758.5453; return x - Math.floor(x); }; // always the same town
+const skyline = (base, low, high, c) => { // houses far away, only shapes and a few windows
+  let x = -700, out = "", lights = "";
+  for (let i = 1; x < 1950; i++) {
+    const w = 26 + some(i + base) * 44, h = low + some(i * 3 + base) * (high - low) * (some(i * 7) > 0.8 ? 1.5 : 1);
+    out += box(x, base, w + 1, h, c) + (some(i * 5) > 0.72 ? path(`M${x} ${-base - h}l${w / 2}-16 ${w / 2} 16Z`, c) : "");
+    for (let k = 0; k < 3; k++) if (some(i * 11 + k) > 0.45) lights += box(x + 5 + some(i + k * 5) * (w - 14), base + h * (0.35 + 0.5 * some(i * 2 + k)), 4, 5, "far-win");
+    x += w;
+  }
+  return out + lights;
+};
+const post = (x) => `<g transform="translate(${x} 0)">${box(-1.5, 0, 3, 62, "iron")}<path d="M0-60q0-12 14-12" class="iron-line"/><path d="M8-72h13l4 7H5Z" class="iron"/><path d="M5-65H25L46 0H-16Z" class="glow"/><circle cx="15" cy="-65" r="4" class="bulb"/></g>`;
+const near = (x, size) => `<g transform="translate(${x} 16) scale(${size})">${box(-4, 0, 8, 46, "bark")}${disc(0, 74, 38, "bush")}${disc(-24, 56, 24, "bush")}${disc(25, 58, 26, "bush")}</g>`;
+const LAYERS = [ // name, share of the camera's way, drawing with the street at y = 262
+  ["heaven", 0.04, () => `<g class="stars">${Array.from({ length: 70 }, (_, i) => `<circle cx="${Math.round(-250 + some(i + 1) * 1700)}" cy="${Math.round(190 - some(i * 2 + 9) * 520)}" r="${(0.7 + some(i * 5) * 1.3).toFixed(1)}" style="--n:${i % 9}"/>`).join("")}</g>
+    <g class="orb"><circle class="halo" r="70"/><circle class="halo in" r="46"/><circle class="sun" r="27"/><g class="craters"><circle cx="-8" cy="-7" r="5"/><circle cx="9" cy="4" r="7"/><circle cx="-6" cy="12" r="3.500"/></g></g>`],
+  ["clouds", 0.12, () => `<g class="cloud"><path d="M150 72a17 17 0 0 1 3-34 25 25 0 0 1 47-6 20 20 0 0 1 21 40Z"/></g><g class="cloud far"><path d="M860 108a12 12 0 0 1 2-24 18 18 0 0 1 34-4 14 14 0 0 1 14 28Z"/></g>
+    <g class="cloud slow"><path d="M690 -46a24 24 0 0 1 4-47 36 36 0 0 1 67-8 28 28 0 0 1 29 55Z"/></g>`],
+  ["distant", 0.22, () => `<path class="hill back" d="M-900 262V176q240-60 470-24t380-14 420 22 420-34 460 30 400-20v126Z"/><g transform="translate(0 262)" class="city">${skyline(44, 34, 112, "far-wall")}</g>`],
+  ["hills", 0.42, () => '<path class="hill" d="M-900 262V214q200 30 400-6t300-2 300-18 300 6 300-18 400 14 300-6v78Z"/>'],
+  ["ground", 0.72, () => `<g class="towns" transform="translate(0 262)"></g><rect class="street" x="-900" y="262" width="3200" height="60"/><path class="snowline" d="M-900 262q60-5 120 0t140 0 160 0 120 0 160 0 140 0 120 0 160 0 140 0 160 0 120 0 140 0 160 0 140 0 160 0 140 0 160 0 140 0 160 0 140 0 160 0v5H-900Z"/><path class="dashes" d="M-900 277H2300"/>
+    <g class="car" transform="translate(0 281)"><g><path class="headlight" d="M38-9l88-9v20l-88-5Z"/><path d="M0-4v-7a3 3 0 0 1 3-3h4l5-7h14l7 7h4a4 4 0 0 1 4 4v6Z" class="roof"/><path d="M11-14l3-4h4v4ZM20-18h4l4 4h-8Z" class="paper"/><circle cx="10" cy="-4" r="4" class="dark"/><circle cx="32" cy="-4" r="4" class="dark"/></g></g>
+    <g class="board" transform="translate(276 262)"></g>`],
+  ["air", 0.9, () => '<g class="flight"><g class="bob"><path class="spot" d="M34 6-70 196H138Z"/><g class="tow"></g><path d="M0 0c8-9 24-11 42-11l10-13h7l-4 14c12 1 20 4 24 9-6 6-18 8-34 8l-12 13h-8l5-14C18 6 6 5 0 0Z" class="plane"/><path d="M58-6h9l5 4H58Z" class="paper"/><circle class="prop" cx="80" cy="0" r="9"/><circle class="blink" cx="52" cy="-24" r="2.500"/></g></g>'],
+  ["front", 1.35, () => `<defs><linearGradient id="lamplight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></linearGradient><linearGradient id="headlight"><stop offset="0" stop-color="#fff3c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs><g transform="translate(0 290)">${[-420, -130, 160, 450, 1010, 1300, 1590].map(post).join("")}${near(-190, 1.3)}${near(1405, 1.5)}${near(-560, 1.7)}${near(1760, 1.2)}</g>`],
+];
+
 class Scene {
   constructor(root) {
     this.root = root;
+    this.big = Boolean(root.closest(".start-hero"));
     this.state = { kinds: [], door: "firms", place: "", km: 0, banner: "" };
-    root.innerHTML = `<svg viewBox="${root.closest(".start-hero") ? "0 0 1200 290" : "-160 0 1520 290"}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <circle class="sun" cx="812" cy="96" r="27"/><g class="stars">${[[90, 40], [210, 88], [330, 30], [455, 70], [700, 26], [820, 78], [930, 34], [1130, 96], [150, 120], [1080, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.600"/>`).join("")}</g>
-      <g class="cloud"><path d="M150 92a17 17 0 0 1 3-34 25 25 0 0 1 47-6 20 20 0 0 1 21 40Z"/></g><g class="cloud far"><path d="M860 128a12 12 0 0 1 2-24 18 18 0 0 1 34-4 14 14 0 0 1 14 28Z"/></g>
-      <path class="hill" d="M-400 262V206q200 26 400 8t300-8 300-14 300 6 300-18 400 14v82Z"/>
-      <g class="towns" transform="translate(0 262)"></g><rect class="street" x="-400" y="262" width="2000" height="28"/><path class="dashes" d="M-400 277H1600"/>
-      <g class="car" transform="translate(0 281)"><g><path d="M0-4v-7a3 3 0 0 1 3-3h4l5-7h14l7 7h4a4 4 0 0 1 4 4v6Z" class="roof"/><path d="M11-14l3-4h4v4ZM20-18h4l4 4h-8Z" class="paper"/><circle cx="10" cy="-4" r="4" class="dark"/><circle cx="32" cy="-4" r="4" class="dark"/></g></g>
-      <g class="board" transform="translate(276 262)"></g>
-      <g class="flight"><g class="bob"><path class="spot" d="M34 6-70 196H138Z"/><g class="tow"></g><path d="M0 0c8-9 24-11 42-11l10-13h7l-4 14c12 1 20 4 24 9-6 6-18 8-34 8l-12 13h-8l5-14C18 6 6 5 0 0Z" class="plane"/><path d="M58-6h9l5 4H58Z" class="paper"/><circle class="prop" cx="80" cy="0" r="9"/></g></g></svg>`;
-    this.svg = root.querySelector("svg");
+    root.innerHTML = `${LAYERS.map(([name, , draw]) => `<div class="layer ${name}"><svg aria-hidden="true">${draw()}</svg></div>`).join("")}<canvas aria-hidden="true"></canvas>`;
+    this.svg = root; // every part is found by its class, whatever layer it is in
+    this.layers = [...root.querySelectorAll(".layer")];
+    this.frame();
+    new ResizeObserver(() => this.frame()).observe(root);
     const d = root.dataset;
     this.set({ door: d.door, words: d.words, place: d.place, km: +d.km || 0, banner: d.banner }, true);
     if (d.lit !== undefined) { root.classList.add("lamps"); this.light(+d.lit); } // on "Today": one more window for everything that is done
+    this.camera();
+    this.air = new Weather(root.querySelector("canvas"), root);
+    try {
+      if (this.big && !sessionStorage.getItem("reachpilot-seen")) { root.parentElement.classList.add("first"); sessionStorage.setItem("reachpilot-seen", "1"); }
+      if ((JSON.parse(sessionStorage.getItem("reachpilot-arrive")) || [])[0] === location.pathname && document.querySelector(".match")) this.cheer();
+    } catch { /* private window */ }
+  }
+
+  frame() { // all layers show the same part of the world, the street always at the bottom
+    const { clientWidth: w, clientHeight: h } = this.root;
+    if (!w || !h) return;
+    const scale = Math.max(w / 1520, h / (this.big ? 400 : 330)), wide = w / scale, high = h / scale;
+    for (const layer of this.layers) layer.firstElementChild.setAttribute("viewBox", `${(600 - wide / 2).toFixed(1)} ${(290 - high).toFixed(1)} ${wide.toFixed(1)} ${high.toFixed(1)}`);
+    this.air?.size();
+  }
+
+  camera() { // follows the pointer and the scrolling with some inertia, and rests as soon as it has arrived
+    const at = { x: 0, y: 0, tilt: 0 }, to = { x: 0, y: 0, tilt: 0 };
+    let running = false;
+    const step = () => {
+      for (const k of ["x", "y", "tilt"]) at[k] += (to[k] - at[k]) * 0.075;
+      this.layers.forEach((layer, i) => {
+        const share = LAYERS[i][1];
+        layer.style.transform = `translate3d(${(-at.x * share).toFixed(2)}px, ${(at.y * (1 - share) * 0.5 + at.tilt * (0.75 - share * 0.5)).toFixed(2)}px, 0)`;
+      });
+      running = ["x", "y", "tilt"].some((k) => Math.abs(to[k] - at[k]) > 0.05);
+      if (running) requestAnimationFrame(step);
+    };
+    const wake = () => { if (!running && !calm()) { running = true; requestAnimationFrame(step); } };
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      to.x = (e.clientX / innerWidth - 0.5) * 56;
+      to.y = -(e.clientY / innerHeight - 0.5) * 16;
+      wake();
+    }, { passive: true });
+    addEventListener("scroll", () => { to.tilt = Math.min(scrollY, this.root.clientHeight * 1.2) * 0.42; wake(); }, { passive: true });
   }
 
   set(next, first = false) {
@@ -144,9 +207,9 @@ class Scene {
     const place = this.svg.querySelector(".towns");
     for (const g of place.children) { g.classList.add("gone"); setTimeout(() => g.remove(), 420); }
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    const beside = this.root.closest(".start-hero") && matchMedia("(min-width: 56rem)").matches; // next to the headline, not below it
-    const start = this.root.closest(".start-hero") ? -400 : 470; // room for the town sign
-    g.innerHTML = town(this.state, beside ? 800 : this.root.closest(".start-hero") ? 600 : 760, beside, start);
+    const beside = this.big && matchMedia("(min-width: 56rem)").matches; // next to the headline, not below it
+    const start = this.big ? -400 : 470; // room for the town sign
+    g.innerHTML = town(this.state, beside ? 800 : this.big ? 600 : 760, beside, start);
     place.append(g);
   }
 
@@ -181,11 +244,101 @@ class Scene {
     if (this.state.banner === banner) return;
     const flight = this.svg.querySelector(".flight");
     clearTimeout(this.turn);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { this.set({ banner }); return; }
+    if (calm()) { this.set({ banner }); return; }
     flight.classList.add("off");
+    this.air.trail(flight, 1500);
     this.turn = setTimeout(() => { this.set({ banner }); flight.classList.remove("off"); flight.classList.add("in"); setTimeout(() => flight.classList.remove("in"), 900); }, 520);
   }
 }
+
+// Snow in winter, petals in spring, leaves in autumn, fireflies on summer nights; the vapour trail and the fireworks. One canvas, asleep when nobody sees it.
+class Weather {
+  constructor(canvas, root) {
+    Object.assign(this, { canvas, root, g: canvas.getContext("2d"), flakes: [], sparks: [], wind: 0, seen: true, last: 0 });
+    this.size();
+    new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; root.classList.toggle("asleep", !this.seen); this.wake(); }).observe(canvas);
+    document.addEventListener("visibilitychange", () => this.wake());
+    addEventListener("pointermove", (e) => { this.wind += Math.max(-1.2, Math.min(1.2, e.movementX / 40)); }, { passive: true });
+    this.wake();
+  }
+
+  size() {
+    const d = Math.min(devicePixelRatio || 1, 1.5), { clientWidth: w, clientHeight: h } = this.root;
+    if (w === this.w && h === this.h) return;
+    Object.assign(this, { w, h });
+    this.canvas.width = w * d; this.canvas.height = h * d;
+    this.g.setTransform(d, 0, 0, d, 0, 0);
+    const { season, time } = document.documentElement.dataset;
+    this.kind = season === "summer" ? (time === "night" ? "fly" : "") : { winter: "snow", spring: "petal", autumn: "leaf" }[season];
+    const many = this.kind ? Math.round(Math.min(130, (w * h) / 4200) * { snow: 1, petal: 0.16, leaf: 0.2, fly: 0.22 }[this.kind]) : 0;
+    this.flakes = Array.from({ length: many }, () => ({ x: Math.random() * w, y: Math.random() * h, z: 0.35 + Math.random() * 0.65, a: Math.random() * 7, v: 0.6 + Math.random() }));
+  }
+
+  wake() {
+    if (this.busy || !this.seen || document.hidden || calm() || !(this.flakes.length || this.sparks.length)) return;
+    this.busy = true;
+    this.last = performance.now();
+    requestAnimationFrame((t) => this.draw(t));
+  }
+
+  draw(now) {
+    const { g, w, h } = this, dt = Math.min(50, now - this.last) / 16.7;
+    this.last = now;
+    g.clearRect(0, 0, w, h);
+    this.wind *= 0.965 ** dt;
+    for (const f of this.flakes) {
+      f.a += 0.02 * f.v * dt;
+      if (this.kind === "fly") { f.x += Math.sin(f.a * 1.7) * 0.5 * dt; f.y += Math.cos(f.a) * 0.4 * dt; } else {
+        f.x += (Math.sin(f.a) * 0.35 + this.wind * f.z * 1.6 + (this.kind === "leaf" ? 0.5 : 0.12)) * dt;
+        f.y += f.z * (this.kind === "snow" ? 0.75 : 0.6) * dt;
+      }
+      if (f.y > h) { f.y = -6; f.x = Math.random() * w; }
+      if (f.y < -8) f.y = h * 0.8;
+      f.x = (f.x + w + 20) % (w + 20);
+      g.globalAlpha = this.kind === "fly" ? Math.max(0, Math.sin(f.a * 2)) * 0.9 : 0.35 + f.z * 0.6;
+      g.fillStyle = { snow: "#fff", petal: "#ffc2d9", leaf: ["#d9812e", "#c2512b", "#e0a93b"][Math.floor(f.v * 3) % 3], fly: "#ffe98a" }[this.kind];
+      g.beginPath();
+      if (this.kind === "petal" || this.kind === "leaf") g.ellipse(f.x, f.y, 3 + f.z * 3, 1.4 + f.z * 1.6, f.a * 1.4, 0, 7); else g.arc(f.x, f.y, this.kind === "snow" ? 0.8 + f.z * 2.1 : 1.8, 0, 7);
+      g.fill();
+    }
+    this.sparks = this.sparks.filter((p) => (p.life -= dt) > 0);
+    for (const p of this.sparks) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.fall * dt; p.vx *= p.drag ** dt; p.vy *= p.drag ** dt;
+      g.globalAlpha = Math.min(1, p.life / p.full) * p.strong;
+      g.fillStyle = p.colour;
+      g.beginPath(); g.arc(p.x, p.y, Math.max(0.1, p.r + p.grow * (1 - p.life / p.full)), 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+    this.busy = false;
+    this.wake();
+  }
+
+  trail(plane, ms) { // white puffs behind the plane while it crosses the sky
+    if (calm()) return;
+    const end = performance.now() + ms;
+    const puff = () => {
+      const box = plane.querySelector(".plane").getBoundingClientRect(), own = this.root.getBoundingClientRect();
+      const x = box.left - own.left, y = box.top - own.top + box.height * 0.55;
+      if (x > -40 && x < this.w + 40) this.sparks.push({ x, y, vx: -0.15, vy: 0.02, fall: 0, drag: 1, r: 2.5, grow: 9, life: 70, full: 70, strong: 0.32, colour: "#fff" });
+      if (performance.now() < end) requestAnimationFrame(puff);
+      this.wake();
+    };
+    puff();
+  }
+
+  burst(x, y, colours, many = 72) {
+    for (let i = 0; i < many; i++) {
+      const a = (i / many) * Math.PI * 2 + Math.random() * 0.2, v = 2.8 + Math.random() * 3.4, life = 48 + Math.random() * 34;
+      this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, fall: 0.035, drag: 0.965, r: 2.5, grow: -1.6, life, full: life, strong: 1, colour: colours[i % colours.length] });
+    }
+    this.wake();
+  }
+}
+Scene.prototype.cheer = function cheer(times = 5) { // for matches that have just arrived, and for every yes
+  if (calm()) return;
+  const accent = getComputedStyle(document.body).getPropertyValue("--accent").trim();
+  for (let i = 0; i < times; i++) setTimeout(() => this.air.burst(this.air.w * (0.42 + Math.random() * 0.5), this.air.h * (0.16 + Math.random() * 0.34), [["#ffd35c", "#fff"], [accent, "#fff"], ["#ff8fb3", "#ffd35c"]][i % 3]), 260 + i * 330);
+};
 
 // The name of a company says what it does, often at the end of a long word: Holzbau, Gebäudereinigung, Metallbau.
 const IN_NAMES = [["townhall", "stadt |gemeinde|landkreis|bundes|landesamt|behoerd"], ["cafe", "restaurant|trattoria|pizz|cafe|bistro|gasthaus|gasthof|wirtshaus|stube|ramen|burger|baeckerei|kueche"], ["hotel", "hotel|pension"],
@@ -206,6 +359,19 @@ document.querySelectorAll("[data-lot]").forEach((lot) => {
 
 const sceneRoot = document.querySelector("[data-scene]");
 if (sceneRoot) window.scene = new Scene(sceneRoot);
+if (sceneRoot) {
+  const html = document.documentElement, de = html.lang === "de";
+  const stop = Object.assign(document.createElement("button"), { type: "button", className: "still-switch" });
+  const show = () => { const still = "still" in html.dataset; stop.setAttribute("aria-label", still ? (de ? "Bewegung wieder starten" : "Start the motion") : (de ? "Bewegung anhalten" : "Pause the motion")); stop.title = stop.ariaLabel; };
+  stop.addEventListener("click", () => {
+    if ("still" in html.dataset) delete html.dataset.still; else html.dataset.still = "";
+    try { if ("still" in html.dataset) localStorage.setItem("reachpilot-still", "1"); else localStorage.removeItem("reachpilot-still"); } catch { /* private window */ }
+    show();
+    window.scene.air.wake();
+  });
+  show();
+  sceneRoot.after(stop);
+}
 
 // The form: every field changes the town.
 const details = document.querySelector("form.intake");

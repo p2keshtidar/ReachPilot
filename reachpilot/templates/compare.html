@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
 {% block title %}{{ t('compare_title') }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, None, t('compare_title'), (c.profile.industries or [])|join(' ') or 'Firma') }}</div>{% endblock %}
 {% block main %}
 <p class="muted small"><a href="/campaigns/{{ c.id }}">← {{ t('results') }}</a></p>
 <h1 class="page">{{ t('compare_title') }}</h1>

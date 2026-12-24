@@ -2,6 +2,7 @@
 {% import "_parts.html" as parts %}
 {% set i = 1 if lang == 'en' else 0 %}
 {% block title %}{{ t('calls_title') }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, None, o.name if o else t('calls_title'), (c.profile.industries or [])|join(' ') or 'Firma', o.city if o else '', '', o.name ~ ' ' ~ (o.title or '') if o else '') }}</div>{% endblock %}
 {% block main %}
 <p class="muted small"><a href="/campaigns/{{ c.id }}">← {{ t('results') }}</a></p>
 <h1 class="page">{{ o.name if o else t('calls_title') }}</h1>

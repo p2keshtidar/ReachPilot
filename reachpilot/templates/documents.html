@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block hero %}{% import "_parts.html" as parts %}<div class="hero">{{ parts.scene(static_version, None, t('nav_docs'), 'Schule Buchhaltung') }}</div>{% endblock %}
 {% block main %}
 <h1 class="page">{{ t('docs_title') }}</h1>
 <p class="lead">{{ t('docs_help') }}</p>

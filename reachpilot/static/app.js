@@ -179,6 +179,7 @@ document.addEventListener("change", async (e) => {
     s.dataset.value = s.value;
     const row = s.closest("[data-state]");
     if (row) row.dataset.state = s.value;
+    if (s.value === "won") { window.scene?.cheer(8); if (s.dataset.reload) await new Promise((r) => setTimeout(r, window.scene ? 2600 : 0)); } // a yes is worth a firework
     if (s.dataset.reload) location.reload(); else toast("✓");
   } catch (err) { s.value = s.dataset.value; toast(err.message, true); }
 });

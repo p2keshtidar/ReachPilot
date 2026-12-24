@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ t('settings_title') }} – ReachPilot{% endblock %}
+{% block hero %}{% import "_parts.html" as parts %}<div class="hero">{{ parts.scene(static_version, None, t('settings_title'), 'Werkstatt') }}</div>{% endblock %}
 {% block main %}
 <h1 class="page">{{ t('settings_title') }}</h1>
 
