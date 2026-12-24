@@ -21,6 +21,7 @@ from reachpilot.db import get_session
 from reachpilot.desk import desk, follow_up, history, in_words
 from reachpilot.firm import firms, sender_of
 from reachpilot.frames import picture_idea
+from reachpilot.hours import odd_days
 from reachpilot.i18n import translator
 from reachpilot.intent import micro_goal
 from reachpilot.me import load_me
@@ -97,6 +98,7 @@ def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLRespons
         "tracks": TRACK_STATES,
         "waiting": waiting,
         "firm_name": translator(lang)("nav_firm") if companies else "",
+        "odd_days": odd_days(date.today()),
         "quick": getattr(request.app.state.services, "quick", False),
         "lang_url": str(request.url.include_query_params(lang="de" if lang == "en" else "en").replace(scheme="", netloc="")),
     }

@@ -50,6 +50,8 @@ _FIXED = {
     "Für diesen Treffer gibt es noch keinen Text.": "There is no text for this match yet.",
     "Kampagne nicht gefunden": "Search not found",
     "Wähle zwei bis vier Treffer zum Vergleichen aus.": "Choose two to four matches to compare.",
+    "Bei dieser Suche kennt die Karte keine Orte für eine Besuchsrunde.": "The map knows no places for a round of visits in this search.",
+    "In dieser Runde ist kein Halt mehr übrig.": "No stop is left in this round.",
     "Bereits gesendet": "Already sent",
     "Diese Suche wurde schon gestartet.": "This search has already been started.",
     "Die Suche läuft noch. Lösche sie, wenn sie fertig ist.": "The search is still running. Delete it when it is done.",

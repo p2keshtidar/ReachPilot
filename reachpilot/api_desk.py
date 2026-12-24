@@ -74,6 +74,20 @@ def track(org_id: int, data: TrackIn, session: Session = Depends(get_session)) -
     return {"state": row.state, "due": row.due}
 
 
+class VisitsIn(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=12)
+    day: date
+
+
+@router.post("/visits")
+def remember_visits(data: VisitsIn, session: Session = Depends(get_session)) -> dict:
+    """A planned round shows up under "Today" on its day."""
+    for org in [find_org(session, i) for i in data.ids]:
+        set_due(session, org.id, data.day.isoformat())
+    session.commit()
+    return {"remembered": len(data.ids)}
+
+
 class NoteIn(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
 

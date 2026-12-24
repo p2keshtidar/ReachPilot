@@ -11,6 +11,7 @@
 <div class="two even">
   <section>
     <p class="big-number first"><a href="tel:{{ phone|tel }}">{{ phone }}</a></p>
+    {% if o.hours %}<p>{{ parts.open_now(o.hours) }}</p>{% endif %}
     {% if hint[i] %}<p class="advice">{{ hint[i] }}</p>{% endif %}
     {% if o.message and o.message.call_script %}<h2>{{ t('call_say') }}</h2><p class="panel prewrap say">{{ o.message.call_script }}</p>{% endif %}
     <form id="call-form" data-org="{{ o.id }}" data-next="/campaigns/{{ c.id }}/calls{{ '?skip=' ~ c_skip if c_skip }}">
@@ -28,4 +29,4 @@
 </div>
 {% else %}<div class="panel calm"><strong>{{ t('calls_done') if total else t('calls_none') }}</strong><p><a class="button go" href="/campaigns/{{ c.id }}">{{ t('results') }}</a></p></div>{% endif %}
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/org.js?v={{ static_version }}"></script>{% endblock %}
+{% block scripts %}{{ parts.open_words(odd_days, t, static_version) }}<script type="module" src="/static/org.js?v={{ static_version }}"></script>{% endblock %}

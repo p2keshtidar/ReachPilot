@@ -215,3 +215,11 @@ def test_businesses_addressed_by_name_are_searched_and_nothing_is_made_a_must():
         "firms-person-initiativ-bewerben--im-handwerk",
     )
     assert p.industries == ["Schreiner"] and p.must_have == []
+
+
+def test_a_sentence_without_full_stop_is_finished_before_the_question():
+    p = TargetProfile(mode="inquiry", concept="sponsors", offer_summary="unsere Schule in Mainz sucht Sponsoren für ein Sommerfest")
+    d = write_message(
+        p, Candidate(name="A", source="openstreetmap", source_url="u"), None, [], FakeLLM({Letter: lambda u: Letter(subject="x", body="y")}), "Alex"
+    )
+    assert "Unsere Schule in Mainz sucht Sponsoren für ein Sommerfest. Wer entscheidet" in d.call_script

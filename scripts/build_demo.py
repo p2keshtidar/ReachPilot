@@ -221,6 +221,7 @@ PAGES = [  # address on the server -> file in the demo
     (r"/campaigns/(\d+)/form", r"form-\1.html"),
     (r"/campaigns/(\d+)/answers", r"answers-\1.html"),
     (r"/campaigns/(\d+)/start", r"results-\1.html"),
+    (r"/campaigns/(\d+)/tour", r"tour-\1.html"),
     (r"/campaigns/(\d+)/(letters|calls)", r"\2-\1.html"),
     (r"/campaigns/(\d+)/calls\?skip=.*", r"calls-\1.html"),
     (r"/orgs/(\d+)", r"match-\1.html"),
@@ -234,6 +235,7 @@ FILES = [
     (r"/api/campaigns/(\d+)/assist", r"assist-\1.json"),
     (r"/api/campaigns/(\d+)/places", r"places-\1.json"),
     (r"/api/crm\.csv", "crm.csv"),
+    (r"/campaigns/(\d+)/tour\.gpx(?:\?.*)?", r"tour-\1.gpx"),
     (r"/api/orgs/(\d+)/letter\.docx", r"letter-\1.docx"),
 ]
 
@@ -248,6 +250,8 @@ def static(html: str, lang: str, page: str) -> str:
         attribute, url, anchor = m[1], unescape(m[2]), m[3] or ""
         if "lang=" in url:
             return f'{attribute}="{other}"'
+        if attribute == "action" and url.endswith("/tour"):
+            return 'data-off="action"'  # another order has to be calculated
         if url == "/compare" and search:
             return f'{attribute}="compare-{search[1]}.html"'
         for rules, start in ((PAGES, ""), (FILES, up)):
@@ -299,6 +303,9 @@ def write_site(client: TestClient, model: str) -> None:
             answer = client.post(f"/api/orgs/{last}/reply", json={"text": REPLIES[s["mode"]]}).json()
             client.put(f"/api/orgs/{last}/track", json={"state": "open", "due": ""})
             (DIST / f"reply-{s['mode']}.json").write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
+        way = client.get(f"/campaigns/{s['id']}/tour.gpx")
+        if way.status_code == 200:
+            (DIST / f"tour-{s['id']}.gpx").write_text(way.text, encoding="utf-8")
         for o in s["result"]["organisations"]:
             word = client.get(f"/api/orgs/{o['id']}/letter.docx")
             if word.status_code == 200:
@@ -344,6 +351,7 @@ def write_site(client: TestClient, model: str) -> None:
             pages[f"compare-{s['id']}.html"] = page("/compare?" + "&".join(f"id={i}" for i in ids) + "&all=1")
             if s["mode"] != "audience":
                 pages[f"answers-{s['id']}.html"] = page(f"/campaigns/{s['id']}/answers")
+            pages[f"tour-{s['id']}.html"] = page(f"/campaigns/{s['id']}/tour")
             pages[f"letters-{s['id']}.html"] = page(f"/campaigns/{s['id']}/letters")
             pages[f"calls-{s['id']}.html"] = page(f"/campaigns/{s['id']}/calls")
             for i in ids:

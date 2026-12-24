@@ -514,6 +514,7 @@ def finish(
     me = f"Guten Tag, hier ist {sender}." if sender else "Guten Tag."
     regards = "Viele Grüße" + (f", {sender}" if sender else "")
     goal = _first_sentence(for_recipient(profile.offer_summary, profile.mode) or profile.offer_summary)
+    goal = goal[:1].upper() + goal[1:] + ("" if goal[-1:] in tuple(".!?") else ".")  # often typed in a hurry
     if job and profile.from_map:
         call = f"{me} {goal} {call_for}"
         note = f"Guten Tag, {_after_comma(goal)} Ich freue mich über einen kurzen Austausch. {regards}"

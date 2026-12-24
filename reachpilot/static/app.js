@@ -27,6 +27,7 @@ document.addEventListener("click", async (e) => {
         const out = document.querySelector(b.dataset.report);
         out.textContent = Object.entries(res).map(([k, v]) => `${k}: ${v}`).join("   ");
       }
+      if (b.dataset.said) toast(b.dataset.said);
       if (b.dataset.go) location.href = b.dataset.go;
       else if (!b.dataset.stay) { keepPlace(b); location.reload(); }
     } catch (err) { toast(err.message, true); } finally { b.disabled = false; }

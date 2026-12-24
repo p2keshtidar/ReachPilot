@@ -1,8 +1,9 @@
 """Pages for everything after the search: today, calls, comparison, letters and printed notices."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
+from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from sqlmodel import Session
 
@@ -10,11 +11,15 @@ from reachpilot.api_desk import letter_for, sender
 from reachpilot.concepts import get
 from reachpilot.db import get_session
 from reachpilot.desk import desk, follow_up
+from reachpilot.geo import at_postcode, at_town, km_between
+from reachpilot.hours import holidays, is_open
 from reachpilot.models import Campaign, Organisation, Post
 from reachpilot.numbers import count
 from reachpilot.path import next_step, plan
 from reachpilot.quotes import group_size, quotes_for
 from reachpilot.send.policy import advice
+from reachpilot.tour import WAYS, Stop, Tour, centre_of, gpx, point_of
+from reachpilot.tour import plan as round_trip
 from reachpilot.ui import render
 from reachpilot.views import campaign_view
 
@@ -49,6 +54,8 @@ def calls(campaign_id: int, request: Request, session: Session = Depends(get_ses
     reachable = [o for o in view["organisations"] if any(c["kind"] == "phone" for c in o["contacts"]) and not (o["fit"] or {}).get("rejected")]
     skipped = {int(x) for x in request.query_params.get("skip", "").split(",") if x.isdigit()}
     open_ = [o for o in reachable if o["track"] == "open" and o["id"] not in skipped and (not o["due"] or o["due"] <= date.today().isoformat())]
+    at = datetime.now()  # whoever can pick up the phone comes first; inside the three groups the best match stays in front
+    open_.sort(key=lambda o: {True: 0, None: 1, False: 2}[is_open(o["hours"], at)])
     now = open_[0] if open_ else None
     concept = get(camp.concept, camp.mode)
     skip = ",".join(str(x) for x in sorted(skipped | ({now["id"]} if now else set())))
@@ -56,6 +63,98 @@ def calls(campaign_id: int, request: Request, session: Session = Depends(get_ses
     return render(
         request, "calls.html", page="campaign", c=view, o=now, left=len(open_), total=len(reachable), skip=skip, hint=hint, door=concept.door
     )
+
+
+def _workday(after: date) -> date:
+    day = after + timedelta(days=1)
+    while day.weekday() > 4 or day in holidays(day.year) or (day.month, day.day) in ((12, 24), (12, 31)):
+        day += timedelta(days=1)
+    return day
+
+
+def _tour(session: Session, campaign_id: int, asked) -> dict:
+    """The round of visits as the address of the page describes it. Everything has a sensible value, so that one click is enough."""
+    view = campaign_view(session, campaign_id)
+    number = lambda key, usual, low, high: min(max(int(v), low), high) if (v := asked.get(key, "")).isdigit() and len(v) < 5 else usual  # noqa: E731
+    without = {int(x) for x in asked.getlist("without") if x.isdigit()}
+    able = [o for o in view["organisations"] if o["place"] and point_of(o["place"]) and not (o["fit"] or {}).get("rejected")]
+    able = [o for o in able if o["track"] in ("open", "contacted", "replied")]
+    if not able:
+        raise HTTPException(404, "Bei dieser Suche kennt die Karte keine Orte für eine Besuchsrunde.")
+    typed = asked.get("start", "").strip()[:80]
+    chosen = [o for o in able if o["id"] not in without][: number("many", 6, 2, 12)]
+    start = (at_postcode(typed) or at_town(typed) or ())[:2] if typed else ()
+    begin = start or centre_of(able[0]["place"])
+    points = [point_of(o["place"]) for o in chosen]
+    far = max((km_between(*begin, *p) for p in points), default=0)
+    way = asked.get("way") if asked.get("way") in WAYS else "walk" if far < 1.6 else "bike" if far < 7 else "car"
+    stay = number("stay", 10, 5, 120)
+    try:
+        clocks = [time.fromisoformat(asked.get("at", "")).replace(second=0, microsecond=0, tzinfo=None)]
+    except ValueError:
+        clocks = [time(10), time(14), time(17)]  # restaurants open their doors in the evening
+    try:
+        wanted = date.fromisoformat(asked.get("day", ""))
+    except ValueError:
+        wanted = None
+
+    def on(day: date) -> Tour:
+        rounds = []
+        for clock in clocks:
+            stops = [Stop(o["id"], o["name"], p, o["hours"]) for o, p in zip(chosen, points, strict=True)]
+            rounds.append(round_trip(begin, stops, datetime.combine(day, clock), way, stay))
+        return min(rounds, key=lambda t: t.shut)
+
+    days = [_workday(date.today())]
+    while len(days) < 5:
+        days.append(_workday(days[-1]))
+    trip = better = None
+    if chosen:  # without a wish it is the next day on which the fewest doors are closed
+        tours = {d: on(d) for d in days}
+        best = min(days, key=lambda d: tours[d].shut)
+        trip = on(wanted) if wanted else tours[best]
+        better = best if tours[best].shut < trip.shut else None
+    when = trip.begin if trip else datetime.combine(wanted or days[0], clocks[0])
+
+    def address(day: str = "") -> str:
+        kept = [(k, v) for k, v in asked.multi_items() if k not in ("without", "lang", *(["day"] if day else []))]
+        return urlencode([*kept, *([("day", day)] if day else []), *(("without", x) for x in sorted(without))])
+
+    return {
+        "c": view,
+        "tour": trip,
+        "better": better,
+        "orgs": {o["id"]: o for o in chosen},
+        "when": when,
+        "stay": stay,
+        "many": len(chosen),
+        "able": len(able),
+        "without": sorted(without),
+        "start": typed if start else able[0]["place"].get("from", ""),
+        "unknown": typed if typed and not start else "",
+        "ways": list(WAYS),
+        "way": way,
+        "query": address(),
+        "query_better": address(better.isoformat()) if better else "",
+    }
+
+
+@router.get("/campaigns/{campaign_id}/tour", response_class=HTMLResponse)
+def tour(campaign_id: int, request: Request, session: Session = Depends(get_session)):
+    """Several matches in one round: a good order, the way, and who is open on arrival."""
+    found = _tour(session, campaign_id, request.query_params)
+    camp = session.get(Campaign, campaign_id)
+    concept = get(camp.concept, camp.mode)
+    return render(request, "tour.html", page="campaign", k=concept, door=concept.door, **found)
+
+
+@router.get("/campaigns/{campaign_id}/tour.gpx")
+def tour_gpx(campaign_id: int, request: Request, session: Session = Depends(get_session)) -> Response:
+    found = _tour(session, campaign_id, request.query_params)
+    if not found["tour"]:
+        raise HTTPException(404, "In dieser Runde ist kein Halt mehr übrig.")
+    headers = {"Content-Disposition": f'attachment; filename="besuche-{campaign_id}.gpx"'}
+    return Response(gpx(found["tour"], found["c"]["description"][:80]), media_type="application/gpx+xml", headers=headers)
 
 
 @router.get("/compare", response_class=HTMLResponse)

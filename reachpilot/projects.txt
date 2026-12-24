@@ -45,3 +45,21 @@ company-dienstleister-finden--fotos | Fotos | Photos | Wir planen eine Firmenfei
 person-praxis-finden--hebamme | Hebamme | Midwife | Wir erwarten ein Kind und suchen {in} eine Hebamme.
 person-praxis-finden--facharzt | Kinderarzt | Paediatrician | Wir erwarten ein Kind und suchen {in} eine Kinderarztpraxis, die neue Patienten aufnimmt.
 person-betreuung-finden--kita-platz | Kita | Day care | Wir erwarten ein Kind und suchen {in} einen Platz in einer Kita.
+
+= urlaub | Urlaub in Deutschland | Holiday in Germany | urlaub planen, ferien planen, urlaub in deutschland, unser urlaub, plan holiday
+person-reise-planen--unterkunft | Unterkunft | Accommodation | Wir machen Urlaub {in} und suchen eine Unterkunft {fuer} {am}.
+person-ausflug-planen--mit-kindern | Ausflüge | Days out | Wir machen Urlaub {in} und suchen ein Ausflugsziel für die Familie {am}.
+person-etwas-leihen-oder-mieten--fahrrad-oder-boot | Räder und Boote | Bikes and boats | Wir machen Urlaub {in} und möchten Fahrräder leihen {am}.
+person-tisch-reservieren--restaurant | Essen | Eating out | Wir machen Urlaub {in} und suchen ein Restaurant {fuer} {am}.
+
+= todesfall | Trauerfall in der Familie | A death in the family | vater gestorben, mutter gestorben, oma gestorben, opa gestorben, großmutter gestorben, großvater gestorben, trauerfall, todesfall familie, death in the family
+person-bestattung-regeln--beerdigung-oder-feuerbestattung | Bestattung | Funeral | In unserer Familie ist jemand gestorben und wir suchen {in} ein Bestattungsinstitut.
+person-ort-fuer-eine-feier--trauerfeier | Trauerfeier | Reception | Wir suchen {in} einen ruhigen Raum für das Essen nach einer Beerdigung {fuer} {am}.
+person-notar-finden | Nachlass | Estate | In unserer Familie ist jemand gestorben und wir brauchen {in} ein Notariat für den Nachlass.
+person-entruempeln-und-entsorgen--haushalt-aufloesen | Wohnung auflösen | Clearing the flat | Wir müssen {in} eine Wohnung auflösen und suchen Hilfe dabei.
+
+= haustier | Ein Hund zieht ein | Getting a dog | wir bekommen einen hund, hund zieht ein, hund aufnehmen, welpe zieht ein, wir bekommen einen welpen, getting a dog, getting a puppy
+person-praxis-finden--tierarzt | Tierarzt | Vet | Bei uns zieht ein Hund ein und wir suchen {in} eine Tierarztpraxis.
+person-tier-versorgen--hundeschule | Hundeschule | Dog training | Bei uns zieht ein Hund ein und wir suchen {in} eine Hundeschule.
+person-tier-versorgen--futter-und-zubehoer | Zubehör | Supplies | Bei uns zieht ein Hund ein und wir suchen {in} ein Geschäft für Futter und Zubehör.
+person-tier-versorgen--tierpension | Betreuung | Boarding | Bei uns zieht ein Hund ein und wir suchen {in} eine Betreuung für den Urlaub.

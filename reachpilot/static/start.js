@@ -93,7 +93,7 @@ const found = document.getElementById("found");
 const hint = document.getElementById("find-notice");
 const choose = (e, focus = true) => {
   way = Object.fromEntries(ORDER.map((k) => [k, e[k]]));
-  if (input.value.trim().split(/\s+/).length >= 4 && !box.value.trim()) box.value = input.value.trim(); // a whole sentence is already a description
+  if (input.value.trim().split(/\s+/).length >= 3 && !box.value.trim()) box.value = input.value.trim(); // a whole sentence is already a description
   input.value = "";
   found.replaceChildren();
   hint.hidden = true;

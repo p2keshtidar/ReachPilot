@@ -442,6 +442,9 @@ def _with(concept: Concept, a: dict[str, str]) -> Concept:
         new["employment"] = a["type"]
     if "ex" in a:
         new["example"] = a["ex"]
+    if "tip" in a:
+        german, _, english = a["tip"].partition(" / ")
+        new["tip"] = (german.strip(), english.strip())
     return concept.model_copy(update=new)
 
 

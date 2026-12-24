@@ -1,0 +1,67 @@
+# Sentences for the goals added in the evening of 24 December 2026, written before the examples in phrases.txt	acceptable goals	part
+Wer putzt zweimal im Monat unsere Wohnung in Kiel?	firms-person-reinigung-finden|people-person-hilfe-suchen-oder-anbieten	new
+Mein Wollmantel hat einen Fleck und muss chemisch gereinigt werden	firms-person-reinigung-finden	new
+Fenster putzen lassen im dritten Stock	firms-person-reinigung-finden	new
+Omas Keller ist voll bis unter die Decke, wer holt das alles ab	firms-person-entruempeln-und-entsorgen	new
+Wohin mit alten Farbdosen und einem kaputten Kühlschrank	firms-person-entruempeln-und-entsorgen	new
+Haushaltsauflösung nach einem Todesfall in Gera	firms-person-entruempeln-und-entsorgen	new
+Ich brauche am Samstag einen Transporter für ein Sofa	firms-person-etwas-leihen-oder-mieten|firms-person-umziehen	new
+Eine Bohrmaschine für einen Tag ausleihen	firms-person-etwas-leihen-oder-mieten	new
+Mietwagen für zwei Wochen in Rosenheim	firms-person-etwas-leihen-oder-mieten	new
+Wo bekomme ich in Jena ein gebrauchtes Klavier	firms-person-geschaeft-finden|people-person-etwas-verkaufen-oder-suchen	new
+Laden mit fair produzierter Kleidung gesucht	firms-person-geschaeft-finden	new
+Ich will einen Esstisch kaufen und ihn vorher ansehen	firms-person-geschaeft-finden	new
+Freitagabend zu sechst italienisch essen in Aachen	firms-person-tisch-reservieren	new
+Restaurant mit veganer Karte und Platz für einen Kinderwagen	firms-person-tisch-reservieren	new
+Wo kann man sonntags gut brunchen	firms-person-tisch-reservieren	new
+Was können wir mit zwei Kindern bei Regen in Bremen machen	firms-person-ausflug-planen	new
+Ein Escape Room für fünf Erwachsene	firms-person-ausflug-planen	new
+Wir möchten am Sonntag in den Tierpark	firms-person-ausflug-planen	new
+Ich will endlich wieder fit werden und suche ein Studio	firms-person-sportangebot-finden	new
+Reitstunden für meine zehnjährige Tochter	firms-person-sportangebot-finden|firms-person-kurs-oder-schule-finden	new
+Yoga am Abend in der Nähe von Fürth	firms-person-sportangebot-finden|firms-person-kurs-oder-schule-finden	new
+Ich habe Schulden und weiß nicht mehr weiter	firms-person-beratungsstelle-finden	new
+Mein Bruder trinkt zu viel, wo bekommen wir Rat	firms-person-beratungsstelle-finden	new
+Kostenlose Beratung für Familien in Trennung	firms-person-beratungsstelle-finden|firms-person-anwalt-finden	new
+Unser Welpe zieht an der Leine und hört nicht	firms-person-tier-versorgen	new
+Wohin mit der Katze, wenn wir zwei Wochen im Urlaub sind	firms-person-tier-versorgen|people-person-hilfe-suchen-oder-anbieten	new
+Mein Pudel muss geschoren werden	firms-person-tier-versorgen	new
+Mein Vater ist gestorben und wir müssen die Beerdigung regeln	firms-person-bestattung-regeln	new
+Was kostet eine Feuerbestattung in Gotha	firms-person-bestattung-regeln	new
+Grabstein für unsere Großmutter	firms-person-bestattung-regeln	new
+Wir suchen drei Betriebe, die unsere neue Software kostenlos ausprobieren	firms-company-pilotkunden-finden	new
+Unser Prototyp ist fertig und braucht erste Anwender aus der Industrie	firms-company-pilotkunden-finden	new
+Erste Referenzkunden für ein junges Produkt	firms-company-pilotkunden-finden|firms-company-kunden-gewinnen	new
+Wir möchten in Schulen unsere Ausbildungsberufe vorstellen	firms-company-nachwuchs-ueber-schulen-finden	new
+Kooperation mit Berufsschulen, um Lehrlinge kennenzulernen	firms-company-nachwuchs-ueber-schulen-finden	new
+Kontakt zu Hochschulen für Praktikanten und Abschlussarbeiten	firms-company-nachwuchs-ueber-schulen-finden	new
+Wir stellen Snackautomaten auf und suchen Plätze dafür	firms-company-stellplaetze-finden	new
+Hotels, bei denen unsere Paketstation stehen darf	firms-company-stellplaetze-finden	new
+Wo dürfen wir unseren Foodtruck mittags hinstellen	firms-company-stellplaetze-finden	new
+Alle Läden unserer Straße sollen beim langen Samstag mitmachen	firms-company-gemeinsame-aktion-vor-ort	new
+Gutscheinheft mit anderen Geschäften im Viertel	firms-company-gemeinsame-aktion-vor-ort	new
+Zusammen mit den Nachbarbetrieben einen Adventsmarkt machen	firms-company-gemeinsame-aktion-vor-ort	new
+Wo dürfen wir Flyer für unser Konzert hinlegen	firms-group-flyer-und-plakate-auslegen	new
+Geschäfte, die ein Plakat von uns ins Schaufenster hängen	firms-group-flyer-und-plakate-auslegen	new
+Handzettel für die Blutspende verteilen in Praxen	firms-group-flyer-und-plakate-auslegen	new
+Unsere Schulklasse möchte sehen, wie Brot gebacken wird	firms-group-besichtigung-oder-ausflug	new
+Führung durch eine Fabrik für 25 Senioren	firms-group-besichtigung-oder-ausflug	new
+Ausflugsziel für unsere Jugendgruppe	firms-group-besichtigung-oder-ausflug	new
+Ich gebe Gitarrenstunden und suche Schüler	people-person-unterricht-anbieten	new
+Ich möchte Rentnern den Umgang mit dem Smartphone beibringen	people-person-unterricht-anbieten	new
+Private Nachhilfe in Mathe anbieten	people-person-unterricht-anbieten|people-person-hilfe-suchen-oder-anbieten	new
+Wer fährt im Herbst mit mir nach Portugal	people-person-reisepartner-finden	new
+Ich will nicht allein verreisen	people-person-reisepartner-finden	new
+Begleitung für eine Woche Radtour an der Donau	people-person-reisepartner-finden|people-person-partner-fuer-ein-hobby	new
+Unser Kater ist seit Dienstag weg	people-person-vermisstes-wiederfinden	new
+Ich habe meinen Ehering im Stadtpark verloren	people-person-vermisstes-wiederfinden	new
+Schlüsselbund gefunden, wem gehört er	people-person-vermisstes-wiederfinden	new
+Ich will einen Lesekreis ins Leben rufen	people-person-eigene-gruppe-gruenden	new
+Einen Stammtisch für alleinerziehende Väter starten	people-person-eigene-gruppe-gruenden	new
+Es gibt hier keine Schachgruppe, also mache ich eine auf	people-person-eigene-gruppe-gruenden	new
+Unser Laden zieht um und die Kunden sollen es wissen	people-company-aenderung-mitteilen	new
+Wir haben ab Januar andere Öffnungszeiten	people-company-aenderung-mitteilen	new
+Die Praxis schließt zum Jahresende	people-company-aenderung-mitteilen	new
+Wir möchten allen Spendern Danke sagen	people-group-danke-sagen-und-berichten	new
+Zeigen, was aus den gesammelten 4.000 Euro geworden ist	people-group-danke-sagen-und-berichten	new
+Rückblick auf unser Sommerfest für alle Helfer	people-group-danke-sagen-und-berichten	new

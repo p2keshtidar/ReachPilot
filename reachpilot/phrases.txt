@@ -71,6 +71,7 @@ Trial day in a workshop
 School placement for two weeks
 
 [firms-person-kurs-oder-schule-finden]
++ Privatunterricht nehmen, Privatlehrer gesucht, Einzelunterricht gesucht, Unterricht nehmen, Lehrer gesucht
 + Deutschkenntnisse verbessern, Englischkenntnisse, Sprachkenntnisse, Englisch verbessern, Sprache lernen, Instrument lernen, Musik lernen, neue Fähigkeiten lernen, Lehrer für mein Kind, bessere Noten, Prüfung schaffen Schule, programmieren lernen, kochen lernen, schwimmen lernen, Kurs für Erwachsene
 + Kurs, Unterricht, Lehrer, Schule, Sprachschule, Sprachkurs, Englischkurs, Deutschkurs, Integrationskurs, Spanisch, Französisch, Italienisch, Musikschule, Klavier, Geige, Gitarre, Schlagzeug lernen, Gesangsunterricht, Fahrschule, Führerschein, Theorieprüfung, Fahrstunden, Motorradführerschein, Nachhilfe, Mathenachhilfe, Hausaufgaben, Zeugnis, Note, Tanzschule, Tanzkurs, Salsa, Walzer, Ballett, Schwimmkurs, Yoga, Pilates, Nähkurs, Malkurs, Töpfern, Kochkurs, Computerkurs, Excel lernen, Weiterbildung, Fortbildung, Umschulung, Abendschule, Volkshochschule, Seminar besuchen, Zertifikat, Prüfungsvorbereitung, Erste-Hilfe-Kurs, course, lessons, classes, learn, school, tutoring
 Ich möchte Spanisch lernen
@@ -93,6 +94,9 @@ Language school for beginners
 Meine Tochter kommt in Mathe nicht mehr mit
 Mein Sohn versteht in Chemie nichts mehr
 Die Noten in Latein werden immer schlechter
+Ich suche einen Lehrer für Privatunterricht
+Einzelunterricht in Deutsch gesucht
+Unsere Tochter braucht Nachhilfe
 
 [firms-person-anwalt-finden]
 + rechtliche Hilfe, rechtliche Beratung, Rechtsfrage, Rechtsstreit, juristischer Rat, Streit mit dem Vermieter, Streit mit dem Arbeitgeber, Mietvertrag Streit, Erbschaft, Erbschaftsangelegenheit, Nachlass, Testament prüfen, ungerecht behandelt, Vertrag anfechten, Auto abgeschleppt, Auto gestohlen
@@ -229,6 +233,7 @@ Garage to fix my car
 Bike repair shop
 
 [firms-person-wohnung-oder-haus-finden]
++ Haus kaufen, Wohnung kaufen, Grundstück kaufen, Reihenhaus kaufen, Haus mieten, Immobilie kaufen oder mieten, Eigenheim
 + Miete für Zimmer, zur Miete, neues Zuhause, Zuhause finden, Haus mit Garten, Haus auf dem Land, Grundstück, Zweifamilienhaus, Wohnung mit Balkon, bezahlbarer Wohnraum, Wohnraum, Immobilie erwerben
 + Wohnung, Mietwohnung, Eigentumswohnung, Haus, Reihenhaus, Einfamilienhaus, Doppelhaushälfte, Apartment, Zimmer, Zweizimmerwohnung, Balkon, Garten dabei, Altbauwohnung, Neubau, Sozialwohnung, Wohnberechtigungsschein, Kaltmiete, Warmmiete, Quadratmeter, Wohnungssuche, Wohnungsbesichtigung, Makler, Immobilie, Immobilienmakler, Hauskauf, Grundstück kaufen, größere Wohnung, kleinere Wohnung, neue Bleibe, umziehen und suchen, barrierefrei wohnen, Studentenwohnung, möblierte Wohnung, flat, apartment, house, rent, landlord
 Ich suche eine Wohnung
@@ -250,6 +255,8 @@ Looking for a room to rent
 Ich suche ein WG-Zimmer bis 500 Euro
 Student sucht kleine Wohnung oder Zimmer in Mainz
 Ich ziehe zum Studium nach Kiel und brauche ein Zimmer
+Wir möchten ein Haus kaufen
+Ein Haus auf dem Land kaufen
 
 [firms-person-uebersetzung-oder-hilfe-bei-aemtern]
 + Dokument übersetzen, Übersetzung aus dem Englischen, Behördengang, Behördengänge, Formulare finden, Unterlagen für das Amt, Bürokratie, Antrag stellen, staatliche Hilfe beantragen, Sozialleistung
@@ -564,6 +571,7 @@ Business loan for new equipment
 Our shop needs a bank loan
 
 [firms-company-nachfolge-oder-verkauf]
++ Firma kaufen, Betrieb kaufen, Unternehmen kaufen, Betrieb übernehmen, bestehende Firma übernehmen
 + Geschäftsanteile übertragen, Anteile verkaufen, Führung übergeben, Leitung abgeben, Übernahme, Übergabe an Nachfolger, Zukunft der Firma ohne mich, Lebenswerk weitergeben
 + Nachfolge, Nachfolger, Nachfolgerin, Betriebsübergabe, Übergabe, Unternehmensverkauf, Firma verkaufen, Geschäft aufgeben, Laden abgeben, in Rente gehen, Ruhestand, Lebenswerk, weiterführen, übernehmen, Käufer für den Betrieb, Unternehmenswert, Firmenwert, Praxisverkauf, Altersgründe, successor, sell the business, retire
 Ich möchte meinen Betrieb verkaufen
@@ -578,6 +586,7 @@ Firmenübernahme durch einen Mitarbeiter
 Ich will mich aus dem Geschäft zurückziehen
 Sell my company
 Find a successor for my shop
+Ich möchte einen bestehenden Betrieb kaufen
 
 [firms-company-anwalt-finden]
 + rechtliche Beratung für Unternehmen, Anwaltskanzlei für Unternehmen, Rechtsanwalt für unsere Firma, Vertragsfragen, Rechtsform ändern, Streit mit Geschäftspartner, Haftung, Compliance
@@ -779,6 +788,7 @@ Foundation that funds social projects
 Donations in kind from shops
 
 [firms-group-raum-finden]
++ Räume für den Verein, Vereinsräume, Räumlichkeiten, Trainingsraum, Räume für Gruppen
 + Räume für Vereinsaktivitäten, Räume für unseren Verein, Raum für regelmäßige Treffen, Räume für Training, Trainingsgruppe Raum, Location für unser Vereinsfest, Raum für Vereinsfeier, Verein sucht Räume
 + Vereinsraum, Proberaum, proben, Probe, Übungsraum, Trainingshalle, Sporthalle, Turnhalle, Hallenzeit, Sportplatz, Gemeindesaal, Bürgerhaus, Gemeindezentrum, Kirche, Aula, Jugendzentrum, Versammlungsraum, Gruppenraum, Treffen, sich treffen, Gruppentreffen, Vereinstreffen, Mitgliederversammlung, einmal im Monat treffen, Krabbelgruppe, Seniorenkreis, Theaterprobe, Chorprobe, Vereinsfest Saal, kein Platz mehr, Raum verloren, rehearsal room, hall, club room
 Unser Chor sucht einen Proberaum
@@ -794,6 +804,8 @@ Unsere Initiative trifft sich bisher im Wohnzimmer
 Übungsraum für die Tanzgruppe
 Room for our club meetings
 A hall for our rehearsals
+Unser Verein braucht neue Räume
+Räume zum Üben für unsere Gruppe
 
 [firms-group-helfer-mit-gewerbe]
 + Technik mieten, Ausrüstung mieten, Technik für Veranstaltung, Ausrüstung leihen, Organisation von Events, Catering für Veranstaltung des Vereins, lokale Gewerbetreibende, Fest organisieren Verein, großes Ereignis organisieren
@@ -1344,6 +1356,7 @@ Promote our concert
 People should come to our tournament
 
 [people-group-auf-ein-thema-aufmerksam-machen]
++ die Öffentlichkeit informieren, sichere Straße, sicherer Schulweg
 + Plastikmüll, Meer, Schutz der Bienen, Luftverschmutzung, Abfall, Umweltproblem, Problem in unserer Stadt, etwas verändern, Menschen näher bringen, unsere Ziele erklären, unsere Sache, Leute wachrütteln
 + aufmerksam machen, aufklären, Aufklärung, Bewusstsein, Kampagne, Missstand, Umwelt, Umweltschutz, Klimaschutz, Naturschutz, Bienen, Plastik, Müll, Lebensmittelverschwendung, Tierschutz, Tierheim überfüllt, Armut, Kinderarmut, Obdachlosigkeit, Rassismus, Inklusion, Barrierefreiheit, Gleichberechtigung, Organspende, seltene Krankheit, Gewalt, Lärm, niemand weiß davon, kaum bekannt Problem, awareness, campaign, issue
 Wir wollen auf Kinderarmut aufmerksam machen
@@ -1357,6 +1370,7 @@ Auf die Lage von Pflegenden hinweisen
 Informieren, wie man Bienen schützt
 Raise awareness for mental health
 Campaign against food waste
+Autos fahren hier zu schnell und das soll sich ändern
 
 [people-group-hilfsangebot-bekannt-machen]
 + Menschen sollen unser Hilfsangebot kennen, Angebot für Menschen mit Behinderung bekannt, Angebot für alte Leute bekannt, Unterstützung die wir anbieten
@@ -1561,3 +1575,386 @@ Unterstützung vom Staat für unseren Umbau
 Gibt es Geld für unsere Solaranlage auf dem Firmendach
 Get a grant for our company
 Somebody who helps us with funding applications
+
+[firms-person-reinigung-finden]
++ putzt, wer putzt, wischen, staubsaugen
++ putzen lassen, sauber machen, Putzkraft, Reinigungskraft, Gebäudereinigung, Reinigungsfirma, Fensterputzer, Treppenhausreinigung, Endreinigung, Grundreinigung, Teppichreinigung, Wäscherei, chemische Reinigung, Textilreinigung, bügeln lassen, waschen lassen, cleaner, cleaning, laundry, dry cleaning
+Ich suche eine Reinigungskraft für meine Wohnung
+Wir brauchen jemanden zum Putzen
+Reinigungsfirma für das Treppenhaus
+Fenster putzen lassen
+Fensterputzer in Lübeck
+Hemden waschen und bügeln lassen
+Unser Teppich ist schmutzig und soll gereinigt werden
+Endreinigung nach dem Auszug
+Meine Jacke braucht eine chemische Reinigung
+Der Anzug hat Flecken
+Wer macht unser Haus einmal in der Woche sauber
+Putzfirma für eine Grundreinigung
+I need a cleaner for my flat
+Dry cleaning for a coat
+Wer putzt unser Büro und die Wohnung
+Jemand, der jede Woche bei uns putzt
+
+[firms-person-entruempeln-und-entsorgen]
++ entrümpeln, Entrümpelung, wegbringen, abholen lassen, Sperrmüll, Müll loswerden, entsorgen, Entsorgung, Haushaltsauflösung, Wohnungsauflösung, Recyclinghof, Wertstoffhof, Elektroschrott, Bauschutt, Schrott, Altmetall, ausmisten, clear out, dispose, get rid of, junk
+Der Dachboden muss entrümpelt werden
+Wohnung von verstorbenen Eltern ausräumen
+Wer holt alte Möbel ab
+Wir müssen eine Garage voller Gerümpel leeren
+Sperrmüll abholen lassen
+Wo kann ich Elektroschrott abgeben
+Alte Farbe und Batterien entsorgen
+Haushaltsauflösung in Bamberg
+Der Schuppen ist voll und alles muss weg
+Bauschutt nach dem Umbau loswerden
+Wohin mit einer alten Waschmaschine
+Kleidung und Möbel an ein Sozialkaufhaus geben
+Clear out the basement
+Where can I dispose of old paint
+
+[firms-person-etwas-leihen-oder-mieten]
++ ausleihen, leihen, mieten für einen Tag, Verleih, Leihgerät, Mietgerät, Autovermietung, Autoverleih, Mietwagen, Leihwagen, Transporter mieten, Werkzeugverleih, Baumaschinen mieten, Anhänger mieten, Fahrradverleih, Leihfahrrad, Lastenrad, Kanu mieten, rent, borrow, hire, car rental
+Ich möchte ein Auto mieten
+Transporter für einen Tag mieten
+Wo kann ich eine Leiter ausleihen
+Mietwagen am Bahnhof
+Anhänger für das Wochenende leihen
+Bagger mieten für den Garten
+Fahrräder für den Urlaub ausleihen
+Kanu mieten auf der Lahn
+Werkzeug leihen statt kaufen
+Hochdruckreiniger für einen Nachmittag
+Kleinbus für neun Personen mieten
+Schleifmaschine für den Holzboden ausleihen
+Rent a van for the weekend
+Where can I borrow a drill
+
+[firms-person-geschaeft-finden]
++ einkaufen, wo kann ich kaufen, Laden für, Fachgeschäft, Möbelhaus, Modegeschäft, Baumarkt, Hofladen, Second Hand, Secondhand Laden, Antiquitäten, Buchladen, Spielwaren, Juwelier, Goldschmied, Musikgeschäft, Weinladen, Bioladen, Unverpacktladen, Geschenk kaufen, shop, store, buy
+Wo kann ich in Trier ein Sofa kaufen
+Fachgeschäft für Musikinstrumente
+Ich suche ein Geschäft für Brautkleider
+Secondhandladen in meiner Nähe
+Eier und Gemüse direkt vom Bauernhof
+Buchladen mit guter Beratung
+Ich möchte Eheringe kaufen
+Spielzeug für ein dreijähriges Kind kaufen
+Baumarkt mit Holzzuschnitt
+Schuhe in Übergröße kaufen
+Laden für unverpackte Lebensmittel
+Matratze ausprobieren und kaufen
+Geschäft für faire Mode
+Ich brauche ein Geschenk für meine Mutter
+Find a shop for vintage furniture
+Where can I buy a guitar
+
+[firms-person-tisch-reservieren]
++ essen gehen, Abendessen, Mittagessen, Tisch bestellen, Reservierung, Lokal, Gaststätte, Kneipe, Biergarten, Weinstube, Brunch, frühstücken gehen, Kaffee trinken, vegan essen, Pizza, Sushi, Restaurant für heute Abend, table for, dinner, lunch, restaurant tonight
+Tisch für vier Personen am Samstag
+Wir wollen heute Abend essen gehen
+Restaurant mit Terrasse in Konstanz
+Wo kann man hier gut frühstücken
+Indisch essen in Karlsruhe
+Gemütliche Kneipe für einen Abend mit Kollegen
+Ein Café mit gutem Kuchen
+Veganes Restaurant gesucht
+Tisch reservieren für unseren Hochzeitstag
+Biergarten mit Spielplatz
+Glutenfrei essen gehen
+Sushi am Freitag zu zweit
+Book a table for two
+Where can we have dinner tonight
+Brunchen am Sonntag
+Sonntags brunchen gehen
+Zu zweit gut essen
+
+[firms-person-ausflug-planen]
++ Ausflug, Tagesausflug, Ausflugsziel, Unternehmung am Wochenende, Zoo, Tierpark, Freizeitpark, Erlebnispark, Museum besuchen, Kino, Theater besuchen, Escape Room, Bowling, Minigolf, Lasertag, Indoorspielplatz, Sehenswürdigkeit, was kann man unternehmen, day trip, zoo, things to do
+Ausflug mit der Familie am Wochenende
+Was kann man in Rostock unternehmen
+Wir wollen in den Zoo
+Freizeitpark mit kleinen Kindern
+Museum für einen regnerischen Nachmittag
+Bowling mit Freunden
+Kinobesuch mit Kindern
+Schönes Ziel für einen Tagesausflug
+Escape Room in Mannheim
+Minigolf spielen am Sonntag
+Was machen wir in den Ferien mit den Enkeln
+Ausstellung ansehen in Kassel
+Things to do with kids on a rainy day
+Day trip near Munich
+
+[firms-person-sportangebot-finden]
++ Fitnessstudio, Fitness, trainieren, Probetraining, abnehmen, Muskeln aufbauen, Yoga, Pilates, Meditation, klettern, bouldern, Kletterhalle, reiten, Reitunterricht, Reitstall, Judo, Karate, Boxen, Selbstverteidigung, Schwimmkurs, Seepferdchen, Aquafitness, gym, workout, climbing
+Fitnessstudio ohne lange Vertragslaufzeit
+Ich möchte abnehmen und mehr trainieren
+Yogakurs für Anfänger
+Bouldern in Regensburg
+Reitunterricht für Kinder
+Karate für meinen Sohn
+Schwimmkurs für Erwachsene
+Pilates in der Mittagspause
+Selbstverteidigung für Frauen
+Probetraining in einem Studio
+Ich will mehr Sport machen und suche einen Kurs
+Boxen lernen in Essen
+Find a gym near me
+Climbing hall for beginners
+
+[firms-person-beratungsstelle-finden]
++ trinkt zu viel, Rat holen, weiß nicht weiter
++ Beratungsstelle, Schuldnerberatung, Schulden, Privatinsolvenz, Suchtberatung, Alkoholproblem, Drogen, Spielsucht, Familienberatung, Erziehungsberatung, Eheberatung, Paarberatung, Lebensberatung, Sozialberatung, Pflegeberatung, Pflegestützpunkt, Migrationsberatung, Flüchtlingsberatung, Frauenberatung, Krise, kostenlose Hilfe, counselling, debt advice
+Schuldnerberatung in Hagen
+Ich kann meine Rechnungen nicht mehr bezahlen
+Beratungsstelle für Eltern
+Mein Sohn nimmt Drogen und wir brauchen Hilfe
+Meine Frau und ich streiten nur noch und wollen zur Eheberatung
+Suchtberatung ohne Anmeldung
+Wer berät uns kostenlos zum Pflegegrad
+Migrationsberatung für meine Familie
+Hilfe bei Spielsucht
+Sozialberatung bei wenig Geld
+Ich brauche Rat in einer schwierigen Lage
+Erziehungsberatung, unser Kind hat Probleme
+Free debt advice
+Counselling for couples
+Mein Vater trinkt und wir wissen nicht weiter
+
+[firms-person-tier-versorgen]
++ Pudel, Dackel, Terrier, geschoren
++ Hundeschule, Hundetrainer, Welpenkurs, Hundepension, Tierpension, Katzenpension, Tierbetreuung, Hundesalon, Hundefriseur, Fell schneiden, Krallen schneiden, Tierbedarf, Zoohandlung, Tierfutter, Aquarium, Haustier, Hund erziehen, dog school, kennel, pet shop, dog grooming
+Hundeschule für unseren Welpen
+Unser Hund bellt ständig und zieht an der Leine
+Tierpension während unseres Urlaubs
+Wer nimmt unsere Katze für eine Woche auf
+Hundefriseur in Osnabrück
+Futter für Kaninchen kaufen
+Das Fell unseres Hundes muss geschnitten werden
+Hundetrainer für einen ängstlichen Hund
+Zubehör für ein Aquarium
+Platz für unseren Hund im Sommer
+Meerschweinchen in den Ferien unterbringen
+Find a kennel for our dog
+Puppy training class
+Unser Terrier muss getrimmt und geschoren werden
+Wer kümmert sich um den Hund, wenn wir verreisen
+Im Urlaub können wir die Katze nicht mitnehmen
+
+[firms-person-bestattung-regeln]
++ Bestattung, Bestatter, Bestattungsinstitut, Beerdigung, Begräbnis, Einäscherung, Feuerbestattung, Seebestattung, Waldbestattung, Urne, Sarg, Todesfall, gestorben, verstorben, Trauerfall, Grab, Grabstein, Grabpflege, Friedhof, Bestattungsvorsorge, funeral, undertaker, burial, cremation
+Meine Mutter ist gestorben, was müssen wir jetzt tun
+Bestattungsinstitut in Zwickau
+Beerdigung für meinen Vater organisieren
+Preise für eine Feuerbestattung vergleichen
+Bestattungsvorsorge zu Lebzeiten regeln
+Wir brauchen einen Grabstein
+Wer pflegt das Grab unserer Eltern
+Seebestattung in der Ostsee
+Ein Todesfall in der Familie
+Urne für unsere Tante
+Bestatter, der auch nachts kommt
+Waldbestattung im Odenwald
+Arrange a funeral
+Funeral director for my grandfather
+
+[firms-company-pilotkunden-finden]
++ Pilotkunde, Pilotkunden, Pilotprojekt, Pilotphase, Testkunde, Testkunden, Betatester, Betaversion, Prototyp, MVP, Referenzkunde, erste Anwender, ausprobieren lassen, kostenlos testen, Praxistest, Early Adopter, pilot customers, beta users, trial customers
+Wir suchen Pilotkunden für unsere Software
+Unser Prototyp soll in echten Betrieben getestet werden
+Betriebe, die unser Produkt vor dem Start testen
+Pilotprojekt mit einem Krankenhaus
+Startup sucht erste Testkunden im Handwerk
+Betaversion bei Restaurants ausprobieren
+Referenzkunden für unser neues Gerät gewinnen
+Praxistest unserer App in Pflegeheimen
+Unternehmen für eine Pilotphase finden
+Unser MVP ist fertig, jetzt brauchen wir Anwender
+Find pilot customers for our startup
+Companies to test our beta
+
+[firms-company-nachwuchs-ueber-schulen-finden]
++ Schulen ansprechen, Schulkooperation, Berufsorientierung, Berufsinfotag, Berufsmesse, Karrieretag, Schulabgänger, Schülerpraktika anbieten, Berufsschule, Hochschulkooperation, Absolventen ansprechen, Career Service, Praktikumsplätze anbieten, Girls Day, school partnership, university partnership
+Wir wollen Schulen für unsere Ausbildung ansprechen
+Zusammenarbeit mit einer Realschule für Praktika
+Unseren Beruf in Schulklassen vorstellen
+Berufsinformationstag an Schulen besuchen
+Hochschulen für die Suche nach Absolventen ansprechen
+Wir bieten Schülerpraktika an und suchen Schulen
+Unser Betrieb möchte am Girls Day mitmachen
+Kontakt zu Berufsschulen aufbauen
+Als Firma eine Schulpartnerschaft eingehen
+Abschlussarbeiten in unserem Unternehmen anbieten
+Partner with schools to find apprentices
+Reach universities for interns
+
+[firms-company-stellplaetze-finden]
++ Stellplatz, Stellplätze, Aufstellplatz, aufstellen, Automaten aufstellen, Getränkeautomat, Snackautomat, Ladesäule, Paketstation, Fotobox, Foodtruck, Imbisswagen, Verkaufsstand, Regalfläche, Probierstand, Aufsteller, Pop-up, vending machine, location for our machine, food truck spot
+Standorte für unsere Automaten
+Wo dürfen wir Getränkeautomaten aufstellen
+Firmen, auf deren Parkplatz unser Foodtruck stehen kann
+Supermärkte für einen Probierstand
+Platz für eine Ladesäule gesucht
+Läden, die unseren Aufsteller an die Kasse stellen
+Regalfläche in Geschäften für unsere Kerzen
+Fitnessstudios für unseren Proteinautomaten
+Fotobox in Einkaufszentren aufstellen
+Stellplatz für unseren Imbisswagen
+Hofläden, in denen unsere Kühltruhe stehen darf
+Find locations for vending machines
+A spot for our food truck
+
+[firms-company-gemeinsame-aktion-vor-ort]
++ Werbegemeinschaft, gemeinsam werben, Nachbargeschäfte, Läden in unserer Straße, langer Samstag, verkaufsoffener Sonntag, Straßenfest der Geschäfte, Stadtgutschein, Gutscheinheft, Stempelkarte, Rabattheft, Stadtteilaktion, Innenstadt beleben, Einkaufsnacht, Gewerbeverein, joint campaign, neighbouring shops
+Mit den Geschäften im Viertel zusammen werben
+Wir planen eine Einkaufsnacht mit allen Läden
+Gemeinsames Gutscheinheft der Innenstadt
+Nachbarbetriebe für einen Hofmarkt gewinnen
+Stempelkarte für alle Cafés der Straße
+Verkaufsoffener Sonntag mit anderen Händlern
+Läden für eine Schaufensteraktion gewinnen
+Die Innenstadt gemeinsam beleben
+Werbegemeinschaft im Stadtteil gründen
+Gewinnspiel mit mehreren Geschäften
+A joint campaign with neighbouring shops
+Street market together with other businesses
+
+[firms-group-besichtigung-oder-ausflug]
++ Schulklasse möchte sehen, Jugendgruppe, zusehen wie etwas gemacht wird
++ Betriebsbesichtigung, Werksführung, Firmenbesichtigung, Klassenfahrt, Klassenausflug, Schulausflug, Vereinsausflug, Gruppenführung, Stadtführung, Exkursion, Seniorenausflug, Trainingslager, Chorwochenende, Freizeit mit der Jugendgruppe, factory tour, school trip, group visit
+Betriebsbesichtigung für unsere Klasse
+Unser Verein plant einen Tagesausflug
+Führung in einer Brauerei für den Kegelclub
+Klassenfahrt mit 28 Kindern
+Wir möchten mit der Kita einen Bauernhof besuchen
+Unterkunft für ein Chorwochenende
+Museumsführung für Senioren
+Exkursion zu einem Hersteller
+Mit der Feuerwehrjugend eine Firma besichtigen
+Trainingslager für unsere Mannschaft
+Factory tour for our school class
+Group trip for our club
+Unsere Klasse möchte beim Käsemachen zusehen
+Unsere Gruppe möchte sehen, wie Papier hergestellt wird
+Ausflug mit der Jugendgruppe
+
+[firms-group-flyer-und-plakate-auslegen]
++ Flyer hinlegen
++ Flyer auslegen, Flyer verteilen, Plakate aufhängen, Plakat im Schaufenster, Handzettel, Aushang im Laden, Schwarzes Brett, Programmhefte auslegen, Werbung für unser Fest aufhängen, put up posters, leave flyers
+Läden, in denen wir Plakate aufhängen dürfen
+Flyer für unser Vereinsfest auslegen
+Wo können wir unser Programmheft auslegen
+Plakate für das Chorkonzert in Schaufenster hängen
+Handzettel für unsere Spendenaktion verteilen
+Cafés, die unsere Flyer auslegen
+Aushang für unseren Flohmarkt in Geschäften
+Bibliotheken und Apotheken für unsere Plakate
+Unsere Initiative sucht Orte für Infomaterial
+Bäckereien, die unser Plakat aufhängen
+Put up posters for our concert
+Shops where we can leave flyers
+Wo dürfen wir unsere Flyer hinlegen
+
+[people-person-reisepartner-finden]
++ Reisepartner, Reisebegleitung, Mitreisende, gemeinsam verreisen, nicht allein reisen, Urlaubspartner, mitreisen, Backpacking zu zweit, Rundreise mit jemandem, Reisebuddy, Pilgern, travel buddy, travel companion
+Ich suche eine Reisebegleitung für Italien
+Wer kommt mit nach Norwegen
+Gemeinsam mit dem Rucksack durch Asien
+Allein reisen macht mir keinen Spaß
+Mitreisende für eine Rundreise durch Schottland
+Reisepartner für einen Städtetrip nach Lissabon
+Wer hat Lust, im Sommer mit mir zu zelten
+Jemand, der mit mir den Jakobsweg geht
+Urlaub zu zweit statt allein
+Wohnmobiltour, ich suche jemanden, der mitfährt
+Looking for a travel buddy
+Someone to travel with in summer
+Wer fährt mit mir ans Meer
+Wer fährt mit nach Spanien
+Wer möchte mit mir nach Griechenland fahren
+
+[people-person-eigene-gruppe-gruenden]
++ selbst eine aufmachen, gibt es hier nicht
++ Gruppe gründen, Stammtisch gründen, Lesekreis gründen, Selbsthilfegruppe gründen, Treff ins Leben rufen, eigene Gruppe, regelmäßiges Treffen organisieren, Buchclub starten, Nachbarschaftstreff, Tauschring, Gemeinschaftsgarten, start a group, start a book club, regular meet-up
+Ich möchte eine Gruppe gründen
+Einen Buchclub starten
+Selbsthilfegruppe für Angehörige gründen
+Einen Spieleabend im Viertel ins Leben rufen
+Stammtisch für Zugezogene aufbauen
+Strickkreis gründen und Teilnehmerinnen finden
+Regelmäßiges Treffen für Hundebesitzer organisieren
+Ich will einen Gemeinschaftsgarten starten
+Kochabend für die Nachbarschaft gründen
+Eine Wandergruppe aufmachen, weil es keine gibt
+Start a board game group
+I want to found a self-help group
+Hier gibt es keinen Chor, deshalb gründe ich einen
+
+[people-person-vermisstes-wiederfinden]
++ entlaufen, zugelaufen, verloren, vermisst, verschwunden, weggelaufen, weggeflogen, liegen gelassen, Fundsache, gefunden, wem gehört, Finderlohn, vergessen im Bus, lost, missing, found, lost cat
+Unsere Katze ist weggelaufen
+Mein Hund ist entlaufen
+Ich habe mein Handy im Bus verloren
+Wellensittich entflogen
+Geldbeutel gefunden, ich suche den Besitzer
+Kette meiner Oma verloren
+Uns ist eine Katze zugelaufen
+Seit gestern vermissen wir unseren Hund
+Rucksack im Zug liegen gelassen
+Kuscheltier meines Kindes auf dem Spielplatz verloren
+Brille im Park gefunden
+Lost my cat
+Missing dog near the station
+
+[people-person-unterricht-anbieten]
++ Unterricht geben, Stunden geben, Kurs geben, Schüler finden, Nachhilfe geben, beibringen, ich unterrichte, Klavierlehrerin, Gitarrenlehrer, Sprachlehrer, Trainerstunden anbieten, offer lessons, teach, find students
+Ich gebe Klavierunterricht und suche Schüler
+Nachhilfe in Englisch anbieten
+Ich unterrichte Spanisch und habe noch Plätze frei
+Ich bringe Kindern das Zeichnen bei
+Computerkurse für Senioren geben
+Als Yogalehrerin Teilnehmer finden
+Ich biete Nähkurse zu Hause an
+Ich gebe Stunden in Mathematik
+Schachunterricht anbieten
+Ich gebe Schwimmunterricht und suche Teilnehmer
+Ich möchte mein Wissen weitergeben und Stunden anbieten
+Offer guitar lessons
+Find students for my German lessons
+
+[people-company-aenderung-mitteilen]
++ Kunden sollen es wissen, wir schließen zum Jahresende, Laden zieht um, Praxis zieht um
++ neue Öffnungszeiten, geänderte Öffnungszeiten, neue Adresse, wir ziehen um, Standortwechsel, Preiserhöhung, neue Preise, Betriebsferien, Ruhetag, Geschäftsaufgabe, wir schließen, Räumungsverkauf, Nachfolger vorstellen, Inhaberwechsel, neuer Name, new opening hours, we are moving, closing down
+Unsere Kunden über den neuen Standort informieren
+Geänderte Öffnungszeiten bekannt geben
+Wir müssen unsere Preise erhöhen und wollen es erklären
+Betriebsferien im August ankündigen
+Ich gebe mein Geschäft auf und möchte mich verabschieden
+Der Laden hat eine neue Inhaberin
+Unsere Firma heißt ab Mai anders
+Ab sofort haben wir montags geschlossen
+Kunden sagen, dass unsere Werkstatt umzieht
+Räumungsverkauf wegen Schließung
+Mein Nachfolger übernimmt die Praxis
+Tell customers about our new opening hours
+Our shop is moving
+Unser Geschäft zieht in eine andere Straße
+Die Kanzlei schließt im Sommer
+
+[people-group-danke-sagen-und-berichten]
++ was aus dem Geld geworden ist, gesammeltes Geld, gesammelte Spenden
++ Danke sagen, bedanken, Dank an Helfer, Dank an Spender, Rückblick, Bericht über unsere Arbeit, Ergebnisse zeigen, was wir erreicht haben, was mit den Spenden passiert ist, Jahresrückblick, Jahresbericht, Dankeschön, thank donors, say thank you, report back
+Wir wollen uns bei unseren Helfern bedanken
+Den Spendern zeigen, was mit dem Geld passiert ist
+Jahresrückblick unseres Vereins
+Bericht über unser Turnier veröffentlichen
+Danke an alle, die mitgemacht haben
+Was unsere Initiative dieses Jahr erreicht hat
+Der Spielplatz ist fertig, danke an die Unterstützer
+Unseren Sponsoren öffentlich danken
+Ergebnis der Sammelaktion bekannt geben
+Rückblick auf das Zeltlager
+Thank our volunteers
+Show donors what we achieved
+Was aus den Spenden geworden ist

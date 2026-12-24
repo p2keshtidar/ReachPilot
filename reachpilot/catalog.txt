@@ -6,7 +6,7 @@
 # attributes: ex=example; ind=kinds of businesses on the map; must=criteria; nice=wishes;
 #             no=words that rule somebody out; type=employment type; plat=platforms; words=other search words;
 #             from=where to look (map, awards, research, calls); cpv=beginnings of the codes for public contracts; small=yes|no;
-#             km=usual distance; role=who decides; with=what the user deals with, as it stands after "mit"
+#             tip=advice shown with the goal, German / English; km=usual distance; role=who decides; with=what the user deals with, as it stands after "mit"
 
 @ firms, person
 = Arbeit und Ausbildung | Work and training
@@ -79,6 +79,18 @@
 - Haus planen | Plan a house > advisor | words=Bauen, Umbau; ex=Wir wollen in Gießen einen Dachboden ausbauen und wissen nicht, was erlaubt ist.
   * Architekt | Architect | ind=Architekt; words=Anbau, Bauantrag, Baugenehmigung, Grundriss, Dachausbau, Neubau
   * Energieberatung | Energy advice | ind=Energieberatung; words=Dämmung, Sanierung, Fördermittel, Energieausweis
+- Reinigung finden | Find a cleaner > offers | ind=Reinigung; nice=Privathaushalt, Festpreis; words=putzen, sauber, Putzfrau, Haushaltshilfe; ex=Wir suchen in Kiel jemanden, der alle zwei Wochen drei Zimmer putzt.
+  * Wohnung und Treppenhaus | Flat and stairwell | ind=Reinigung; must=Unterhaltsreinigung; words=Haushalt, Treppe, Grundreinigung, Endreinigung
+  * Fenster | Windows | ind=Reinigung; must=Fensterreinigung; words=Glasreinigung, Scheiben putzen, Wintergarten
+  * Kleidung und Teppiche | Clothes and carpets | ind=Wäscherei; words=Wäsche, bügeln, Fleck, Mantel, Teppich, chemische Reinigung, Hemden
+- Entrümpeln und entsorgen | Clear out and dispose > offers | nice=Festpreis, besenrein; ind=Umzugsfirma, Wertstoffhof, Secondhand; words=Sperrmüll, Entsorgung, Müll, ausmisten; ex=In Gera muss bis Ende März ein voller Keller mit 20 Quadratmetern entrümpelt werden.
+  * Haushalt auflösen | Clear a household | ind=Umzugsfirma, Secondhand; words=Haushaltsauflösung, Entrümpelung, Nachlass, Keller, Dachboden, Garage
+  * Wertstoffe abgeben | Hand in recyclables | ind=Wertstoffhof; words=Recyclinghof, Elektroschrott, Kühlschrank, Farbe, Batterien, Bauschutt, Grünschnitt
+  * Gutes weitergeben | Pass on good things | ind=Secondhand; words=Kleiderspende, Sozialkaufhaus, Möbel spenden
+- Etwas leihen oder mieten | Borrow or rent something > offers | nice=Tagespreis, Kaution; ind=Werkzeugverleih, Autovermietung; words=leihen, ausleihen, mieten, Verleih; ex=Ich brauche in Hof für ein Wochenende einen Bodenschleifer.
+  * Auto oder Transporter | Car or van | ind=Autovermietung; words=Mietwagen, Transporter, Sprinter, Leihwagen, Kleinbus, Carsharing
+  * Werkzeug und Maschinen | Tools and machines | ind=Werkzeugverleih, Baumarkt; words=Bohrmaschine, Bagger, Schleifmaschine, Betonmischer, Leiter, Hochdruckreiniger
+  * Fahrrad oder Boot | Bicycle or boat | ind=Fahrradverleih, Bootsverleih; words=Leihrad, Lastenrad, Kanu, Kajak, Tretboot
 = Gesundheit und Familie | Health and family
 - Praxis finden | Find a practice > appointment | nice=neue Patienten; words=Arzt, Termin, Behandlung; ex=Ich bin neu in Halle und suche eine Praxis, die noch Patienten aufnimmt.
   * Hausarzt | GP | ind=Arztpraxis; words=Fieber, Husten, Impfung, Kinderarzt, Krankschreibung
@@ -95,6 +107,21 @@
 - Betreuung finden | Find care > appointment | words=Betreuungsplatz; ex=Wir suchen ab August einen Platz in Worms, möglichst mit Betreuung bis 16 Uhr.
   * Kita-Platz | Nursery place | ind=Kita; words=Kindergarten, Krippe, Tagesmutter, Kinderbetreuung, Hort; nice=freie Plätze, Anmeldung
   * Pflege für Angehörige | Care for relatives | ind=Pflegeeinrichtung; words=Eltern, Pflegeheim, Oma, Opa, Mutter, Vater, Demenz, Pflegedienst, Seniorenheim, pflegebedürftig; nice=Tagespflege, Beratung
+- Beratungsstelle finden | Find an advice centre > advisor | ind=Beratungsstelle, Gemeindezentrum; nice=kostenlos, vertraulich, offene Sprechstunde; words=Rat, Hilfe, Krise, kostenlose Beratung; ex=Ich suche in Zwickau eine kostenlose Beratung, weil ich meine Rechnungen nicht mehr bezahlen kann.; tip=Schreib keine Einzelheiten in die Nachricht. In einer Krise hört die Telefonseelsorge rund um die Uhr zu, kostenlos und ohne Namen: 0800 1110111. / Do not write details into the message. In a crisis, call the German helpline 0800 1110111 at any hour, free and anonymous.
+  * Schulden | Debt | ind=Beratungsstelle; must=Schuldnerberatung; words=Schulden, Privatinsolvenz, Mahnung, Inkasso, Raten
+  * Familie und Trennung | Family and separation | ind=Beratungsstelle; must=Familienberatung; words=Erziehung, Eheberatung, Paarberatung, Trennung, Alleinerziehend
+  * Sucht | Addiction | ind=Beratungsstelle; must=Suchtberatung; words=Alkohol, Drogen, Spielsucht, trinken, abhängig
+  * Pflege und Alter | Care and old age | ind=Beratungsstelle, Pflegeeinrichtung; must=Pflegeberatung; words=Pflegegrad, Pflegestützpunkt, Vollmacht, Senioren
+  * Ankommen in Deutschland | Arriving in Germany | ind=Beratungsstelle, Gemeindezentrum; must=Migrationsberatung; words=Migration, Flucht, Integration, Asyl
+- Tier versorgen | Care for a pet > appointment | ind=Tierpension, Hundeschule, Zoohandlung; words=Haustier, Hund, Katze, Welpe; ex=Wir suchen in Landshut für zwei Wochen im August einen Platz für unseren Hund.; tip=In einem Notfall ruf zuerst in der nächsten Tierklinik an. / In an emergency, call the nearest animal hospital first.
+  * Hundeschule | Dog training | ind=Hundeschule; words=Welpe, Leine, Erziehung, Hundetrainer, gehorcht
+  * Tierpension | Boarding | ind=Tierpension; words=Urlaub, Katzenpension, Betreuung, unterbringen
+  * Fellpflege | Grooming | ind=Hundesalon; words=Hundefriseur, scheren, Fell, Krallen schneiden
+  * Futter und Zubehör | Food and supplies | ind=Zoohandlung; words=Futter, Aquarium, Käfig, Leine kaufen, Kratzbaum
+- Bestattung regeln | Arrange a funeral > offers | ind=Bestatter; nice=Trauerbegleitung, Vorsorge; words=Beerdigung, Todesfall, gestorben, verstorben; ex=Meine Großmutter in Gotha ist gestorben und wir brauchen Hilfe bei der Bestattung.
+  * Beerdigung oder Feuerbestattung | Burial or cremation | ind=Bestatter; words=Urne, Sarg, Einäscherung, Trauerfeier, Bestattungsinstitut
+  * Vorsorge | Planning ahead | ind=Bestatter; must=Bestattungsvorsorge; words=Bestattungsvorsorge, Sterbegeld, zu Lebzeiten
+  * Grabstein und Grabpflege | Gravestone and grave care | ind=Steinmetz, Gärtner; nice=Grabpflege, Grabmale; words=Grab, Friedhof, Grabstein, Grabmal
 = Feiern und Freizeit | Parties and leisure
 - Ort für eine Feier | Place for a party > venue | nice=private Feiern, Nebenraum; words=Location, Raum, Saal; ex=Ich suche in Frankfurt einen Ort für meinen 50. Geburtstag mit 40 Personen.
   * Hochzeit | Wedding | ind=Eventlocation, Restaurant, Hotel; must=Hochzeiten; no=Friedhof, Feierhalle, Trauer; words=heiraten, Hochzeitsfeier, Silberhochzeit, Verlobung
@@ -107,7 +134,32 @@
   * Blumen | Flowers | ind=Blumenladen; words=Brautstrauß, Florist, Blumenschmuck
 - Reise planen | Plan a trip > venue | words=Urlaub; ex=Wir suchen im August für vier Personen eine Woche in Lindau.
   * Unterkunft | Accommodation | ind=Hotel, Ferienwohnung, Jugendherberge; words=Hotel, Ferienwohnung, übernachten, Hostel
+  * Camping | Camping | ind=Campingplatz; words=Zelt, Wohnmobil, Wohnwagen, Stellplatz
   * Reisebüro | Travel agency | ind=Reisebüro; words=Pauschalreise, Kreuzfahrt, Rundreise
+- Tisch reservieren | Book a table > venue | ind=Restaurant; nice=Reservierung; words=essen gehen, Abendessen, Tisch, Lokal; ex=Wir sind am Freitag zu sechst in Aachen und suchen einen Tisch, einer von uns isst vegan.
+  * Restaurant | Restaurant | ind=Restaurant; words=italienisch, indisch, türkisch, griechisch, Pizza, Sushi, vegan, vegetarisch
+  * Frühstück und Kaffee | Breakfast and coffee | ind=Cafe, Bäckerei; words=frühstücken, Brunch, Kuchen, Torte, Café
+  * Bar | Bar | ind=Bar; words=Kneipe, Cocktails, Bier, Biergarten, Weinbar
+- Ausflug planen | Plan a day out > venue | ind=Museum, Zoo, Freizeitpark; nice=Eintritt, Familienkarte; words=Tagesausflug, Unternehmung, Familie, Wochenende; ex=Wir suchen für Sonntag in Bremen etwas für zwei Erwachsene und zwei Kinder, auch bei Regen.
+  * Mit Kindern | With children | ind=Zoo, Freizeitpark, Schwimmbad; words=Tierpark, Spielplatz, Indoorspielplatz, Familie, Regen
+  * Kultur | Culture | ind=Museum, Theater, Kino; words=Ausstellung, Film, Vorstellung, Schloss, Burg
+  * Spiel und Spannung | Games and thrills | ind=Escape-Room, Bowlingbahn, Kletterhalle; words=Escape Room, Minigolf, Lasertag, Kegeln, Junggesellenabschied, Teamausflug
+- Sportangebot finden | Find a sports offer > appointment | ind=Fitnessstudio, Sportverein; nice=Probetraining, Anfänger; words=Sport, Training, fit, Bewegung; ex=Ich suche in Fürth einen Yogakurs für Anfänger am Abend.; tip=
+  * Fitnessstudio | Gym | ind=Fitnessstudio; words=Muskeln, abnehmen, Krafttraining, Studio, Mitgliedschaft
+  * Yoga und Entspannung | Yoga and relaxation | ind=Yogastudio; words=Pilates, Meditation, Stretching, Atemübungen
+  * Klettern | Climbing | ind=Kletterhalle; words=Bouldern, Kletterkurs, Boulderhalle
+  * Reiten | Riding | ind=Reitstall; words=Reitstunden, Pferd, Pony, Reiterhof, Voltigieren
+  * Kampfsport | Martial arts | ind=Kampfsportschule; words=Judo, Karate, Boxen, Taekwondo, Selbstverteidigung
+  * Schwimmen | Swimming | ind=Schwimmbad; words=Schwimmkurs, Seepferdchen, Aquafitness, Hallenbad
+- Geschäft finden | Find a shop > offers | ind=Einzelhandel; nice=Beratung; words=einkaufen, Fachgeschäft; ex=Ich suche in Jena einen Laden, in dem ich einen Esstisch aus Holz ansehen kann.
+  * Möbel | Furniture | ind=Möbelhaus; words=Sofa, Esstisch, Bett, Schrank kaufen, Lampen, Matratze
+  * Kleidung | Clothes | ind=Modegeschäft; words=Brautkleid, Anzug, Schuhe kaufen, faire Mode, Übergröße
+  * Gebrauchtes | Second-hand | ind=Secondhand; words=gebraucht, Antiquitäten, Trödel, Vintage
+  * Regionales | Regional food | ind=Hofladen, Weinhandlung; words=Bauernhof, Eier, Fleisch, Gemüse, bio, unverpackt, Wein
+  * Bücher und Spiele | Books and games | ind=Buchhandlung, Spielzeugladen; words=Buch kaufen, Spielzeug, Geschenk, Brettspiel
+  * Musikinstrumente | Musical instruments | ind=Musikgeschäft; words=Klavier kaufen, Gitarre kaufen, Noten, Instrument
+  * Baumarkt | Hardware store | ind=Baumarkt; words=Schrauben, Holzzuschnitt, Farbe kaufen, Werkzeug kaufen
+  * Schmuck und Uhren | Jewellery and watches | ind=Juwelier; words=Ring, Eheringe, Uhr, Goldschmied, Kette kaufen
 = Eigenes Projekt | Own project
 - Selbstständig machen | Become self-employed > advisor | words=Gründung, gründen, Existenzgründung; ex=Ich möchte mich in Dresden mit einem Reparaturservice für Fahrräder selbstständig machen.
   * Gründungsberatung | Start-up advice | ind=Unternehmensberatung; must=Gründung; words=Businessplan, Gründungszuschuss, Gewerbe anmelden
@@ -133,6 +185,12 @@
 - Händler und Vertriebspartner | Retailers and resellers > resellers | nice=regionale Produkte, Manufaktur; words=Wiederverkäufer, Vertriebspartner, Franchise; ex=Wir stellen Seife aus regionalen Zutaten her und suchen Läden in Franken, die sie verkaufen.
   * Ladengeschäfte | Shops | ind=Einzelhandel; words=Läden, Boutiquen, Hofläden, Geschäfte
   * Großhandel | Wholesale | ind=Großhandel; words=Großhändler
+- Pilotkunden finden | Find pilot customers > customers | nice=Digitalisierung, Innovation; words=Pilotprojekt, Testkunde, Prototyp, Referenzkunde, Beta, MVP, Early Adopter; ex=Wir haben eine Software für die Schichtplanung gebaut und suchen drei Bäckereien in Ulm, die sie kostenlos testen.
+  * In der Gastronomie | In restaurants | ind=Restaurant, Cafe, Hotel
+  * Im Handwerk | In the trades | ind=Handwerk, Werkstatt
+  * In der Industrie | In industry | ind=Hersteller; words=Fertigung, Maschinenbau, Produktion
+  * In Praxis und Pflege | In practices and care | ind=Arztpraxis, Pflegeeinrichtung, Physiotherapie
+  * In Schulen und Bildung | In schools and education | ind=Schule, Kita, Hochschule
 = Geschäftskunden mit Anlass | Business clients with an occasion
 - Fördermittel und Finanzierung anbieten | Offer grants and financing > clients | from=research; role=Geschäftsführung, Leitung Entwicklung, kaufmännische Leitung; with=Fördermitteln für den Mittelstand; words=Fördermittelberatung, Förderberatung, Zuschüsse; ex=Wir beraten Mittelständler in Berlin zu Fördermitteln und möchten neue Mandanten gewinnen.
   * Forschungszulage | R&D tax allowance | with=der Forschungszulage; words=FZulG, BSFZ, Forschungsförderung, steuerliche Förderung
@@ -226,6 +284,16 @@
 - Personal über Partner finden | Staff through partners > partners | words=Personalvermittlung, Mitarbeiter; ex=Unsere Gärtnerei in Celle findet keine Auszubildenden und sucht Hilfe dabei.
   * Personalvermittler | Recruiters | ind=Personalvermittlung; words=Zeitarbeit, Headhunter, Recruiter, Leiharbeiter; nice=Arbeitgeber, Vermittlung
   * Schulen und Hochschulen | Schools and universities | ind=Schule, Hochschule; words=Azubi, Nachwuchs
+- Nachwuchs über Schulen finden | Find young talent through schools > partners | ind=Schule, Hochschule; nice=Berufsorientierung, Berufsberatung, Praktikum; words=Berufsorientierung, Schülerpraktikum anbieten, Azubis, Lehrlinge, Praktikanten; ex=Wir sind eine Elektrofirma in Suhl mit zwei freien Ausbildungsplätzen und möchten Schulen besuchen.
+  * Schulen | Schools | ind=Schule; words=Berufsinfotag, Schulklasse, Schulabgänger, Ausbildungsberufe vorstellen
+  * Hochschulen | Universities | ind=Hochschule; words=Abschlussarbeit, Karrieremesse, Werkstudenten, Absolventen, Career Service
+- Stellplätze finden | Find places to set up > partners | ind=Einzelhandel, Hotel, Supermarkt; nice=Parkplatz, Eingangsbereich; words=Stellplatz, aufstellen, Automat, Standort; ex=Wir betreiben Automaten mit regionalen Lebensmitteln und suchen im Raum Coburg überdachte Plätze.
+  * Automaten und Stationen | Machines and stations | ind=Supermarkt, Hotel, Fitnessstudio; words=Snackautomat, Getränkeautomat, Paketstation, Ladesäule, Fotobox
+  * Auslage oder Regal | Display or shelf | ind=Einzelhandel, Cafe, Hofladen; words=Aufsteller, Regalfläche, Pop-up, Probierstand
+  * Foodtruck oder Stand | Food truck or stall | ind=Baumarkt, Supermarkt, Hersteller; words=Foodtruck, Imbisswagen, Verkaufsstand, Mittagspause
+- Gemeinsame Aktion vor Ort | Joint local campaign > partners | ind=Einzelhandel, Cafe, Restaurant; nice=Stadtfest, regional; words=Werbegemeinschaft, Nachbarbetriebe, Straße, Viertel, Innenstadt; ex=Wir haben einen Buchladen in Görlitz und möchten mit den Läden der Straße einen langen Samstag veranstalten.
+  * Verkaufsoffener Tag oder Markt | Late opening or market | words=langer Samstag, Straßenfest, Adventsmarkt, Hofmarkt
+  * Gutscheine und Stempelkarte | Vouchers and loyalty card | words=Gutscheinheft, Stempelkarte, Rabattkarte, Stadtgutschein
 - Presse erreichen | Reach the press > press | nice=Redaktion, Lokales; words=Zeitung, Journalist, Radio, PR; ex=Wir eröffnen im Mai in Gießen eine Werkstatt, in der nur Frauen arbeiten.
   * Zeitung | Newspaper | ind=Zeitung; words=Lokalzeitung, Artikel, Redaktion
   * Radio | Radio | ind=Radio; words=Radiosender, Radiobeitrag
@@ -251,8 +319,13 @@
 - Helfer mit Gewerbe | Businesses that help > offers | ex=Unser Sommerfest in Speyer hat 200 Gäste und wir brauchen Hilfe beim Essen.
   * Verpflegung | Food | ind=Catering, Bäckerei; words=Essen, Getränke, Kuchen, Brötchen, Catering
   * Technik und Druck | Equipment and printing | ind=Druckerei; words=Plakate, Tontechnik, Licht, Bühne
+- Besichtigung oder Ausflug | Visit or group trip > venue | ind=Hersteller, Museum, Bäckerei; nice=Führungen, Gruppen, Besichtigung; words=Betriebsbesichtigung, Führung, Klassenfahrt, Vereinsausflug; ex=Unsere 24 Senioren aus Apolda möchten im Mai einen Betrieb ansehen, barrierefrei und mit Kaffee.
+  * Betrieb ansehen | See a business | ind=Hersteller, Bäckerei, Hofladen; words=Fabrik, Werksführung, Brauerei, Bauernhof, Backstube
+  * Museum oder Führung | Museum or tour | ind=Museum, Theater; words=Stadtführung, Gruppenführung, Ausstellung
+  * Fahrt mit Übernachtung | Trip with overnight stay | ind=Jugendherberge, Hotel; words=Freizeit, Trainingslager, Klassenfahrt, Chorwochenende
 = Öffentlichkeit und Partner | Publicity and partners
 - Presse erreichen | Reach the press > press | nice=Redaktion, Lokales; ind=Zeitung, Radio; words=Zeitung, Journalist; ex=Wir eröffnen im Mai in Gießen ein Reparaturcafé und möchten, dass darüber berichtet wird.
+- Flyer und Plakate auslegen | Leave flyers and posters > local | ind=Cafe, Bäckerei, Bibliothek, Apotheke, Buchhandlung; nice=Schwarzes Brett, Veranstaltungen; words=Handzettel, Aushang, Schaufenster, Plakat aufhängen; ex=Unser Chor singt am 9. Mai in Görlitz und wir möchten in Läden Plakate aufhängen.
 - Andere Vereine und Träger | Other clubs and organisations > partners | nice=Projekte, Kooperation; words=Kooperation, Netzwerk; ex=Unser Chor in Bochum möchte mit einer anderen Gruppe ein gemeinsames Konzert geben.
   * Vereine | Clubs | ind=Verein
   * Schulen und Kitas | Schools and nurseries | ind=Schule, Kita
@@ -287,6 +360,11 @@
   * Mit Kindern und Jugendlichen | With children | ind=Gemeindezentrum, Schule; words=Lesepate, Hausaufgaben, Kinder
   * Mit älteren Menschen | With older people | ind=Pflegeeinrichtung; words=Besuchsdienst, Senioren, Vorlesen
   * Umwelt und Natur | Environment and nature | ind=Verein; words=Naturschutz, Müll sammeln, Garten
+- Reisepartner finden | Find a travel companion > wanted | words=Reise, verreisen, Urlaub, Mitreisende, Begleitung; ex=Ich fahre im September für zwei Wochen mit dem Zug durch Portugal und suche jemanden, der mitkommt.
+- Eigene Gruppe gründen | Start your own group > wanted | words=Stammtisch, Lesekreis, Spieleabend, Treffen, Selbsthilfegruppe; ex=Ich möchte in Weiden einen Lesekreis gründen, einmal im Monat in einem Café.
+  * Stammtisch oder Lesekreis | Regular meet-up or book club | words=Buchclub, Strickkreis, Kochabend, Schach, Kartenspiel
+  * Selbsthilfegruppe | Self-help group | words=Betroffene, Angehörige, Erfahrungsaustausch, chronisch krank
+  * Nachbarschaft | Neighbourhood | words=Nachbarn, Straßenfest, Tauschring, Gemeinschaftsgarten
 = Liebe und Beziehung | Love and relationships
 - Partner fürs Leben finden | Find a partner > dating | words=Liebe, Beziehung, Dating, Partnerin, Freundin, Freund, Single; ex=Ich bin 41, lese viel, wandere gern und wünsche mir eine feste Beziehung.
   * Profiltext schreiben | Write a profile | plat=Profiltext; words=Datingprofil, Tinder, Profil
@@ -307,12 +385,21 @@
   * Verkaufen | Sell
   * Verschenken | Give away | words=loswerden, abholen, abzugeben
   * Suchen | Look for
+- Vermisstes wiederfinden | Find what is missing > wanted | plat=Aushang, Kleinanzeige; words=verloren, entlaufen, gefunden, Fundsache, vermisst; ex=Unser grauer Kater ist seit Dienstag in Bayreuth nicht nach Hause gekommen.
+  * Entlaufenes Tier | Missing pet | words=Katze, Kater, Hund, Vogel, zugelaufen, entflogen
+  * Verlorener Gegenstand | Lost item | words=Schlüssel, Handy, Ring, Brille, Geldbeutel, Rucksack
+  * Etwas gefunden | Something found | words=Finder, wem gehört, Fundbüro
 = Beruf und Projekt | Career and project
 - Von Arbeitgebern gefunden werden | Get found by employers > visible | words=Recruiter, Karriere; ex=Ich bin Mediengestalterin und möchte von Agenturen in Köln gesehen werden.
 - Netzwerk aufbauen | Build a network > topic | words=Kontakte, LinkedIn, Mentor; ex=Ich arbeite im Einkauf und suche den Austausch mit Leuten aus anderen Branchen.
   * Mentor finden | Find a mentor
   * Austausch im Fach | Exchange with peers | words=Branche, Kollegen
   * Gäste für einen Podcast | Podcast guests | words=Interviewgast, Podcast
+- Unterricht anbieten | Offer lessons > offer | plat=Aushang, Kleinanzeige; words=Schüler, Stunden geben, beibringen, Nachhilfe geben; ex=Ich spiele seit 20 Jahren Gitarre und gebe in Gera Unterricht für Anfänger.
+  * Musik | Music | words=Gitarrenstunden, Klavierstunden, Gesangsunterricht
+  * Sprachen und Schulfächer | Languages and school subjects | words=Nachhilfe, Mathe, Deutsch, Englisch, Sprachunterricht
+  * Computer und Handy | Computer and phone | words=Smartphone, Senioren, Technik erklären
+  * Sport und Handarbeit | Sport and crafts | words=Yoga geben, Nähen, Stricken, Trainerin
 - Mitgründer finden | Find a co-founder > wanted | plat=LinkedIn; words=Startup, Gründer, Team; ex=Ich habe eine App für Wochenmärkte entworfen und suche jemanden, der sie mit mir programmiert.
   * Technik | Technology | words=Entwickler, CTO, programmieren, App, technisch
   * Vertrieb und Marketing | Sales and marketing | words=verkaufen, Marketing
@@ -339,6 +426,10 @@
   * Das Team sprechen lassen | Let the team speak | words=Mitarbeitende, Corporate Influencer
 - Stammkunden halten | Keep regular customers > topic | plat=Newsletter; words=Kundenbindung; ex=Wir haben eine Weinhandlung in Speyer und möchten Kunden zeigen, was es Neues gibt.
 - Vor Ort sichtbar werden | Be visible locally > local | nice=Aushang, Flyer, Schwarzes Brett; words=Flyer, Aushang, Plakat; ex=Wir bieten kostenlose Fahrradchecks in Worms an und suchen Orte, die unseren Aushang zeigen.
+- Änderung mitteilen | Announce a change > topic | words=Öffnungszeiten, Umzug, Schließung, neue Adresse, informieren; ex=Unsere Praxis in Celle zieht im April zwei Straßen weiter und hat dann auch samstags geöffnet.
+  * Neue Adresse | New address | words=umziehen, neue Räume, Standortwechsel
+  * Neue Zeiten oder Preise | New hours or prices | words=Öffnungszeiten, Preiserhöhung, Betriebsferien, Ruhetag
+  * Übergabe oder Abschied | Handover or farewell | words=Geschäftsaufgabe, Ruhestand, Nachfolger, schließen, Räumungsverkauf
 = Mitarbeiter finden | Find staff
 - Offene Stelle bekannt machen | Promote a vacancy > hire | words=Personal, Recruiting, Fachkräfte; ex=Unsere Bäckerei in Fulda sucht eine Verkäuferin in Teilzeit und eine Auszubildende.
   * Fachkräfte | Skilled staff | words=Koch, Elektriker, Verkäufer, Pflegekraft, Verkauf
@@ -373,6 +464,7 @@
   * Für ein Projekt | For a project | words=Spielplatz, Klettergerüst, Dach, Orgel
   * Nach einem Notfall | After an emergency | words=Brand, Hochwasser, Erdbeben
 - Unterschriften sammeln | Collect signatures > donate | words=Petition, Bürgerinitiative; ex=Wir möchten in Tübingen einen Zebrastreifen vor der Grundschule erreichen.
+- Danke sagen und berichten | Say thanks and report back > topic | words=Dank, Rückblick, Ergebnis, Spender, Jahresbericht; ex=Bei unserem Lauf in Minden kamen 4.200 Euro zusammen und wir möchten zeigen, was wir damit gekauft haben.
 = Informieren | Inform
 - Veranstaltung bewerben | Promote an event > event | words=Konzert, Fest, Turnier; ex=Unser Chor gibt im Mai ein Konzert in der Stadtkirche Darmstadt.
   * Konzert oder Theater | Concert or theatre | words=Konzert, Theaterstück, Aufführung, Orchester, Chor

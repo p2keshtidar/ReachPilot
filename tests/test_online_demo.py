@@ -75,7 +75,7 @@ def test_the_start_page_finds_goals_without_a_server(site):
     assert "data-finder" in start and 'id="demo-pages"' in start and "form-4.html" in start
     data = json.loads((site / "static/goals.json").read_text(encoding="utf-8"))
     assert len(data["goals"]) == len(data["bias"]) >= 77 and set(data["notices"]) == {"crisis", "violence", "private"}
-    assert (site / "static/goals.json").stat().st_size < 800_000
+    assert (site / "static/goals.json").stat().st_size < 1_000_000  # a fifth of it on the way, compressed
 
 
 def test_everything_after_the_search_is_there(site):

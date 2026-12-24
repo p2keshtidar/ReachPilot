@@ -1,11 +1,12 @@
 import httpx
+import pytest
 import respx
 
 from reachpilot.agent.research import LinkChoice, OrgFacts, Reading, _verify, contacts_in, research
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
-from reachpilot.web.fetcher import Fetcher, PageResult
+from reachpilot.web.fetcher import Fetcher, PageResult, readable
 
 SITE = "https://www.trattoria-sole.de"
 HOME = """<html><head><title>Trattoria Sole</title><script>var x=1;</script></head><body>
@@ -143,3 +144,18 @@ def test_contacts_are_copied_by_code():
     assert found.phones == ["+49 (0)69 1234560"] or found.phones == ["069 / 12 34 56-0"]
     assert contacts_in(reading, applying=True).emails[0] == "jobs@sole.example"
     assert "emails" not in OrgFacts.model_json_schema()["properties"]
+
+
+@pytest.mark.parametrize(
+    "content, header, expected",
+    [
+        ("<p>Räder für Zähringen</p>".encode("cp1252"), "text/html", "Räder für Zähringen"),
+        ('<meta charset="iso-8859-1"><p>Größe – 5 €</p>'.encode("cp1252"), "text/html", "Größe – 5 €"),
+        ("<p>Räder</p>".encode(), "text/html", "Räder"),
+        ('<meta charset="utf-8"><p>Räder'.encode() + b"\xff</p>", "text/html", "Räder\ufffd"),
+        ("<p>Räder</p>".encode("latin-1"), "text/html; charset=ISO-8859-1", "Räder"),
+        (b'<meta charset="erfunden"><p>R\xe4der</p>', "text/html", "Räder"),
+    ],
+)
+def test_umlauts_of_old_websites_survive(content, header, expected):
+    assert expected in readable(httpx.Response(200, content=content, headers={"content-type": header}))

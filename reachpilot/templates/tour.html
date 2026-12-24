@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% set base = '/campaigns/' ~ c.id ~ '/tour' %}
+{% macro km(x) %}{{ ('%.1f'|format(x))|replace('.', t('decimal')) }}{% endmacro %}
+{% block title %}{{ t('tour_title') }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, k, t('tour_title'), orgs.values()|map(attribute='name')|join(' ') ~ ' ' ~ k.industries|join(' '), start, '') }}</div>{% endblock %}
+{% block main %}
+<p class="muted small"><a href="/campaigns/{{ c.id }}">← {{ t('results') }}</a></p>
+<h1 class="page">{{ t('tour_title') }}</h1>
+{% if tour %}<p class="lead">{{ when|day }}, {{ t('tour_' ~ way) }}: {{ t('tour_lead')|format(tour.stops|length, km(tour.km), tour.end.strftime('%H:%M')) if tour.stops|length > 1 else t('tour_lead_one')|format(km(tour.km), tour.end.strftime('%H:%M')) }}</p>{% endif %}
+<form class="tour-form" action="{{ base }}" method="get">
+  <div><label class="field" for="tour-start">{{ t('tour_from') }}</label><input type="text" id="tour-start" name="start" maxlength="80" value="{{ unknown or start }}" placeholder="{{ t('tour_from_help') }}"></div>
+  <div><label class="field" for="tour-day">{{ t('tour_day') }}</label><input type="date" id="tour-day" name="day" value="{{ when.strftime('%Y-%m-%d') }}"></div>
+  <div><label class="field" for="tour-at">{{ t('tour_at') }}</label><input type="time" id="tour-at" name="at" value="{{ when.strftime('%H:%M') }}"></div>
+  <div><label class="field" for="tour-way">{{ t('tour_way') }}</label><select id="tour-way" name="way">{% for x in ways %}<option value="{{ x }}" {% if x == way %}selected{% endif %}>{{ t('tour_' ~ x) }}</option>{% endfor %}</select></div>
+  <div><label class="field" for="tour-many">{{ t('tour_many') }}</label><input type="number" id="tour-many" name="many" min="2" max="12" value="{{ [many, 2]|max }}"></div>
+  <div><label class="field" for="tour-stay">{{ t('tour_stay') }}</label><input type="number" id="tour-stay" name="stay" min="5" max="120" step="5" value="{{ stay }}"></div>
+  {% for x in without %}<input type="hidden" name="without" value="{{ x }}">{% endfor %}
+  <button class="secondary">{{ t('tour_go') }}</button>
+</form>
+{% if unknown %}<p class="notice">{{ t('tour_unknown')|format(unknown) }}</p>{% endif %}
+{% if better %}<p class="notice">{{ t('tour_better')|format(better|day) }} <a href="{{ base }}?{{ query_better }}">{{ t('tour_better_go') }}</a></p>{% endif %}
+{% if tour %}
+<div class="beside tour">
+<section>
+  <ol class="stops">
+    <li class="end"><span class="at">{{ when.strftime('%H:%M') }}</span><span class="nr" aria-hidden="true"></span><div><strong>{{ start }}</strong></div></li>
+    {% for s in tour.stops %}{% set o = orgs[s.id] %}
+    <li data-stop="{{ loop.index }}"><span class="at">{{ s.at.strftime('%H:%M') }}</span><span class="nr">{{ loop.index }}</span>
+      <div><a href="/orgs/{{ s.id }}"><strong>{{ s.name }}</strong></a>
+        <span class="sub">{{ o.contacts|selectattr('kind', 'equalto', 'address')|map(attribute='value')|first or o.city or '' }}</span>
+        <span class="tag {{ 'sent' if s.open else 'blocked' if s.open == false }}">{{ t('tour_open' if s.open else 'tour_shut' if s.open == false else 'tour_maybe') }}</span>
+        <span class="muted small">{{ km(s.km) }} km{% if o.source_url and 'openstreetmap.org' in o.source_url %}, <a href="{{ o.source_url|safe_url }}" rel="noopener">{{ t('tour_map') }}</a>{% endif %}</span></div>
+      <a class="quiet" href="{{ base }}?{{ query }}{{ '&' if query }}without={{ s.id }}" aria-label="{{ t('tour_drop') }}: {{ s.name }}">{{ t('tour_drop') }}</a></li>
+    {% endfor %}
+    <li class="end"><span class="at">{{ tour.end.strftime('%H:%M') }}</span><span class="nr" aria-hidden="true"></span><div><strong>{{ t('tour_back') }}</strong></div></li>
+  </ol>
+  <div class="actions">
+    <button class="go" data-api="/api/visits" data-body='{{ {"ids": tour.stops|map(attribute="id")|list, "day": when.strftime("%Y-%m-%d")}|tojson }}' data-stay="1" data-said="{{ t('tour_remembered') }}">{{ t('tour_remember') }}</button>
+    <a class="button secondary" href="{{ base }}.gpx?{{ query }}">{{ t('tour_gpx') }}</a>
+    {% if without %}<a class="button secondary" href="{{ base }}">{{ t('tour_all') }}</a>{% endif %}
+  </div>
+</section>
+<aside><figure class="radar tour-map">
+  <svg viewBox="0 0 360 360" role="img" aria-label="{{ t('tour_title') }}">
+    <path class="way-line" pathLength="1" d="M{% for x, y in tour.dots %}{{ x }} {{ y }} {% endfor %}Z"/>
+    <circle class="here" cx="{{ tour.dots[0][0] }}" cy="{{ tour.dots[0][1] }}" r="6"/>
+    {% for x, y in tour.dots[1:] %}<g data-spot="{{ loop.index }}"><circle class="dot {{ 'good' if tour.stops[loop.index0].open != false }}" cx="{{ x }}" cy="{{ y }}" r="12"/><text x="{{ x }}" y="{{ y + 4 }}">{{ loop.index }}</text></g>{% endfor %}
+  </svg>
+  <figcaption>{{ t('tour_help') }}</figcaption>
+</figure></aside>
+</div>
+{% else %}<div class="panel calm"><strong>{{ t('tour_empty') }}</strong><p><a class="button go" href="{{ base }}">{{ t('tour_all') }}</a></p></div>{% endif %}
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/tour.js?v={{ static_version }}"></script>{% endblock %}

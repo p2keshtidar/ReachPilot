@@ -39,7 +39,7 @@ def test_most_everyday_sentences_find_their_goal(part):
         ("Mir tut ein Zahn weh", "firms-person-praxis-finden--zahnarzt"),
         ("Ich suche einen Laufpartner", "people-person-partner-fuer-ein-hobby--laufen-und-sport"),
         ("Unser Lager muss geputzt werden", "firms-company-dienstleister-finden--reinigung"),
-        ("I lost my keys", "firms-person-handwerker-finden"),
+        ("I lost my keys", "people-person-vermisstes-wiederfinden"),
     ],
 )
 def test_the_micro_goal_is_found_too(text, goal):

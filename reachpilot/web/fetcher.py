@@ -141,6 +141,19 @@ def open_site(website: str, fetcher: "Fetcher") -> PageResult:
     return first if first.ok else next((p for p in pages if p.ok), first)
 
 
+def readable(r: httpx.Response) -> str:
+    """Old websites name their letters only inside the page, or not at all. Read as UTF-8 their umlauts would be lost."""
+    if r.charset_encoding:
+        return r.text
+    named = re.search(rb"""<meta[^>]{0,200}charset=["']?\s*([\w-]+)""", r.content[:5000], re.I)
+    for name in ("utf-8", named[1].decode() if named else "cp1252"):  # what is valid UTF-8 is UTF-8, whatever the page claims
+        try:
+            return r.content.decode("cp1252" if name.lower() in ("iso-8859-1", "latin1") else name)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return r.text if named and named[1].lower() == b"utf-8" else r.content.decode("cp1252", errors="replace")
+
+
 class Fetcher:
     keep_s = 1800.0  # a page read a moment ago is not loaded again
 
@@ -231,6 +244,6 @@ class Fetcher:
         ctype = r.headers.get("content-type", "text/html")
         if "html" not in ctype and "text" not in ctype:
             return PageResult(url, ok=False, reason=f"kein HTML ({ctype})")
-        html = r.text[:MAX_BYTES]
+        html = readable(r)[:MAX_BYTES]
         text, links = html_to_text(html, str(r.url))
         return PageResult(str(r.url), ok=True, text=text, links=links, about=about_line(html), heading=heading_of(html))

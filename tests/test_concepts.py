@@ -239,3 +239,9 @@ def test_every_question_exists_in_english():
 def test_a_goal_without_sub_goal_knows_its_places_when_they_are_few():
     assert usual_places("firms-person-friseur-oder-kosmetik-finden") == ["Friseur", "Kosmetikstudio"]
     assert usual_places("firms-person-handwerker-finden") == []  # guessing one of twelve trades would be worse than asking
+
+
+def test_advice_belongs_to_the_goal():
+    """The base plan for doctors must not send the owner of a dog to the medical service."""
+    assert "116117" in BY_ID["firms-person-praxis-finden"].tip[0] and "Tierklinik" in BY_ID["firms-person-tier-versorgen--tierpension"].tip[0]
+    assert "0800 1110111" in BY_ID["firms-person-beratungsstelle-finden--sucht"].tip[1] and BY_ID["firms-person-sportangebot-finden"].tip == ("", "")

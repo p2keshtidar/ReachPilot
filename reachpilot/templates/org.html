@@ -41,6 +41,10 @@
 
     <h2>{{ t('contacts') }}</h2>
     <div class="panel">
+      {% if o.hours %}<div class="hours"><p class="first">{{ t('open_title') }}: {{ parts.open_now(o.hours) }}</p>
+      <table>{% for a, b, times in o.hours.rows() %}{% set names = t('open_days').split(' ') %}<tr><th scope="row">{{ names[a][:2] }}{% if b > a %}{{ '–' if b > a + 1 else ', ' }}{{ names[b][:2] }}{% endif %}</th><td>{{ times or t('open_closed') }}</td></tr>{% endfor %}</table>
+      <p class="muted small">{{ t('open_origin') }}</p></div>
+      {% elif o.hours_text %}<p class="first">{{ t('open_title') }}: „{{ o.hours_text|replace('"', '') }}“ <span class="muted small">{{ t('open_origin') }}</span></p>{% endif %}
       {% for ct in o.contacts %}
       <div class="contact">
         {% set posting = ct.kind == 'form' and ct.legal_basis == 'job_posting' %}<span>{{ t('posting' if posting else ct.kind) }}: <strong>{% if posting %}<a href="{{ ct.value|safe_url }}" rel="noopener">{{ t('posting_open') }}</a>{% else %}{{ parts.contact(ct.kind, ct.value, t) }}{% endif %}</strong>
@@ -180,4 +184,4 @@
   </section>
 </div>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/org.js?v={{ static_version }}"></script>{% endblock %}
+{% block scripts %}{{ parts.open_words(odd_days, t, static_version) }}<script type="module" src="/static/org.js?v={{ static_version }}"></script>{% endblock %}

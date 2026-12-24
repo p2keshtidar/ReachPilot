@@ -17,16 +17,17 @@ data about public contracts and research projects.*
 
 | | |
 |---|---|
-| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 91 goals and 243 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
+| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 113 goals and 313 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
 | **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
 | **Compare what came back.** Several restaurants have answered? Prices per person are multiplied by your group, with the sum shown, the cheapest first. What is not certain is not added up. | ![Replies compared](docs/screenshot-answers.png) |
+| **Go there yourself.** The app reads opening hours from the open map, shows who is open right now and puts open doors first when you make calls. A round of visits gets an order that saves distance and avoids closed doors, on foot, by bicycle or by car, and a file for the phone. | ![A round of visits](docs/screenshot-tour.png) |
 | **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. A page with numbers shows which way brings answers. | ![Today](docs/screenshot-today.png) |
 
 **Big undertakings.** "We are getting married in Potsdam" starts five searches at once: venue, catering, photos, flowers, hair. Place, date and
 number of guests are entered once, and one page shows what is found and what is done. Weddings, moving house, starting a company, renovating,
-parties and a new baby are built in, and a text file (`projects.txt`) takes more.
+parties, holidays, a new baby or dog and a death in the family are built in, and a text file (`projects.txt`) takes more.
 
 For reaching many people it plans posts for social media, notices with tear-off strips, classified ads and profile texts: with a
 calendar, ideas for pictures, and buttons to make a text shorter, friendlier or more formal.
@@ -173,6 +174,7 @@ flowchart LR
 | `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
 | `projects.txt`, `projects.py` | Undertakings with several searches. |
 | `quotes.py` | Prices from replies side by side, for the whole group. |
+| `hours.py`, `tour.py` | Opening hours from the map with public holidays, and the order of a round of visits. |
 | `desk.py`, `replies.py`, `letters.py`, `watch.py` | Reminders and history, reading replies, letters for a window envelope, standing searches. |
 | `send/` | Which channel is allowed, and sending email. |
 | `security.py` | Keeps other websites and private network addresses out. |
@@ -181,7 +183,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 765 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 871 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py

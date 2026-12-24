@@ -15,6 +15,11 @@
 {% macro scene(v, k=None, banner='', words='', place='', km='', name='') %}<div class="scene" data-scene data-door="{{ k.door if k else 'firms' }}" data-words="{{ words or ((k.words + k.industries + [k.title[0], k.area[0]])|join(' ') if k else '') }}" data-banner="{{ banner }}" data-name="{{ name }}" data-place="{{ place }}" data-km="{{ km }}"></div>
 <script type="module" src="/static/scene.js?v={{ v }}"></script>{% endmacro %}
 
+{% macro open_now(week) %}{% if week %}<span class="tag now" data-week='{{ week.data()|tojson }}' hidden></span>{% endif %}{% endmacro %}
+
+{% macro open_words(odd, t, v) %}<script type="application/json" id="open-words">{{ {"odd": odd, "open": t('open_now'), "shut": t('open_shut'), "today": t('open_today'), "tomorrow": t('open_tomorrow'), "later": t('open_later'), "holiday": t('open_holiday'), "eve": t('open_eve'), "days": t('open_days').split(' ')}|tojson }}</script>
+<script type="module" src="/static/open.js?v={{ v }}"></script>{% endmacro %}
+
 {% macro radar(r, t) %}
 <figure class="radar">
   <svg viewBox="0 0 {{ r.size }} {{ r.size }}" role="group" aria-label="{{ t('around') }} {{ r['from'] }}">

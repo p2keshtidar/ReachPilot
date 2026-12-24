@@ -3,15 +3,19 @@ const matches = document.querySelector(".matches");
 if (matches) {
   const filter = document.querySelector("[data-filter]");
   const state = document.querySelector("[data-filter-state]");
+  const onlyOpen = document.querySelector("[data-open-only]"); // filled by open.js, which knows the time
   const sort = document.querySelector("[data-sort]");
   const rows = [...matches.children];
   const dot = (row) => document.querySelector(`[data-dot="${row.id.slice(6)}"]`);
   const apply = () => rows.forEach((row) => {
-    row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || Boolean(state.value && row.dataset.state !== state.value);
+    row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || Boolean(state.value && row.dataset.state !== state.value)
+      || Boolean(onlyOpen?.checked && row.querySelector("[data-week]")?.dataset.now !== "open");
     dot(row)?.toggleAttribute("hidden", row.hidden);
   });
   filter.addEventListener("input", apply);
   state.addEventListener("change", apply);
+  onlyOpen?.addEventListener("change", apply);
+  document.addEventListener("clock", apply);
   const order = {
     score: (a, b) => b.dataset.score - a.dataset.score,
     km: (a, b) => a.dataset.km - b.dataset.km,
