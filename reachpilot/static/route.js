@@ -9,7 +9,7 @@ if (parts.length > 1) {
   const picked = (name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((x) => x.value);
   const ANSWERS = {
     what: () => several(first(value("job_titles") || value("industries"))) || value("offer_summary"),
-    where: () => [several(first(value("regions"))), value("radius_km") && `${value("radius_km")} km`].filter(Boolean).join(", "),
+    where: () => (value("regions") ? [several(first(value("regions"))), value("radius_km") && `${value("radius_km")} km`].filter(Boolean).join(", ") : form.dataset.open),
     matter: () => several(value("must_have").split("\n").map((x) => x.trim()).filter(Boolean)) || form.dataset.open,
     more: () => form.dataset.optional,
     about: () => value("subject") || value("goal"),

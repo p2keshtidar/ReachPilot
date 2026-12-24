@@ -113,7 +113,7 @@ def test_a_slow_map_gives_a_selection_at_once(tmp_path):
     def nominatim(request):
         if request.url.params["q"] == "Mainz":
             return httpx.Response(200, json=[{"lat": "50", "lon": "8"}])
-        assert request.url.params["q"] == "[amenity=restaurant] Mainz"
+        assert request.url.params["q"] == "[amenity=restaurant]" and request.url.params["bounded"] == "1"
         return httpx.Response(200, json=[cafe | {"osm_id": i} for i in range(6)] + [far])
 
     def overpass(request):

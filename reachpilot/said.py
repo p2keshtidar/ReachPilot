@@ -125,6 +125,10 @@ _RULES = [
     (r"Neuer Anlass: (.*?): „(.*?)“(?:, (.*))?", _news),
     # progress
     (r"Fertig", "Done"),
+    (
+        r"Wenig unter diesem Titel, deshalb auch gesucht: (.*) \((\d+) passende Stellen\)",
+        r"Few under this title, so I also looked for: \1 (\2 fitting jobs)",
+    ),
     (r"Bekannte Treffer mit neuem Anlass: (\d+)", r"Known matches with a new occasion: \1"),
     (r"vergabe: (\d+) Treffer", r"Public contracts awarded: \1 companies"),
     (r"ausschreibungen: (\d+) Treffer", r"Open calls for offers: \1"),

@@ -47,12 +47,16 @@ def _same(a: str, b: str) -> bool:
 
 def micro_goal(text: str, goal: str) -> str:
     """The micro goal whose words appear in the text, or the goal itself if none or several fit equally well."""
+    if goal not in GOALS:  # precise already
+        return goal
     general = {w for phrase in [*GOALS[goal].goal, *GOALS[goal].words] for w in _words(phrase)} | FILLER | ONE | MANY
-    typed = [w for w in _words(text) if len(w) > 2 and w not in general]
+    typed = [w for w in _words(text) if len(w) > 2]
     points = []
     for m in MICRO[goal]:
-        known = [w for phrase in [*m.micro, *m.must, *m.words] for w in _words(phrase) if len(w) > 2 and w not in general]
-        points.append((sum(any(_same(t, k) for k in known) for t in typed), m.id))
+        own = {w for w in _words(m.micro[0]) if len(w) > 3 and w not in FILLER | ONE | MANY}  # "Fahrrad" decides, though it stands in the goal too
+        known = own | {w for phrase in [*m.micro, *m.must, *m.words] for w in _words(phrase) if len(w) > 2 and w not in general}
+        # "Kitaplatz" is about the Kita
+        points.append((sum(any(_same(t, k) or (k in own and t.startswith(k)) for k in known) for t in typed), m.id))
     points.sort(reverse=True)
     if not points or points[0][0] == 0 or (len(points) > 1 and points[1][0] == points[0][0]):
         return goal

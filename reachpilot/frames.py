@@ -188,3 +188,69 @@ WITH_PICTURE = ("Instagram", "Facebook", "LinkedIn", *FILMED)
 def picture_idea(platform: str, kind: str, number: int) -> str:
     ideas = PICTURES.get(kind) if platform in WITH_PICTURE else None
     return ideas[number % len(ideas)] if ideas else ""
+
+
+# --- posts about the user's own facts -------------------------------------------------------------------------------------------------------
+# The small model repeated one and the same invitation with "broken objects" that nobody had mentioned. With two facts
+# or more, the user's sentences speak for themselves: another fact in front each time, a hook and a last line written by hand.
+
+HOOKS: dict[str, list[Pair]] = {
+    "offer": [
+        ("Gut zu wissen zum Thema {t}:", "Gut zu wissen zum Thema {t}:"),
+        ("Stichwort {t}: Das Wichtigste in Kürze.", "Stichwort {t}: Das Wichtigste in Kürze."),
+        ("{t}, kurz erklärt:", "{t}, kurz erklärt:"),
+        ("Falls Sie sich gerade mit dem Thema {t} beschäftigen:", "Falls du dich gerade mit dem Thema {t} beschäftigst:"),
+    ],
+    "members": [
+        ("Zum ersten Mal dabei? Das ist gut zu wissen:", "Zum ersten Mal dabei? Das ist gut zu wissen:"),
+        ("Lust auf etwas Neues und nette Gesellschaft?", "Lust auf etwas Neues und nette Gesellschaft?"),
+        ("Noch unsicher, ob das etwas für Sie ist?", "Noch unsicher, ob das etwas für dich ist?"),
+        ("Stichwort {t}: Das Wichtigste in Kürze.", "Stichwort {t}: Das Wichtigste in Kürze."),
+    ],
+    "event": [("Stichwort {t}: Das erwartet Sie.", "Stichwort {t}: Das erwartet dich."), ("{t}: Das ist gut zu wissen.", "{t}: Das ist gut zu wissen.")],
+}
+LAST: dict[str, list[Pair]] = {
+    "offer": [
+        ("Fragen dazu? Schreiben Sie gern.", "Fragen dazu? Schreib gern."),
+        ("Kennen Sie jemanden, für den das passt? Sagen Sie es gern weiter.", "Kennst du jemanden, für den das passt? Sag es gern weiter."),
+        ("Interesse? Melden Sie sich gern.", "Interesse? Melde dich gern."),
+    ],
+    "members": [
+        ("Schauen Sie einfach einmal vorbei.", "Schau einfach einmal vorbei."),
+        ("Bringen Sie gern jemanden mit.", "Bring gern jemanden mit."),
+        ("Fragen vorab? Schreiben Sie uns gern.", "Fragen vorab? Schreib uns gern."),
+    ],
+    "event": [
+        ("Wir freuen uns auf Sie.", "Wir freuen uns auf dich."),
+        ("Bringen Sie gern jemanden mit.", "Bring gern jemanden mit."),
+        ("Sagen Sie es gern weiter.", "Sag es gern weiter."),
+    ],
+}
+
+
+def countdown(days: int) -> str:
+    """The first line of an invitation, true on the day it is posted."""
+    if days == 0:
+        return "Heute ist es so weit!"
+    if days == 1:
+        return "Morgen ist es so weit!"
+    if days < 7:
+        return f"In {('', '', 'zwei', 'drei', 'vier', 'fünf', 'sechs')[days]} Tagen ist es so weit!"
+    weeks = {7: "Noch eine Woche!", 14: "Noch zwei Wochen!", 21: "Noch drei Wochen!", 28: "Noch vier Wochen!"}
+    return weeks.get(days, "Schon notiert?")
+
+
+def composed(plan: str, subject: str, goal: str, facts: list[str], address: str, number: int, days: int | None = None, step: str = "") -> str:
+    """facts: the user's own sentences. number: how many such posts came before. days: until the event. step: the user's last line."""
+    i = 1 if address == "du" else 0
+    if plan not in HOOKS or len(facts) < 2 or not subject:
+        return ""
+    at = number % len(facts)
+    turned = [x if x[-1] in ".!?" else f"{x}." for x in facts[at:] + facts[:at]]
+    hook = countdown(days) if days is not None else HOOKS[plan][number % len(HOOKS[plan])][i].format(t=subject)
+    if days is not None:  # what and when come first, one detail after the other follows
+        body = [goal, " ".join(turned[: 3 if number % 2 == 0 else 2])]
+    else:
+        body = [" ".join(turned[:2]), goal] if number % 2 == 0 else [goal, " ".join(turned[:2])]
+    last = step or LAST[plan][number % len(LAST[plan])][i]
+    return "\n\n".join(x for x in (hook, *body, last) if x)

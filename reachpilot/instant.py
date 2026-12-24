@@ -50,6 +50,15 @@ def places_in(text: str) -> list[str]:
     return [x for x in dict.fromkeys(found) if not is_known_word(x) and not re.search(r"(?:zeit|recht|bereich|firma|verein|jahr|monat)$", x, re.I)]
 
 
+_SMALL_PLACE = re.compile(r"\b(?:in|aus|bei|nahe|um)\s+([a-zäöü][a-zäöüß-]{3,})\b")
+
+
+def written_small(text: str, is_town) -> str:
+    """'wohnung in köln': a town all the same."""
+    words = [w for w in _SMALL_PLACE.findall(text) if text == text.lower() and w[:4] not in ("mein", "dein", "eine", "unse", "dies", "ruhi")]
+    return next((w.title() for w in words if is_town(w.title())), "")
+
+
 def demands(text: str) -> list[str]:
     """'mit Terrasse und veganem Essen', 'Python ist Pflicht', 'Anwalt für Mietrecht': in the user's own words."""
     out = [m[1] for m in _MUST.finditer(text)] + [m[1] for m in _LAW.finditer(text)]
@@ -66,19 +75,23 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
     text, plan, low = text.strip(), get(concept, mode), fold(text)
     if mode == "audience" or len(text) > 600:
         return None
-    town = next((p for p in places_in(text) if is_town(p)), "")
+    named = places_in(text)
+    town = next((p for p in named if is_town(p)), "") or written_small(text, is_town)
     job = mode == "job_application" and concept and not get(concept, mode).industries and "initiativ" not in concept
     titles = named_fields(text) if job else []
     titles = [x for x in titles if x != town and fold(x) not in {fold(k) for k in KINDS}]
     me = re.search(r"\b[Ii]ch bin (?:gelernte[r]? |ausgebildete[r]? |examinierte[r]? )?([A-ZÄÖÜ][\w-]+)", text)
     if job and me and not re.match(r"Student|Schüler|Absolvent|Mutter|Vater|Rentner", me[1]):
         titles = [me[1], *titles]
+    if job and not titles:
+        titles = [m[1] for m in re.finditer(r"\bals ([A-ZÄÖÜ][\w-]{3,})", text) if fold(m[1]) not in {fold(k) for k in KINDS}][:3]
     open_data = set(plan.sources) - {"map"}  # there a place is enough
     if open_data:
         industries = trades_in(text, plan)
     else:
         industries = [] if job else (_places([], text, plan.industries) or usual_places(concept))
-    if not town or not (titles if job else industries or open_data):
+    # no place at all is no riddle: the form is there at once and asks for it. "in Mitte" is one, there the language model reads
+    if (named and not town) or not (titles if job else industries or open_data):
         return None
     if not job and not open_data and not _addressed(low) and not plan.industries and not usual_places(concept):
         return None
@@ -100,7 +113,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         job_titles=titles,
         industries=industries,
         keywords=topics_in(text) if open_data else [],
-        regions=[town],
+        regions=[town] if town else [],
         must_have=list(dict.fromkeys([*must, *plan.must])),
         nice_to_have=[n for n in dict.fromkeys([*soft, *plan.nice]) if n not in must],
         exclusions=list(dict.fromkeys([*no, *plan.no])),

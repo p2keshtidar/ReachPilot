@@ -116,11 +116,11 @@ let asked = 0;
 let timer;
 const thinking = document.getElementById("find-think");
 const precise = (best) => { // the more precise goals below a clear answer, those with words from the sentence first
-  const said = plain(input.value).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+  const said = plain(input.value).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !SKIP.has(w) && !["und", "oder", "sucht"].includes(w));
   const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && Math.abs(a.length - b.length) <= 3 && (a.startsWith(b) || b.startsWith(a)));
   const general = new Set(index.find((x) => x.e === best).words);
   return index.filter((x) => x.e.micro && x.e.id.startsWith(`${best.id}--`))
-    .map((x) => ({ e: x.e, fit: said.filter((w) => x.words.some((y) => y.length > 2 && !general.has(y) && same(w, y))).length }))
+    .map((x) => ({ e: x.e, fit: said.filter((w) => x.words.some((y) => y.length > 2 && (!general.has(y) || plain(x.e.micro).split(/[^a-z0-9]+/).includes(y)) && same(w, y))).length }))
     .sort((a, b) => b.fit - a.fit);
 };
 const known = (answer) => (answer.goals || []).map((g) => byId[g.id]).filter(Boolean);

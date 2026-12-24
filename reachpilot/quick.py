@@ -15,7 +15,7 @@ import numpy as np
 
 from reachpilot.agent.research import Reading
 from reachpilot.agent.skim import skim
-from reachpilot.embed import Embedder, HashEmbedder
+from reachpilot.embed import Embedder, HashEmbedder, fold
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 
@@ -35,6 +35,31 @@ KNOWN = {  # abbreviations share no letters with what they stand for
     "mfa": "Medizinische Fachangestellte Arzthelferin",
     "lkw": "Berufskraftfahrer",
 }
+NEIGHBOURS = [  # titles for much the same work. Asked for when a search for one of them finds next to nothing
+    ["Data Science", "Datenanalyse", "Data Analyst", "Machine Learning", "Business Intelligence"],
+    ["Künstliche Intelligenz", "KI", "Machine Learning", "Data Science"],
+    ["Backend-Entwicklung", "Softwareentwicklung", "Python", "Java", "Informatik"],
+    ["Frontend", "Webentwicklung", "Softwareentwicklung"],
+    ["Marketing", "Online Marketing", "Social Media", "Content", "Kommunikation"],
+    ["Personalwesen", "Recruiting", "Human Resources", "HR"],
+    ["Buchhaltung", "Finanzbuchhaltung", "Rechnungswesen", "Controlling"],
+    ["Grafikdesign", "Mediengestaltung", "UX Design"],
+    ["Sekretariat", "Assistenz", "Büromanagement", "Sachbearbeitung"],
+    ["Verkauf", "Einzelhandel", "Kasse"],
+    ["Lager", "Logistik", "Kommissionierung"],
+    ["Elektriker", "Elektroniker", "Elektroinstallation"],
+    ["Erzieher", "Kinderpflege", "Pädagogische Fachkraft"],
+    ["Pflegefachkraft", "Altenpflege", "Krankenpflege"],
+]
+FEW = 6  # employers
+
+
+def neighbours(titles: list[str]) -> list[str]:
+    asked = {fold(t) for t in titles}
+    groups = [g for g in NEIGHBOURS if asked & {fold(x) for x in g}]
+    return list(dict.fromkeys(x for g in groups for x in g if fold(x) not in asked))[:5]
+
+
 _NOISE = re.compile(r"\((?:[mwdfxiMWDFX*,/| ]|gn)+\)|\b(?:Teilzeit|Vollzeit|Werkstudent\S*|Praktikant\S*|Praktikum|Minijob|ab sofort)\b", re.I)
 
 

@@ -183,7 +183,8 @@ def _places(guessed: list[str], description: str, usual: list[str]) -> list[str]
     named = _addressed(low)
     if named or not usual:  # "Gesundheitswesen" is on no map, "Arztpraxen" are
         return named or [g for g in guessed if is_known_industry(g)] or guessed
-    return [g for g in guessed if fold(g)[:6] in low] or [u for u in usual if fold(u)[:5] in low] or usual
+    others = re.sub(rf"\b{_THEIRS}\w+", " ", low)  # "unser Sportverein" asks for no sports shops
+    return [g for g in guessed if fold(g)[:6] in low] or [u for u in usual if fold(u)[:5] in others] or usual
 
 
 _ENGLISH = {"food", "with", "for", "the", "and", "seating", "area", "available", "possible", "options", "option", "place", "space"}

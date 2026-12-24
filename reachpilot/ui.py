@@ -22,6 +22,7 @@ from reachpilot.desk import desk, follow_up, history, in_words
 from reachpilot.firm import firms, sender_of, usual_sender
 from reachpilot.frames import picture_idea
 from reachpilot.i18n import translator
+from reachpilot.intent import micro_goal
 from reachpilot.me import load_me
 from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Organisation, Post
 from reachpilot.occasions import money
@@ -163,7 +164,7 @@ async def create(
     if mode not in MODES or not description.strip():
         chosen = {"concept": get(concept, mode).id, "description": description}
         return _index(request, session, 422, "Beschreibe bitte kurz, was du anbietest oder suchst.", chosen)
-    concept = get(concept, mode).id
+    concept = micro_goal(description, get(concept, mode).id)  # "Kitaplatz" said more than the goal that was clicked
     csv_text = ""
     if csv is not None and csv.filename:
         csv_text = (await csv.read()).decode("utf-8-sig", errors="replace")

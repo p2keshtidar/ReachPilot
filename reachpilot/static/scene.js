@@ -9,7 +9,7 @@ const WORDS = [ // beginnings of words -> building; the order decides when sever
   ["hotel", "hotel|pension|uebernacht|ferien|tagung"],
   ["lab", "forsch|labor|foerder|innovation|wissenschaft|biotech|medizintech|zuschuss"],
   ["site", "bau|architekt|sanier|dach|geruest|nachuntern|statik|zimmer(?:er|ei|mann)|neubau"],
-  ["workshop", "handwerk|elektri|klempn|heizung|maler|tischler|schreiner|fliesen|repar|wasserhahn|werkstatt|kfz|autohaus|monteur|install|glaser|schlosser|metallbau"],
+  ["workshop", "handwerk|elektr|klempn|heizung|maler|tischler|schreiner|fliesen|repar|wasserhahn|werkstatt|kfz|autohaus|monteur|install|glaser|schlosser|metallbau"],
   ["clinic", "arzt|aerzt|praxis|klinik|pflege|gesund|therap|apothek|zahn|kranken|hebamme|psycho"],
   ["school", "schul|kita|kinder|nachhilf|unterricht|kurs|weiterbild|studi|hochschul|universit|ausbild|akademie|lern|werkstudent"],
   ["law", "anwalt|anwael|steuer|recht|notar|bank|kredit|finanz|versicher|buergschaft|invest|stiftung|kanzlei"],
@@ -82,10 +82,10 @@ function person(x, i) {
   return `<g transform="translate(${x} 0)"><g class="person p${i % 4}" style="--n:${i}"><circle cy="-22" r="6"/><path d="M-8 0v-7a8 8 0 0 1 16 0v7Z"/>${talk}</g></g>`;
 }
 
-function town({ kinds, door, km }, middleAt, low) {
+function town({ kinds, door, km, alone }, middleAt, low, from) {
   const many = Math.max(2, Math.min(5, Math.round(1.6 + Math.log2(Math.max(km || 25, 5) / 6))));
   const known = kinds.length > 0;
-  const middle = known ? Array.from({ length: Math.max(many, kinds.length) }, (_, i) => kinds[i % kinds.length]) : EVERYDAY;
+  const middle = known ? Array.from({ length: alone ? 1 : Math.max(many, kinds.length) }, (_, i) => kinds[i % kinds.length]) : EVERYDAY;
   const row = [];
   middle.forEach((kind, i) => { if (i) row.push([FILLERS[(i * 4) % FILLERS.length], false]); row.push([kind, known]); });
   const wide = (list) => list.reduce((sum, [kind]) => sum + BUILDINGS[kind][0] + 9, 0);
@@ -98,7 +98,7 @@ function town({ kinds, door, km }, middleAt, low) {
   let x = middleAt - wide(row) / 2;
   if (centre >= 0) { // what the user looks for stands in the middle, also on a phone
     const before = wide(row.slice(0, centre)), own = wide(row.slice(centre, row.length - [...row].reverse().findIndex((y) => y[1])));
-    x = middleAt - before - own / 2;
+    x = Math.max(middleAt - own / 2, from) - before;
   }
   const out = row.map(([kind, mine], i) => {
     const [width, drawing] = BUILDINGS[kind], at = x;
@@ -120,7 +120,7 @@ class Scene {
       <path class="hill" d="M-400 262V206q200 26 400 8t300-8 300-14 300 6 300-18 400 14v82Z"/>
       <g class="towns" transform="translate(0 262)"></g><rect class="street" x="-400" y="262" width="2000" height="28"/><path class="dashes" d="M-400 277H1600"/>
       <g class="car" transform="translate(0 281)"><g><path d="M0-4v-7a3 3 0 0 1 3-3h4l5-7h14l7 7h4a4 4 0 0 1 4 4v6Z" class="roof"/><path d="M11-14l3-4h4v4ZM20-18h4l4 4h-8Z" class="paper"/><circle cx="10" cy="-4" r="4" class="dark"/><circle cx="32" cy="-4" r="4" class="dark"/></g></g>
-      <g class="board" transform="translate(${root.closest(".start-hero") ? 388 : 316} 262)"></g>
+      <g class="board" transform="translate(276 262)"></g>
       <g class="flight"><g class="bob"><path class="spot" d="M34 6-70 196H138Z"/><g class="tow"></g><path d="M0 0c8-9 24-11 42-11l10-13h7l-4 14c12 1 20 4 24 9-6 6-18 8-34 8l-12 13h-8l5-14C18 6 6 5 0 0Z" class="plane"/><path d="M58-6h9l5 4H58Z" class="paper"/><circle class="prop" cx="80" cy="0" r="9"/></g></g></svg>`;
     this.svg = root.querySelector("svg");
     const d = root.dataset;
@@ -130,6 +130,8 @@ class Scene {
   set(next, first = false) {
     const old = this.state, now = { ...old, ...next };
     if (next.words !== undefined) now.kinds = kindsIn(next.words);
+    const own = first && this.root.dataset.name && kindOfName(this.root.dataset.name); // one company, one building
+    if (own) Object.assign(now, { kinds: [own], alone: true });
     this.state = now;
     if (now.door !== old.door || first) document.body.dataset.door = this.root.dataset.door = now.door || "firms";
     if (first || now.door !== old.door || now.km !== old.km || String(now.kinds) !== String(old.kinds)) this.build();
@@ -142,7 +144,8 @@ class Scene {
     for (const g of place.children) { g.classList.add("gone"); setTimeout(() => g.remove(), 420); }
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     const beside = this.root.closest(".start-hero") && matchMedia("(min-width: 56rem)").matches; // next to the headline, not below it
-    g.innerHTML = town(this.state, beside ? 800 : this.root.closest(".start-hero") ? 600 : 692, beside);
+    const start = this.root.closest(".start-hero") ? -400 : 470; // room for the town sign
+    g.innerHTML = town(this.state, beside ? 800 : this.root.closest(".start-hero") ? 600 : 760, beside, start);
     place.append(g);
   }
 
@@ -150,6 +153,7 @@ class Scene {
     const { place, km } = this.state, g = this.svg.querySelector(".board");
     if (!place) { g.innerHTML = ""; return; }
     const name = place.length > 20 ? `${place.slice(0, 19)}…` : place, w = Math.max(96, name.length * 9.200 + 26);
+    g.setAttribute("transform", `translate(${276 + w / 2} 262)`);
     g.innerHTML = `<g class="up">${box(-w / 2 + 12, 0, 4, 40, "dark")}${box(w / 2 - 16, 0, 4, 40, "dark")}<rect x="${-w / 2}" y="${km ? -82 : -72}" width="${w}" height="${km ? 48 : 34}" rx="5" class="plate"/>
       <text y="${km ? -60 : -49}" class="town-name">${escapeText(name)}</text>${km ? `<text y="-43" class="town-km">${km} km</text>` : ""}</g>`;
   }
@@ -178,6 +182,23 @@ class Scene {
     this.turn = setTimeout(() => { this.set({ banner }); flight.classList.remove("off"); flight.classList.add("in"); setTimeout(() => flight.classList.remove("in"), 900); }, 520);
   }
 }
+
+// The name of a company says what it does, often at the end of a long word: Holzbau, Gebäudereinigung, Metallbau.
+const IN_NAMES = [["townhall", "stadt |gemeinde|landkreis|bundes|landesamt|behoerd"], ["cafe", "restaurant|trattoria|pizz|cafe|bistro|gasthaus|gasthof|wirtshaus|stube|ramen|burger|baeckerei|kueche"], ["hotel", "hotel|pension"],
+  ["clinic", "praxis|klinik|zahn|aerzt|apothek|pflege|medi|therap"], ["school", "schule|akademie|kita|universi|institut"], ["law", "anwael|anwalt|kanzlei|steuerber|notar|bank|versicher"],
+  ["garden", "garten|gaertner|landschaft|gruen|baumschul"], ["workshop", "elektr|metallbau|schloss|sanitaer|heizung|klempn|maler|tischler|schreiner|haustechnik|fliesen|glas|kfz|autohaus|werkstatt"],
+  ["site", "bau |hochbau|tiefbau|holzbau|dach|geruest|architekt|zimmerei|abbruch"], ["lab", "photon|labs|bio|robot|pharma|forschung|laser|sensor|quant"], ["depot", "logist|spedition|transport|umzug|handel"],
+  ["factory", "werke|energie|speicher|maschinen|fabrik|kunststoff|stahl|anlagen"], ["stage", "theater|musik|event|konzert|studio"], ["club", "verein |sport|e v "], ["office", "software|digital|systems|solutions|consult|beratung|ingenieur|service|reinigung|technolog"],
+].map(([kind, words]) => [kind, new RegExp(words)]);
+const kindOfName = (name) => { const low = `${plainText(name).replace(/[^a-z0-9]+/g, " ")} `; return IN_NAMES.find((x) => x[1].test(low))?.[0]; };
+
+// A small building next to every match: what kind of place it is, at a glance.
+document.querySelectorAll("[data-lot]").forEach((lot) => {
+  const kind = kindOfName(lot.dataset.lot) || kindsIn(lot.dataset.usual)[0] || "office";
+  lot.innerHTML = `<svg><g class="mine">${BUILDINGS[kind][1]}</g></svg>`;
+  const b = lot.querySelector("g").getBBox();
+  if (b.width) lot.firstChild.setAttribute("viewBox", `${b.x - 3} ${b.y - 3} ${b.width + 6} ${b.height + 3}`);
+});
 
 const sceneRoot = document.querySelector("[data-scene]");
 if (sceneRoot) window.scene = new Scene(sceneRoot);

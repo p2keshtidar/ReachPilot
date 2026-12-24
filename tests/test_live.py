@@ -6,6 +6,7 @@ from reachpilot.app import create_app
 from reachpilot.instant import demands, instant_profile, places_in
 from reachpilot.live import Board, Boards
 from reachpilot.models import Campaign
+from reachpilot.quick import neighbours
 from reachpilot.sources.base import Candidate
 from tests.test_pipeline import ListSource, make_services
 
@@ -29,8 +30,24 @@ def test_the_form_is_filled_without_a_language_model():
 
 
 @pytest.mark.parametrize("text", ["Unser Wasserhahn tropft", "Ich suche ein Restaurant für unsere Hochzeit", "Wir suchen in Teilzeit Hilfe"])
-def test_an_unclear_description_is_left_to_the_language_model(text):
-    assert instant_profile(text, "inquiry", PARTY) is None
+def test_without_a_place_the_form_comes_at_once_and_asks(text):
+    assert instant_profile(text, "inquiry", PARTY).regions == []
+
+
+def test_a_town_in_small_letters_is_a_town():
+    known = lambda name: name == "Köln"  # noqa: E731
+    assert instant_profile("restaurant in ruhiger lage in köln", "inquiry", PARTY, known).regions == ["Köln"]
+
+
+def test_own_words_are_read_right():
+    p = instant_profile("Ich suche einen Ausbildungsplatz als Tischler in Kassel", "job_application", "firms-person-stelle-finden")
+    assert p.job_titles == ["Tischler"] and p.employment_type == "Ausbildung"
+    assert "Bank" in instant_profile("Unser Sportverein braucht Sponsoren", "inquiry", "firms-group-sponsoren-finden").industries
+
+
+def test_few_jobs_bring_neighbouring_titles():
+    assert "Datenanalyse" in neighbours(["Data Science"]) and "Data Science" not in neighbours(["Data Science"])
+    assert neighbours(["Leuchtturmwärter"]) == []
 
 
 def test_only_real_towns_count():
@@ -81,3 +98,33 @@ def test_from_description_to_live_results(settings):
         assert live["status"] == "ready" and {d["name"]: d["state"] for d in live["dots"]} == {"Adler": "fits", "Krone": "fits"}
         assert "dots" not in client.get(f"/api/campaigns/{cid}/live?since={live['version']}").json()
         assert client.get("/api/campaigns/999/live").status_code == 404
+
+
+def test_the_sentence_makes_a_goal_more_precise():
+    from reachpilot.intent import micro_goal
+
+    assert micro_goal("wer repariert mein Fahrrad in Freiburg", "firms-person-auto-oder-fahrrad-reparieren").endswith("--fahrrad")
+    assert micro_goal("Ich brauche einen Kitaplatz in Leipzig", "firms-person-betreuung-finden").endswith("--kita-platz")
+    assert micro_goal("Mein Auto oder mein Fahrrad", "firms-person-auto-oder-fahrrad-reparieren") == "firms-person-auto-oder-fahrrad-reparieren"
+    assert micro_goal("egal", "firms-person-betreuung-finden--kita-platz").endswith("--kita-platz")
+
+
+def test_nobody_waits_a_minute_for_the_map(monkeypatch):
+    import threading
+
+    from reachpilot.profile import TargetProfile
+    from reachpilot.sources.osm import OSMSource
+
+    source, never = OSMSource.__new__(OSMSource), threading.Event()
+    monkeypatch.setattr(source, "search", lambda profile, limit: never.wait(30), raising=False)
+    monkeypatch.setattr(source, "_selection", lambda region, profile: [place("Radhaus")], raising=False)
+    found = source.search_quick(TargetProfile(offer_summary="x", regions=["Freiburg"]), 10, patience=0.01)
+    never.set()
+    assert [c.name for c in found] == ["Radhaus"]
+
+
+def test_the_quick_map_can_ask_for_every_trade():
+    from reachpilot.sources.osm import INDUSTRY_NAMES, osm_filters, single_tags
+
+    assert single_tags(osm_filters(["Dachdecker"], [])) == [("craft", "roofer"), ("craft", "tinsmith")]
+    assert all(single_tags(osm_filters([name], [])) for name in INDUSTRY_NAMES)

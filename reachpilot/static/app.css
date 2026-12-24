@@ -94,6 +94,10 @@ main#main:has(> .hero) { padding-top: 0; }
 .scene.searching .mine .win { fill: var(--deep); } .scene.searching .mine .win.lamp { fill: var(--lamp); }
 @media (prefers-reduced-motion: no-preference) { .scene.searching .flight { animation: patrol 6.5s ease-in-out infinite alternate; } }
 @keyframes patrol { from { transform: translate(470px, 80px); } to { transform: translate(1010px, 80px); } }
+.spot-of { display: grid; align-content: start; gap: .35rem; }
+.scene.lot { height: 3.7rem; width: 4.2rem; border-bottom: 3px solid var(--rule); }
+.lot svg { transform-origin: bottom; transition: transform .35s cubic-bezier(.2, 1.6, .4, 1); }
+@media (prefers-reduced-motion: no-preference) { .match:is(:hover, :focus-within, .lit) .lot svg { transform: scale(1.14); } }
 @keyframes flyin { from { transform: translate(-420px, 120px); } }
 @keyframes rise { from { transform: translateY(190px); } }
 @keyframes sink { to { transform: translateY(190px); } }
@@ -239,7 +243,7 @@ button:disabled { opacity: .5; cursor: wait; }
 .beside { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; }
 .beside aside { position: sticky; top: 1.5rem; align-self: start; margin-top: 2.5rem; }
 .matches { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-.match { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: .3rem .9rem; background: var(--surface); border-radius: 14px; padding: 1.05rem 1.2rem; border: 2px solid transparent; }
+.match { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) auto; gap: .3rem .9rem; background: var(--surface); border-radius: 14px; padding: 1.05rem 1.2rem; border: 2px solid transparent; }
 .match:is(:hover, :focus-within, :target, .lit) { border-color: var(--accent); }
 .rank { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--accent); font-size: 1.1rem; }
 .fit { white-space: nowrap; }

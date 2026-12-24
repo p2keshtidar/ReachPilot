@@ -3,6 +3,7 @@
 import hashlib
 import json
 import logging
+import math
 import re
 import threading
 import time
@@ -293,6 +294,17 @@ def osm_filters(industries: list[str], keywords: list[str]) -> list[str]:
     return filters
 
 
+def single_tags(filters: list[str]) -> list[tuple[str, str]]:
+    """The address search knows only one value at a time: 'craft ~ roofer|tinsmith' becomes two questions."""
+    out: list[tuple[str, str]] = []
+    for f in filters:
+        if m := re.fullmatch(r'\["([\w:]+)"(?:=|~)"\^?\(?([\w:|]+)\)?\$?"\]', f):
+            out += [(m[1], v) for v in m[2].split("|")]
+        elif f == '["shop"]':
+            out += [("shop", v) for v in ("gift", "interior_decoration", "clothes", "books")]
+    return list(dict.fromkeys(out))
+
+
 class OSMSource:
     name = "openstreetmap"
     NOMINATIM = "https://nominatim.openstreetmap.org/search"
@@ -431,20 +443,31 @@ class OSMSource:
         for region in profile.regions[:2]:
             for c in self._selection(region, profile):
                 found.setdefault(c.source_url, c)
-        if len(found) >= 5:
-            return sorted(found.values(), key=lambda c: c.distance_km or 0)[:limit]
-        return answer.result(timeout=80)  # a rare trade: better late than nothing
+        if len(found) < 5:  # a rare trade: worth a few more seconds, but nobody waits for a minute
+            try:
+                return answer.result(timeout=4 if found else 11)
+            except TimeoutError:
+                if not found:
+                    raise TimeoutError("die Karte antwortet gerade nicht, versuch es in einer Minute noch einmal") from None
+            except Exception as e:
+                if not found:
+                    raise
+                log.info("map gave up: %s", e)
+        return sorted(found.values(), key=lambda c: c.distance_km or 0)[:limit]
 
     def _selection(self, region: str, profile: TargetProfile) -> list[Candidate]:
         """Up to 40 places per kind from the address search, which answers within a second."""
         lat, lon = self._geocode(region)
-        kinds = [m for f in osm_filters(profile.industries, profile.keywords) if (m := re.fullmatch(r'\["([\w:]+)"="([\w:]+)"\]', f))]
         elements: list[dict] = []
-        for m in kinds[:4]:
+        wide = min(profile.radius_km, 25)  # a box around the place itself: with its name alone Freiburg in Switzerland answers too
+        north, east = wide / 111, wide / (111 * math.cos(math.radians(lat)))
+        box = f"{lon - east:.4f},{lat + north:.4f},{lon + east:.4f},{lat - north:.4f}"
+        for key, value in single_tags(osm_filters(profile.industries, profile.keywords))[:4]:
             with self._turn:
                 time.sleep(max(0.0, self._next - time.monotonic()))
                 self._next = time.monotonic() + self.gap_s
-                ask = {"q": f"[{m[1]}={m[2]}] {region}", "format": "jsonv2", "limit": "40", "extratags": "1", "addressdetails": "1"}
+                ask = {"q": f"[{key}={value}]", "viewbox": box, "bounded": "1", "limit": "40"}
+                ask |= {"format": "jsonv2", "extratags": "1", "addressdetails": "1"}
                 try:
                     r = self.client.get(self.NOMINATIM, params=ask, headers=self.headers, timeout=8)
                     r.raise_for_status()

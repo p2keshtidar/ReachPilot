@@ -19,7 +19,7 @@ from sqlmodel import Session, select
 from reachpilot.articles import Article, alike, as_post, find_articles, passages, strength
 from reachpilot.concepts import get
 from reachpilot.embed import Embedder, fold
-from reachpilot.frames import frames
+from reachpilot.frames import composed, frames
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import Campaign, Document, Post
 from reachpilot.web.fetcher import Fetcher
@@ -202,9 +202,9 @@ def in_the_users_words(text: str, facts: str) -> str:
     """'Wir probieren donnerstags' for 'Wir proben donnerstags': a sentence that nearly is a fact becomes the fact itself."""
     lines = [s.strip() for line in facts.splitlines() for s in _SENTENCE.split(line) if len(s.split()) >= 4]
     for sentence in _SENTENCE.split(text):
-        words = fold(sentence).split()
+        words = re.findall(r"\w+", fold(sentence))
         for fact in lines:
-            same = SequenceMatcher(None, words, fold(fact).split(), autojunk=False).ratio()
+            same = SequenceMatcher(None, words, re.findall(r"\w+", fold(fact)), autojunk=False).ratio()
             if 0.75 <= same < 1 and set(re.findall(r"\d+", sentence)) == set(re.findall(r"\d+", fact)):
                 text = text.replace(sentence, fact if fact[-1] in ".!?" else f"{fact}.")
                 break
@@ -350,7 +350,10 @@ def draft_brief(description: str, llm: LLMProvider, concept: str = "") -> Brief:
         return brief
     # an invented age group would steer every post: better leave it empty and ask
     brief.subject = find_subject(brief.goal, llm)
-    brief.audience = "" if bad_sentences(found.audience, description) else found.audience.strip()
+    asks = re.search(r"\b(?:sucht|suchen|braucht|brauchen|will|wollen|möchte\w*)\b", brief.subject)  # "Chor sucht Sänger" is no topic
+    if not brief.subject or asks:
+        brief.subject = own_thing(brief.goal) or brief.subject
+    brief.audience = "" if bad_sentences(found.audience, description) or _somebody(found.audience, description) else found.audience.strip()
     if not re.search(r"\b(maenner|frauen|jungen|maedchen|herren|damen)", fold(description)):  # nobody asked to leave half of them out
         brief.audience = re.sub(r"\b(Männer|Frauen)\b", "Menschen", brief.audience)
     brief.platforms = about.platforms or [p for p in dict.fromkeys(found.platforms) if p in USUAL]
@@ -374,6 +377,24 @@ def find_subject(goal: str, llm: LLMProvider) -> str:
     small = {"fuer", "mit", "in", "im", "und", "am", "von", "der", "die", "das", "den", "zu", "zum", "zur"}
     proven = all(w in small or w[:8] in known for w in words)
     return found if words and len(words) <= 5 and proven and found[:1].isupper() else ""
+
+
+_NAMES = re.compile(r"\b(?:Müller|Schmidt|Schneider|Fischer|Weber|Meyer|Meier|Wagner|Becker|Schulz|Hoffmann|Mustermann|Herr|Frau|Familie)\b")
+
+
+def _somebody(audience: str, description: str) -> bool:
+    """'Müller aus Kassel' is nobody a post is written for."""
+    m = _NAMES.search(audience)
+    return bool(m) and m[0] not in description
+
+
+_OWN = re.compile(r"\b(?:[Uu]nser[a-z]{0,2}|[Mm]ein[a-z]{0,2}|[Ee]in(?:e[nmrs]?)?)\s+((?:[a-zäöüß]+e[nrs]?\s+)?[A-ZÄÖÜ][\wäöüß-]{2,})")
+
+
+def own_thing(goal: str) -> str:
+    """'Unser Chor in Bonn sucht ...' is about the Chor."""
+    m = _OWN.search(goal)
+    return m[1][:1].upper() + m[1][1:] if m else ""
 
 
 def missing(brief: Brief) -> list[str]:
@@ -533,6 +554,24 @@ def from_articles(brief: Brief, fetcher: Fetcher, matcher: Embedder | None = Non
     return fresh + again
 
 
+def from_facts(brief: Brief, topics: list[tuple[date, str, Topic]]) -> dict[int, str]:
+    """Posts about the sender, put together from the user's own sentences. Number of the post -> text."""
+    goal, plan = told(brief.goal), get(brief.concept, "audience").plan
+    lines = [x.strip(" -•*") for x in brief.facts.splitlines() if len(x.split()) >= 2]
+    if clumsy_sentences(goal, brief.address) or _AIM.search(goal) or (plan == "event") != bool(brief.event_date):
+        return {}
+    goal = goal if goal[-1:] in ".!?" else f"{goal}."
+    mine = [i for i, (_, kind, _) in enumerate(topics) if kind in ("Einblick", "Angebot", "Aufruf", "Termin")]
+    out = {}
+    for n, i in enumerate(mine):
+        day, kind, _ = topics[i]
+        left = (date.fromisoformat(brief.event_date) - day).days if brief.event_date else None
+        text = composed(plan, brief.subject, goal, lines, brief.address, n, left, brief.next_step if kind in WITH_STEP else "")
+        if text and not _avoided(text, brief):
+            out[i] = text
+    return out
+
+
 def with_articles(plan: list[tuple[date, str]], most: int) -> list[tuple[date, str]]:
     """Own knowledge instead of general questions. Every second question stays, and so does what carries the offer."""
     out, questions = [], 0
@@ -609,6 +648,7 @@ def run_plan(
         if not topics:
             raise LLMError("Die KI hat keine Themen gefunden. Beschreibe Ziel und Zielgruppe etwas genauer.")
         note(f"{len(topics)} Themen gefunden")
+        by_hand = from_facts(brief, topics)
         for number, (day, kind, topic) in enumerate(topics):
             for platform in brief.platforms:
                 post = Post(campaign_id=campaign_id, platform=platform, day=day.isoformat(), kind=kind, topic=topic.title)
@@ -623,6 +663,11 @@ def run_plan(
                             continue
                         if topic.point in given.values():
                             post.text = assemble(topic.point, [], "", platform)
+                            session.add(post)
+                            note(f"✓ {platform}: {topic.title}")
+                            continue
+                        if text := by_hand.get(number):
+                            post.text = assemble(text, [], "", platform)
                             session.add(post)
                             note(f"✓ {platform}: {topic.title}")
                             continue

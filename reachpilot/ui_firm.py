@@ -145,7 +145,7 @@ def _search(firm: Firm, offer: Offer, region: str, radius: int) -> tuple[str, st
 def _calls(firm: Firm, region: str, radius: int) -> TargetProfile | None:
     """Public bodies that ask for offers in the trade of this company. None if its website names no trade."""
     plan = get(TENDERS)
-    said = " ".join([firm.about, *(f"{o.name} {o.pitch}" for o in firm.offers[:12]), *firm.facts])
+    said = " ".join([firm.about, *(o.name for o in firm.offers[:12])])  # a text about an offer may name the trades of its customers
     trades = trades_in(said, plan)
     if not trades or not region:
         return None

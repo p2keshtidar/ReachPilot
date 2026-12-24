@@ -100,3 +100,8 @@ def test_the_town_and_the_route_run_without_a_server(site):
     form = (site / "form-3.html").read_text(encoding="utf-8")
     assert "data-scene" in form and 'data-place="Frankfurt' in form and form.count("data-part=") == 4
     assert (site / "static/scene.js").exists() and (site / "static/route.js").exists()
+
+
+def test_every_match_has_its_building(site):
+    found = (site / "results-5.html").read_text(encoding="utf-8")
+    assert found.count("data-lot=") == found.count('class="rank"') and 'data-lot="Holzbau Brandt GmbH ' in found

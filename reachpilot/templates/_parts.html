@@ -12,7 +12,7 @@
 
 {% macro rewrite(target, address, t) %}<div class="rewrite" data-rewrite="{{ target }}" data-address="{{ address }}"><span>{{ t('rewrite') }}</span>{% for x in ['shorter', 'friendlier', 'formal'] %}<button type="button" class="chip" value="{{ x }}">{{ t('rewrite_' ~ x) }}</button>{% endfor %}<button type="button" class="quiet" data-undo hidden>{{ t('undo') }}</button></div>{% endmacro %}
 
-{% macro scene(v, k=None, banner='', words='', place='', km='') %}<div class="scene" data-scene data-door="{{ k.door if k else 'firms' }}" data-words="{{ words or ((k.words + k.industries + [k.title[0], k.area[0]])|join(' ') if k else '') }}" data-banner="{{ banner }}" data-place="{{ place }}" data-km="{{ km }}"></div>
+{% macro scene(v, k=None, banner='', words='', place='', km='', name='') %}<div class="scene" data-scene data-door="{{ k.door if k else 'firms' }}" data-words="{{ words or ((k.words + k.industries + [k.title[0], k.area[0]])|join(' ') if k else '') }}" data-banner="{{ banner }}" data-name="{{ name }}" data-place="{{ place }}" data-km="{{ km }}"></div>
 <script type="module" src="/static/scene.js?v={{ v }}"></script>{% endmacro %}
 
 {% macro radar(r, t) %}

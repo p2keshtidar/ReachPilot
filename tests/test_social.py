@@ -239,3 +239,28 @@ def test_near_copies_become_the_words_of_the_user():
 )
 def test_the_date_comes_from_the_description(text, day):
     assert find_date(text, date(2026, 12, 24)) == day
+
+
+def test_later_posts_are_made_of_the_users_own_sentences():
+    from datetime import date, timedelta
+
+    from reachpilot.frames import composed, countdown
+    from reachpilot.social import Topic, from_facts, in_the_users_words, own_thing
+
+    goal = "Unser Chor in Bonn sucht neue Stimmen"
+    facts = ["Wir proben donnerstags um 19 Uhr im Gemeindehaus.", "Noten lesen muss niemand können."]
+    texts = [composed("members", "Chor", f"{goal}.", facts, "du", n) for n in range(4)]
+    assert len(set(texts)) == 4 and all(facts[0] in x and goal in x for x in texts) and texts[0].endswith("Schau einfach einmal vorbei.")
+    assert composed("members", "Chor", goal, facts[:1], "du", 0) == "" and composed("hire", "Chor", goal, facts, "du", 0) == ""
+    assert [countdown(n) for n in (0, 1, 3, 7, 14, 40)][1:3] == ["Morgen ist es so weit!", "In drei Tagen ist es so weit!"]
+    end = date(2027, 2, 20)
+    brief = Brief(goal="Am 20. Februar laden wir zum Repair-Café ein", subject="Repair-Café", concept="event")
+    brief.facts = "Eintritt frei.\nVon 14 bis 18 Uhr."
+    brief.event_date, topic = end.isoformat(), Topic(title="x", point="x")
+    days = [(end - timedelta(days=n), "Termin", topic) for n in (28, 7, 1)]
+    made = from_facts(brief, days)
+    assert [made[i].split("\n")[0] for i in range(3)] == ["Noch vier Wochen!", "Noch eine Woche!", "Morgen ist es so weit!"]
+    brief.goal = "Unser Café soll bekannter werden"
+    assert from_facts(brief, [(end, "Termin", topic)] * 2) == {}  # an aim is nothing to tell the readers
+    assert "proben" in in_the_users_words("Wir probieren donnerstags um 19 Uhr im Gemeindehaus zusammen.", facts[0])
+    assert own_thing("Unser Chor in Bonn sucht Sänger") == "Chor" and own_thing("Hilfe gesucht") == ""

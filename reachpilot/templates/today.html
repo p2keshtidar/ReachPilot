@@ -28,6 +28,7 @@
   {% endif %}
 </li>
 {% endmacro %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, None, t('today_title')) }}</div>{% endblock %}
 {% block main %}
 <h1 class="page">{{ t('today_title') }}</h1>
 <p class="lead">{{ day|day }}</p>

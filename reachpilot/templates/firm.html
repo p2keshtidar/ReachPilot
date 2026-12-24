@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% set i = 1 if lang == 'en' else 0 %}
 {% block title %}{{ f.firm }} – ReachPilot{% endblock %}
+{% import "_parts.html" as parts %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, None, f.short, f.about ~ ' ' ~ f.offers[:8]|map(attribute='name')|join(' '), region) }}</div>{% endblock %}
 {% block main %}
 {% if others %}<p class="muted small"><a href="/firm">← {{ t('firm_all') }}</a></p>{% endif %}
 <h1 class="page">{{ f.firm }}</h1>
