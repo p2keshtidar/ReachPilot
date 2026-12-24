@@ -20,7 +20,7 @@
   </nav>
   <a class="lang" href="{{ lang_url }}" lang="{{ 'de' if lang == 'en' else 'en' }}">{{ 'Deutsch' if lang == 'en' else 'English' }}</a>
 </header>
-<main id="main">{% if step is defined %}{{ steps(step) }}{% endif %}{% block main %}{% endblock %}</main>
+<main id="main">{% block hero %}{% endblock %}{% if step is defined %}{{ steps(step) }}{% endif %}{% block main %}{% endblock %}</main>
 <script src="/static/app.js?v={{ static_version }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>

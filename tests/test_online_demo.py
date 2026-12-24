@@ -94,3 +94,9 @@ def test_the_company_quotes_its_own_articles(site):
     assert plan.count("Fachwissen") >= 4 and "Dafür sind wir zu klein.“" in plan
     assert "bekannt werden" not in (site / "posts-6.csv").read_text(encoding="utf-8")  # the aim is for ReachPilot, not for the readers
     assert 'value="kompass-foerderberatung.example"' in (site / "form-6.html").read_text(encoding="utf-8")
+
+
+def test_the_town_and_the_route_run_without_a_server(site):
+    form = (site / "form-3.html").read_text(encoding="utf-8")
+    assert "data-scene" in form and 'data-place="Frankfurt' in form and form.count("data-part=") == 4
+    assert (site / "static/scene.js").exists() and (site / "static/route.js").exists()

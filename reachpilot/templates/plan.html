@@ -2,6 +2,7 @@
 {% import "_parts.html" as parts %}
 {% set i = 1 if lang == 'en' else 0 %}
 {% block title %}{{ t('plan_title') }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, k, b.subject or k.title[i]) }}</div>{% endblock %}
 {% block main %}
 {{ parts.way(k, who, t, i) }}
 <h1 class="page">{{ t('plan_title_single' if k.single else 'plan_title') }}</h1>

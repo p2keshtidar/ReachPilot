@@ -8,6 +8,7 @@
 {% if help %}<p class="hint">{{ t(help) }}</p>{% endif %}
 {% endmacro %}
 {% block title %}{{ t('intake_title') }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, k, k.title[1 if lang == 'en' else 0], place=p.regions[0] if p.regions else '', km=p.radius_km) }}</div>{% endblock %}
 {% block main %}
 {{ parts.way(k, who, t, 1 if lang == 'en' else 0) }}
 <h1 class="page">{{ t('intake_title') }}</h1>
@@ -25,7 +26,8 @@
   <template data-text data-none="{{ t('ai_none') }}" data-done="{{ t('ai_help') }}" data-wait="{{ t('ai_wait') }}" data-failed="{{ t('ai_failed') }}"
     data-job_titles="{{ t('f_job_titles') }}" data-industries="{{ t('f_industries') }}" data-nice_to_have="{{ t('f_nice') }}"></template>
 </div>
-<form method="post" action="/campaigns/{{ c.id }}/start" class="intake"{% if places %} data-places="/api/campaigns/{{ c.id }}/places" data-one="{{ t('where_many') }}"{% endif %}>
+<form method="post" action="/campaigns/{{ c.id }}/start" class="intake"{% if places %} data-places="/api/campaigns/{{ c.id }}/places" data-one="{{ t('where_many') }}"{% endif %} data-next="{{ t('part_next') }}" data-open="{{ t('part_open') }}" data-optional="{{ t('part_optional') }}">
+  <section class="part" data-part="what" data-title="{{ t('part_what') }}" data-ask="{{ t('ask_what') }}">
   <label class="field" for="offer_summary">{{ t('f_goal_job' if c.mode == 'job_application' else 'f_goal') }}</label>
   <textarea id="offer_summary" name="offer_summary" class="short">{{ p.offer_summary }}</textarea>
   {{ need('offer_summary') }}
@@ -46,14 +48,16 @@
   {% endif %}
   {{ text('industries', 'f_trade' if places == ['calls'] else 'f_industries', p.industries|join(', '), 'f_trade_help' if open else 'f_industries_help') }}
   {% endif %}
+  {% if open %}{{ text('keywords', 'f_topic', p.keywords|join(', '), 'f_topic_help') }}{% endif %}
+  </section><section class="part" data-part="where" data-title="{{ t('part_where') }}" data-ask="{{ t('ask_where') }}">
   <div class="pair">
     <div>{{ text('regions', 'f_regions', p.regions|join(', ')) }}</div>
     <div>{{ text('radius_km', 'f_radius', p.radius_km) }}</div>
   </div>
   {% if places|length > 1 %}<label class="check"><input type="checkbox" name="small_only" {% if p.small_only %}checked{% endif %}> {{ t('f_small') }}</label>{% endif %}
-  {% if open %}{{ text('keywords', 'f_topic', p.keywords|join(', '), 'f_topic_help') }}{% endif %}
   {% if places == ['calls'] %}<p class="hint"><output data-many="calls"></output> {{ t('where_calls') }}</p>{% endif %}
   {% if job %}<label class="check"><input type="checkbox" name="remote_ok" {% if p.remote_ok %}checked{% endif %}> {{ t('f_remote') }}</label>{% endif %}
+  </section><section class="part" data-part="matter" data-title="{{ t('part_matter') }}" data-ask="{{ t('ask_matter') }}">
   <label class="field" for="must_have">{{ t('f_must') }}</label>
   <textarea id="must_have" name="must_have" class="short">{{ p.must_have|join('\n') }}</textarea>
   <p class="hint">{{ t('f_must_help') }}</p>
@@ -64,6 +68,7 @@
   <input type="text" id="answer_{{ loop.index0 }}" name="answer_{{ loop.index0 }}" value="{{ answers.get('answer_' ~ loop.index0, '') }}">
   {% endfor %}
   {% endif %}
+  </section><section class="part" data-part="more" data-title="{{ t('part_more') }}" data-ask="{{ t('ask_more') }}">
   <details class="extra" {% if p.nice_to_have or p.exclusions or p.details or tried %}open{% endif %}><summary>{{ t('f_extra') }}</summary>
   {{ text('nice_to_have', 'f_nice', p.nice_to_have|join(', ')) }}
   {{ text('exclusions', 'f_exclusions', p.exclusions|join(', '), 'f_exclusions_help') }}
@@ -75,6 +80,8 @@
   {{ text('max_drafts', 'f_drafts', p.max_drafts, 'f_drafts_help') }}
   </details>
   {% if quick %}<label class="check"><input type="checkbox" name="thorough" {% if p.thorough %}checked{% endif %}> {{ t('thorough') }}</label>{% endif %}
+  </section>
   <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div>
 </form>
 {% endblock %}
+{% block scripts %}<script type="module" src="/static/route.js?v={{ static_version }}"></script>{% endblock %}

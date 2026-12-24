@@ -1,0 +1,195 @@
+// The little town above every search. It is drawn from what the user types: which buildings stand there, whose name is on the town sign,
+// what the plane tows behind it. Nothing is loaded and nothing is sent; screen readers get the same facts from the page itself.
+const plainText = (s) => String(s || "").toLowerCase().replaceAll("ä", "ae").replaceAll("ö", "oe").replaceAll("ü", "ue").replaceAll("ß", "ss");
+const escapeText = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+const WORDS = [ // beginnings of words -> building; the order decides when several fit equally well
+  ["townhall", "ausschreib|oeffentlich|behoerd|rathaus|gemeinde|kommun|vergabe|stadtverwalt"],
+  ["cafe", "restaurant|gastro|gastst|cafe|bistro|imbiss|cater|kantine|kaffee|roester|weihnachtsfeier|essen|koch|baecker"],
+  ["hotel", "hotel|pension|uebernacht|ferien|tagung"],
+  ["lab", "forsch|labor|foerder|innovation|wissenschaft|biotech|medizintech|zuschuss"],
+  ["site", "bau|architekt|sanier|dach|geruest|nachuntern|statik|zimmer(?:er|ei|mann)|neubau"],
+  ["workshop", "handwerk|elektri|klempn|heizung|maler|tischler|schreiner|fliesen|repar|wasserhahn|werkstatt|kfz|autohaus|monteur|install|glaser|schlosser|metallbau"],
+  ["clinic", "arzt|aerzt|praxis|klinik|pflege|gesund|therap|apothek|zahn|kranken|hebamme|psycho"],
+  ["school", "schul|kita|kinder|nachhilf|unterricht|kurs|weiterbild|studi|hochschul|universit|ausbild|akademie|lern|werkstudent"],
+  ["law", "anwalt|anwael|steuer|recht|notar|bank|kredit|finanz|versicher|buergschaft|invest|stiftung|kanzlei"],
+  ["stage", "musik|konzert|band|chor|buehne|theater|kultur|event|veranstalt|feier|hochzeit|foto|proberaum|probenraum|fest|kuenstl"],
+  ["club", "verein|sport|fussball|mitglied|ehrenamt|sponsor|spende|turn|tanz"],
+  ["garden", "garten|landschaft|gaertn|blume|bauern|landwirt|baum|winzer"],
+  ["depot", "spedition|umzug|transport|liefer|logist|kurier|grosshandel|material"],
+  ["factory", "herstell|fabrik|industrie|produktion|maschinen|fertigung|energie|photovoltaik"],
+  ["shop", "laden|laeden|geschaeft|einzelhandel|shop|boutique|friseur|buchhand|kosmetik|kleinanzeig|haendler"],
+  ["flats", "wohnung|miet|wohn|immobil|hausverwalt|wg|makler|nachbar"],
+  ["office", "software|it|ki|informatik|daten|beratung|agentur|werbe|marketing|buero|stelle|job|praktik|bewerb|buchhalt|startup|firm|unternehm|kunden|partner|vertrieb"],
+].map(([kind, words]) => [kind, new RegExp(`\\b(?:${words})\\w*`, "g")]);
+
+function kindsIn(text) {
+  const low = plainText(text).replace(/[^a-z0-9]+/g, " ");
+  const found = WORDS.map(([kind, re], i) => [kind, (low.match(re) || []).length, i]).filter((x) => x[1]);
+  found.sort((a, b) => b[1] - a[1] || a[2] - b[2]);
+  const best = found.map((x) => x[0]);
+  return (best.length > 1 ? best.filter((k) => k !== "office") : best).slice(0, 3); // "Firma" stands in almost every sentence
+}
+
+// --- drawing: x to the right, y upwards from the street ---------------------------------------------------------------------------------
+const box = (x, y, w, h, c, r = 0) => `<rect x="${x}" y="${-y - h}" width="${w}" height="${h}" rx="${r}" class="${c}"/>`;
+const path = (d, c) => `<path d="${d}" class="${c}"/>`;
+const disc = (x, y, r, c) => `<circle cx="${x}" cy="${-y}" r="${r}" class="${c}"/>`;
+const panes = (x, y, cols, rows, w, h, gx, gy) => Array.from({ length: cols * rows }, (_, i) => box(x + (i % cols) * (w + gx), y + Math.floor(i / cols) * (h + gy), w, h, "win", 1)).join("");
+const awning = (x, y, w, n) => Array.from({ length: n }, (_, i) => path(`M${x + (i * w) / n} ${-y - 14}h${w / n}v12a${w / n / 2} 6 0 0 1-${w / n} 0Z`, i % 2 ? "paper" : "roof")).join("");
+const sign = (x, y, inner) => disc(x, y, 13, "paper") + `<g transform="translate(${x} ${-y})">${inner}</g>`;
+const label = (x, y, text, size = 14) => `<text x="${x}" y="${-y}" font-size="${size}" class="mark">${text}</text>`;
+const smoke = (x, y) => `<g class="smoke" transform="translate(${x} ${-y})"><circle r="5"/><circle r="7"/><circle r="6"/></g>`;
+const flag = (x, y) => box(x, y, 2, 20, "dark") + path(`M${x + 2} ${-y - 20}q8-4 14 0t10 0v11q-4 4-10 0t-14 0Z`, "roof flag");
+const CUP = '<path d="M-6-2h10v5a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4ZM4-1h2a2 2 0 0 1 0 5H4" class="line"/>';
+const GEAR = '<circle r="4" class="line"/><path d="M0-8v3M0 5v3M-8 0h3M5 0h3M-5.600-5.600l2 2M3.600 3.600l2 2M5.600-5.600l-2 2M-3.600 3.600l-2 2" class="line"/>';
+const FLASK = '<path d="M-2.500-7h5M-1.500-7v5L-6 5a1.500 1.500 0 0 0 1.500 2h9A1.500 1.500 0 0 0 6 5L1.500-2v-5M-4 2h8" class="line"/>';
+const NOTE = '<path d="M-3 5V-6l8-2V3" class="line"/><circle cx="-5" cy="5" r="2.400" class="mark"/><circle cx="3" cy="3" r="2.400" class="mark"/>';
+
+const BUILDINGS = { // width and drawing
+  house: [70, box(5, 0, 60, 44, "wall") + path("M0-42 35-74 70-42Z", "roof") + box(14, 0, 13, 25, "dark", 1) + box(38, 19, 17, 15, "win", 1)],
+  cottage: [58, box(4, 0, 50, 34, "wall") + path("M0-32 14-56H44L58-32Z", "roof") + box(9, 10, 12, 13, "win", 1) + box(30, 0, 12, 22, "dark", 1)],
+  tall: [54, box(4, 0, 46, 92, "wall") + path("M0-90 27-112 54-90Z", "roof") + panes(11, 26, 2, 3, 12, 13, 8, 8) + box(21, 0, 12, 19, "dark", 1)],
+  tree: [34, box(15, 0, 4, 18, "dark") + disc(17, 32, 16, "leaf")],
+  fir: [30, box(13, 0, 4, 10, "dark") + path("M15-58 2-10H28Z", "leaf")],
+  flats: [84, box(5, 0, 74, 122, "wall") + box(0, 120, 84, 6, "roof") + panes(13, 28, 3, 4, 14, 14, 9, 9) + [28, 51, 74, 97].map((y) => box(11, y - 4, 62, 3, "roof")).join("") + box(34, 0, 16, 20, "dark", 1)],
+  office: [78, box(5, 0, 68, 150, "wall") + box(24, 150, 30, 8, "roof") + box(38, 158, 2, 16, "dark") + panes(12, 26, 4, 6, 10, 12, 5, 8) + box(28, 0, 22, 18, "dark", 1)],
+  shop: [100, box(5, 0, 90, 66, "wall") + box(2, 64, 96, 7, "roof") + awning(8, 36, 84, 7) + box(13, 7, 46, 25, "win", 1) + box(67, 0, 17, 33, "dark", 1)],
+  cafe: [112, box(5, 0, 84, 78, "wall") + box(1, 76, 92, 7, "roof") + awning(8, 36, 78, 6) + panes(16, 52, 3, 1, 15, 14, 9, 0) + box(13, 7, 36, 25, "win", 1) + box(60, 0, 16, 33, "dark", 1)
+    + box(100, 0, 2, 16, "dark") + box(93, 16, 16, 3, "roof", 1) + sign(90, 88, CUP)],
+  hotel: [90, box(5, 0, 80, 124, "wall") + box(0, 122, 90, 6, "roof") + box(27, 128, 36, 21, "paper", 3) + label(45, 133, "H", 17) + panes(13, 34, 4, 4, 11, 13, 7, 8) + awning(27, 16, 36, 4) + box(36, 0, 18, 18, "dark", 1)],
+  workshop: [116, box(5, 0, 106, 58, "wall") + path("M0-56 58-88 116-56Z", "roof") + box(14, 0, 54, 42, "metal", 1) + [9, 18, 27, 36].map((y) => box(14, y, 54, 1.5, "wall")).join("") + box(80, 0, 17, 32, "dark", 1) + sign(58, 66, GEAR)],
+  factory: [140, box(5, 0, 130, 54, "wall") + path("M5-53V-80L37-53V-80L69-53V-80L101-53Z", "roof") + box(110, 50, 15, 62, "wall") + box(108, 110, 19, 5, "roof") + panes(16, 26, 5, 1, 13, 14, 8, 0) + box(112, 0, 16, 28, "dark", 1) + smoke(117, 120)],
+  lab: [112, box(5, 0, 102, 66, "wall") + path("M30-65a26 26 0 0 1 52 0Z", "roof") + box(1, 64, 110, 5, "roof") + [22, 90].map((x) => disc(x, 42, 9, "win")).join("") + box(46, 0, 20, 30, "dark", 1) + sign(56, 48, FLASK)],
+  townhall: [128, box(5, 0, 118, 60, "wall") + path("M-1-58 64-84 129-58Z", "roof") + box(48, 56, 32, 66, "wall") + path("M43-120 64-150 85-120Z", "roof") + disc(64, 104, 10, "paper") + path("M64-104v-6M64-104l4 3", "line")
+    + [16, 36, 86, 106].map((x) => box(x, 0, 7, 50, "paper")).join("") + box(54, 0, 20, 34, "dark", 9) + flag(63, 148)],
+  school: [132, box(5, 0, 122, 56, "wall") + box(47, 0, 38, 76, "wall") + path("M41-74 66-98 91-74Z", "roof") + box(1, 54, 44, 5, "roof") + box(87, 54, 44, 5, "roof") + disc(66, 60, 8, "paper") + path("M66-60v-5M66-60l3 2", "line")
+    + panes(12, 20, 2, 1, 12, 16, 6, 0) + panes(93, 20, 2, 1, 12, 16, 6, 0) + box(57, 0, 18, 32, "dark", 2) + flag(66, 98)],
+  clinic: [100, box(5, 0, 90, 88, "wall") + box(1, 86, 98, 6, "roof") + box(36, 56, 28, 28, "paper", 5) + path("M50-79v18M41-70h18", "line fat") + panes(12, 34, 2, 2, 9, 13, 6, 12) + panes(70, 34, 2, 2, 7, 13, 5, 12) + box(38, 0, 24, 30, "win", 2)],
+  law: [120, box(0, 0, 120, 6, "roof") + box(8, 6, 104, 48, "wall") + [12, 33, 54, 75, 96].map((x) => box(x, 6, 10, 48, "paper", 2)).join("") + box(3, 54, 114, 7, "roof") + path("M0-61 60-92 120-61Z", "roof") + label(60, 67, "§", 18)],
+  stage: [130, path("M5 0V-46a60 48 0 0 1 120 0V0Z", "wall") + path("M22 0V-40a43 35 0 0 1 86 0V0Z", "dark") + path("M65-72 34 0H60Z", "beam") + path("M65-72 72 0H98Z", "beam two") + box(30, 0, 70, 6, "roof") + sign(65, 84, NOTE)],
+  club: [116, path("M5 0V-42q53-38 106 0V0Z", "wall") + path("M0-41q58-46 116 0l-5 6q-53-40-106 0Z", "roof") + panes(18, 20, 5, 1, 11, 13, 6, 0) + box(50, 0, 17, 17, "dark", 1) + '<g class="ball"><circle cx="98" cy="-8" r="8" class="paper"/><path d="M98-13l4 3-1.500 5h-5L94-10Z" class="mark"/></g>'],
+  garden: [120, path("M4 0V-34L34-56 64-34V0Z", "win") + path("M4-34 34-56 64-34M4 0V-34H64V0M34-56V0M4-17H64", "line") + box(83, 0, 4, 22, "dark") + disc(85, 38, 19, "leaf") + [72, 104, 112].map((x) => box(x, 0, 2, 9, "leaf") + disc(x + 1, 11, 4, "roof")).join("")],
+  depot: [136, box(5, 0, 92, 58, "wall") + box(1, 56, 100, 6, "roof") + box(14, 0, 32, 38, "metal", 1) + box(54, 0, 32, 38, "metal", 1) + '<g class="truck">' + box(84, 6, 34, 24, "paper", 2) + box(119, 6, 14, 17, "roof", 3) + disc(94, 6, 5, "dark") + disc(125, 6, 5, "dark") + "</g>"],
+  site: [150, box(22, 0, 6, 158, "metal") + box(-8, 156, 112, 5, "metal") + box(-10, 146, 16, 14, "dark", 1) + path("M25-176-6-160M25-176 98-160", "line") + box(22, 160, 6, 16, "metal")
+    + '<g class="hook">' + box(83, 112, 1.5, 44, "dark") + box(74, 98, 20, 14, "roof", 1) + "</g>" + [0, 26, 52].map((y) => box(50, y + 22, 88, 5, "wall")).join("") + [54, 92, 130].map((x) => box(x, 0, 6, 74, "wall")).join("") + box(66, 27, 20, 14, "win", 1)],
+};
+const FILLERS = ["house", "tree", "tall", "cottage", "fir", "house", "tree", "cottage", "tall"];
+const EVERYDAY = ["cafe", "townhall", "workshop", "school", "shop", "office"]; // before anything is known: a bit of everything
+
+function person(x, i) {
+  const talk = i % 3 === 1 ? `<g class="talk" style="--n:${i}"><path d="M4-46h22a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H13l-6 6v-6H4a5 5 0 0 1-5-5v-9a5 5 0 0 1 5-5Z" class="paper"/><path d="M15-31l-5-5a3 3 0 0 1 5-4 3 3 0 0 1 5 4Z" class="mark"/></g>` : "";
+  return `<g transform="translate(${x} 0)"><g class="person p${i % 4}" style="--n:${i}"><circle cy="-22" r="6"/><path d="M-8 0v-7a8 8 0 0 1 16 0v7Z"/>${talk}</g></g>`;
+}
+
+function town({ kinds, door, km }, middleAt, low) {
+  const many = Math.max(2, Math.min(5, Math.round(1.6 + Math.log2(Math.max(km || 25, 5) / 6))));
+  const known = kinds.length > 0;
+  const middle = known ? Array.from({ length: Math.max(many, kinds.length) }, (_, i) => kinds[i % kinds.length]) : EVERYDAY;
+  const row = [];
+  middle.forEach((kind, i) => { if (i) row.push([FILLERS[(i * 4) % FILLERS.length], false]); row.push([kind, known]); });
+  const wide = (list) => list.reduce((sum, [kind]) => sum + BUILDINGS[kind][0] + 9, 0);
+  for (let i = 0; wide(row) < 2300; i++) { // the rest of the town on both sides
+    const left = FILLERS[(i * 5 + 1) % FILLERS.length];
+    row.unshift([low && left === "tall" ? "cottage" : left, false]); // the headline stands above them
+    row.push([FILLERS[(i * 7 + 3) % FILLERS.length], false]);
+  }
+  const centre = row.findIndex((x) => x[1]);
+  let x = middleAt - wide(row) / 2;
+  if (centre >= 0) { // what the user looks for stands in the middle, also on a phone
+    const before = wide(row.slice(0, centre)), own = wide(row.slice(centre, row.length - [...row].reverse().findIndex((y) => y[1])));
+    x = middleAt - before - own / 2;
+  }
+  const out = row.map(([kind, mine], i) => {
+    const [width, drawing] = BUILDINGS[kind], at = x;
+    x += width + 9;
+    if (at > 1480 || at + width < -280) return "";
+    return `<g transform="translate(${Math.round(at)} 0)"><g class="b${mine ? " mine" : ""}" style="--d:${Math.round(Math.abs(at + width / 2 - middleAt) / 2.6)}ms;--n:${i % 7}">${drawing}</g></g>`;
+  });
+  const crowd = door === "people" ? Array.from({ length: 11 }, (_, i) => person(334 + i * 53 + ((i * 17) % 13), i)).join("") : "";
+  return out.join("") + `<g class="crowd">${crowd}</g>`;
+}
+
+class Scene {
+  constructor(root) {
+    this.root = root;
+    this.state = { kinds: [], door: "firms", place: "", km: 0, banner: "" };
+    root.innerHTML = `<svg viewBox="${root.closest(".start-hero") ? "0 0 1200 290" : "-160 0 1520 290"}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle class="sun" cx="812" cy="96" r="27"/><g class="stars">${[[90, 40], [210, 88], [330, 30], [455, 70], [700, 26], [820, 78], [930, 34], [1130, 96], [150, 120], [1080, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.600"/>`).join("")}</g>
+      <g class="cloud"><path d="M150 92a17 17 0 0 1 3-34 25 25 0 0 1 47-6 20 20 0 0 1 21 40Z"/></g><g class="cloud far"><path d="M860 128a12 12 0 0 1 2-24 18 18 0 0 1 34-4 14 14 0 0 1 14 28Z"/></g>
+      <path class="hill" d="M-400 262V206q200 26 400 8t300-8 300-14 300 6 300-18 400 14v82Z"/>
+      <g class="towns" transform="translate(0 262)"></g><rect class="street" x="-400" y="262" width="2000" height="28"/><path class="dashes" d="M-400 277H1600"/>
+      <g class="car" transform="translate(0 281)"><g><path d="M0-4v-7a3 3 0 0 1 3-3h4l5-7h14l7 7h4a4 4 0 0 1 4 4v6Z" class="roof"/><path d="M11-14l3-4h4v4ZM20-18h4l4 4h-8Z" class="paper"/><circle cx="10" cy="-4" r="4" class="dark"/><circle cx="32" cy="-4" r="4" class="dark"/></g></g>
+      <g class="board" transform="translate(${root.closest(".start-hero") ? 388 : 316} 262)"></g>
+      <g class="flight"><g class="bob"><g class="tow"></g><path d="M0 0c8-9 24-11 42-11l10-13h7l-4 14c12 1 20 4 24 9-6 6-18 8-34 8l-12 13h-8l5-14C18 6 6 5 0 0Z" class="plane"/><path d="M58-6h9l5 4H58Z" class="paper"/><circle class="prop" cx="80" cy="0" r="9"/></g></g></svg>`;
+    this.svg = root.querySelector("svg");
+    const d = root.dataset;
+    this.set({ door: d.door, words: d.words, place: d.place, km: +d.km || 0, banner: d.banner }, true);
+  }
+
+  set(next, first = false) {
+    const old = this.state, now = { ...old, ...next };
+    if (next.words !== undefined) now.kinds = kindsIn(next.words);
+    this.state = now;
+    if (now.door !== old.door || first) document.body.dataset.door = this.root.dataset.door = now.door || "firms";
+    if (first || now.door !== old.door || now.km !== old.km || String(now.kinds) !== String(old.kinds)) this.build();
+    if (first || now.place !== old.place || now.km !== old.km) this.post();
+    if (first || now.banner !== old.banner) this.tow(first || !now.again);
+  }
+
+  build() {
+    const place = this.svg.querySelector(".towns");
+    for (const g of place.children) { g.classList.add("gone"); setTimeout(() => g.remove(), 420); }
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const beside = this.root.closest(".start-hero") && matchMedia("(min-width: 56rem)").matches; // next to the headline, not below it
+    g.innerHTML = town(this.state, beside ? 800 : this.root.closest(".start-hero") ? 600 : 692, beside);
+    place.append(g);
+  }
+
+  post() { // the yellow sign at the entrance of every German town
+    const { place, km } = this.state, g = this.svg.querySelector(".board");
+    if (!place) { g.innerHTML = ""; return; }
+    const name = place.length > 20 ? `${place.slice(0, 19)}…` : place, w = Math.max(96, name.length * 9.200 + 26);
+    g.innerHTML = `<g class="up">${box(-w / 2 + 12, 0, 4, 40, "dark")}${box(w / 2 - 16, 0, 4, 40, "dark")}<rect x="${-w / 2}" y="${km ? -82 : -72}" width="${w}" height="${km ? 48 : 34}" rx="5" class="plate"/>
+      <text y="${km ? -60 : -49}" class="town-name">${escapeText(name)}</text>${km ? `<text y="-43" class="town-km">${km} km</text>` : ""}</g>`;
+  }
+
+  tow() {
+    const g = this.svg.querySelector(".tow"), text = (this.state.banner || "").trim();
+    if (!text) { g.innerHTML = ""; return; }
+    const short = text.length > 30 ? `${text.slice(0, 29).trimEnd()}…` : text, w = Math.max(70, short.length * 10.400 + 30);
+    g.innerHTML = `<path d="M0 0H-26" class="line rope"/><g class="wave"><path d="M-26-17H${-26 - w}l9 17-9 17H-26Z" class="cloth"/><text x="${-26 - w / 2 + 4}" y="6" class="cloth-text">${escapeText(short)}</text></g>`;
+  }
+
+  fly(banner) { // off to the right with the old banner, back from the left with the new one
+    if (this.state.banner === banner) return;
+    const flight = this.svg.querySelector(".flight");
+    clearTimeout(this.turn);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { this.set({ banner }); return; }
+    flight.classList.add("off");
+    this.turn = setTimeout(() => { this.set({ banner }); flight.classList.remove("off"); flight.classList.add("in"); setTimeout(() => flight.classList.remove("in"), 900); }, 520);
+  }
+}
+
+const sceneRoot = document.querySelector("[data-scene]");
+if (sceneRoot) window.scene = new Scene(sceneRoot);
+
+// The form: every field changes the town.
+const details = document.querySelector("form.intake");
+if (window.scene && details) {
+  const field = (name) => details.elements[name];
+  const value = (name) => (field(name)?.value || "").trim();
+  const usual = sceneRoot.dataset.words, goal = sceneRoot.dataset.banner;
+  const look = () => {
+    const own = ["industries", "job_titles", "subject"].map(value).filter(Boolean).join(" ");
+    const from = [...details.querySelectorAll('input[name="sources"]:checked')].map((x) => ({ awards: "oeffentlich", calls: "ausschreibung", research: "forschung" })[x.value] || "").join(" ");
+    window.scene.set({ words: kindsIn(own).length ? `${own} ${own} ${from}` : `${usual} ${from}`, place: value("regions").split(",")[0].trim(), km: Math.min(+value("radius_km") || 0, 200) });
+  };
+  details.addEventListener("input", (e) => {
+    look();
+    const line = { industries: 1, job_titles: 1, subject: 1, audience: 1, must_have: 1, keywords: 1 }[e.target.name] && e.target.value.split("\n").pop().trim();
+    if (line) window.scene.set({ banner: line });
+  });
+  details.addEventListener("focusout", () => { if (window.scene.state.banner !== goal) window.scene.fly(goal); });
+  look();
+}

@@ -2,6 +2,8 @@
 {% import "_parts.html" as parts %}
 {% set i = 1 if lang == 'en' else 0 %}
 {% block title %}{{ c.description|truncate(45, False, '…', 0) }} – ReachPilot{% endblock %}
+{% block hero %}{% set hits = c.organisations|rejectattr('fit.rejected', 'true')|list|length if c.organisations else 0 %}
+<div class="hero">{{ parts.scene(static_version, k, t('scene_matches')|format(hits) if hits and c.status == 'ready' else k.title[i], (c.profile.industries or [])|join(' ') ~ ' ' ~ (k.words + k.industries + [k.title[0], k.area[0]])|join(' ') if c.profile else '', (c.profile.regions or [''])[0] if c.profile else '', c.profile.radius_km if c.profile else '') }}</div>{% endblock %}
 {% block main %}
 {{ parts.way(k, who, t, i) }}
 <h1 class="page">{{ c.description }}</h1>

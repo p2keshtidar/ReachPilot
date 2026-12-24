@@ -19,6 +19,8 @@ const here = () => entries.filter((e) => ORDER.every((k) => way[k] === undefined
 const label = (key, value) => (key === "door" ? text.door[value] : key === "who" ? text.who[value] : value || text.any);
 const card = (title, hint, onclick) => node("button", { type: "button", className: "concept", onclick }, node("strong", { textContent: title }), node("span", { textContent: hint }));
 
+const hello = document.querySelector("[data-scene]")?.dataset.banner || "";
+const picture = (next) => window.scene?.set(next); // the town above, see scene.js
 const show = (focus = true) => {
   const next = ORDER.find((k) => way[k] === undefined);
   const only = next === "micro" && !here().some((e) => e.micro);
@@ -48,6 +50,8 @@ const show = (focus = true) => {
     if (focus) level.querySelector("h2").focus({ preventScroll: true });
   }
   const entry = open === undefined ? here()[0] : undefined;
+  picture({ door: way.door || "firms", words: entry ? `${entry.words}` : [way.area, way.goal].filter(Boolean).join(" ") });
+  window.scene?.fly(entry ? label("micro", entry.micro || entry.goal) : way.goal || way.area || hello);
   hiddenId.value = entry?.id || "";
   hiddenId.disabled = !entry;
   if (entry) {
@@ -61,6 +65,8 @@ step("door").addEventListener("click", (e) => {
   const door = e.target.closest("[data-pick]");
   if (door) { way = { door: door.dataset.pick }; show(); }
 });
+step("door").addEventListener("pointerover", (e) => { const door = e.target.closest("[data-pick]"); if (door) picture({ door: door.dataset.pick }); });
+step("door").addEventListener("pointerleave", () => { if (!way.door && !found.children.length) picture({ door: "firms" }); });
 
 // One sentence: words are compared at once, the small model on the server (intent.py) answers a moment later and goes first.
 const plain = (s) => s.toLowerCase().replaceAll("ä", "ae").replaceAll("ö", "oe").replaceAll("ü", "ue").replaceAll("ß", "ss").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
@@ -103,6 +109,7 @@ const list = (hits, sure = false, special = false) => {
     b.dataset.door = e.door;
     return node("li", {}, b);
   }));
+  if (hits.length) picture({ words: `${hits[0].words} ${typed}`, door: hits[0].door });
   if (typed.length > 2 && !hits.length && !special) found.append(node("li", { className: "muted", textContent: text.none }));
 };
 let asked = 0;
@@ -129,6 +136,7 @@ const search = () => {
   const typed = input.value.trim().slice(0, 600);
   const mine = ++asked;
   const words = byWords(typed);
+  picture(typed ? { banner: typed.length > 29 ? `…${typed.slice(-28)}` : typed } : { banner: hello, words: "", door: "firms" });
   clearTimeout(timer);
   hint.hidden = thinking.hidden = true;
   if (typed.length < 2) { list([]); return; }

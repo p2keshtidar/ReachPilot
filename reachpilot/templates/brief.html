@@ -2,12 +2,14 @@
 {% import "_parts.html" as parts %}
 {% macro need(key) %}{% if key in missing %}<p class="{{ 'error' if tried else 'hint need' }}"{% if tried %} role="alert"{% endif %}>{{ t('f_missing') }}</p>{% endif %}{% endmacro %}
 {% block title %}{{ t('intake_title') }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, k, b.subject or k.title[1 if lang == 'en' else 0]) }}</div>{% endblock %}
 {% block main %}
 {{ parts.way(k, who, t, 1 if lang == 'en' else 0) }}
 <h1 class="page">{{ t('intake_title') }}</h1>
 <p class="lead">{{ t('intake_lead') }}</p>
 {% if k.tip[0] %}<div class="notice">{{ k.tip[1 if lang == 'en' else 0] }}</div>{% endif %}
-<form method="post" action="/campaigns/{{ c.id }}/start" class="intake">
+<form method="post" action="/campaigns/{{ c.id }}/start" class="intake" data-next="{{ t('part_next') }}" data-open="{{ t('part_open') }}" data-optional="{{ t('part_optional') }}">
+  <section class="part" data-part="about" data-title="{{ t('part_about') }}" data-ask="{{ t('ask_about') }}">
   <label class="field" for="goal">{{ t('b_goal_single' if k.single else 'b_goal') }}</label>
   <textarea id="goal" name="goal" class="short">{{ b.goal }}</textarea>{{ need('goal') }}
   {% if not k.single %}
@@ -15,12 +17,14 @@
   <input type="text" id="subject" name="subject" maxlength="60" value="{{ b.subject }}">{{ need('subject') }}
   <p class="hint">{{ t('b_subject_help') }}</p>
   {% endif %}
+  </section><section class="part" data-part="who" data-title="{{ t('part_who') }}" data-ask="{{ t('ask_who_reads') }}">
   <label class="field" for="audience">{{ t('b_audience_single' if k.single else 'b_audience') }}</label>
   <input type="text" id="audience" name="audience" value="{{ b.audience }}">{{ need('audience') }}
   {% if not k.single %}<p class="hint">{{ t('b_audience_help') }}</p>{% endif %}
   <fieldset class="picks"><legend class="field">{{ t('b_platforms') }}</legend>
     {% for name in platforms %}<label class="check"><input type="checkbox" name="platforms" value="{{ name }}" {% if name in b.platforms %}checked{% endif %}> {{ name }}</label>{% endfor %}
   </fieldset>{{ need('platforms') }}
+  </section><section class="part" data-part="facts" data-title="{{ t('part_facts') }}" data-ask="{{ t('ask_facts') }}">
   <label class="field" for="facts">{{ t('b_facts') }}</label>
   <textarea id="facts" name="facts">{{ b.facts }}</textarea>
   <p class="hint">{{ t('b_facts_help') }}</p>
@@ -31,6 +35,7 @@
   <label class="field" for="next_step">{{ t('b_next') }}</label>
   <input type="text" id="next_step" name="next_step" value="{{ b.next_step }}">
   <p class="hint">{{ t('b_next_help') }}</p>
+  </section><section class="part" data-part="when" data-title="{{ t('part_when') }}" data-ask="{{ t('ask_when') }}">
   {% if k.plan == 'event' %}<label class="field" for="event_date">{{ t('b_event') }}</label>
   <input type="date" id="event_date" name="event_date" value="{{ b.event_date }}">{{ need('event_date') }}
   <p class="hint">{{ t('b_event_help') }}</p>{% endif %}
@@ -53,6 +58,8 @@
   <p class="hint">{{ t('b_start_help') }}</p>{% endif %}
   <label class="field" for="avoid">{{ t('b_avoid') }}</label>
   <input type="text" id="avoid" name="avoid" value="{{ b.avoid|join(', ') }}">
+  </section>
   <div class="actions"><button class="go" type="submit">{{ t('b_go') }}</button></div>
 </form>
 {% endblock %}
+{% block scripts %}<script type="module" src="/static/route.js?v={{ static_version }}"></script>{% endblock %}
