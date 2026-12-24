@@ -122,8 +122,29 @@ const offer = (project, typed) => { // "Wir heiraten in Potsdam": several search
   picture({ words: project.parts.map((p) => p[0]).join(" ") + " Restaurant Musik", door: "firms" });
   big.querySelector("span").textContent = `${text.together}: ${project.parts.map((p) => p[i]).join(", ")}`;
 };
+// A town in the sentence: the real one grows behind it.
+const behind = document.getElementById("behind"), hero = behind?.parentElement;
+let real = null, name = "";
+const build = async (town) => {
+  if (!behind || (town?.name || "") === name) return;
+  name = town?.name || "";
+  hero.classList.remove("real");
+  real?.stop();
+  real = null;
+  behind.classList.remove("ready");
+  behind.hidden = !name;
+  if (!name) return;
+  const fresh = behind.querySelector("canvas").cloneNode(); // a stopped canvas cannot draw again
+  behind.querySelector("canvas").replaceWith(fresh);
+  const { openCity } = await import(`./city.js${new URL(import.meta.url).search}`);
+  if (town.name !== name) return;
+  real = openCity(behind, { start: town.point, matches: [], far: 820, part: true, url: town.url || "/api/city/{x}/{y}", v: new URL(import.meta.url).searchParams.get("v") || "", only: town.only || null });
+  if (!real) { behind.hidden = true; name = ""; }
+};
+behind?.addEventListener("city-ready", () => hero.classList.add("real"));
+
 let asked = 0;
-let timer;
+let timer, builder;
 const thinking = document.getElementById("find-think");
 const precise = (best) => { // the more precise goals below a clear answer, those with words from the sentence first
   const said = plain(input.value).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !SKIP.has(w) && !["und", "oder", "sucht"].includes(w));
@@ -146,11 +167,12 @@ const search = () => {
   const typed = input.value.trim().slice(0, 600);
   const mine = ++asked;
   const words = byWords(typed);
-  picture(typed ? { banner: typed.length > 29 ? `…${typed.slice(-28)}` : typed } : { banner: hello, words: "", door: "firms" });
+  picture(typed ? { banner: typed.length > 29 ? `… ${typed.slice(-28).replace(/^\S*\s(?=.{8})/, "")}` : typed } : { banner: hello, words: "", door: "firms" });
   clearTimeout(timer);
   hint.hidden = thinking.hidden = true;
   if (typed.length < 2) offer();
-  if (typed.length < 2) { list([]); return; }
+  clearTimeout(builder);
+  if (typed.length < 2) { build(null); list([]); return; }
   if (words.length) list(words.slice(0, 6));
   timer = setTimeout(async () => {
     let answer = {};
@@ -162,6 +184,7 @@ const search = () => {
       const below = precise(best[0]);
       best.splice(below[0]?.fit ? 0 : 1, 0, ...below.slice(0, 5).map((x) => x.e));
     }
+    builder = setTimeout(() => build(answer.town), 350);
     offer(answer.project, typed);
     list(answer.goals ? best.slice(0, 6) : words.slice(0, 6), sure, Boolean(answer.notice));
     hint.hidden = !answer.notice;

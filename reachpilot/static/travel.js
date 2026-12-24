@@ -28,6 +28,17 @@
     }
     return pulled;
   };
+  addEventListener("DOMContentLoaded", () => {
+    const button = document.querySelector("[data-light]");
+    if (!button) return;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const to = html.dataset.time === "night" ? 0.5 : 0.02;
+      window.daylight(null); // is the real light the wanted one? Then the clock may go on
+      if ((html.dataset.time === "night") !== (to < 0.1)) window.daylight(to);
+      dispatchEvent(new Event("daylight"));
+    });
+  });
   now();
   dark.addEventListener("change", now);
   setInterval(now, 60000);

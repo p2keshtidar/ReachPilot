@@ -52,7 +52,11 @@ function replay() {
 window.fetch = async (url, options = {}) => {
   const to = String(url);
   if (to.includes("/live?")) return json(replay());
-  if (to.endsWith("/api/goals")) return json(await findGoals(JSON.parse(options.body).text));
+  if (to.endsWith("/api/goals")) {
+    const { text } = JSON.parse(options.body);
+    const town = /frankfurt/i.test(text) ? { town: { name: "Frankfurt", point: [50.1109, 8.6821], url: `${root}city/{x}-{y}.json`, only: window.demoSquares } } : {}; // the only town this demo brings
+    return json({ ...(await findGoals(text)), ...town });
+  }
   if (to.endsWith("/api/goals/think")) return json({ goals: [] }); // no language model in the browser
   if (to.endsWith("/api/status")) return json({ ok: true, model: "Demo", help: "" });
   if (to.endsWith("/api/comment")) return comment(JSON.parse(options.body));

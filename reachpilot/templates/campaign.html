@@ -43,7 +43,7 @@
   {% if letters %}<a class="button {{ 'secondary' if by_mail else 'go' }}" href="/campaigns/{{ c.id }}/letters">{{ t('print_letters') }} ({{ letters }})</a>{% endif %}
   {% if phones %}<a class="button secondary" href="/campaigns/{{ c.id }}/calls">{{ t('calls_start') }} ({{ phones }})</a>{% endif %}
   {% if hits|length > 2 %}<button type="button" class="secondary" data-deck>{{ t('deck_start') }}</button>{% endif %}
-  {% if around %}<a class="button secondary" href="/campaigns/{{ c.id }}/city">{{ t('city_start') }}</a>
+  {% if around %}<a class="button secondary to-town" href="/campaigns/{{ c.id }}/city">{{ t('city_start') }}</a>
   <a class="button secondary" href="/campaigns/{{ c.id }}/tour">{{ t('tour_start') }}</a>{% endif %}
   {% if c.mode in ['sales', 'inquiry'] and k.who in ['company', 'group'] and hits|selectattr('track', 'equalto', 'open')|rejectattr('due')|list %}<button class="secondary" title="{{ t('linkedin_plan_help') }}" data-api="/api/campaigns/{{ c.id }}/linkedin" data-body='{"per_day":2}'>{{ t('linkedin_plan') }}</button>{% endif %}
   <button class="secondary bell" aria-pressed="{{ 'true' if c.watch else 'false' }}" title="{{ t('watch_help') }}" data-api="/api/campaigns/{{ c.id }}/watch" data-method="PUT" data-body='{"on":{{ 'false' if c.watch else 'true' }}}'>{{ t('watch_on' if c.watch else 'watch_off') }}</button>
@@ -71,7 +71,8 @@
 {% set tuner %}{% if tune %}<fieldset class="tune" data-tune><legend>{{ t('tune') }}</legend>
   {% for x in tune %}<label>{{ t('tune_' ~ x) }}<input type="range" name="{{ x }}" min="0" max="2" step="0.1" value="1" aria-valuetext="{{ t('tune_normal') }}" data-words="{{ t('tune_not') }}|{{ t('tune_less') }}|{{ t('tune_normal') }}|{{ t('tune_more') }}|{{ t('tune_most') }}"></label>{% endfor %}
   <button type="button" class="quiet" hidden>{{ t('tune_reset') }}</button></fieldset>{% endif %}{% endset %}
-<div class="{{ 'beside' if around or tune }}">
+{% set real = town and town.matches %}
+<div class="{{ 'beside' if around or tune }}{{ ' with-town' if real }}">
 <section>
 {% if replies %}<a class="strip-today" href="/campaigns/{{ c.id }}/answers">{{ t('answers_strip')|format(replies) if replies > 1 else t('answers_strip_one') }} <strong>{{ t('answers_go') }}</strong></a>{% endif %}
 <h2>{{ t('results') }} ({{ hits|length }})</h2>
@@ -130,7 +131,7 @@
 {% endif %}
 <details class="after"><summary class="muted">{{ t('log') }}</summary><div class="progress">{{ own(c.progress) }}</div></details>
 </section>
-{% if around or tune %}<aside>{% if around %}{{ parts.radar(around, t) }}{% endif %}{{ tuner }}{{ legal }}</aside>{% endif %}
+{% if around or tune %}<aside>{% if real %}{{ parts.town(town, c, t) }}{% endif %}{% if around %}{{ parts.radar(around, t) }}{% endif %}{{ tuner }}{{ legal }}</aside>{% endif %}
 </div>
 {% endif %}
 {% endblock %}

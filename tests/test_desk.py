@@ -81,6 +81,7 @@ def test_a_contact_brings_a_reminder_and_shows_up_on_its_day(app):
     _, (org,) = seed(app)
     r = app.put(f"/api/orgs/{org}/track", json={"state": "contacted", "via": "letter"}).json()
     assert r == {"state": "contacted", "due": workday(TODAY + timedelta(days=7)).isoformat()}
+    app.put(f"/api/orgs/{org}/track", json={"due": (TODAY + timedelta(days=3)).isoformat()})  # after a holiday the day above can lie further away
     assert "Trattoria 0" in app.get("/today").text.split("nächsten sieben Tagen")[1]
     app.put(f"/api/orgs/{org}/track", json={"due": TODAY.isoformat()})
     page = app.get("/today").text

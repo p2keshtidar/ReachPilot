@@ -10,12 +10,12 @@ if (matches) {
   let asked = null; // the matches the assistant talks about
   document.addEventListener("talk-only", (e) => { asked = e.detail && new Set(e.detail.map(String)); apply(); });
   let reach = Infinity; // how far the circle on the radar has been pulled, in km
-  const apply = () => rows.forEach((row) => {
+  const apply = () => (rows.forEach((row) => {
     row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || Boolean(state.value && row.dataset.state !== state.value)
       || Boolean(onlyOpen?.checked && row.querySelector("[data-week]")?.dataset.now !== "open")
       || Number(row.dataset.km) > reach || Boolean(asked && !asked.has(row.id.slice(6)));
     dot(row)?.toggleAttribute("hidden", row.hidden);
-  });
+  }), window.city?.only(new Set(rows.filter((r) => !r.hidden).map((r) => r.id.slice(6)))));
   filter.addEventListener("input", apply);
   state.addEventListener("change", apply);
   onlyOpen?.addEventListener("change", apply);
@@ -104,6 +104,7 @@ if (matches) {
         row.classList.toggle("up", i + 1 < first.get(row));
         const number = dot(row)?.querySelector("text");
         if (number) number.textContent = i + 1;
+        window.city?.rank(row.id.slice(6), i + 1);
       });
       reset.hidden = sliders.every((s) => Number(s.value) === 1);
     };
@@ -116,6 +117,36 @@ if (matches) {
     }
     reset.addEventListener("click", () => { sliders.forEach((s) => { s.value = 1; s.setAttribute("aria-valuetext", s.dataset.words.split("|")[2]); }); weigh(); sliders[0].focus(); });
   }
+
+  // The real town beside the list: whatever the hand or the page rests on, the camera flies there. A click on a sign leads back to the row.
+  const town = document.getElementById("town");
+  const flat = () => { document.querySelector(".with-town")?.classList.remove("with-town"); };
+  if (town && matchMedia("(min-width: 1001px)").matches) import(`./city.js${new URL(import.meta.url).search}`).then(({ openCity }) => {
+    const city = openCity(town, JSON.parse(document.getElementById("town-data").textContent));
+    if (!city) { flat(); return; } // without 3D the page looks as it did before
+    window.city = city;
+    const at = (row) => city.find(row.id.slice(6));
+    let timer, from = false; // from: the wish came from the town, so the camera already knows
+    const go = (row, after) => { clearTimeout(timer); const i = at(row); if (i >= 0 && i !== city.pick) timer = setTimeout(() => { from = true; city.show(i); from = false; }, after); };
+    const mark = (id) => rows.forEach((r) => r.classList.toggle("here", r.id === `match-${id}`));
+    town.addEventListener("city-pick", (e) => {
+      mark(e.detail);
+      if (!from) document.getElementById(`match-${e.detail}`)?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+    mark(city.stops[city.pick]?.id);
+    for (const row of rows) { row.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") go(row, 260); }); row.addEventListener("pointerleave", () => clearTimeout(timer)); row.addEventListener("focusin", () => go(row, 120)); }
+    town.addEventListener("click", (e) => { const by = e.target.closest("[data-near]"); if (by) city.nearer(+by.dataset.near); });
+    let rest;
+    addEventListener("scroll", () => { // nobody points at anything: the row in the middle of the window
+      clearTimeout(rest);
+      rest = setTimeout(() => {
+        if (from || matches.matches(":hover, :focus-within") || town.matches(":hover")) return;
+        const row = rows.find((r) => !r.hidden && r.getBoundingClientRect().bottom > innerHeight * 0.4);
+        if (row && row.getBoundingClientRect().top < innerHeight) go(row, 0);
+      }, 260);
+    }, { passive: true });
+    apply();
+  }).catch(flat);
 
   // Straight from the running search: its radar moves to its place in the margin, the matches follow one after the other.
   try {

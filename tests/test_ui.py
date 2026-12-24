@@ -84,3 +84,9 @@ def test_only_the_3d_town_stops_the_page_from_scrolling():
     still = [rule for rule in rules if re.search(r"(?:^|[\s,])(?:html|body)[^\s,]*\s*$", rule.strip())]
     assert [rule.strip().split("\n")[-1] for rule in still] == ["body:has(#city)"]
     assert 'id="city"' not in (static / "scene.js").read_text(encoding="utf-8")
+
+
+def test_only_the_light_of_the_town_makes_the_page_dark():
+    css = (Path(__file__).parents[1] / "reachpilot/static/app.css").read_text(encoding="utf-8")
+    assert "prefers-color-scheme" not in css  # travel.js reads it and says "night", so that the sun can be dragged up again
+    assert ':root:where([data-time="night"])' in css

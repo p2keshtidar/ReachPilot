@@ -33,6 +33,18 @@
 </figure>
 {% endmacro %}
 
+{% macro town(data, c, t) %}
+<section class="city part" id="town" aria-label="{{ t('city_title') }}">
+  <canvas tabindex="0" role="application" aria-label="{{ t('city_keys') }}"></canvas>
+  <div class="city-signs"></div>
+  <p class="city-wait" role="status">{{ t('city_wait') }}</p>
+  <div class="town-tools"><button type="button" class="round" data-near=".7" aria-label="{{ t('town_closer') }}">+</button><button type="button" class="round" data-near="1.43" aria-label="{{ t('town_further') }}">−</button><button type="button" class="round" data-act="all" aria-label="{{ t('city_all') }}" title="{{ t('city_all') }}">⤢</button></div>
+  <a class="button secondary town-full" href="/campaigns/{{ c.id }}/city">{{ t('town_full') }}</a>
+  <p class="city-source small">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org" rel="noopener">OpenMapTiles</a>, <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a></p>
+</section>
+<script type="application/json" id="town-data">{{ data|tojson }}</script>
+{% endmacro %}
+
 {% macro stage(c, t) %}
 <section class="stage" data-found="{{ t('live_found') }}" data-read="{{ t('live_read') }}" data-fits="{{ t('live_fits') }}" data-live="/api/campaigns/{{ c.id }}/live"{% if c.profile.thorough %} data-thorough="1"{% endif %} aria-label="{{ t('running') }}">
   <canvas aria-hidden="true"></canvas>

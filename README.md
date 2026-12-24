@@ -30,7 +30,7 @@ goes on listening: "only those within five kilometres", "what about parking?", "
 speaks on your own computer (Whisper and Piper, optional), and it never invents an answer: rules and a small model understand the sentence, the
 local language model is asked only when both are unsure, and everything said about a match is taken from what was found.
 
-**Your matches in the real town.** Fly over the actual streets in 3D: houses, rivers and heights from OpenStreetMap, drawn with WebGL and without a
+**Your matches in the real town.** The list and the town belong together: rest on a match and the camera flies there. Name a town on the start page and the real one rises behind your sentence. Drag the sun down and the whole app turns to night. Or fly over the actual streets in 3D: houses, rivers and heights from OpenStreetMap, drawn with WebGL and without a
 library. The houses of your matches glow, and a planned round of visits can be flown from the air.
 
 ![The real town in 3D of Frankfurt at dusk, with invented matches](docs/screenshot-city.png)
@@ -212,7 +212,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 938 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 942 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py
@@ -256,6 +256,7 @@ This is not legal advice. Check the rules that apply to you before contacting pe
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Businesses near a place | ODbL, © OpenStreetMap contributors |
 | [Bekanntmachungsservice](https://oeffentlichevergabe.de) of the federal government | Public contracts awarded, open calls | CC0 |
 | [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) | Houses and streets for the 3D town | ODbL, © OpenStreetMap contributors |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | The typeface of the headlines | SIL Open Font License 1.1 |
 | [CORDIS](https://cordis.europa.eu) of the European Union | EU research projects and who works in them | CC BY 4.0, © European Union |
 | [GeoNames](https://www.geonames.org) | Positions of postal codes in `reachpilot/postcodes.txt.gz` | CC BY 4.0 |
 

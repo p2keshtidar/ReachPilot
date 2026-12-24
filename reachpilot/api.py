@@ -15,7 +15,7 @@ from reachpilot.agent.assist import Assist, assist
 from reachpilot.agent.goals import SecondOpinion
 from reachpilot.concepts import BY_ID
 from reachpilot.db import get_session
-from reachpilot.instant import instant_profile
+from reachpilot.instant import instant_profile, town_in
 from reachpilot.intent import find_goals, notice
 from reachpilot.models import (
     BlindRating,
@@ -79,6 +79,8 @@ def goals(data: GoalIn) -> dict:
     special = notice(data.text)  # somebody in need gets a helpline and nothing else
     big = None if special else recognise(data.text)
     found = {"goals": [] if special else [h.model_dump() for h in find_goals(data.text)], "notice": special}
+    if not special and (town := town_in(data.text)):
+        found["town"] = {"name": town[0], "point": town[1]}  # the start page builds it behind the sentence
     return found | ({"project": {"id": big.id, "title": big.title, "parts": [p.title for p in big.parts]}} if big else {})
 
 

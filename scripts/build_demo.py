@@ -298,6 +298,8 @@ def write_site(client: TestClient, model: str) -> None:
     small = client.app.state.services.city
     for name in small.only:
         (DIST / f"city/{name}.json").write_bytes(small.square(*map(int, name.split("-"))))
+    with (DIST / "static/demo.js").open("a", encoding="utf-8") as script:
+        script.write(f"window.demoSquares = {json.dumps(sorted(small.only))};\n")
     use_the_desk(client)
     for s in SCENARIOS:
         api = f"/api/campaigns/{s['id']}"

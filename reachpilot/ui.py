@@ -16,6 +16,7 @@ from sqlmodel import Session, select
 
 from reachpilot import watch
 from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepare_in_background, run_in_background
+from reachpilot.city import tile_at
 from reachpilot.concepts import BY_ID, TREE, WHO, get
 from reachpilot.db import get_session
 from reachpilot.desk import desk, follow_up, history, in_words
@@ -37,6 +38,7 @@ from reachpilot.send.policy import advice, is_legal_person
 from reachpilot.services import user_agent
 from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing, suitable
 from reachpilot.sources.base import Candidate
+from reachpilot.tour import centre_of, point_of
 from reachpilot.views import campaign_view, progress_of, radar
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
@@ -213,10 +215,37 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
             )
         ),
         "around": radar(hits),
+        "town": (town(request, hits) or {}) | {"part": True} if camp.status != "running" else None,
         "phones": len(has["phone"]) if camp.mode != "job_application" else 0,
         "letters": sum(1 for o in has["address"] if o["message"] and o["message"]["body"] and o["message"]["channel"] == "letter"),
     }
     return render(request, "campaign.html", c=view, page="campaign", step=2, **extra, **_look(camp))
+
+
+def town(request: Request, hits: list[dict], order: list[int] = (), most: int = 24) -> dict | None:
+    """What city.js needs to build the real town with a sign over every match."""
+    source = request.app.state.services.city
+    placed = [(rank, o, point_of(o["place"])) for rank, o in enumerate(hits, 1) if o["place"]]
+    only = getattr(source, "only", None)  # the demo brings just the middle of its town
+    placed = [x for x in placed if x[2] and (only is None or "{}-{}".format(*tile_at(x[2])) in only)][:most]
+    if not placed or source is None:
+        return None
+    if in_round := sorted((x for x in placed if x[1]["id"] in order), key=lambda x: order.index(x[1]["id"])):
+        placed = in_round
+    lang = language(request)
+    own, comma, matches = speaker(lang), "," if lang == "de" else ".", []
+    for rank, o, point in placed:
+        far = f"{o['place']['km']:g} km".replace(".", comma) if o["place"].get("km") is not None else ""
+        sub = ", ".join(x for x in (o["title"], o["city"], far) if x)
+        why = own((o["why"] or [o["about"]])[0] or "")[:170]
+        matches.append({"id": o["id"], "rank": rank, "name": o["name"], "sub": sub, "why": why, "href": f"/orgs/{o['id']}", "point": point})
+    return {
+        "start": centre_of(placed[0][1]["place"]) or placed[0][2],
+        "matches": matches,
+        "url": "/api/city/{x}/{y}",
+        "v": templates.env.globals["static_version"],
+        "only": only,
+    }
 
 
 def _look(camp: Campaign) -> dict:

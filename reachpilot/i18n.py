@@ -553,6 +553,10 @@ STRINGS: dict[str, tuple[str, str]] = {
     "spot_link_go": ("Finde die beste Ecke in der echten Stadt", "Find the best corner in the real town"),
     "city_title": ("Echte Stadt", "The real town"),
     "city_start": ("Echte Stadt in 3D", "Real town in 3D"),
+    "town_full": ("Ganze Stadt", "Whole town"),
+    "town_closer": ("Näher heran", "Closer"),
+    "town_further": ("Weiter weg", "Further away"),
+    "light_switch": ("Tag oder Nacht", "Day or night"),
     "city_wait": ("Die Stadt wird gebaut …", "Building the town …"),
     "city_none": ("Dein Browser kann keine 3D-Bilder zeichnen.", "Your browser cannot draw in three dimensions."),
     "city_keys": (

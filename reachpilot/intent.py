@@ -132,4 +132,6 @@ def find_goals(text: str, most: int = 4) -> list[Hit]:
 def for_browser() -> dict:
     """Everything demo_site/goals.js needs to do the same without a server."""
     ignore = [sorted(FILLER), sorted(ONE), sorted(MANY)]
-    return model().small() | {"ignore": ignore, "unsure": UNSURE, "sure": SURE, "close": CLOSE, "notices": {k: p.pattern for k, p in NOTICES.items()}}
+    notices = {k: p.pattern for k, p in NOTICES.items()}
+    unsure = UNSURE - 0.1  # the shrunken model gives every sentence a little less
+    return model().small() | {"ignore": ignore, "unsure": unsure, "sure": SURE, "close": CLOSE, "notices": notices}

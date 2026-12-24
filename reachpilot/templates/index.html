@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set i = 1 if lang == 'en' else 0 %}
 {% import "_parts.html" as parts %}
-{% block hero %}<div class="hero start-hero"><div class="hero-text"><h1>{{ t('start_title') }}</h1><p class="lead">{{ t('tagline') }}</p></div>
+{% block hero %}<div class="hero start-hero"><section class="city behind" id="behind" hidden aria-hidden="true"><canvas tabindex="-1"></canvas><div class="city-signs"></div><p class="city-source small">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org" rel="noopener">OpenMapTiles</a>, <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a></p></section><div class="hero-text"><h1>{{ t('start_title') }}</h1><p class="lead">{{ t('tagline') }}</p></div>
 {{ parts.scene(static_version, banner=t('scene_hello')) }}</div>{% endblock %}
 {% block main %}
 <div class="notice" data-ai="start" hidden><strong>{{ t('ai_off_start') }}</strong><span data-ai-help></span></div>

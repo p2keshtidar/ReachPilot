@@ -7,7 +7,7 @@ import re
 
 from reachpilot.concepts import get, usual_places
 from reachpilot.embed import fold
-from reachpilot.geo import is_known_place
+from reachpilot.geo import Point, at_town, is_known_place
 from reachpilot.profile import (
     DEFAULT_RADIUS,
     TargetProfile,
@@ -58,6 +58,13 @@ def written_small(text: str, is_town) -> str:
     """'wohnung in köln': a town all the same."""
     words = [w for w in _SMALL_PLACE.findall(text) if text == text.lower() and w[:4] not in ("mein", "dein", "eine", "unse", "dies", "ruhi")]
     return next((w.title() for w in words if is_town(w.title())), "")
+
+
+def town_in(text: str) -> tuple[str, Point] | None:
+    """The town a sentence names, if there is only one of that name. Nothing is asked outside."""
+    small = written_small(text, at_town)
+    text = re.sub(r"\bbei\s+\w+", "", text)  # "bei Siemens": large firms have postal codes of their own
+    return next(((name, point) for name in (*places_in(text), small) if name and (point := at_town(name))), None)
 
 
 def demands(text: str) -> list[str]:

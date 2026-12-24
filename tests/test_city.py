@@ -107,3 +107,19 @@ def test_the_demo_brings_its_own_town(client):
     square = client.get("/api/city/8587/5548").json()
     assert len(square["houses"]) > 1000 and max(h[0] for h in square["houses"]) > 80
     assert client.get("/api/city/1/1").status_code == 502 and client.get("/api/city/99999/1").status_code == 404
+
+
+def test_the_results_bring_the_town_along(client):
+    page = client.get(client.search).text
+    beside = json.loads(re.search(r'id="town-data">(.*?)</script>', page, re.S)[1])
+    assert "with-town" in page and beside["part"] is True
+    assert beside["matches"] == told(client.get(f"{client.search}/city").text)["matches"]
+
+
+def test_a_sentence_names_a_town(client):
+    def town(text):
+        return client.post("/api/goals", json={"text": text}).json().get("town", {}).get("name")
+
+    assert town("Ich suche eine Wohnung in Köln") == "Köln" and town("zahnarzt in mainz") == "Mainz"
+    assert town("Wohnung in Neustadt") is None  # there are many
+    assert town("Ich möchte mich bei Siemens bewerben") is None and town("Wir suchen Investoren") is None

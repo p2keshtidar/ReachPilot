@@ -122,6 +122,7 @@ if (scene) {
     orb.style.transform = `translate(${x + 30 + f * (width - 60)}px, ${y + height * 0.62 - Math.sin(f * Math.PI) * height * 0.42}px)`;
   };
   hang();
+  addEventListener("daylight", hang);
   let pulling = false;
   orb.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); orb.setPointerCapture(e.pointerId); pulling = true; hush(); });
   orb.addEventListener("pointermove", (e) => {
