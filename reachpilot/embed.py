@@ -81,6 +81,13 @@ class OpenAIEmbedder:
         return _normalise(np.array([d["embedding"] for d in r.json()["data"]], dtype=np.float32))
 
 
+def make_matcher(settings: Settings) -> Embedder | None:
+    """The small model that compares meanings. Without Ollama the quick search compares words only."""
+    if settings.llm != "ollama" or not settings.ollama_match_model:
+        return None
+    return OllamaEmbedder(settings.ollama_url, settings.ollama_match_model, httpx.Client(timeout=8))
+
+
 def make_embedder(settings: Settings) -> Embedder:
     if settings.embed == "hash":
         return HashEmbedder()

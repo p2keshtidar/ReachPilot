@@ -25,6 +25,11 @@ Part-time work for students
 Bewerbung als Medizinische Fachangestellte
 Ich bewerbe mich als Verkäuferin
 I need a job
+Ich bin Buchhalterin und suche eine Teilzeitstelle in der Finanzbuchhaltung
+Ich bin Steuerfachangestellter und möchte die Kanzlei wechseln
+Als Köchin suche ich eine Stelle mit festen Arbeitszeiten
+Ich bin Anwältin und suche eine Anstellung in Teilzeit
+Ich bin Elektroniker und suche in Vollzeit eine neue Stelle
 
 [firms-person-initiativ-bewerben]
 + in einem Betrieb anfangen, bei einem Betrieb fragen, Traumfirma, direkt bei Betrieben, ohne offene Stelle, einfach vorstellen, mich vorstellen bei Firmen
@@ -1164,6 +1169,9 @@ Verstärkung für unsere Küche gesucht
 Fahrer mit Führerschein C gesucht
 We are hiring a cook
 Post a job on social media
+Wir suchen für unsere Praxis eine Arzthelferin
+Unsere Firma sucht eine Buchhalterin in Teilzeit
+Wir suchen für unsere Kanzlei eine Sekretärin
 
 [people-company-als-arbeitgeber-bekannt-werden]
 + zufriedene Mitarbeiter, Mitarbeiterzufriedenheit zeigen, gute Arbeitsbedingungen, moderner Arbeitgeber, Bewerber anziehen, Fachkräfte anziehen

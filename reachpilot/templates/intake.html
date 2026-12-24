@@ -62,6 +62,7 @@
   {{ text('max_results', 'f_max', p.max_results, 'f_max_help') }}
   {{ text('max_drafts', 'f_drafts', p.max_drafts, 'f_drafts_help') }}
   </details>
+  {% if quick %}<label class="check"><input type="checkbox" name="thorough" {% if p.thorough %}checked{% endif %}> {{ t('thorough') }}</label>{% endif %}
   <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div>
 </form>
 {% endblock %}

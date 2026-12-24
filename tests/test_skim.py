@@ -68,7 +68,7 @@ def test_a_page_read_a_moment_ago_is_not_loaded_again():
     page = respx.get("https://a.example/").mock(return_value=httpx.Response(200, html="<p>Hallo</p>"))
     f = fetcher(now=lambda: clock[0])
     assert f.get("https://a.example/").ok and f.get("https://a.example/").text == "Hallo" and page.call_count == 1
-    clock[0] = 1000.0
+    clock[0] = 2000.0
     f.get("https://a.example/")
     assert page.call_count == 2
 

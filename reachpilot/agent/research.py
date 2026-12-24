@@ -1,6 +1,7 @@
 """Research agent: reads an organisation's own website and extracts verifiable facts."""
 
 import re
+import time
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
@@ -148,7 +149,10 @@ class Reading:
         return "\n\n".join(f"### {p.url}\n{p.text}" for p in self.pages)[:MAX_CHARS]
 
 
-def read_pages(cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: LLMProvider | None, max_pages: int = 4) -> Reading:
+def read_pages(
+    cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: LLMProvider | None, max_pages: int = 4, until: float | None = None
+) -> Reading:
+    """until: no further page is opened after this moment (time.monotonic)."""
     if cand.description:  # the full posting is the best source; no need to crawl a careers portal
         return Reading([PageResult(cand.source_url, ok=True, text=cand.description)])
     start = start_url(cand.website or cand.raw.get("job_url"))
@@ -174,6 +178,8 @@ def read_pages(cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: L
             pass
     notes = []
     for url in choice[: max_pages - 1]:
+        if until and time.monotonic() > until:
+            break
         p = fetcher.get(url)
         if p.ok:
             pages.append(p)

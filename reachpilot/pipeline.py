@@ -23,6 +23,7 @@ from reachpilot.me import load_me
 from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
 from reachpilot.power import HINT, on_battery
 from reachpilot.profile import TargetProfile, build_profile
+from reachpilot.quick import PAGES, READ_SECONDS, SKIM_SECONDS, Places, read_all, sort_by_words
 from reachpilot.rag import retrieve
 from reachpilot.ranking import Ranker, features, org_text, prefilter_score
 from reachpilot.send.policy import ALLOWED_EMAIL_BASIS, check_send, decide_channel
@@ -131,7 +132,12 @@ def _contacts_for(
     if basis == "job_posting":  # apply through the posting itself when nothing else is known
         if cand.source != "openstreetmap":
             add("form", cand.raw.get("job_url") or cand.source_url, cand.source_url, "job_posting")
-    return list(found.values())
+    out, many = [], {"phone": 3, "email": 4}  # a health centre lists every doctor: nobody needs eight numbers
+    for contact in found.values():
+        many[contact.kind] = many.get(contact.kind, 9) - 1
+        if many[contact.kind] >= 0:
+            out.append(contact)
+    return out
 
 
 def run_campaign(
@@ -170,11 +176,15 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         raise _Abort(f"Zielprofil fehlgeschlagen: {e}") from e
 
     limit = limit or profile.max_results
+    fast = services.quick and not profile.thorough
     cands: list[Candidate] = []
     for src in _sources_for(camp, profile, services):
         try:
-            found = src.search(profile, POOL)
+            find = getattr(src, "search_quick", src.search) if fast else src.search
+            found = find(profile, POOL)
             _log(session, camp, f"{src.name}: {len(found)} Treffer", progress)
+            if found and found[0].raw.get("_partial"):
+                _log(session, camp, "Die Karte antwortet gerade langsam. Das ist eine Auswahl, eine spätere Suche findet mehr", progress)
             cands += found
         except Exception as e:  # one failing source must not stop the run
             _log(session, camp, f"{src.name}: Fehler ({type(e).__name__}: {e})", progress)
@@ -183,17 +193,24 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     for o in session.exec(select(Organisation).where(Organisation.campaign_id == camp.id)):
         existing |= {o.dedupe_key, o.name_key}
     if camp.mode == "job_application" and not profile.from_map:
-        cands = _sort_and_extend(session, camp, profile, cands, services, limit, progress)
+        if fast:
+            sort_by_words(profile, cands, services.matcher)
+            fits = [c for c in cands if c.match != "different"]
+            exact = sum(c.match == "exact" for c in fits)
+            line = f"Titel verglichen: {len(cands)} gelesen, {exact} passen genau, {len(cands) - len(fits)} aus anderen Bereichen entfernt"
+            _log(session, camp, line, progress)
+            cands = fits
+        else:
+            cands = _sort_and_extend(session, camp, profile, cands, services, limit, progress)
     # best first, so that merging keeps the best posting of each employer and the limit cuts the weakest
     kept = [c for c in cands if not is_excluded(profile, c)]
     if len(kept) < len(cands):
         _log(session, camp, f"{len(cands) - len(kept)} Treffer durch deine Ausschlüsse entfernt", progress)
     cands = kept
-    cands.sort(key=lambda c: (c.source != "csv", not c.raw.get("names"), ORDER.get(c.match, 1), -prefilter_score(profile, c, services.embedder)))
-    pool = [c for c in merge_candidates(cands) if not (all_keys(c) & existing)]
+    pool = [c for c in shortlist(cands, profile, services) if not (all_keys(c) & existing)]
     if len(pool) > limit and any(c.source == "openstreetmap" for c in pool):
         _log(session, camp, "Ich überfliege die Startseiten und suche nach dem, was dir wichtig ist", progress)
-        pool, read, good = skim(pool, profile, services.fetcher)
+        pool, read, good = skim(pool, profile, services.fetcher, *([SKIM_SECONDS] if fast else []))
         if read:
             _log(session, camp, f"{read} Startseiten überflogen, {good} davon nennen, was du brauchst", progress)
     new = pool[:limit]
@@ -204,10 +221,16 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     # first check everyone, so that the ranking is visible early; then write, best match first
     session.commit()
     to_write = []
-    readings = _read_all(new, profile, services)
+    sources = services.sources
+    if fast:
+        places = Places(new, services.sources, READ_SECONDS)
+        readings = read_all(new, profile, lambda c, until: _read(c, profile, services, ask_model=False, until=until), services.fetcher)
+        sources = {name: places for name in services.sources}
+    else:
+        readings = _read_all(new, profile, services)
     for cand, reading in zip(new, readings, strict=True):
         try:
-            item = _check(session, camp, profile, cand, reading.result(), services)
+            item = _check(session, camp, profile, cand, reading.result(), services, sources, fast)
             if item:
                 to_write.append(item)
             _log(session, camp, f"✓ {cand.name}", progress)
@@ -218,15 +241,26 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
 
     to_write = sorted(to_write, key=lambda x: -x[0])[: profile.max_drafts]
     if to_write:
-        _log(session, camp, f"Prüfung fertig. Jetzt schreibt die KI Nachrichten ({len(to_write)}), die besten Treffer zuerst", progress)
+        if fast:
+            _log(session, camp, f"Prüfung fertig. Nachrichten ({len(to_write)}) werden zusammengestellt", progress)
+        else:
+            _log(session, camp, f"Prüfung fertig. Jetzt schreibt die KI Nachrichten ({len(to_write)}), die besten Treffer zuerst", progress)
     for _, org, cand, reading in to_write:
         try:
-            _write_up(session, camp, org, profile, cand, reading, services)
+            _write_up(session, camp, org, profile, cand, reading, services, quick=fast)
             _log(session, camp, f"✉ {cand.name}", progress)
         except Exception as e:
             session.rollback()
             _log(session, camp, f"✗ {cand.name}: {type(e).__name__}: {e}", progress)
     rescore_campaign(session, camp.id)
+
+
+def shortlist(cands: list[Candidate], profile: TargetProfile, services: Services) -> list[Candidate]:
+    """Best first and every organisation once."""
+    order = {
+        id(c): (c.source != "csv", not c.raw.get("names"), ORDER.get(c.match, 1), -prefilter_score(profile, c, services.embedder)) for c in cands
+    }
+    return merge_candidates(sorted(cands, key=lambda c: order[id(c)]))
 
 
 def _sort_and_extend(
@@ -265,7 +299,14 @@ def _sort_and_extend(
 
 
 def _check(
-    session: Session, camp: Campaign, profile: TargetProfile, cand: Candidate, reading: Reading, services: Services
+    session: Session,
+    camp: Campaign,
+    profile: TargetProfile,
+    cand: Candidate,
+    reading: Reading,
+    services: Services,
+    sources_: dict | None = None,
+    fast: bool = False,
 ) -> tuple[float, Organisation, Candidate, Reading] | None:
     """Read and judge one organisation. Returns what is needed to write to it, or None for a weak match (see write_up)."""
     org = Organisation(
@@ -288,7 +329,7 @@ def _check(
     fit: Fit | None = None
     if reading.text:
         try:
-            fit = check_fit(profile, cand, reading.text, services.llm)
+            fit = check_fit(profile, cand, reading.text, None if fast else services.llm, services.matcher if fast else None)
         except Exception as e:
             log.warning("fit check failed for %s: %s", cand.name, e)
     session.add(FitResult(organisation_id=org.id, data_json=fit.model_dump_json() if fit else ""))
@@ -297,7 +338,12 @@ def _check(
     session.add(Research(organisation_id=org.id, status=status, reason=reading.reason, facts_json="{}", sources_json=sources))
     session.add_all(
         _contacts_for(
-            org.id, cand, _first_contacts(reading, camp), _basis(camp), [p.url for p in reading.pages], _address(cand, reading.text, services.sources)
+            org.id,
+            cand,
+            _first_contacts(reading, camp),
+            _basis(camp),
+            [p.url for p in reading.pages],
+            _address(cand, reading.text, sources_ or services.sources),
         )
     )
     _save_features(session, org, profile, cand, None, services)
@@ -323,14 +369,14 @@ def _read_all(cands: list[Candidate], profile: TargetProfile, services: Services
     return futures
 
 
-def _read(cand: Candidate, profile: TargetProfile, services: Services, ask_model: bool = True) -> Reading:
+def _read(cand: Candidate, profile: TargetProfile, services: Services, ask_model: bool = True, until: float | None = None) -> Reading:
     enrich = getattr(services.sources.get(cand.source), "enrich", None)
     if enrich and not cand.description:
         try:
             enrich(cand)
         except Exception as e:  # the short version is still usable
             log.warning("no details for %s: %s", cand.source_url, e)
-    return read_pages(cand, profile, services.fetcher, services.llm if ask_model else None)
+    return read_pages(cand, profile, services.fetcher, services.llm if ask_model else None, **({"max_pages": PAGES, "until": until} if until else {}))
 
 
 def _save_features(session: Session, org: Organisation, profile: TargetProfile, cand: Candidate, facts: OrgFacts | None, services: Services) -> None:
@@ -342,16 +388,28 @@ def _save_features(session: Session, org: Organisation, profile: TargetProfile, 
 
 
 def _write_up(
-    session: Session, camp: Campaign, org: Organisation, profile: TargetProfile, cand: Candidate, reading: Reading, services: Services
+    session: Session,
+    camp: Campaign,
+    org: Organisation,
+    profile: TargetProfile,
+    cand: Candidate,
+    reading: Reading,
+    services: Services,
+    quick: bool = False,
 ) -> None:
     """Facts, contacts and a draft message for one organisation."""
     try:
-        res = extract_facts(cand, profile, reading, services.llm)
+        if quick:
+            res = ResearchResult("ok" if reading.pages else "partial", _first_contacts(reading, camp), [p.url for p in reading.pages], reading.reason)
+        else:
+            res = extract_facts(cand, profile, reading, services.llm)
     except Exception as e:
         res = ResearchResult("failed", reason=f"{type(e).__name__}: {e}")
     row = session.exec(select(Research).where(Research.organisation_id == org.id)).first() or Research(organisation_id=org.id, status="")
     row.status, row.reason = res.status, res.reason
     row.facts_json = res.facts.model_dump_json() if res.facts else "{}"
+    if quick:  # contacts only; polish() replaces this and thereby removes the mark
+        row.facts_json = json.dumps(json.loads(row.facts_json) | {"quick": True}, ensure_ascii=False)
     row.sources_json = json.dumps(res.sources)
     session.add(row)
     known = {_contact_key(c.kind, c.value) for c in session.exec(select(Contact).where(Contact.organisation_id == org.id))}
@@ -368,7 +426,9 @@ def _write_up(
         documents = "\n\n".join(d.text for d in session.exec(select(Document))) if profile.use_documents else ""
         me = load_me(session, services.sender_name)
         session.rollback()  # no open transaction during the slow calls
-        d = write_message(profile, cand, res.facts, chunks, services.llm, me.name, text=reading.text, documents=documents, reach=me.reach)
+        d = write_message(
+            profile, cand, res.facts, chunks, services.llm, me.name, text=reading.text, documents=documents, reach=me.reach, quick=quick
+        )
         msg = Message(
             organisation_id=org.id,
             channel=channel,
@@ -384,16 +444,67 @@ def _write_up(
     session.commit()
 
 
-def write_up(session: Session, org_id: int, services: Services) -> None:
-    """On request: message for an organisation that was found but not written to, e.g. because it was a weak match."""
-    org = session.get(Organisation, org_id)
-    if session.exec(select(Message).where(Message.organisation_id == org_id)).first():
-        return
-    camp = session.get(Campaign, org.campaign_id)
+def polish(session: Session, campaign_id: int, services: Services) -> int:
+    """After the quick search: the language model writes its version of the first messages. Whatever the user touched meanwhile stays."""
+    camp = session.get(Campaign, campaign_id)
+    if not services.quick or camp is None or camp.status != "ready" or camp.mode == "audience" or not camp.profile_json:
+        return 0
     profile = TargetProfile.model_validate_json(camp.profile_json)
-    contacts = list(session.exec(select(Contact).where(Contact.organisation_id == org_id)))
+    if profile.thorough:
+        return 0
+    rows = session.exec(
+        select(Message, Organisation, Score)
+        .join(Organisation, Organisation.id == Message.organisation_id)
+        .join(Score, Score.organisation_id == Organisation.id)
+        .where(Organisation.campaign_id == campaign_id, Message.status == "draft")
+        .order_by(Score.value.desc())
+    ).all()
+    todo = [(m.id, m.body, o.id) for m, o, _ in rows if _still_quick(session, o.id)]
+    if not todo:
+        return 0
+    _log(session, camp, f"Ergebnisse stehen. Die KI feilt noch an {len(todo)} Texten", None)
+    done = 0
+    for message_id, before, org_id in todo:
+        services.free.wait(timeout=600)  # somebody describes a new goal: that comes first
+        try:
+            org = session.get(Organisation, org_id)
+            cand = _candidate(session, org)
+            reading = _read(cand, profile, services, ask_model=False)
+            facts = extract_facts(cand, profile, reading, services.llm)
+            row = session.exec(select(Research).where(Research.organisation_id == org_id)).first()
+            if row:
+                row.facts_json = facts.facts.model_dump_json() if facts.facts else "{}"
+                session.add(row)
+                session.commit()
+            chunks = retrieve(session, f"{profile.as_text()} {org_text(cand, facts.facts)}", services.embedder, k=4) if profile.use_documents else []
+            documents = "\n\n".join(d.text for d in session.exec(select(Document))) if profile.use_documents else ""
+            me = load_me(session, services.sender_name)
+            session.rollback()
+            d = write_message(profile, cand, facts.facts, chunks, services.llm, me.name, text=reading.text, documents=documents, reach=me.reach)
+            msg = session.get(Message, message_id, populate_existing=True)
+            if msg and msg.status == "draft" and msg.body == before:
+                msg.subject, msg.body, msg.form_text, msg.linkedin_text = d.subject, d.body, d.form_text, d.linkedin_text
+                session.add(msg)
+                session.commit()
+                done += 1
+        except Exception as e:  # the first version is complete, it simply stays
+            session.rollback()
+            log.warning("text not improved: %s", e)
+    camp = session.get(Campaign, campaign_id, populate_existing=True)
+    if camp and camp.status == "ready":
+        _log(session, camp, "Alle Texte sind fertig", None)
+    return done
+
+
+def _still_quick(session: Session, org_id: int) -> bool:
+    row = session.exec(select(Research).where(Research.organisation_id == org_id)).first()
+    return bool(row and json.loads(row.facts_json).get("quick"))
+
+
+def _candidate(session: Session, org: Organisation) -> Candidate:
+    contacts = list(session.exec(select(Contact).where(Contact.organisation_id == org.id)))
     first = {k: next((c for c in contacts if c.kind == k), None) for k in ("email", "phone")}
-    cand = Candidate(
+    return Candidate(
         name=org.name,
         city=org.city,
         website=org.website or None,
@@ -404,6 +515,16 @@ def write_up(session: Session, org_id: int, services: Services) -> None:
         source_url=org.source_url,
         raw=json.loads(org.raw_json),
     )
+
+
+def write_up(session: Session, org_id: int, services: Services) -> None:
+    """On request: message for an organisation that was found but not written to, e.g. because it was a weak match."""
+    org = session.get(Organisation, org_id)
+    if session.exec(select(Message).where(Message.organisation_id == org_id)).first():
+        return
+    camp = session.get(Campaign, org.campaign_id)
+    profile = TargetProfile.model_validate_json(camp.profile_json)
+    cand = _candidate(session, org)
     _write_up(session, camp, org, profile, cand, _read(cand, profile, services), services)
     rescore_campaign(session, camp.id)
 

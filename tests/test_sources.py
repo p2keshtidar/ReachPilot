@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import httpx
@@ -101,3 +102,26 @@ def test_the_map_is_asked_once(tmp_path):
     assert [c.name for c in source.search(p, 5)] == ["Sole"]
     assert [c.name for c in OSMSource(httpx.Client(), "t", tmp_path / "map").search(p, 5)] == ["Sole"]
     assert asked.call_count == 1
+
+
+@respx.mock
+def test_a_slow_map_gives_a_selection_at_once(tmp_path):
+    cafe = {"osm_type": "node", "osm_id": 7, "lat": "50.01", "lon": "8.0", "name": "Sole", "extratags": {"website": "https://sole.example"}}
+    cafe["address"] = {"road": "Am Markt", "house_number": "3", "postcode": "55116", "city": "Mainz"}
+    far = cafe | {"osm_id": 8, "lat": "52.0"}
+
+    def nominatim(request):
+        if request.url.params["q"] == "Mainz":
+            return httpx.Response(200, json=[{"lat": "50", "lon": "8"}])
+        assert request.url.params["q"] == "[amenity=restaurant] Mainz"
+        return httpx.Response(200, json=[cafe | {"osm_id": i} for i in range(6)] + [far])
+
+    def overpass(request):
+        time.sleep(0.6)
+        return httpx.Response(200, json={"elements": []})
+
+    respx.get(OSMSource.NOMINATIM).mock(side_effect=nominatim)
+    respx.post(OSMSource.OVERPASS).mock(side_effect=overpass)
+    p = TargetProfile(offer_summary="x", industries=["Restaurant"], regions=["Mainz"], radius_km=10)
+    found = OSMSource(httpx.Client(), "t", tmp_path).search_quick(p, 50, patience=0.1)
+    assert len(found) == 6 and found[0].website == "https://sole.example" and found[0].raw["addr:street"] == "Am Markt" and found[0].raw["_partial"]

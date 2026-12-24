@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.1"
     ollama_embed_model: str = "nomic-embed-text"
+    ollama_match_model: str = "embeddinggemma"  # small and fast, for the quick search; ollama pull embeddinggemma
+    quick: bool = True  # results in seconds, the language model improves the texts afterwards
 
     smtp_host: str = ""
     smtp_port: int = 587
@@ -32,7 +34,7 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_sender: str = ""
 
-    fetch_delay_s: float = 2.0
+    fetch_delay_s: float = 1.0
     allowed_hosts: str = "localhost,127.0.0.1,testserver"  # names under which the app may be opened
 
 

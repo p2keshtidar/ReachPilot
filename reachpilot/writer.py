@@ -423,6 +423,7 @@ def _shorten(text: str, limit: int) -> str:
 
 _PADDING = re.compile(
     r"\b(geeignet für|bereit, (meine|mindestens)|mit (diesen|meinen|meiner) (fähigkeiten|kenntnissen|erfahrung) (kann|bin)|"
+    r"(fähigkeiten|kenntnisse|erfahrung) w(ird|erden) mir|"
     r"ich bin (mir )?(sicher|überzeugt), dass|meine fähigkeiten (bei|in|auf|zu)|komplexe probleme|wertvolle erkenntnisse|ermöglich\w* (es )?mir)\b",
     re.I,
 )
@@ -552,6 +553,7 @@ def write_message(
     text: str = "",
     documents: str = "",
     reach: list[str] | None = None,
+    quick: bool = False,
 ) -> Draft:
     """text: what was read about the organisation. documents: the user's full documents, to find the best proof in.
     reach: phone, email and website of the sender, put below the name."""
@@ -583,6 +585,10 @@ def write_message(
     if profile.mode == "job_application" and not (documents or own).strip():  # without a CV a model invents one: say what is known
         body = f"{for_recipient(profile.offer_summary, profile.mode)} Meine Unterlagen schicke ich Ihnen gern zu.".strip()
         return finish(Letter(subject=f"Bewerbung als {clean_title(cand.title or '')}", body=body), profile, cand, sender_name, [], text, reach)
+    if quick:  # proven passages only; the language model writes its version when there is time
+        me = about_the_offer(documents or own, profile.offer_summary) if profile.mode == "sales" else ""
+        body = f"{for_recipient(profile.offer_summary, profile.mode)} {' '.join(passages(me)[:2])}".strip()
+        return finish(Letter(subject="", body=body), profile, cand, sender_name, pairs, text, reach)
     system = SYSTEM.format(language="German" if language == "de" else "English")
     user = _prompt(profile, cand, facts, own, sender_name, pairs)
     # first-person sentences may also mention facts about the organisation (e.g. "I read that you have 60 seats")

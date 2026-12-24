@@ -1,0 +1,102 @@
+import httpx
+import respx
+from sqlmodel import Session, select
+
+from reachpilot.models import Campaign, Message, Organisation, Research
+from reachpilot.pipeline import polish, run_campaign
+from reachpilot.profile import TargetProfile, early_guess, named_fields
+from reachpilot.quick import plain_title, sort_by_words
+from reachpilot.rag import add_document
+from reachpilot.sources.base import Candidate
+from reachpilot.writer import Letter
+from tests.test_pipeline import ListSource, make_services, mock_web
+
+JOB = TargetProfile(mode="job_application", offer_summary="Stelle in KI", job_titles=["KI", "Backend"], regions=["Frankfurt"], must_have=["Python"])
+
+
+def job(title, text="Aufgaben\nDu baust Schnittstellen mit Python für unser Lager."):
+    return Candidate(name=f"{title} AG", title=title, city="Frankfurt", source="arbeitsagentur", source_url=f"u/{title}", description=text)
+
+
+def test_titles_are_sorted_without_a_language_model():
+    cands = [job(t) for t in ("Backend-Entwickler (m/w/d)", "Machine Learning Engineer", "Lagerhelfer in Vollzeit", "Koch")]
+    sort_by_words(JOB, cands, None)
+    assert [c.match for c in cands][2:] == ["different", "different"] and "different" not in [c.match for c in cands][:2]
+    assert plain_title("Koch (m/w/d) Teilzeit") == "Koch"
+
+
+def test_a_broken_small_model_does_not_stop_the_search():
+    class Broken:
+        def embed(self, texts):
+            raise httpx.ConnectError("no Ollama")
+
+    cands = [job("Backend-Entwickler"), job("Koch")]
+    sort_by_words(JOB, cands, Broken())
+    assert [c.match for c in cands] == ["exact", "different"]
+
+
+class Board(ListSource):
+    def enrich(self, cand):
+        cand.description = "Aufgaben\nDu baust Schnittstellen mit Python für unsere Software."
+
+
+def quick_run(engine, cands):
+    services = make_services()
+    services.quick = True
+    services.sources = {"arbeitsagentur": Board("arbeitsagentur", cands)}
+    with Session(engine) as s:
+        add_document(s, "cv.md", "Ich habe Schnittstellen mit Python und FastAPI gebaut.", services.embedder)
+        camp = Campaign(mode="job_application", description="Stelle in KI", profile_json=JOB.model_dump_json())
+        s.add(camp)
+        s.commit()
+        s.refresh(camp)
+        run_campaign(s, camp.id, services)
+        return services, camp.id
+
+
+@respx.mock
+def test_quick_search_needs_no_language_model_and_the_texts_come_later(engine):
+    mock_web()
+    services, cid = quick_run(engine, [job("Backend-Entwickler"), job("Koch")])
+    assert services.llm.calls == []  # not a single question to the slow model
+    with Session(engine) as s:
+        assert s.get(Campaign, cid).status == "ready"
+        assert [o.title for o in s.exec(select(Organisation))] == ["Backend-Entwickler"]
+        first = s.exec(select(Message)).one().body
+        assert "Schnittstellen mit Python" in first
+        better = "Mit Python und FastAPI habe ich Schnittstellen gebaut, die ich gern auch bei Ihnen einsetzen würde."
+        services.llm.builders[Letter] = lambda u: Letter(subject="x", body=better)
+        assert polish(s, cid, services) == 1
+        assert better in s.exec(select(Message)).one().body and '"hiring":true' in s.exec(select(Research)).one().facts_json
+        assert "Alle Texte sind fertig" in s.get(Campaign, cid).progress and polish(s, cid, services) == 0
+
+
+@respx.mock
+def test_improving_never_overwrites_the_user(engine):
+    mock_web()
+    services, cid = quick_run(engine, [job("Backend-Entwickler")])
+    write = services.llm.builders
+
+    from reachpilot.agent.research import OrgFacts
+
+    def edits_meanwhile(user):
+        with Session(engine) as other:
+            msg = other.exec(select(Message)).one()
+            msg.body = "Mein eigener Text."
+            other.add(msg)
+            other.commit()
+        return OrgFacts(summary="Software")
+
+    write[OrgFacts] = edits_meanwhile
+    with Session(engine) as s:
+        assert polish(s, cid, services) == 0
+    with Session(engine) as s:
+        assert s.exec(select(Message)).one().body == "Mein eigener Text."
+
+
+def test_code_reads_fields_and_place_from_the_description():
+    text = "Ich studiere Informatik und suche eine Werkstudentenstelle in KI, Daten oder Backend im Raum Frankfurt."
+    assert named_fields(text) == ["KI", "Daten", "Backend"]
+    guess = early_guess("Wir suchen Praxen in Erfurt als Kunden.", "sales", "firms-company-kunden-gewinnen")
+    assert (guess.industries, guess.regions) == (["Arztpraxis"], ["Erfurt"])
+    assert early_guess("Wir verkaufen Software für Restaurants.", "sales", "firms-company-kunden-gewinnen") is None

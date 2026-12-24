@@ -45,6 +45,35 @@ Only the first line says something about strangers' replies: the second was meas
 came from thanks and greetings, which stand in every no, and from a single "leider". Nobody in the set asks not to be contacted again,
 because Llama did not manage to write that, so this kind is tested with my own examples only.
 
+## How fast is a search, and what does the speed cost?
+
+Until 24 December 2026 the language model read every match. Real search for a wedding restaurant in Freiburg, eight matches: 153 seconds.
+Now code and a small embedding model (EmbeddingGemma, 600 MB) decide, and Llama 3.1 improves the first texts afterwards in the background.
+Real searches through the app on the same laptop, 15 matches each, from pressing "Start search" to the finished list:
+
+| Search | Seconds |
+|---|---|
+| Meeting room in Münster, form checked for 15 seconds | 4.6 |
+| Cafés and hotels in Leipzig, started at once, map server slow | 13.1 |
+| Electrician jobs in Leipzig | 1.3 |
+
+If the map server does not answer within five seconds, ReachPilot takes up to 40 places per kind from the faster address search and says so.
+A rare trade without such a selection still has to wait for the map.
+
+Sorting job titles, 115 real titles for five professions, labelled by hand before any score was seen (`eval/titles.tsv`,
+`scripts/evaluate_titles.py`):
+
+| Way | Right (fits or not) | Time |
+|---|---|---|
+| Llama 3.1 | 90 % | 116 s |
+| Words only | 98 % | under 0.1 s |
+| Words and meaning | 98 % | 1.6 s |
+
+The limits between "fits" and "does not fit" were chosen on these titles, for Llama as well, so new titles will do somewhat worse. The job
+board had already searched by the same words, which helps the word comparison. The embedding model earns its place with other words for the
+same work, such as "Pflegefachkraft" for "Krankenschwester". What is lost: a quick search judges a criterion of several words only by
+sentences that contain or resemble it. For that there is the switch "Check thoroughly" in the form, which works as before.
+
 ## Skimming before reading
 
 Real search on 24 December 2026: lawyers for tenancy law within 25 km of Bonn, 205 on the map, eight read in full.

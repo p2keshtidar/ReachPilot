@@ -28,7 +28,7 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Erwartet: `584 passed`. Die Tests brauchen kein Internet.
+Erwartet: `590 passed`. Die Tests brauchen kein Internet.
 
 ## 4. Demo starten
 
@@ -48,6 +48,7 @@ Beenden mit `Strg+C`.
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
 ollama pull llama3.1
+ollama pull embeddinggemma   # klein (600 MB), macht die Suche schnell
 ollama pull nomic-embed-text
 ```
 

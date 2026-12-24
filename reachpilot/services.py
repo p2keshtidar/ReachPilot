@@ -1,11 +1,12 @@
 """All external dependencies of a run, bundled so tests and demo mode can swap them."""
 
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import httpx
 
-from reachpilot.embed import Embedder, make_embedder
+from reachpilot.embed import Embedder, make_embedder, make_matcher
 from reachpilot.llm import LLMProvider, make_llm
 from reachpilot.send.channels import EmailChannel
 from reachpilot.settings import Settings
@@ -13,6 +14,11 @@ from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Source
 from reachpilot.sources.osm import OSMSource
 from reachpilot.web.fetcher import Fetcher
+
+
+def _set(event: threading.Event) -> threading.Event:
+    event.set()
+    return event
 
 
 @dataclass
@@ -24,6 +30,9 @@ class Services:
     email_channel: EmailChannel | None = None
     sender_name: str = ""
     attachments: list[Path] = field(default_factory=list)
+    matcher: Embedder | None = None  # small embedding model for the quick search
+    quick: bool = False
+    free: threading.Event = field(default_factory=lambda: _set(threading.Event()))  # nobody is waiting for the language model
 
 
 def user_agent(settings: Settings) -> str:
@@ -45,4 +54,6 @@ def make_services(settings: Settings) -> Services:
         fetcher=Fetcher(client, ua, settings.fetch_delay_s, check_address=True),
         email_channel=EmailChannel.from_settings(settings),
         sender_name=settings.sender_name,
+        matcher=make_matcher(settings),
+        quick=settings.quick,
     )

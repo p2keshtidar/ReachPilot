@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from reachpilot.embed import fold
+from reachpilot.embed import Embedder, fold
 from reachpilot.llm.base import LLMProvider
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import AGENCY_WISH, Candidate
@@ -280,6 +280,7 @@ _NOT_TELLING = re.compile(  # the end: pieces cut out of a longer sentence
     re.I,
 )
 _EMPTY_WORDS = {"suchen", "moecht", "wollen", "bieten", "brauch", "kleine", "unsere", "unsern", "meinen", "nachha", "durch"}
+_EMPTY_WORDS |= {"platz", "person", "essen", "gaeste", "mindes", "beratu", "gruppe"}  # stand on nearly every website
 
 
 def quoted_site(text: str, goal: str, wishes: str, known: str) -> str:
@@ -332,7 +333,37 @@ def _digest(body: str, wishes: list[str], limit: int = 5000) -> str:
     return f"{start}\n[...]\n{more or body[limit // 2 : limit]}"
 
 
-def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvider) -> Fit:
+_SURE = 0.62  # similarity of a sentence to a criterion from which it is shown as "probably"
+
+
+def _sentences(body: str) -> list[str]:
+    parts = [s.strip() for line in _lines(body) for s in re.split(r"(?<=[.!?])\s+", line)]
+    return [s for s in dict.fromkeys(parts) if 3 <= len(s.split()) <= 35 and not _NOT_TELLING.search(s)]
+
+
+def judged_by_code(criteria: list[str], known: dict, body: str, matcher: Embedder | None) -> list[Check]:
+    """For the quick search: a sentence with all words of the criterion proves it, a sentence with the same meaning makes it probable."""
+    out, told = [], _sentences(body)
+    for i, criterion in enumerate(criteria, 1):
+        if known[criterion] or is_absence(criterion) or not told:
+            continue
+        stems = [w[:7] for w in norm(criterion.split(":")[-1]).split() if len(w) > 3 and w not in FILLER]
+        proof = next((s for s in told if stems and all(re.search(rf"\b{re.escape(x)}", norm(s)) for x in stems)), "")
+        if proof:
+            out.append(Check(number=i, evidence=proof, verdict="yes"))
+        elif matcher and len(stems) > 1:
+            try:
+                vectors = matcher.embed([f"task: search result | query: {criterion}", *(f"title: none | text: {s}" for s in told[:80])])
+            except Exception:
+                continue
+            close = vectors[1:] @ vectors[0]
+            if close.max() >= _SURE:
+                known[criterion] = {"verdict": "likely", "evidence": told[int(close.argmax())][:200]}
+    return out
+
+
+def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvider | None, matcher: Embedder | None = None) -> Fit:
+    """llm None: the quick search, decided by code and the small model alone."""
     word = is_excluded(profile, cand)
     if word:
         return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {word}")
@@ -365,7 +396,10 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
         f"Criteria:\n{listing}\n\nText:\n{_digest(body, [*criteria, *profile.nice_to_have])}{no_reason}"
     )
     role = ROLE["initiative"] if profile.from_map else ROLE[profile.mode]
-    raw = llm.complete(SYSTEM.replace("{role}", role), user, FitCheck)
+    if llm:
+        raw = llm.complete(SYSTEM.replace("{role}", role), user, FitCheck)
+    else:
+        raw = FitCheck(reason="", match=cand.match or "exact", checks=judged_by_code(criteria, known, body, matcher))
     corpus = norm(body)
     by_number = {c.number: c for c in raw.checks}
     result = []

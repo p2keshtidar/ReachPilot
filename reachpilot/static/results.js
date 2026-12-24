@@ -79,3 +79,23 @@ if (poll) {
   };
   setTimeout(tick, 400);
 }
+
+// After a quick search the AI improves the texts in the background: say when they are ready, never reload by itself
+const polish = document.querySelector("[data-polish]");
+if (polish) {
+  let tries = 0;
+  const look = async () => {
+    try {
+      const c = await api("GET", polish.dataset.polish);
+      if (c.progress.includes("Alle Texte sind fertig")) {
+        const again = Object.assign(document.createElement("button"), { type: "button", className: "quiet", textContent: polish.dataset.reloadText });
+        again.addEventListener("click", () => location.reload());
+        polish.replaceChildren(`${polish.dataset.done} `, again);
+        return;
+      }
+    } catch { /* try again */ }
+    if (++tries < 120) setTimeout(look, 5000);
+    else polish.hidden = true;
+  };
+  setTimeout(look, 5000);
+}

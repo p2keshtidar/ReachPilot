@@ -54,6 +54,7 @@
 </div>{% endif %}
 <p id="send-report" class="muted small" aria-live="polite"></p>
 
+{% if c.status == 'ready' and 'Die KI feilt noch an' in c.progress and 'Alle Texte sind fertig' not in c.progress %}<p class="notice" data-polish="/api/campaigns/{{ c.id }}" data-done="{{ t('polished') }}" data-reload-text="{{ t('reload') }}" aria-live="polite">{{ t('polishing') }}</p>{% endif %}
 {% if ': Fehler (' in c.progress %}<div class="notice"><strong>{{ t('source_failed') }}</strong>{{ t('source_failed_help') }}</div>{% endif %}
 {% set legal %}{% if c.mode == 'sales' and hits %}<details class="panel hint-box"><summary>{{ t('legal_title') }}</summary><p>{{ t('legal_text') }}</p></details>{% endif %}{% endset %}
 {% if not around %}{{ legal }}{% endif %}

@@ -1,6 +1,7 @@
 """JSON API (also used by the web pages)."""
 
 import logging
+import threading
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -30,8 +31,9 @@ from reachpilot.models import (
     Score,
     Track,
 )
-from reachpilot.pipeline import rescore_campaign, run_campaign, send_campaign, write_up
-from reachpilot.profile import TargetProfile, draft_profile
+from reachpilot.pipeline import polish, rescore_campaign, run_campaign, send_campaign, write_up
+from reachpilot.profile import TargetProfile, draft_profile, early_guess
+from reachpilot.quick import prepare
 from reachpilot.rag import add_document, extract_text
 from reachpilot.said import speaker
 from reachpilot.send.channels import export_call_list
@@ -96,6 +98,16 @@ def run_in_background(app, campaign_id: int) -> None:
             run_plan(s, campaign_id, app.state.services.llm)
             return
         run_campaign(s, campaign_id, app.state.services)
+        polish(s, campaign_id, app.state.services)
+
+
+def _ask_the_map(app, profile: TargetProfile) -> None:
+    try:
+        source = app.state.services.sources.get("openstreetmap")
+        if hasattr(source, "warm") and (profile.mode != "job_application" or profile.from_map):
+            source.warm(profile)
+    except Exception as e:
+        log.info("map not asked early: %s", e)
 
 
 def draft_in_background(app, campaign_id: int) -> None:
@@ -104,21 +116,26 @@ def draft_in_background(app, campaign_id: int) -> None:
         camp = s.get(Campaign, campaign_id)
         mode, text, concept = camp.mode, camp.description, camp.concept
         s.rollback()  # no open transaction during the slow call
+        guess = early_guess(text, mode, concept) if app.state.services.quick else None
+        if guess:
+            threading.Thread(target=_ask_the_map, args=(app, guess), daemon=True).start()
+        app.state.services.free.clear()
         try:
             llm = app.state.services.llm
             profile = draft_brief(text, llm, concept) if mode == "audience" else draft_profile(text, mode, llm, concept)
         except Exception:
             log.exception("intake draft failed")
             profile = Brief(goal=text, concept=concept) if mode == "audience" else TargetProfile(mode=mode, offer_summary=text, concept=concept)
+        finally:
+            app.state.services.free.set()
         camp.profile_json, camp.status = profile.model_dump_json(), "intake"
         s.add(camp)
         s.commit()
-    source = app.state.services.sources.get("openstreetmap")
-    if mode != "audience" and (mode != "job_application" or profile.from_map) and profile.industries and hasattr(source, "warm"):
+    if mode != "audience":
         try:  # the map is the slowest part of many searches: be ready when the user presses the button
-            source.warm(profile)
+            prepare(profile, app.state.services)
         except Exception as e:
-            log.info("map not loaded in advance: %s", e)
+            log.info("search not prepared: %s", e)
 
 
 @router.post("/campaigns", status_code=201)

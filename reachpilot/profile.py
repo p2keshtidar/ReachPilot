@@ -4,6 +4,7 @@ import logging
 import re
 
 from pydantic import BaseModel, Field
+from pydantic.json_schema import SkipJsonSchema
 
 from reachpilot.concepts import get, usual_places
 from reachpilot.embed import fold
@@ -42,6 +43,7 @@ class TargetProfile(BaseModel):
     max_drafts: int = Field(default=30, description="Leave at 30.")
     concept: str = Field(default="", description="Leave empty.")
     use_documents: bool = Field(default=True, description="Leave true.")
+    thorough: SkipJsonSchema[bool] = False  # the language model reads every match itself: minutes instead of seconds
 
     @property
     def from_map(self) -> bool:
@@ -195,6 +197,41 @@ def seats(description: str, must: list[str]) -> list[str]:
     return [f"Platz für {m[1]} Personen"] if m and int(m[1]) >= 8 and not any(m[1] in x for x in must) else []
 
 
+_FIELD = re.compile(
+    r"\b(?:\w*stelle\w*|\w*job|arbeit|praktikum|\w*praktikum|ausbildung|tätigkeit)\s+(?:in der|im bereich|in|im|als|für)\s+"
+    r"([^.;!?]+?)(?=\s+(?:im raum|in der nähe|rund um|bei|bis|ab|mit|und suche)\b|\s+in\s+[A-ZÄÖÜ]|[.;!?]|$)",
+    re.I,
+)
+
+
+def named_fields(text: str) -> list[str]:
+    """'eine Werkstudentenstelle in KI, Daten oder Backend im Raum Frankfurt': the fields in the user's own words, none left out."""
+    m = _FIELD.search(text)
+    parts = re.split(r",|\boder\b|\bund\b|/", m[1]) if m else []
+    parts = [re.sub(r"^(?:der|die|das|einem?|einer|dem)\s+", "", x.strip(), flags=re.I) for x in parts]
+    return [x for x in parts if x[:1].isupper() and len(x.split()) <= 3][:4]
+
+
+def early_guess(text: str, mode: str, concept: str) -> TargetProfile | None:
+    """Place and kind of business as far as code can read them, to ask the map while the model still reads the description."""
+    plan, low = get(concept, mode), fold(text)
+    place = re.search(r"\b(?:in|aus|bei|um|Raum|nahe|nach)\s+([A-ZÄÖÜ][\wäöüß-]+(?: am Main| im Breisgau)?)", text)
+    kinds = _places([], text, plan.industries) or usual_places(concept)
+    if mode == "audience" or not place or not kinds or is_known_word(place[1]):
+        return None
+    radius = plan.radius or DEFAULT_RADIUS.get(mode, 25)
+    if "km" in low or "umkreis" in low:
+        return None
+    return TargetProfile(mode=mode, offer_summary=text, concept=concept, industries=kinds, regions=[place[1]], radius_km=radius)
+
+
+def is_known_word(name: str) -> bool:
+    """'in Teilzeit', 'bei Schreinereien' name no town."""
+    from reachpilot.sources.osm import is_known_industry
+
+    return is_known_industry(name) or fold(name)[:7] in {fold(k)[:7] for k in KINDS}
+
+
 def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = "") -> TargetProfile:
     """First guess for the intake form. The user corrects and completes it before any search."""
     try:
@@ -222,7 +259,8 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
     kind = next((k for k in known if fold(k)[:7] in low), "") if mode == "job_application" else ""
     radius = profile.radius_km if "km" in low or "umkreis" in low else get(concept, mode).radius or DEFAULT_RADIUS[mode]
     titles = [strip_kind(t) for t in profile.job_titles] if mode == "job_application" else []
-    titles = list(dict.fromkeys(t for t in titles if t))
+    named = named_fields(description) if mode == "job_application" else []
+    titles = list(dict.fromkeys(t for t in [*named, *titles] if t and fold(t) not in {fold(r) for r in regions}))
     goal = description.strip() if len(description) <= 600 else profile.offer_summary  # the user's own words lose nothing
     return profile.model_copy(
         update={

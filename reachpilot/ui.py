@@ -83,6 +83,7 @@ def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLRespons
         "own": speaker(lang),
         "tracks": TRACK_STATES,
         "waiting": waiting,
+        "quick": getattr(request.app.state.services, "quick", False),
         "lang_url": str(request.url.include_query_params(lang="de" if lang == "en" else "en").replace(scheme="", netloc="")),
     }
     resp = templates.TemplateResponse(request, name, shared | ctx, status_code=status)
@@ -323,6 +324,7 @@ async def start(campaign_id: int, request: Request, session: Session = Depends(g
             "employment_type": form.get("employment_type", ""),
             "remote_ok": "remote_ok" in form,
             "use_documents": "use_documents" in form,
+            "thorough": "thorough" in form,
             "radius_km": _number(form.get("radius_km", ""), 1, 200, old.radius_km),
             "max_results": _number(form.get("max_results", ""), 1, 50, old.max_results),
             "max_drafts": _number(form.get("max_drafts", ""), 0, 50, old.max_drafts),

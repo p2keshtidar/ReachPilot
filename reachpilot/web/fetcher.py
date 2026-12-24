@@ -98,7 +98,7 @@ def start_url(website: str | None) -> str:
 
 
 class Fetcher:
-    keep_s = 900.0  # a page read a moment ago is not loaded again
+    keep_s = 1800.0  # a page read a moment ago is not loaded again
 
     def __init__(
         self,
@@ -166,6 +166,11 @@ class Fetcher:
                 self._pages.clear()
             self._pages[url] = (self.now(), page)
         return page
+
+    def known(self, website: str | None) -> PageResult | None:
+        """The start page, if it was read a moment ago. Asks nobody."""
+        found = self._pages.get(start_url(website))
+        return found[1] if found and self.now() - found[0] < self.keep_s else None
 
     def _load(self, url: str) -> PageResult:
         if not self.allowed(url):

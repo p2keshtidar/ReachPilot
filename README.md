@@ -47,14 +47,21 @@ calendar, ideas for pictures, and buttons to make a text shorter, friendlier or 
 
 ## How a search works
 
+A search takes seconds, not minutes: in real searches 1 to 13 seconds for 15 matches on a laptop ([measurements](docs/eval.md)). Code and a
+small embedding model decide, the language model improves the texts afterwards while you already read the results. While you check the form,
+ReachPilot asks the map for the place and kind of business and loads start pages. If you want the language model to read every match itself,
+tick "Check thoroughly".
+
 1. **Describe.** The sentence leads to a goal, the goal brings its own questions, places and criteria. A language model turns your description
    into a form, you check it. The search does not start while a necessary detail such as the place is missing.
 2. **Find.** Public sources only: job board of the Bundesagentur für Arbeit (titles, and full texts for your must-haves), OpenStreetMap, your own CSV. Duplicates are merged.
 3. **Skim.** Start pages of up to 90 organisations are loaded side by side, respecting `robots.txt`. Code moves those to the front that name
    what you need, and those to the end that show what you do not want.
-4. **Read and check.** Homepage, pages about your criteria, contact and imprint. Each must-have criterion gets a verdict with a quote.
+4. **Read and check.** Homepage, pages about your criteria, contact and imprint. Each must-have criterion gets a verdict, with a quote where
+   one was found.
 5. **Rank.** Criteria check plus a transparent rule score, plus a logistic regression that learns from your 👍/👎.
-6. **Write.** Code pairs passages of the posting with passages of your documents and quotes them; the model only writes what is in between.
+6. **Write.** Code pairs passages of the posting with passages of your documents and quotes them, so a first text is there at once. The
+   model then writes what is in between, unless you have edited the text already.
 7. **Follow up.** Print, call or send, file what happened, get reminded, paste the answer. A search can also repeat itself once a day and
    tell only what is new.
 
@@ -87,6 +94,7 @@ or with Docker (optionally with a local Ollama model):
 cp .env.example .env
 docker compose --profile ollama up --build
 docker compose exec ollama ollama pull llama3.1
+docker compose exec ollama ollama pull embeddinggemma
 ```
 
 A step-by-step guide in German is in [docs/setup-local.md](docs/setup-local.md), the design with its decisions in
@@ -132,10 +140,11 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 584 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 590 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py
+python scripts/evaluate_titles.py
 ```
 
 Measurements of the goal finder, the reply reader, the skimming and the ranking are in [docs/eval.md](docs/eval.md).

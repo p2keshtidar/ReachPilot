@@ -99,6 +99,17 @@ _RULES = [
     (r"Neue Suchwörter von der KI: (.*) \((\d+) weitere passende Stellen\)", r"New search words from the AI: \1 (\2 more fitting jobs)"),
     (r"(\d+) Themen gefunden", r"\1 topics found"),
     (r"Dein Laptop läuft auf Akku\..*", "Your laptop runs on battery. Plugged in, the local AI is much faster."),
+    (
+        r"Titel verglichen: (\d+) gelesen, (\d+) passen genau, (\d+) aus anderen Bereichen entfernt",
+        r"Titles compared: \1 read, \2 fit exactly, \3 from other fields removed",
+    ),
+    (r"Prüfung fertig\. Nachrichten \((\d+)\) werden zusammengestellt", r"Checked. Putting \1 messages together"),
+    (r"Ergebnisse stehen\. Die KI feilt noch an (\d+) Texten", r"Results are ready. The AI is still improving \1 texts"),
+    (
+        r"Die Karte antwortet gerade langsam\. Das ist eine Auswahl, eine spätere Suche findet mehr",
+        "The map is slow right now. This is a selection, a later search finds more",
+    ),
+    (r"Alle Texte sind fertig", "All texts are ready"),
     # what went wrong
     (r"Keine Website bekannt", "No website known"),
     (r"(.*)robots\.txt verbietet den Abruf", r"\1robots.txt does not allow reading it"),

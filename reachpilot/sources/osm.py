@@ -8,6 +8,7 @@ import re
 import threading
 import time
 from collections.abc import Callable
+from concurrent.futures import Future
 from pathlib import Path
 
 import httpx
@@ -404,6 +405,60 @@ class OSMSource:
         r.raise_for_status()
         return r
 
+    def search_quick(self, profile: TargetProfile, limit: int, patience: float = 5.0) -> list[Candidate]:
+        """The full map if it answers in time. Otherwise a smaller selection at once, while the full answer is kept for the next search."""
+        answer: Future[list[Candidate]] = Future()
+
+        def ask() -> None:
+            try:
+                answer.set_result(self.search(profile, limit))
+            except BaseException as e:
+                answer.set_exception(e)
+
+        threading.Thread(target=ask, daemon=True).start()
+        try:
+            return answer.result(timeout=patience)
+        except Exception as e:  # too slow or too busy
+            log.info("map not ready: %s", type(e).__name__)
+        found: dict[str, Candidate] = {}
+        for region in profile.regions[:2]:
+            for c in self._selection(region, profile):
+                found.setdefault(c.source_url, c)
+        if len(found) >= 5:
+            return sorted(found.values(), key=lambda c: c.distance_km or 0)[:limit]
+        return answer.result(timeout=80)  # a rare trade: better late than nothing
+
+    def _selection(self, region: str, profile: TargetProfile) -> list[Candidate]:
+        """Up to 40 places per kind from the address search, which answers within a second."""
+        lat, lon = self._geocode(region)
+        kinds = [m for f in osm_filters(profile.industries, profile.keywords) if (m := re.fullmatch(r'\["([\w:]+)"="([\w:]+)"\]', f))]
+        elements: list[dict] = []
+        for m in kinds[:4]:
+            with self._turn:
+                time.sleep(max(0.0, self._next - time.monotonic()))
+                self._next = time.monotonic() + self.gap_s
+                ask = {"q": f"[{m[1]}={m[2]}] {region}", "format": "jsonv2", "limit": "40", "extratags": "1", "addressdetails": "1"}
+                try:
+                    r = self.client.get(self.NOMINATIM, params=ask, headers=self.headers, timeout=8)
+                    r.raise_for_status()
+                    hits = r.json()
+                except (httpx.HTTPError, ValueError) as e:
+                    log.warning("selection failed: %s", e)
+                    continue
+            for x in hits:
+                a = x.get("address") or {}
+                town = next((a[k] for k in ("city", "town", "village", "municipality") if a.get(k)), "")
+                tags = {
+                    "addr:street": a.get("road"),
+                    "addr:housenumber": a.get("house_number"),
+                    "addr:postcode": a.get("postcode"),
+                    "addr:city": town,
+                }
+                tags = {k: v for k, v in tags.items() if v} | (x.get("extratags") or {}) | {"name": x.get("name") or "", "_partial": "yes"}
+                if x.get("osm_type") and "lat" in x:
+                    elements.append({"type": x["osm_type"], "id": x["osm_id"], "lat": float(x["lat"]), "lon": float(x["lon"]), "tags": tags})
+        return [c for c in self._candidates(region, profile, lat, lon, elements) if (c.distance_km or 0) <= profile.radius_km]
+
     def _elements(self, region: str, profile: TargetProfile) -> tuple[float, float, list[dict]]:
         lat, lon = self._geocode(region)
         radius_m = min(profile.radius_km, 50) * 1000
@@ -412,7 +467,9 @@ class OSMSource:
         return lat, lon, self._kept(query, lambda: self._overpass(query).json().get("elements", []))
 
     def _search_place(self, region: str, profile: TargetProfile) -> list[Candidate]:
-        lat, lon, elements = self._elements(region, profile)
+        return self._candidates(region, profile, *self._elements(region, profile))
+
+    def _candidates(self, region: str, profile: TargetProfile, lat: float, lon: float, elements: list[dict]) -> list[Candidate]:
         certain = any(is_known_industry(i) for i in profile.industries)
         out: list[Candidate] = []
         for el in elements:

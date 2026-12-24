@@ -417,6 +417,16 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Dein Laptop läuft auf Akku. Mit Netzteil arbeitet die lokale KI deutlich schneller.",
         "Your laptop runs on battery. Plugged in, the local AI is much faster.",
     ),
+    "thorough": (
+        "Gründlich prüfen: Die KI liest jeden Treffer selbst. Das dauert einige Minuten statt Sekunden.",
+        "Check thoroughly: the AI reads every match itself. This takes minutes instead of seconds.",
+    ),
+    "polishing": (
+        "Die KI feilt im Hintergrund noch an den Texten. Du kannst schon alles nutzen.",
+        "The AI is still improving the texts. You can use everything already.",
+    ),
+    "polished": ("Die Texte sind fertig.", "The texts are ready."),
+    "reload": ("Neu laden", "Reload"),
     "decimal": (",", "."),
     "time_left": ("Noch etwa", "About"),
     "minutes": ("Minuten", "minutes left"),
