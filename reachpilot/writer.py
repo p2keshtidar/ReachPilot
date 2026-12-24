@@ -332,7 +332,8 @@ def for_recipient(text: str, mode: str) -> str:
         about_me = [_AND_SEARCH.sub("", x.strip()).rstrip(" ,.") for x in _SENTENCE.split(text.strip()) if _ABOUT_ME.search(x.strip())]
         return " ".join(f"{x}." for x in about_me if len(x.split()) >= 3)
     if mode != "sales":
-        return text.strip()
+        text = text.strip()
+        return text if not text or text[-1] in ".!?…:" else f"{text}."
     kept = [_AND_SEARCH.sub("", x.strip()).rstrip(" ,") for x in _SENTENCE.split(text.strip()) if x.strip() and not _SEARCHING.search(x.strip())]
     kept = [x if x[-1] in ".!?" else f"{x}." for x in kept if len(x.split()) >= 3]
     return " ".join(kept) or text.strip()

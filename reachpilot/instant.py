@@ -7,6 +7,7 @@ import re
 
 from reachpilot.concepts import get, usual_places
 from reachpilot.embed import fold
+from reachpilot.geo import is_known_place
 from reachpilot.profile import (
     DEFAULT_RADIUS,
     TargetProfile,
@@ -76,6 +77,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
     if mode == "audience" or len(text) > 600:
         return None
     named = places_in(text)
+    named.sort(key=lambda p: not is_known_place(p))  # "Nachhilfe in Mathe in Lübeck": a map finds a Mathe too, somewhere
     town = next((p for p in named if is_town(p)), "") or written_small(text, is_town)
     job = mode == "job_application" and concept and not get(concept, mode).industries and "initiativ" not in concept
     titles = named_fields(text) if job else []

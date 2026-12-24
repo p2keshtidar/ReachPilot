@@ -136,6 +136,7 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Krankenhaus": r"krankenh(?:aus|aeuser)\w*|kliniken?",
     "Hochschule": r"(?:fach)?hochschul\w*|universitaet\w*",
     "Forschungsinstitut": r"forschungsinstitut\w*|instituten?",
+    "Fitnessstudio": r"(?:fitness|yoga|sport|tanz)?studios?",
     "Friseur": r"friseur\w*|friseursalon\w*|salons?",
 }
 _TOWARDS = r"\b(?:dass|bei|von|an|fuer|suchen?|erreichen|anschreiben|beliefern|finden|brauchen?|moechten?|ansprechen)\s+"

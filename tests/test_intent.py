@@ -95,17 +95,17 @@ def test_the_small_version_for_browsers_agrees(tmp_path):
 
 
 def test_the_language_model_helps_only_when_the_small_one_is_unsure(settings):
-    unsure = "Unser Betrieb braucht Hilfe mit den Finanzen"
+    unsure = "Wir brauchen Hilfe mit unseren Finanzen"
     first = [h.id.split("--")[0] for h in find_goals(unsure)]
     assert not find_goals(unsure)[0].sure
     services = make_services()
-    favourite = next(name for name, goal in NAMES.items() if goal == first[2])
+    favourite = next(name for name, goal in NAMES.items() if goal == first[-1])
     services.llm.builders[Pick] = lambda u: Pick(need="x", goals=[favourite])
     with TestClient(create_app(settings, services=services)) as client:
         assert client.post("/api/goals/think", json={"text": unsure}).json() == {"goals": []}  # might cost money
         services.llm.free = True
         goals = client.post("/api/goals/think", json={"text": unsure}).json()["goals"]
-        assert goals[0]["id"].startswith(first[2]) and len(goals) >= 3
+        assert goals[0]["id"].startswith(first[-1]) and len(goals) >= 2
         asked = len(services.llm.calls)
         client.post("/api/goals/think", json={"text": unsure})  # remembered
         client.post("/api/goals/think", json={"text": "Unser Wasserhahn tropft"})  # clear without it

@@ -245,7 +245,9 @@ def test_later_posts_are_made_of_the_users_own_sentences():
     from datetime import date, timedelta
 
     from reachpilot.frames import composed, countdown
-    from reachpilot.social import Topic, from_facts, in_the_users_words, own_thing
+    from reachpilot.social import Topic, from_facts, in_the_users_words, own_thing, told
+
+    assert told("Ich eröffne ein Café in Mainz und möchte, dass Eltern davon erfahren.") == "Ich eröffne ein Café in Mainz."
 
     goal = "Unser Chor in Bonn sucht neue Stimmen"
     facts = ["Wir proben donnerstags um 19 Uhr im Gemeindehaus.", "Noten lesen muss niemand können."]

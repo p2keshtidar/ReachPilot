@@ -54,6 +54,11 @@ def at_town(name: str) -> Point | None:
     return (lat, lon) if max(km_between(lat, lon, *p) for p in places) < 30 else None
 
 
+def is_known_place(name: str) -> bool:
+    """A name with a postal code of its own, however many places share it."""
+    return bool(_codes()[1].get(fold(name.strip())))
+
+
 def place_from(centre: Point, point: Point, region: str) -> dict:
     """What the radar needs: distance and direction from the searched town."""
     return {

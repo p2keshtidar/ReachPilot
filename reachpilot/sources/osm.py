@@ -98,7 +98,7 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
     "jugendzentr": ['["amenity"="community_centre"]'],
     "schule": ['["amenity"="school"]'],
     "kita": ['["amenity"="kindergarten"]'],
-    "pflege": ['["amenity"="social_facility"]'],
+    "pflege": ['["social_facility"~"^(nursing_home|assisted_living|ambulatory_care)$"]'],  # not every youth club
     "einzelhandel": ['["shop"]'],
     "laden": ['["shop"]'],
     "notar": ['["office"="notary"]'],

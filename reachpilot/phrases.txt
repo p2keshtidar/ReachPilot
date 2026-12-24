@@ -30,6 +30,10 @@ Ich bin Steuerfachangestellter und möchte die Kanzlei wechseln
 Als Köchin suche ich eine Stelle mit festen Arbeitszeiten
 Ich bin Anwältin und suche eine Anstellung in Teilzeit
 Ich bin Elektroniker und suche in Vollzeit eine neue Stelle
+Praktikum im Marketing
+Praktikum im Bereich Finanzen
+Pflichtpraktikum im Studium in der Softwareentwicklung
+Praxissemester im Maschinenbau
 
 [firms-person-initiativ-bewerben]
 + in einem Betrieb anfangen, bei einem Betrieb fragen, Traumfirma, direkt bei Betrieben, ohne offene Stelle, einfach vorstellen, mich vorstellen bei Firmen
@@ -392,6 +396,11 @@ Wer kocht für unsere Gäste
 Fotos von der Taufe
 Wedding photographer
 Caterer for a garden party
+Wir suchen einen Zauberer für das Sommerfest
+Clown für den Kindergeburtstag gesucht
+Wer schminkt Kinder auf unserem Fest
+Wir brauchen einen DJ oder eine Band für die Feier
+Hüpfburg für das Fest mieten
 
 [firms-person-reise-planen]
 + Ferien verbringen, Sommerferien, schönste Orte, Ausflugsziel, Sehenswürdigkeiten, wandern mit der Familie, Ferienhäuser, Hotel am Meer, Reiseziel, verreisen mit Kindern, Tipps für den Urlaub
@@ -443,6 +452,9 @@ Ich programmiere freiberuflich und möchte Firmen ansprechen
 Meine Keramik soll in Läden stehen
 Freelance designer looking for clients
 Find my first customers
+Ich bin Yogalehrerin und suche Studios, die mich buchen
+Ich bin Trainer und suche Vereine, die mich engagieren
+Als freie Dozentin suche ich Schulen, die Kurse bei mir buchen
 
 [firms-person-verlag-oder-buehne-finden]
 + Buch vorstellen, Verleger, Interesse von Verlagen, Bestseller, Lyriklesung, Gedichte präsentieren, mein Werk veröffentlichen, Plattform für mein Werk, Theatergruppe auftreten, vor Publikum

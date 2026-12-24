@@ -45,6 +45,19 @@ def test_own_words_are_read_right():
     assert "Bank" in instant_profile("Unser Sportverein braucht Sponsoren", "inquiry", "firms-group-sponsoren-finden").industries
 
 
+def test_studios_are_studios():
+    text = "Ich bin Yogalehrerin in Mannheim und suche Studios, die mich buchen"
+    assert instant_profile(text, "sales", "firms-person-erste-kunden-finden").industries == ["Fitnessstudio"]
+
+
+def test_a_subject_is_no_town_and_a_request_ends_with_a_full_stop():
+    from reachpilot.writer import for_recipient
+
+    lessons = instant_profile("Nachhilfe in Mathe für meinen Sohn in Lübeck", "inquiry", "firms-person-kurs-oder-schule-finden--nachhilfe")
+    assert lessons.regions == ["Lübeck"]
+    assert for_recipient("Wir suchen einen Raum", "inquiry") == "Wir suchen einen Raum." and for_recipient("Geht das?", "inquiry") == "Geht das?"
+
+
 def test_few_jobs_bring_neighbouring_titles():
     assert "Datenanalyse" in neighbours(["Data Science"]) and "Data Science" not in neighbours(["Data Science"])
     assert neighbours(["Leuchtturmwärter"]) == []

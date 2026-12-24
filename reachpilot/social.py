@@ -10,7 +10,7 @@ import re
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from difflib import SequenceMatcher
-from itertools import zip_longest
+from itertools import cycle, islice, zip_longest
 from typing import Literal
 
 from pydantic import BaseModel, Field, create_model
@@ -411,9 +411,15 @@ def missing(brief: Brief) -> list[str]:
     return out
 
 
+# "Ich eröffne ein Café in Mainz und möchte, dass Eltern davon erfahren": the readers need the first half only
+_WISH = re.compile(
+    r"(?:,| und)\s+(?:(?:ich|wir)\s+)?(?:möchten?|will|wollen)\b[^.!?]*\b(?:erfahren|erreichen|kennen(?:lernen)?|sehen|hören)\b[.!?]?$"
+)
+
+
 def told(goal: str) -> str:
     """What the goal says about the offer. 'Kompass soll bekannter werden.' is meant for ReachPilot, not for the readers."""
-    kept = " ".join(x for x in _SENTENCE.split(goal.strip()) if x.strip() and not _AIM.search(x))
+    kept = " ".join(_WISH.sub(".", x) for x in _SENTENCE.split(goal.strip()) if x.strip() and not _AIM.search(x))
     return kept if len(kept.split()) >= 4 else goal.strip()
 
 
@@ -560,6 +566,8 @@ def from_facts(brief: Brief, topics: list[tuple[date, str, Topic]]) -> dict[int,
     lines = [x.strip(" -•*") for x in brief.facts.splitlines() if len(x.split()) >= 2]
     if clumsy_sentences(goal, brief.address) or _AIM.search(goal) or (plan == "event") != bool(brief.event_date):
         return {}
+    if brief.voice == "wir" and re.search(r"\b(?:ich|mein\w*)\b", goal, re.I):  # the readers would wonder who is speaking
+        return {}
     goal = goal if goal[-1:] in ".!?" else f"{goal}."
     mine = [i for i, (_, kind, _) in enumerate(topics) if kind in ("Einblick", "Angebot", "Aufruf", "Termin")]
     out = {}
@@ -629,7 +637,10 @@ def run_plan(
         useful = sum(kind in GIVES for _, kind in plan) - len(given) - len(asked)
         free = find_topics(brief, facts, useful, llm) if useful else []
         about = sum(kind not in (*GIVES, ARTICLE) for _, kind in plan)
-        ours = find_topics(brief, facts, about, llm, about_us=True) if about else []
+        if about and len(from_facts(brief, [(day, kind, Topic(title="", point="")) for day, kind in plan])) == about:
+            ours = list(islice(cycle(fact_topics(brief, facts)), about))  # the facts are enough, nobody has to think of more
+        else:
+            ours = find_topics(brief, facts, about, llm, about_us=True) if about else []
         first = [t for t in ours if t.point == told(brief.goal)]  # the invitation itself opens an event, a vacancy or a call
         if first and plan[0][1] in ("Termin", "Stelle", "Aufruf", "Gesuch", "Profil"):
             ours.remove(first[0])

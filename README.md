@@ -8,7 +8,7 @@ own computer.
 
 [![CI](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml)
 
-![One sentence, the right goal, checked matches on a map, a letter, and an answer to the reply](docs/demo.gif)
+![One sentence, and the town above rebuilds itself: the goal, four short stops, the search, checked matches](docs/demo.gif)
 
 *The demo uses invented businesses. With real sources, ReachPilot searches OpenStreetMap, the German federal job board and official open
 data about public contracts and research projects.*
@@ -58,7 +58,7 @@ calendar, ideas for pictures, and buttons to make a text shorter, friendlier or 
 
 ## How a search works
 
-![The radar while a real search runs: every dot is a place, lit up as soon as its website names what is needed](docs/live.gif)
+![While a search runs, the plane looks for matches, windows light up for every website read, and the radar shows where they are](docs/live.gif)
 
 *A real search in real time, names hidden. While it runs, every dot is a real place and every change something the search has just done.
 Map data © OpenStreetMap contributors.*
@@ -167,7 +167,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 716 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 718 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py

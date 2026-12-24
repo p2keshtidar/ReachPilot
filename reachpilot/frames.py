@@ -190,7 +190,7 @@ def picture_idea(platform: str, kind: str, number: int) -> str:
     return ideas[number % len(ideas)] if ideas else ""
 
 
-# --- posts about the user's own facts -------------------------------------------------------------------------------------------------------
+# --- posts about the user's own facts ---------------------------------------
 # The small model repeated one and the same invitation with "broken objects" that nobody had mentioned. With two facts
 # or more, the user's sentences speak for themselves: another fact in front each time, a hook and a last line written by hand.
 
@@ -207,7 +207,10 @@ HOOKS: dict[str, list[Pair]] = {
         ("Noch unsicher, ob das etwas für Sie ist?", "Noch unsicher, ob das etwas für dich ist?"),
         ("Stichwort {t}: Das Wichtigste in Kürze.", "Stichwort {t}: Das Wichtigste in Kürze."),
     ],
-    "event": [("Stichwort {t}: Das erwartet Sie.", "Stichwort {t}: Das erwartet dich."), ("{t}: Das ist gut zu wissen.", "{t}: Das ist gut zu wissen.")],
+    "event": [
+        ("Stichwort {t}: Das erwartet Sie.", "Stichwort {t}: Das erwartet dich."),
+        ("{t}: Das ist gut zu wissen.", "{t}: Das ist gut zu wissen."),
+    ],
 }
 LAST: dict[str, list[Pair]] = {
     "offer": [

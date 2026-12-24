@@ -50,7 +50,9 @@ def micro_goal(text: str, goal: str) -> str:
     if goal not in GOALS:  # precise already
         return goal
     general = {w for phrase in [*GOALS[goal].goal, *GOALS[goal].words] for w in _words(phrase)} | FILLER | ONE | MANY
-    typed = [w for w in _words(text) if len(w) > 2]
+    # "Unser Kindergarten sucht" looks for no kindergarten, but "mein Fahrrad" is what it is about
+    others = re.sub(r"\b[Uu]nsere?\s+(?:Kindergarten|Kita|Schule|Praxis|Kanzlei|Verein|Klub|Club|Firma|Restaurant|Café|Hotel)\b", " ", text)
+    typed = [w for w in _words(others) if len(w) > 2]
     points = []
     for m in MICRO[goal]:
         own = {w for w in _words(m.micro[0]) if len(w) > 3 and w not in FILLER | ONE | MANY}  # "Fahrrad" decides, though it stands in the goal too

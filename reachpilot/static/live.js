@@ -68,12 +68,12 @@ if (stage) {
       const r = (from + (to - from) * since) * grown;
       g.globalAlpha = { found: 0.55 * glow, read: 0.75 * glow, names: Math.max(0.6, glow), chosen: 1, fits: 1, out: 0.3 }[d.state];
       g.fillStyle = { found: C.dot, read: C.dot, names: C.hit, chosen: C.hit, fits: C.fit, out: C.dot }[d.state];
-      g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.beginPath(); g.arc(x, y, Math.max(r, 0), 0, 7); g.fill();
       if (since < 1 && ["names", "chosen", "fits"].includes(d.state)) { // a ring runs outwards whenever something good happens
         g.globalAlpha = 1 - since;
         g.strokeStyle = d.state === "fits" ? C.fit : C.hit;
         g.lineWidth = 1.5;
-        g.beginPath(); g.arc(x, y, r + 18 * since, 0, 7); g.stroke();
+        g.beginPath(); g.arc(x, y, r + 18 * Math.max(since, 0), 0, 7); g.stroke();
       }
       g.globalAlpha = 1;
       if (d.state === "fits" && d.rank) {
@@ -129,7 +129,7 @@ if (stage) {
     const all = [...dots.values()];
     const past = (state) => all.filter((d) => ORDER.indexOf(d.state) >= ORDER.indexOf(state)).length;
     counts.found.textContent = all.length;
-    counts.read.textContent = past("read");
+    counts.read.textContent = Math.max(past("read"), +counts.read.textContent); // what was sorted out has been read too
     counts.fits.textContent = past("fits");
     window.scene?.search(all.length, past("read"), past("fits"), stage.dataset); // the town above takes part
     if (judged || (!list.children.length && past("fits"))) rank();
