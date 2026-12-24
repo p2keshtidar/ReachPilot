@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
+from reachpilot.spots import TRADES
 from reachpilot.textmodel import TextModel, read_examples
 
 Order = Literal[
@@ -206,6 +207,29 @@ def proof(o: dict, raw: dict, words: str, i: int = 0) -> str:
     texts += [str(raw.get(k, "")) for k in ("cuisine", "description", "service", "speciality", "healthcare:speciality")]
     found = next((t for t in texts if t and all(s in fold(t) for s in stems)), "")
     return re.sub(r"^(?:Über sich selbst|Auf der Website|Im Angebot): ", "", found).strip(" „“")[:140]
+
+
+def practice(text: str) -> str:
+    """'Ich will das Vorstellungsgespräch üben' -> 'interview'. Empty if nobody wants to practise."""
+    low = fold(text)
+    if not re.search(r"\b(?:ueben|uebe|uebung|trainier\w*|durchspiel\w*|practise|practice|rehearse)\b", low):
+        return ""
+    kinds = {"interview": r"vorstellung|bewerbungsgespr|interview", "price": r"verhandl|preis|negotiat", "complaint": r"reklam|beschwer|complain"}
+    kinds["call"] = r"anruf|telefon|gespraech|call|phone|talk"
+    return next((k for k, words in kinds.items() if re.search(words, low)), "")
+
+
+def opening(text: str) -> str:
+    """'Wo in Freiburg fehlt noch ein Café?' -> 'cafe', the key of a trade in spots.py."""
+    low = fold(text)
+    asks = re.search(r"\bwo\b.*\b(?:fehl\w*|eroeffn\w*|aufmach\w*|lohnt)|\bwhere\b.*\b(?:missing|open)\b|\bstandort\b|\bbeste ecke\b", low)
+    if not asks:
+        return ""
+    names = {
+        key: [fold(w) for name in t.name for w in re.findall(r"[^\W\d_]{3,}", name) if w.lower() not in ("oder", "shop", "practice")]
+        for key, t in TRADES.items()
+    }
+    return next((key for key, words in names.items() if any(re.search(rf"\b{re.escape(w[:6])}", low) for w in words)), "")
 
 
 CHANGES = {  # orders that start or change something, and a sentence that says so clearly

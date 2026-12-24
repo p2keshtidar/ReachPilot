@@ -28,6 +28,7 @@ from reachpilot.llm import make_llm
 from reachpilot.llm.replay import RecordingLLM, ReplayLLM
 from reachpilot.said import speaker
 from reachpilot.settings import Settings
+from reachpilot.spots import TRADES
 from reachpilot.ui import templates
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -221,6 +222,7 @@ PAGES = [  # address on the server -> file in the demo
     (r"/campaigns/(\d+)/form", r"form-\1.html"),
     (r"/campaigns/(\d+)/answers", r"answers-\1.html"),
     (r"/campaigns/(\d+)/start", r"results-\1.html"),
+    (r"/spot", "spot-cafe.html"),
     (r"/campaigns/(\d+)/tour", r"tour-\1.html"),
     (r"/campaigns/(\d+)/city(?:\?.*)?", r"city-\1.html"),
     (r"/campaigns/(\d+)/(letters|calls)", r"\2-\1.html"),
@@ -266,6 +268,9 @@ def static(html: str, lang: str, page: str) -> str:
     html = re.sub(r'\s*<a href="/settings[^"]*".*?</a>', "", html, flags=re.S)
     html = re.sub(r'(action="(/campaigns/\d+/start)")', r'\1 data-result="\2"', html)
     html = re.sub(r'\b(href|src|action|data-assist|data-places|data-result)="(/[^"#]*)(#[^"]*)?"', link, html)
+    html = re.sub(r'\s*<a href="/train[^"]*".*?</a>', "", html, flags=re.S)  # needs the language model
+    html = re.sub(r'"ask": "[^"]*"', '"ask": ""', html)
+    html = re.sub(r'(<form class="spot-form") action="[^"]*"', r"\1", html)
     html = html.replace("/api/city/{x}/{y}", f"{up}city/{{x}}-{{y}}.json")
     html = re.sub(r'"href": "/orgs/(\d+)"', r'"href": "match-\1.html"', html)
     html = re.sub(r'href="https?://[^"]*\.example[^"]*"', 'href="#" data-invented="1"', html)  # invented sites do not exist
@@ -340,6 +345,8 @@ def write_site(client: TestClient, model: str) -> None:
         start = start.replace("</main>", f'<script type="application/json" id="demo-pages">{goals}</script></main>')
         pages = {"index.html": start, "today.html": page("/today"), "documents.html": page("/documents")}
         pages |= {"numbers.html": page("/numbers"), "firm.html": page("/firm/1")}
+        for trade in TRADES:
+            pages[f"spot-{trade}.html"] = page(f"/spot?trade={trade}&place=Frankfurt+am+Main")
         for s in SCENARIOS:
             progress = json.dumps(speaker(lang)(s["result"]["progress"]).splitlines(), ensure_ascii=False).replace("</", "<\\/")
             data = f'<script type="application/json" id="demo-progress">{progress}</script>'

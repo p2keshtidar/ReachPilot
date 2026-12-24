@@ -79,13 +79,14 @@ class Voice:
             parts, _ = ear.transcribe(samples, language=lang, beam_size=2, condition_on_previous_text=False, hotwords=before)
             return " ".join(p.text.strip() for p in parts if p.no_speech_prob < 0.8).strip()
 
-    def speak(self, text: str, lang: str = "de") -> bytes:
-        from piper import PiperVoice
+    def speak(self, text: str, lang: str = "de", pace: float = 1.0) -> bytes:
+        """pace: above 1 is slower. Somebody in a hurry talks faster."""
+        from piper import PiperVoice, SynthesisConfig
 
         with self._speaking:
             if lang not in self._mouths:
                 self._mouths[lang] = PiperVoice.load(str(self.folder / f"{VOICES[lang]}.onnx"))
             out = io.BytesIO()
             with wave.open(out, "wb") as w:
-                self._mouths[lang].synthesize_wav(text, w)
+                self._mouths[lang].synthesize_wav(text, w, syn_config=SynthesisConfig(length_scale=min(max(pace, 0.7), 1.4)))
             return out.getvalue()

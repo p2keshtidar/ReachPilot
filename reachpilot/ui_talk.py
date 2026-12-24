@@ -1,6 +1,7 @@
 """The conversation: what the assistant answers, and what it does on the page or starts in the background."""
 
 import re
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -22,6 +23,7 @@ from reachpilot.profile import TargetProfile, missing_fields
 from reachpilot.projects import begin, kinds, recognise
 from reachpilot.quotes import group_size, quotes_for
 from reachpilot.said import speaker
+from reachpilot.spots import TRADES
 from reachpilot.ui_projects import _run as run_project
 from reachpilot.views import campaign_view
 
@@ -92,6 +94,16 @@ class _Talk:
         if special := notice(text):
             html = translator(turn.lang)(f"notice_{special}")
             return Answer(say=re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip(), html=html)
+        if scene := talk.practice(text):
+            org = f"?org={turn.org}" if turn.org and scene in ("call", "interview") else ""
+            return Answer(say=L("Gute Idee. Ich spiele die andere Seite.", "Good idea. I play the other side."), go=f"/train{org}")
+        if trade := talk.opening(text):
+            town, name = self._town(text), TRADES[trade].name[1 if turn.lang == "en" else 0]
+            if not town:
+                return Answer(say=L(f"{name}, spannend. In welcher Stadt?", f"{name}, interesting. In which town?"), asking="spot", concept=trade)
+            return self.spot(trade, town)
+        if turn.asking == "spot" and turn.concept in TRADES and (town := self._town(f"in {text.strip(' .!?')}") or self._town(text)):
+            return self.spot(turn.concept, town)
         ids = [o["id"] for o in self.hits]
         order = talk.command(text, [o["name"] for o in self.hits], ids.index(turn.org) + 1 if turn.org in ids else 0)
         if order.order == "help" and not turn.asking:
@@ -142,6 +154,15 @@ class _Talk:
                 say=self.L("Meinst du das?", "Do you mean this?"), options=_choices(meant, self.L("Nein, etwas anderes", "No, something else"))
             )
         return self.work(order)
+
+    def spot(self, trade: str, town: str) -> Answer:
+        name = TRADES[trade].name[1 if self.turn.lang == "en" else 0]
+        return Answer(
+            say=self.L(
+                f"Ich färbe {town} für dich ein: {name}. Je heller, desto spannender.", f"I colour {town} for you: {name}. The brighter, the better."
+            ),
+            go=f"/spot?{urlencode({'trade': trade, 'place': town})}",
+        )
 
     def _name(self, concept: str) -> str:
         return get(concept).title[1 if self.turn.lang == "en" else 0]
@@ -725,6 +746,7 @@ async def hear(request: Request, lang: str = "de", page: int = 0, session: Sessi
 class SpeakIn(BaseModel):
     text: str = Field(min_length=1, max_length=900)
     lang: str = "de"
+    pace: float = 1.0
 
 
 @router.post("/voice/speak")
@@ -733,4 +755,4 @@ def speak(data: SpeakIn, request: Request) -> Response:
     lang = "en" if data.lang == "en" else "de"
     if v is None or not v.ready(lang)["speak"]:
         raise HTTPException(409, "Die Sprachpakete sind nicht installiert.")
-    return Response(v.speak(data.text, lang), media_type="audio/wav")
+    return Response(v.speak(data.text, lang, data.pace), media_type="audio/wav")

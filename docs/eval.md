@@ -175,3 +175,38 @@ totals only, no names or texts.
 After the rules were tuned on these sentences, a second set of 21 (`eval/orders_unseen.tsv`) was written: rules and language model got 11.
 Then a small model learned from about 150 examples (`reachpilot/orders.txt`). With it, 20 of the 21 are right, without asking the language model.
 The examples were written by somebody who had seen the 21 sentences, so the true value is lower.
+
+## Where is something missing?
+
+`scripts/train_spots.py` learns from 16 German towns where 22 trades are, and is tested on five others (Freiburg, Kassel, Erfurt, Münster,
+Karlsruhe). The number is the area under the ROC curve: how often a real site gets a higher value than a random house of the same town. 50 % would
+be guessing. "People alone" uses only how many people live or work around.
+
+| Trade | Sites learned from | Unseen towns | People alone |
+|---|---|---|---|
+| Café | 2557 | **84%** | 80% |
+| Restaurant | 4855 | **81%** | 76% |
+| Imbiss | 2465 | **86%** | 76% |
+| Bäckerei | 1226 | **82%** | 72% |
+| Bar oder Kneipe | 2072 | **86%** | 81% |
+| Eisdiele | 327 | **89%** | 82% |
+| Friseur | 2615 | **87%** | 80% |
+| Kosmetikstudio | 1461 | **90%** | 83% |
+| Apotheke | 635 | **86%** | 71% |
+| Zahnarztpraxis | 946 | **83%** | 72% |
+| Arztpraxis | 1803 | **83%** | 75% |
+| Optiker | 487 | **95%** | 89% |
+| Supermarkt | 1126 | **79%** | 67% |
+| Blumenladen | 380 | **82%** | 71% |
+| Buchhandlung | 316 | **94%** | 89% |
+| Modegeschäft | 2104 | **94%** | 89% |
+| Fahrradladen | 394 | **77%** | 70% |
+| Yogastudio | 95 | **88%** | 86% |
+| Kita | 1386 | **63%** | 59% |
+| Tierarztpraxis | 102 | **60%** | 54% |
+| Wäscherei | 336 | **88%** | 75% |
+| Weinhandlung | 127 | **86%** | 79% |
+| Average | | **84%** | 76% |
+
+This shows that the model recognises places where such businesses are today. It does not show that a new one would do well there: nobody has opened
+one because of it yet. Day care and vets are hardly better than guessing, and the page says so.

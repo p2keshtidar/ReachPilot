@@ -39,7 +39,7 @@ def pen(*rings: list[tuple[int, int]], close: bool = True) -> bytes:
     return b"".join(varint(v) for v in out)
 
 
-def layer(name: str, kind: int, geometry: bytes, **props) -> bytes:
+def layer(name: str, kind: int, geometry: bytes, /, **props) -> bytes:
     keys = b"".join(part(3, k.encode()) for k in props)
     values = b"".join(part(4, part(1, v.encode()) if isinstance(v, str) else part(5, v)) for v in props.values())
     tags = b"".join(varint(i) + varint(i) for i in range(len(props)))

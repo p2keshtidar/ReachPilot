@@ -18,3 +18,6 @@ data/*.db
 
 # online demo, built by scripts/build_demo.py
 dist/
+
+# map squares for scripts/train_spots.py, loaded again when needed
+data/city/

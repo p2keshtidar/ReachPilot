@@ -1,4 +1,6 @@
 // The assistant: a conversation that goes along from page to page. It listens and speaks on this computer, or simply reads and writes.
+import * as voice from "./voice.js";
+
 const de = document.documentElement.lang === "de";
 const say = (german, english) => (de ? german : english);
 const lang = de ? "de" : "en";
@@ -43,7 +45,7 @@ const open = (on, focus = true) => {
   document.documentElement.classList.toggle("talking", on);
   if (on && !memory.log.length) send("", "", true);
   if (on && focus) input.focus({ preventScroll: true });
-  if (!on) { hush(); stopEar?.(false); if (focus) opener.focus({ preventScroll: true }); }
+  if (!on) { hush(); voice.stopListening(false); if (focus) opener.focus({ preventScroll: true }); }
 };
 
 // --- one turn ------------------------------------------------------------------------------------------------------------------------------------
@@ -102,90 +104,38 @@ function perform(a) {
   } else if (a.do === "only") document.querySelector(".matches")?.scrollIntoView({ block: "start", behavior: "smooth" });
 }
 
-// --- speaking ----------------------------------------------------------------------------------------------------------------------------------------
-let sounds, playing = null, can = null;
-const audio = () => (sounds ??= new AudioContext());
-const abilities = async (fresh = false) => (can = !fresh && can ? can : await api("GET", `/api/voice?lang=${lang}`).catch(() => ({ hear: false, speak: false, installed: {}, state: "" })));
-const hush = () => { try { playing?.stop(); } catch { /* already over */ } playing = null; panel.classList.remove("speaking"); };
+// --- hearing and speaking, see voice.js --------------------------------------------------------------------------------------------------------------------
+const hush = () => { voice.hush(); panel.classList.remove("speaking"); };
 async function speak(text) {
-  if (!memory.loud || !spoken || !text || !(await abilities()).speak) return;
-  try {
-    const r = await fetch("/api/voice/speak", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: text.replace(/[„“”"]/g, "").replace(/(\d)\s?km\b/g, say("$1 Kilometer", "$1 kilometres")).slice(0, 900), lang }) });
-    if (!r.ok) return;
-    const data = await audio().decodeAudioData(await r.arrayBuffer());
-    hush();
-    const s = audio().createBufferSource();
-    s.buffer = data;
-    s.connect(audio().destination);
-    playing = s;
-    panel.classList.add("speaking");
-    await new Promise((done) => { s.onended = done; s.start(); setTimeout(done, data.duration * 1000 + 400); });
-    if (playing === s) hush();
-  } catch { /* the text is there anyway */ }
+  if (!memory.loud || !spoken || !text) return;
+  panel.classList.add("speaking");
+  await voice.speak(text, { lang });
+  panel.classList.remove("speaking");
 }
-
-// --- listening -----------------------------------------------------------------------------------------------------------------------------------------
-let stopEar = null;
 async function listen() {
-  if (stopEar) { stopEar(true); return; }
+  if (voice.listening()) { voice.stopListening(true); return; }
   hush();
-  const v = await abilities();
+  const v = await voice.abilities(lang);
   if (!v.hear) { setUp(v); return; }
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { add({ text: say("Ich darf das Mikrofon nicht benutzen. Erlaube es bitte im Browser, oder schreib mir.", "I may not use the microphone. Please allow it in the browser, or write to me.") }); return; }
-  const ctx = audio();
-  await ctx.resume();
-  await ctx.audioWorklet.addModule(new URL("ear.js", import.meta.url));
-  const from = ctx.createMediaStreamSource(stream), ear = new AudioWorkletNode(ctx, "ear"), parts = [];
-  let heard = 0, silent = 0, floor = 0.006, total = 0;
-  mic.classList.add("on");
-  panel.classList.add("listening");
-  input.placeholder = say("Ich höre zu …", "I am listening …");
-  const end = async (use) => {
-    if (!stopEar) return;
-    stopEar = null;
-    ear.port.onmessage = null;
-    from.disconnect();
-    stream.getTracks().forEach((t) => t.stop());
-    mic.classList.remove("on");
-    mic.style.removeProperty("--level");
-    panel.classList.remove("listening");
-    input.placeholder = say("Schreib oder sprich …", "Write or speak …");
-    if (!use || heard < 0.2) return;
-    const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
-    parts.reduce((at, p) => { all.set(p, at); return at + p.length; }, 0);
-    input.placeholder = say("Einen Moment …", "One moment …");
-    try {
-      const off = new OfflineAudioContext(1, Math.ceil((all.length / ctx.sampleRate) * 16000), 16000), b = off.createBuffer(1, all.length, ctx.sampleRate), src = off.createBufferSource();
-      b.copyToChannel(all, 0);
-      src.buffer = b;
-      src.connect(off.destination);
-      src.start();
-      const low = (await off.startRendering()).getChannelData(0), out = new Int16Array(low.length);
-      for (let i = 0; i < low.length; i++) out[i] = Math.max(-1, Math.min(1, low[i])) * 32767;
-      const r = await fetch(`/api/voice/hear?lang=${lang}&page=${context().page}`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body: out });
-      const { text } = await r.json();
-      spoken = true;
-      if (text) await send(text); else add({ text: say("Ich habe nichts verstanden. Versuch es bitte noch einmal.", "I did not catch that. Please try again.") });
-    } finally { input.placeholder = say("Schreib oder sprich …", "Write or speak …"); }
-  };
-  stopEar = end;
-  ear.port.onmessage = ({ data }) => {
-    parts.push(data);
-    const s = data.length / ctx.sampleRate, level = Math.sqrt(data.reduce((n, x) => n + x * x, 0) / data.length);
-    total += s;
-    if (level > Math.max(0.012, floor * 3)) { heard += s; silent = 0; } else { silent += s; floor = floor * 0.995 + level * 0.005; }
-    mic.style.setProperty("--level", Math.min(1, level * 9).toFixed(2));
-    if ((heard > 0.25 && silent > 1.1) || total > 25) end(true); else if (!heard && total > 7) end(false);
-  };
-  from.connect(ear);
+  const usual = say("Schreib oder sprich …", "Write or speak …");
+  const heard = await voice.listen({
+    lang, page: context().page,
+    started: () => { mic.classList.add("on"); panel.classList.add("listening"); input.placeholder = say("Ich höre zu …", "I am listening …"); },
+    level: (x) => mic.style.setProperty("--level", x.toFixed(2)),
+    ended: () => { mic.classList.remove("on"); panel.classList.remove("listening"); input.placeholder = say("Einen Moment …", "One moment …"); },
+    refused: () => add({ text: say("Ich darf das Mikrofon nicht benutzen. Erlaube es bitte im Browser, oder schreib mir.", "I may not use the microphone. Please allow it in the browser, or write to me.") }),
+  }).catch(() => ({ text: "" }));
+  input.placeholder = usual;
+  if (!heard) return;
+  spoken = true;
+  if (heard.text) await send(heard.text); else add({ text: say("Ich habe nichts verstanden. Versuch es bitte noch einmal.", "I did not catch that. Please try again.") });
 }
 function setUp(v) { // the first time: what is missing, and one button that gets it
   if (!v.installed?.hear) { add({ text: say("Zum Zuhören fehlt noch ein Paket: pip install -e \".[voice]\". Bis dahin schreib mir einfach.", "A package is missing for listening: pip install -e \".[voice]\". Until then just write to me.") }); return; }
   const wait = async () => {
     for (;;) {
       await new Promise((r) => setTimeout(r, 2500));
-      const now = await abilities(true);
+      const now = await voice.abilities(lang, true);
       if (now.state === "loading") continue;
       add({ text: now.hear ? say("Fertig. Jetzt höre ich dich. Drück auf das Mikrofon.", "Done. Now I can hear you. Press the microphone.") : say("Das Laden hat nicht geklappt. Prüfe die Internetverbindung.", "Loading did not work. Check the internet connection.") });
       return;
@@ -193,7 +143,7 @@ function setUp(v) { // the first time: what is missing, and one button that gets
   };
   if (v.state === "loading") { add({ text: say("Die Sprachmodelle laden noch.", "The voice models are still loading.") }); wait(); return; }
   add({ text: say("Damit ich dich verstehe, lade ich einmalig Sprachmodelle, etwa 600 MB. Danach bleibt alles, was du sagst, auf diesem Computer.", "To understand you I load voice models once, about 600 MB. After that everything you say stays on this computer.") });
-  chips.replaceChildren(make("button", { type: "button", className: "chip", textContent: say("Jetzt laden", "Load now"), onclick: async () => { offer(); await api("POST", "/api/voice"); can = null; add({ text: say("Ich lade. Das dauert ein paar Minuten, du kannst weiterarbeiten.", "Loading. This takes a few minutes, you can go on working.") }); wait(); } }));
+  chips.replaceChildren(make("button", { type: "button", className: "chip", textContent: say("Jetzt laden", "Load now"), onclick: async () => { offer(); await api("POST", "/api/voice"); voice.forget(); add({ text: say("Ich lade. Das dauert ein paar Minuten, du kannst weiterarbeiten.", "Loading. This takes a few minutes, you can go on working.") }); wait(); } }));
 }
 
 // --- hands ---------------------------------------------------------------------------------------------------------------------------------------------------

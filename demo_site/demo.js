@@ -67,6 +67,13 @@ window.fetch = async (url, options = {}) => {
   return json({});
 };
 
+document.addEventListener("submit", (e) => { // the demo knows one town
+  if (!e.target.matches(".spot-form")) return;
+  e.preventDefault();
+  location.href = `spot-${e.target.elements.trade.value}.html`;
+});
+document.addEventListener("DOMContentLoaded", () => document.querySelectorAll('.spot-form [name="place"]').forEach((x) => { x.value = "Frankfurt am Main"; x.readOnly = true; }));
+
 document.addEventListener("click", (e) => {
   const link = e.target.closest("a[href]");
   if (link && (link.dataset.invented || link.getAttribute("href").startsWith("/api/"))) {

@@ -16,6 +16,7 @@
     <a href="/" {% if page == 'start' %}aria-current="page"{% endif %}>{{ t('nav_new') }}</a>
     <a href="/today" {% if page == 'today' %}aria-current="page"{% endif %}>{{ t('nav_today') }}{% if waiting %} <span class="count">{{ waiting }}</span>{% endif %}</a>
     {% if firm_name %}<a href="/firm" {% if page == 'firm' %}aria-current="page"{% endif %}>{{ firm_name|truncate(24, True, '…', 0) }}</a>{% endif %}
+    <a href="/train" {% if page == 'train' %}aria-current="page"{% endif %}>{{ t('train_nav') }}</a>
     <a href="/documents" {% if page == 'docs' %}aria-current="page"{% endif %}>{{ t('nav_docs') }}</a>
     <a href="/settings" {% if page == 'settings' %}aria-current="page"{% endif %}>{{ t('nav_settings') }}</a>
   </nav>

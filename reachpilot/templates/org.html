@@ -137,6 +137,7 @@
       {% elif key == 'call' %}
       {% if phone %}<p class="first big-number"><a href="tel:{{ phone|tel }}">{{ phone }}</a></p>{% endif %}
       <p class="prewrap" id="call">{{ m.call_script }}</p>
+      <p><a href="/train?org={{ o.id }}">{{ t('train_interview' if mode == 'job_application' else 'train_call') }}</a></p>
       <div class="actions">
         {% for x in ['interested', 'declined', 'later', 'missed'] %}<button class="{{ 'go' if x == 'interested' else 'secondary' }}" data-api="/api/orgs/{{ o.id }}/call" data-body='{"outcome":"{{ x }}"}'>{{ t('call_' ~ x) }}</button>{% endfor %}
       </div>

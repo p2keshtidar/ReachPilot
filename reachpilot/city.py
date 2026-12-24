@@ -9,7 +9,8 @@ import math
 import struct
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -175,6 +176,39 @@ def drawing(data: bytes) -> dict:
     return {"houses": houses, "streets": streets, "water": water, "green": green}
 
 
+def facts(data: bytes, wanted: frozenset[str]) -> dict:
+    """What spots.py counts with: [x, y, size, floors] of every house, corners of streets, and the shops, stops and schools with their names."""
+    found = layers(data)
+    inside = lambda x, y: 0 <= x < 4096 and 0 <= y < 4096  # noqa: E731  what reaches over the edge belongs to the next square
+    houses, walk, main, places = [], [], [], []
+    for kind, p, rings in found.get("building", []):
+        for polygon in _polygons(rings) if kind == 3 else []:
+            ring = polygon[0]
+            x, y = sum(ring[::2]) * 2 // len(ring), sum(ring[1::2]) * 2 // len(ring)
+            if inside(x, y):
+                size = abs(_area(ring)) - sum(abs(_area(yard)) for yard in polygon[1:])
+                houses.append([x, y, round(size), max(1, round(float(p.get("render_height") or 6) / 3.2))])
+    for kind, p, lines in found.get("transportation", []):
+        sort = str(p.get("class"))
+        to = main if sort in ("primary", "secondary", "tertiary") else walk if p.get("subclass") == "pedestrian" else None
+        for line in lines if kind == 2 and to is not None else []:
+            for i in range(0, len(line) - 2, 2):  # a point every 40 metres
+                ax, ay, bx, by = line[i : i + 4]
+                steps = max(1, int(math.hypot(bx - ax, by - ay) / 100))
+                to += [[x, y] for k in range(steps) if inside(x := ax + (bx - ax) * k // steps, y := ay + (by - ay) * k // steps)]
+    for _, p, points in found.get("poi", []):
+        if p.get("subclass") in wanted and points and inside(*points[0][:2]):
+            places.append([p["subclass"], *points[0][:2], str(p.get("name") or "")])
+    names = [
+        [str(p["name"]), *line[i : i + 2]]
+        for _, p, lines in found.get("transportation_name", [])
+        for line in lines
+        for i in range(0, len(line), 6)
+        if p.get("name") and p.get("class") not in ("rail", "transit") and inside(*line[i : i + 2])
+    ]
+    return {"houses": houses, "walk": walk, "main": main, "places": places, "names": names}
+
+
 class SmallCity:
     """The middle of one town from files, for the demo that needs no network."""
 
@@ -186,6 +220,12 @@ class SmallCity:
         if f"{x}-{y}" not in self.only:
             raise ValueError("not in the demo")
         return gzip.decompress((self.folder / f"{x}-{y}.json.gz").read_bytes())
+
+    def facts(self, squares: list[tuple[int, int]]) -> Iterator[tuple[int, int, dict]]:
+        kept = json.loads(gzip.decompress((self.folder / "spots.gz").read_bytes()))
+        for x, y in squares:
+            if f"{x}-{y}" in kept:
+                yield x, y, kept[f"{x}-{y}"]
 
 
 class City:
@@ -206,18 +246,28 @@ class City:
 
     def square(self, x: int, y: int) -> bytes:
         """The drawing of one square as JSON."""
-        file = self.folder / f"{ZOOM}-{x}-{y}.json"
+        return self._made(f"{ZOOM}-{x}-{y}.json", x, y, drawing)
+
+    def facts(self, squares: list[tuple[int, int]]) -> Iterator[tuple[int, int, dict]]:
+        """Houses, streets and places of several squares, loaded side by side."""
+        from reachpilot.spots import WANTED
+
+        with ThreadPoolExecutor(6) as pool:
+            made = pool.map(lambda s: self._made(f"spot2-{s[0]}-{s[1]}.json", *s, lambda data: facts(data, WANTED)), squares)
+            for (x, y), raw in zip(squares, made, strict=True):
+                yield x, y, json.loads(raw)
+
+    def _made(self, name: str, x: int, y: int, make: Callable[[bytes], dict]) -> bytes:
+        file = self.folder / name
         try:
             if time.time() - file.stat().st_mtime < KEEP_DAYS * 86400:
                 return file.read_bytes()
         except OSError:
             pass
         r = self.client.get(self._where().format(z=ZOOM, x=x, y=y), timeout=15)
-        if r.status_code == 204 or r.status_code == 404:  # the open sea
-            out = b'{"houses":[],"streets":[],"water":[],"green":[]}'
-        else:
+        if r.status_code not in (204, 404):  # those are the open sea
             r.raise_for_status()
-            out = json.dumps(drawing(r.content), separators=(",", ":")).encode()
+        out = json.dumps(make(r.content if r.status_code == 200 else b""), separators=(",", ":"), ensure_ascii=False).encode()
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
             part = file.with_suffix(f".{threading.get_ident()}.part")

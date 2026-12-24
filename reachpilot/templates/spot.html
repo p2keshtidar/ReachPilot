@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% macro form(cls) %}<form class="{{ cls }}" action="/spot" method="get">
+  <label class="field" for="spot-trade">{{ t('spot_trade') }}</label>
+  <select id="spot-trade" name="trade">{% for key, x in trades.items() %}<option value="{{ key }}" {% if key == trade %}selected{% endif %}>{{ x.name[i] }}</option>{% endfor %}</select>
+  <label class="field" for="spot-place">{{ t('spot_place') }}</label>
+  <input type="text" id="spot-place" name="place" value="{{ place }}" required maxlength="80" placeholder="{{ t('spot_place_help') }}">
+  <button class="go">{{ t('spot_go') }}</button>
+</form>{% endmacro %}
+{% block title %}{{ t('spot_title') }} – ReachPilot{% endblock %}
+{% block hero %}{% if not city %}<div class="hero">{{ parts.scene(static_version, None, t('spot_title'), 'Laden Café Wohnung') }}</div>{% endif %}{% endblock %}
+{% block main %}
+{% if not city %}
+<h1 class="page">{{ t('spot_title') }}</h1>
+<p class="lead">{{ t('spot_lead') }}</p>
+{% if unknown %}<p class="notice" role="alert">{{ t('tour_unknown')|format(place) }}</p>{% endif %}
+{% if failed %}<p class="notice" role="alert">{{ t('spot_failed') }}</p>{% endif %}
+<div class="panel narrow">{{ form('spot-form') }}</div>
+<p class="hint">{{ t('spot_help') }}</p>
+{% else %}
+<section class="city spot" id="city" aria-label="{{ t('spot_title') }}">
+  <canvas tabindex="0" role="application" aria-label="{{ t('city_keys') }}"></canvas>
+  <div class="city-signs"></div>
+  <p class="city-wait" role="status">{{ t('city_wait') }}</p>
+  <div class="city-top"><span></span>
+    <label class="city-hour"><span class="sr">{{ t('city_hour') }}</span><span aria-hidden="true">☾</span><input type="range" min="0" max="1" step="0.01"><span aria-hidden="true">☀</span></label>
+  </div>
+  <div class="spot-panel">
+    <h1>{{ t('spot_h1')|format(trades[trade].name[i], place) }}</h1>
+    <p class="small muted">{{ t('spot_many')|format(many) }}</p>
+    <ol class="spot-list">{% for x in city.matches %}<li><button type="button" data-show="{{ loop.index0 }}"><b>{{ x.rank }}</b><span><strong>{{ x.name }}</strong>
+      <span class="spot-bars"><span>{{ t('spot_suit') }}</span><i style="--w:{{ x.suit }}"></i><span>{{ t('spot_room') }}</span><i style="--w:{{ x.room }}"></i></span></span></button></li>{% endfor %}</ol>
+    <div class="city-card">
+      <div class="city-who" aria-live="polite"><p><strong></strong> <span hidden data-rank></span><span hidden data-count></span></p><p class="small" data-sub></p></div>
+      <div class="city-do"><form method="post" action="/campaigns"><input type="hidden" name="concept" value="firms-company-raeume-finden--laden-oder-lager"><input type="hidden" name="description" data-wish="{{ t('spot_wish')|format(trades[trade].one[i], place) }}" value=""><button class="go">{{ t('spot_rooms') }}</button></form><button type="button" class="secondary" data-act="all">{{ t('city_all') }}</button></div>
+    </div>
+    <p class="spot-legend"><span>{{ t('spot_weak') }}</span><i></i><span>{{ t('spot_strong') }}</span></p>
+    <p class="small muted spot-rival">{{ t('spot_rivals') }}</p>
+    <details{% if sure < 0.7 %} open{% endif %}><summary>{{ t('spot_how') }}</summary><p class="small">{{ t('spot_method')|format((sure * 100)|round|int) }}</p>{% if sure < 0.7 %}<p class="small notice">{{ t('spot_unsure')|format(trades[trade].name[i]) }}</p>{% endif %}<p class="small">{{ t('spot_limits') }}</p></details>
+    <details><summary>{{ t('spot_other') }}</summary>{{ form('spot-form') }}</details>
+  </div>
+  <p class="city-source small">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org" rel="noopener">OpenMapTiles</a>, <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a></p>
+  <p class="city-none">{{ t('city_none') }}</p>
+</section>
+<script type="application/json" id="city-data">{{ city|tojson }}</script>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if city %}<script type="module" src="/static/city.js?v={{ static_version }}"></script>{% endif %}{% endblock %}

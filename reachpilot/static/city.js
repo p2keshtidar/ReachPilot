@@ -21,6 +21,9 @@ const mix = (a, b, t) => a + (b - a) * t;
 // --- programs ---------------------------------------------------------------------------------------------------------------------------------
 const LIGHT = `uniform vec3 uSun, uSunColour, uSky, uFog, uEye; uniform float uNight, uFar, uTime, uSnow;
 vec3 foggy(vec3 c, vec3 p){ float d = length(p - uEye); return mix(c, uFog, smoothstep(uFar * .22, uFar, d)); }
+uniform sampler2D uHeat; uniform vec4 uHeatBox; // x, y of the north-western corner, side in metres, strength
+vec3 warm(float v){ return v < .5 ? mix(vec3(.16,.24,.46), vec3(.70,.20,.52), v * 2.) : mix(vec3(.70,.20,.52), vec3(1.,.80,.25), v * 2. - 1.); }
+float heat(vec2 p){ vec2 q = vec2(p.x - uHeatBox.x, uHeatBox.y - p.y) / uHeatBox.z; return any(lessThan(q, vec2(0.))) || any(greaterThan(q, vec2(1.))) ? -1. : texture(uHeat, q).r; }
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }`;
 const program = (vertex, fragment) => {
   const p = gl.createProgram();
@@ -59,6 +62,8 @@ void main(){
     vec3 glass = mix(vec3(.30,.38,.50) * light, mix(vec3(.045,.06,.11), mix(vec3(1.,.72,.33), vec3(1.,.9,.66), hash(id.yx + seed)), lit), uNight);
     c = mix(c, glass, mix(.28 * (.4 + .6 * lit), pane, sharp) * (match ? .95 : .9));
   }
+  float worth = uHeatBox.w > 0. ? heat(vPos.xy) : -1.;
+  if (worth >= 0. && !match) { vec3 tint = warm(smoothstep(.15, .97, worth)); c = mix(c, tint * (light * .75 + .35 + .3 * worth), .78 * uHeatBox.w * (roof > .5 ? 1. : .72)); }
   if (match) { float me = 1. - step(.5, abs(vWall.w - uPick)); c += vec3(.28,.42,.95) * (.10 + .22 * me * (.6 + .4 * sin(uTime * 3.))) + vec3(1.,.8,.35) * uNight * .05; }
   o = vec4(foggy(c, vPos), 1.);
 }`);
@@ -76,6 +81,8 @@ void main(){
     c = mix(c, uFog, .35) + uSunColour * pow(max(dot(reflect(look, n), uSun), 0.), 60.) * .9;
   }
   if (vKind > 3.5 && vKind < 4.5) c += vec3(1.,.66,.30) * uNight * .30; // the street lamps
+  float worth = uHeatBox.w > 0. && !water ? heat(vPos.xy) : -1.;
+  if (worth >= 0.) c = mix(c, warm(smoothstep(.15, .97, worth)) * (uSky + uSunColour * .5 + .1), .3 * uHeatBox.w);
   o = vec4(foggy(c, vPos), 1.);
 }`);
 const SHADE = program(`layout(location=0) in vec3 aPos; uniform mat4 uView; uniform vec2 uMove; uniform float uGrow; uniform vec3 uFall; out vec3 vPos; void main(){ vPos = vec3(aPos.xy + uMove - uFall.xy * aPos.z * uGrow, 0.); gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} in vec3 vPos; uniform float uDark; out vec4 o; void main(){ float d = length(vPos - uEye); o = vec4(.03,.06,.16, uDark * (1. - smoothstep(uFar * .2, uFar * .8, d))); }`);
@@ -83,8 +90,8 @@ const TREE = program(`layout(location=0) in vec4 aPos; layout(location=1) in vec
 void main(){ vec3 p = aPos.xyz * vec3(.36, .36, 1.) * aTree.z * uGrow; vPos = vec3(aTree.xy + uMove, 0.) + p; vSeed = aTree.w; vHigh = aPos.z; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} in vec3 vPos; in float vSeed; in float vHigh; uniform vec3 uLeaf; out vec4 o;
 void main(){ vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos))); if (dot(n, uEye - vPos) < 0.) n = -n;
   vec3 c = uLeaf * (.8 + .4 * vSeed); c = mix(c, vec3(.93,.95,.99), uSnow * smoothstep(.1, .6, n.z) * .85); c *= uSky * (.6 + .4 * n.z) + uSunColour * max(dot(n, uSun), 0.); o = vec4(foggy(c * mix(.7, 1., vHigh), vPos), 1.); }`);
-const HEAVEN = program(`out vec2 vAt; void main(){ vAt = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1.; gl_Position = vec4(vAt, 1., 1.); }`, `${LIGHT} in vec2 vAt; uniform vec3 uRight, uUp, uAhead, uHigh; uniform vec2 uLens; out vec4 o;
-void main(){ vec3 d = normalize(uAhead + uRight * vAt.x * uLens.x + uUp * vAt.y * uLens.y); vec3 c = mix(uFog, uHigh, pow(clamp((d.z - .03) * 2.2, 0., 1.), .75));
+const HEAVEN = program(`out vec2 vAt; void main(){ vAt = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1.; gl_Position = vec4(vAt, 1., 1.); }`, `${LIGHT} in vec2 vAt; uniform vec3 uRight, uUp, uAhead, uHigh; uniform vec2 uLens; uniform float uAside; out vec4 o;
+void main(){ vec3 d = normalize(uAhead + uRight * (vAt.x - uAside) * uLens.x + uUp * vAt.y * uLens.y); vec3 c = mix(uFog, uHigh, pow(clamp((d.z - .03) * 2.2, 0., 1.), .75));
   float s = dot(d, uSun); c += uSunColour * (.10 * pow(max(s, 0.), 6.) + .25 * pow(max(s, 0.), 90.)); c = mix(c, mix(vec3(1.,.95,.75), vec3(.96,.95,.87), uNight), smoothstep(.9994, .99955, s));
   vec2 g = vec2(atan(d.y, d.x) * 70., d.z * 95.); vec2 id = floor(g); float h = hash(id); vec2 q = fract(g) - .5 - (vec2(hash(id + 3.), hash(id + 7.)) - .5) * .6;
   c += uNight * step(.86, h) * smoothstep(.09, .0, length(q)) * smoothstep(.02, .2, d.z) * (.5 + .5 * sin(uTime * 2. + h * 90.)); o = vec4(c, 1.); }`);
@@ -122,6 +129,13 @@ const hull = []; // the plane, nose towards +x, about 14 metres long
 }
 const planeShape = shape([[new Float32Array(hull), 16, [[0, 3, 0], [1, 1, 12]]]]);
 const ground = shape([[new Float32Array([-1, -1, -1, 1, -1, -1, -1, 1, -1, 1, 1, -1]), 12, [[0, 3, 0]]]]);
+const heatMap = data.heat ? gl.createTexture() : null, rivals = (data.rivals || []).map((r) => ({ ...r, at: spot(r.point) }));
+if (heatMap) {
+  gl.bindTexture(gl.TEXTURE_2D, heatMap);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 128, 128, 0, gl.RED, gl.UNSIGNED_BYTE, Uint8Array.from(atob(data.heat), (c) => c.charCodeAt(0)));
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+}
 const glowBuffer = gl.createBuffer(), glowShape = shape([[glowBuffer, 32, [[0, 4, 0], [1, 4, 16]]]]), empty = gl.createVertexArray();
 
 // --- the light of the hour, the same as above every other page ----------------------------------------------------------------------------------
@@ -194,6 +208,7 @@ const show = (i, how = "") => {
 };
 
 // --- drawing --------------------------------------------------------------------------------------------------------------------------------------
+const beside = stage.querySelector(".spot-panel");
 let view, lens, frame = { eye: [0, 0, 0] }, W = 0, H = 0, last = performance.now(), slow = 0, density = Math.min(devicePixelRatio || 1, 1.75);
 const flakes = Array.from({ length: winter && !calm() ? 1100 : 0 }, () => [Math.random(), Math.random(), Math.random(), 0.6 + Math.random()]);
 const light = (p, time) => {
@@ -201,6 +216,7 @@ const light = (p, time) => {
   gl.uniformMatrix4fv(p.u.uView, false, view);
   gl.uniform3fv(p.u.uSun, unit(now.sun)); gl.uniform3fv(p.u.uSunColour, now.colour); gl.uniform3fv(p.u.uSky, now.sky); gl.uniform3fv(p.u.uFog, now.fog); gl.uniform3fv(p.u.uEye, frame.eye);
   gl.uniform1f(p.u.uNight, now.night); gl.uniform1f(p.u.uFar, frame.reach); gl.uniform1f(p.u.uTime, time); gl.uniform1f(p.u.uSnow, winter);
+  if (p.u.uHeatBox) gl.uniform4f(p.u.uHeatBox, -2560, 2560, 5120, heatMap && p !== TREE ? 1 : 0);
 };
 const draw = (t) => {
   requestAnimationFrame(draw);
@@ -209,7 +225,7 @@ const draw = (t) => {
   slow = mix(slow, t - last, 0.05);
   last = t;
   if (slow > 30 && density > 0.8 && t > 6000) { density *= 0.85; slow = 16; W = 0; } // a weak graphics card gets fewer pixels, not fewer frames
-  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const w = canvas.clientWidth, h = canvas.clientHeight, aside = beside && w > 760 ? beside.offsetWidth / w : 0; // what is looked at stands in the middle of the free part
   if (w !== W || h !== H) { W = w; H = h; canvas.width = w * density; canvas.height = h * density; }
   drift(1 - Math.exp(-dt * 2.2));
 
@@ -232,14 +248,14 @@ const draw = (t) => {
   need(eye.x + Math.cos(eye.yaw) * reach * 0.2, eye.y + Math.sin(eye.yaw) * reach * 0.2, calm() ? 1500 : Math.min(2300, reach * 0.72));
   const f = unit(sub(target, from)), r = unit(cross(f, [0, 0, 1])), u = cross(r, f), a = 1 / Math.tan(0.42), near = 2, end = 9000;
   const camera = new Float32Array([r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, from), -dot(u, from), dot(f, from), 1]);
-  view = mul(new Float32Array([a / (w / h), 0, 0, 0, 0, a, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, (2 * end * near) / (near - end), 0]), camera);
+  view = mul(new Float32Array([a / (w / h), 0, 0, 0, 0, a, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, (2 * end * near) / (near - end), 0].map((v, i) => (i === 8 ? -aside : v))), camera);
   lens = [w / h / a, 1 / a];
-  frame = { eye: from, reach: reach * 1.5 + eye.far, f, r, u };
+  frame = { eye: from, reach: reach * 1.5 + eye.far, f, r, u, aside };
 
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
   light(HEAVEN, time);
-  gl.uniform3fv(HEAVEN.u.uRight, r); gl.uniform3fv(HEAVEN.u.uUp, u); gl.uniform3fv(HEAVEN.u.uAhead, f); gl.uniform3fv(HEAVEN.u.uHigh, now.high); gl.uniform2fv(HEAVEN.u.uLens, lens);
+  gl.uniform3fv(HEAVEN.u.uRight, r); gl.uniform3fv(HEAVEN.u.uUp, u); gl.uniform3fv(HEAVEN.u.uAhead, f); gl.uniform3fv(HEAVEN.u.uHigh, now.high); gl.uniform2fv(HEAVEN.u.uLens, lens); gl.uniform1f(HEAVEN.u.uAside, aside);
   gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
   light(FLAT, time);
@@ -300,6 +316,12 @@ const draw = (t) => {
     const corner = [[-1, m.tall, strong], [1, m.tall, strong], [-1, top, 0], [-1, top, 0], [1, m.tall, strong], [1, top, 0]];
     for (const [k, z, alpha] of corner) put(sheets, x + r[0] * size * k, y + r[1] * size * k, z, 1, ...c, alpha);
   }
+  for (const m of rivals) { // competitors: small red lights
+    const [x, y] = m.at, high = 24 + 16 * Math.max(1, eye.far / 700), size = 1.1 * Math.max(1, eye.far / 600);
+    if (Math.hypot(x - from[0], y - from[1]) > frame.reach) continue;
+    for (const [k, z, alpha] of [[-1, 8, 0.75], [1, 8, 0.75], [-1, high, 0.3], [-1, high, 0.3], [1, 8, 0.75], [1, high, 0.3]]) put(sheets, x + r[0] * size * k, y + r[1] * size * k, z, 1, 1, 0.16, 0.2, alpha);
+    put(points, x, y, high, 7 * Math.max(1, eye.far / 800), 1, 0.25, 0.25, 0.95);
+  }
   if (touring) for (let i = 0; i + 1 < stops.length; i++) {
     const p = stops[i], n = stops[i + 1], d = Math.hypot(n.at[0] - p.at[0], n.at[1] - p.at[1]), high = Math.min(260, d * 0.22), many = Math.min(90, Math.ceil(d / 14));
     for (let k = 0; k <= many; k++) { const s = k / many, run = (s * many - time * 9) % 9; put(points, mix(p.at[0], n.at[0], s), mix(p.at[1], n.at[1], s), mix(p.tall, n.tall, s) + Math.sin(s * Math.PI) * high + 6, 3.2 * Math.max(1, eye.far / 500), 1, 0.8, 0.42, i === pick ? 0.95 : 0.25 + (Math.abs(run) < 1.5 ? 0.5 : 0)); }
@@ -315,12 +337,13 @@ const draw = (t) => {
 
 // --- signs above the matches ------------------------------------------------------------------------------------------------------------------------
 const signs = stage.querySelector(".city-signs");
-for (const m of stops) {
+const hang = (m) => {
   m.sign = Object.assign(document.createElement("button"), { type: "button", className: "city-sign" });
   m.sign.append(Object.assign(document.createElement("b"), { textContent: m.rank }), Object.assign(document.createElement("span"), { textContent: m.name }));
   m.sign.addEventListener("click", () => { touring = false; stage.classList.remove("touring"); show(m.i); });
   signs.append(m.sign);
-}
+};
+stops.forEach(hang);
 const label = () => {
   const taken = [];
   const order = [...stops].sort((a, b) => (b.i === pick) - (a.i === pick) || a.rank - b.rank);
@@ -377,8 +400,11 @@ const card = (m) => {
   panel.querySelector("[data-rank]").textContent = m.rank;
   panel.querySelector("strong").textContent = m.name;
   panel.querySelector("[data-sub]").textContent = [m.sub, m.why].filter(Boolean).join(". ");
-  panel.querySelector("a").href = m.href;
-  panel.querySelector("[data-count]").textContent = `${m.i + 1}/${stops.length}`;
+  const link = panel.querySelector("a"), wish = panel.querySelector("[data-wish]");
+  if (link) link.href = m.href;
+  if (wish) wish.value = wish.dataset.wish.replace("{near}", m.name && !/ \d$/.test(m.name) ? (document.documentElement.lang === "de" ? `, am liebsten nahe ${m.name}` : `, ideally near ${m.name}`) : "");
+  panel.querySelector("[data-count]").textContent = m.i < stops.length ? `${m.i + 1}/${stops.length}` : "";
+  stage.querySelectorAll("[data-show]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.show === m.i));
 };
 const endTour = () => { touring = false; stage.classList.remove("touring"); overview(); };
 const overview = () => { // so far away that every match fits into the picture
@@ -391,6 +417,29 @@ stage.addEventListener("click", (e) => {
   if (act === "tour") { touring = !touring; stage.classList.toggle("touring", touring); if (touring) show(0); else wait = 0; }
   if (act === "all") { touring = false; stage.classList.remove("touring"); overview(); }
 });
+stage.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => show(+b.dataset.show)));
+
+// A click on any house of the coloured town: what do the numbers say about it?
+if (data.ask) {
+  let from = null;
+  canvas.addEventListener("pointerdown", (e) => { from = [e.clientX, e.clientY]; });
+  canvas.addEventListener("pointerup", async (e) => {
+    if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 5 || e.button) return;
+    const b = canvas.getBoundingClientRect(), sx = ((e.clientX - b.left) / b.width) * 2 - 1, sy = 1 - ((e.clientY - b.top) / b.height) * 2;
+    const d = frame.f.map((v, i) => v + frame.r[i] * (sx - frame.aside) * lens[0] + frame.u[i] * sy * lens[1]);
+    if (d[2] > -0.02) return;
+    const k = (frame.eye[2] - 8) / -d[2], x = frame.eye[0] + d[0] * k, y = frame.eye[1] + d[1] * k;
+    const lon = ((home[0] + x / SIDE) / N) * 360 - 180, lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (home[1] - y / SIDE)) / N))) * 180) / Math.PI;
+    try {
+      const m = await api("GET", `${data.ask}${encodeURIComponent(data.place)}&lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&lang=${document.documentElement.lang}`);
+      const own = { ...m, rank: "?", i: data.matches.length, at: spot(m.point), tall: 14, sign: stops[data.matches.length]?.sign };
+      if (!own.sign) hang(own);
+      own.sign.querySelector("span").textContent = m.name;
+      stops[own.i] = own;
+      show(own.i);
+    } catch (err) { toast(err.message, true); }
+  });
+}
 const hour = stage.querySelector("input[type=range]");
 hour.value = window.daylight?.() ?? { night: 0.02, dawn: 0.18, day: 0.5, dusk: 0.82 }[document.documentElement.dataset.time];
 hour.addEventListener("input", () => window.daylight(+hour.value));

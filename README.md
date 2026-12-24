@@ -35,6 +35,19 @@ library. The houses of your matches glow, and a planned round of visits can be f
 
 ![The real town in 3D of Frankfurt at dusk, with invented matches](docs/screenshot-city.png)
 
+**Where is a café missing?** Choose a trade and a town, and the real town is coloured by where it suits and where there is still room. A small
+model has learned from 16 German towns what such businesses lie next to; on five towns it had never seen it tells real sites from any other house
+in 84 % of comparisons, 76 % with the number of people alone. The Huff model from retail research adds how people spread over the competitors.
+Click on any house and read the reasons in numbers. What the map cannot know (rents, permits, empty shops) stands next to it.
+
+![Frankfurt coloured for a new café](docs/screenshot-spot.png)
+
+**Practise before it counts.** The local model plays the business, the interviewer, the customer service: friendly, in a hurry or critical, with
+a voice and a face that moves. The review is not an opinion of the model. Rules look for what matters in such a talk and show the sentence where
+it happened, with fillers, share of speech and words per minute.
+
+![A practice call with a face that listens](docs/screenshot-train.png)
+
 **Big undertakings.** "We are getting married in Potsdam" starts five searches at once: venue, catering, photos, flowers, hair. Place, date and
 number of guests are entered once, and one page shows what is found and what is done. Weddings, moving house, starting a company, renovating,
 parties, holidays, a new baby or dog and a death in the family are built in, and a text file (`projects.txt`) takes more.
@@ -183,6 +196,8 @@ flowchart LR
 | `static/play.js`, `static/deck.js` | What can be touched: houses that stand for matches, the plane, the sun, the distance on the radar, and the matches as a pile of cards. |
 | `city.py`, `static/city.js`, `static/city-worker.js` | Reads vector tiles without a library; triangles, shaders, camera and flight over the real town. |
 | `talk.py`, `orders.txt`, `ui_talk.py`, `voice.py`, `static/talk.js` | The assistant: what a sentence means, the conversation, hearing and speaking on this computer. |
+| `spots.py`, `spots.json`, `scripts/train_spots.py` | Where a trade is missing: features from the map, learned weights, the Huff model, reasons. |
+| `train.py`, `static/train.js`, `static/voice.js` | Practising a conversation, the review by rules, hearing and speaking. |
 | `static/route.js` | The form as four stops. |
 | `social.py`, `frames.py` | Posting plans, claim checks, hand-written question posts, picture ideas. |
 | `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
@@ -197,7 +212,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 920 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 938 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py

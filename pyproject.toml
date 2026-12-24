@@ -15,6 +15,7 @@ dependencies = [
   "httpx>=0.27",
   "numpy>=1.26",
   "scikit-learn>=1.4",
+  "scipy>=1.11",
   "selectolax>=1.0",
   "pypdf>=4.0",
   "python-docx>=1.1",
@@ -32,7 +33,7 @@ build-backend = "setuptools.build_meta"
 include = ["reachpilot*"]
 
 [tool.setuptools.package-data]
-reachpilot = ["templates/*.html", "static/*", "demo_data/*", "demo_data/city/*", "*.txt", "*.gz"]
+reachpilot = ["templates/*.html", "static/*", "demo_data/*", "demo_data/city/*", "*.txt", "*.gz", "*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -43,3 +44,6 @@ line-length = 150
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B008"]  # FastAPI Depends()/File() defaults
+
+[tool.ruff.lint.per-file-ignores]
+"reachpilot/train.py" = ["E501"]  # hand-written sentences in two languages, side by side

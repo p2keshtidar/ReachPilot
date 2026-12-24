@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% block title %}{{ t('train_title') }} – ReachPilot{% endblock %}
+{% import "_parts.html" as parts %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, None, t('train_title'), 'Büro Beratung Kunden') }}</div>{% endblock %}
+{% block main %}
+<div class="train" id="train">
+<header>
+  {% if org %}<p class="muted small"><a href="/orgs/{{ org.id }}">← {{ org.name }}</a></p>{% endif %}
+  <h1 class="page">{{ t('train_title') }}</h1>
+  <p class="lead">{{ t('train_lead') }}</p>
+</header>
+<form class="train-pick" data-pick>
+  <fieldset class="train-scenes"><legend class="sr">{{ t('train_scene') }}</legend>
+  {% for s in scenes %}<label class="concept"><input type="radio" name="scene" value="{{ s.id }}" {% if s.id == (data.chosen or 'call') %}checked{% endif %}><strong>{{ s.title[i] if not (org and s.id == data.chosen) else (t('train_with')|format(org.name)) }}</strong><span>{{ s.hint[i] }}</span></label>{% endfor %}</fieldset>
+  <fieldset class="train-moods"><legend>{{ t('train_mood') }}</legend>{% for key, x in moods.items() %}<label class="chip-radio"><input type="radio" name="mood" value="{{ key }}" {% if loop.first %}checked{% endif %}><span>{{ x[i] }}</span></label>{% endfor %}</fieldset>
+  <button class="go">{{ t('train_start') }}</button>
+  <p class="hint">{{ t('train_note') }}</p>
+</form>
+<section class="train-stage" hidden data-stage aria-label="{{ t('train_title') }}">
+  <div class="train-face" aria-hidden="true"></div>
+  <div class="train-talk">
+    <p class="train-who"><strong></strong> <span class="muted small" data-mood></span></p>
+    <div class="train-lines" role="log"></div>
+    <form class="talk-form" data-say><input type="text" maxlength="600" autocomplete="off" placeholder="{{ t('train_say') }}" aria-label="{{ t('train_say') }}"><button type="submit" class="secondary">{{ t('train_send') }}</button><button type="button" class="go" data-mic>{{ t('train_speak') }}</button></form>
+    <p class="small muted" data-state role="status"></p>
+    <button type="button" class="quiet" data-end>{{ t('train_end') }}</button>
+  </div>
+</section>
+<section class="train-review" hidden data-review aria-live="polite" tabindex="-1">
+  <h2>{{ t('train_review') }}</h2>
+  <div class="two"><section><ul class="train-points"></ul></section>
+  <section><dl class="train-numbers"></dl><div data-fillers></div><div data-better></div></section></div>
+  <div class="actions"><button type="button" class="go" data-again>{{ t('train_again') }}</button><button type="button" class="secondary" data-other>{{ t('train_other') }}</button>{% if org %}<a class="button secondary" href="/orgs/{{ org.id }}">{{ t('train_real') }}</a>{% endif %}</div>
+</section>
+</div>
+<script type="application/json" id="train-data">{{ dict(data, words={'wait': t('train_wait'), 'listen': t('train_listen'), 'stop': t('train_stop'), 'speak': t('train_speak'), 'fillers': t('train_fillers'), 'better': t('train_better'), 'said': t('train_was'), 'missing': t('train_missing'), 'over': t('train_over'), 'none': t('train_none'), 'novoice': t('train_novoice')})|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/train.js?v={{ static_version }}"></script>{% endblock %}

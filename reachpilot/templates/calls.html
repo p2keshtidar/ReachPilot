@@ -14,7 +14,7 @@
     <p class="big-number first"><a href="tel:{{ phone|tel }}">{{ phone }}</a></p>
     {% if o.hours %}<p>{{ parts.open_now(o.hours) }}</p>{% endif %}
     {% if hint[i] %}<p class="advice">{{ hint[i] }}</p>{% endif %}
-    {% if o.message and o.message.call_script %}<h2>{{ t('call_say') }}</h2><p class="panel prewrap say">{{ o.message.call_script }}</p>{% endif %}
+    {% if o.message and o.message.call_script %}<h2>{{ t('call_say') }}</h2><p class="panel prewrap say">{{ o.message.call_script }}</p><p><a href="/train?org={{ o.id }}">{{ t('train_call') }}</a></p>{% endif %}
     <form id="call-form" data-org="{{ o.id }}" data-next="/campaigns/{{ c.id }}/calls{{ '?skip=' ~ c_skip if c_skip }}">
       <label class="field" for="call-note">{{ t('call_note') }}</label>
       <textarea id="call-note" class="short" maxlength="4000"></textarea>

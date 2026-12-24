@@ -54,6 +54,8 @@ _FIXED = {
     "Bei dieser Suche kennt die Karte keine Orte.": "The map knows no places in this search.",
     "Die Karte antwortet gerade nicht.": "The map does not answer right now.",
     "Die Sprachpakete sind nicht installiert.": "The voice packages are not installed.",
+    "Hier steht kein Haus, das ich kenne.": "There is no house here that I know.",
+    "Sag zuerst etwas.": "Say something first.",
     "In dieser Runde ist kein Halt mehr übrig.": "No stop is left in this round.",
     "Bereits gesendet": "Already sent",
     "Diese Suche wurde schon gestartet.": "This search has already been started.",
