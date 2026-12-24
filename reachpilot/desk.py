@@ -24,6 +24,13 @@ def is_workday(day: date) -> bool:
     return day.weekday() < 5 and day not in holidays(day.year)
 
 
+def workday(day: date) -> date:
+    """The day itself, or the next one on which an office is open."""
+    while not is_workday(day):
+        day += timedelta(days=1)
+    return day
+
+
 def track_of(session: Session, org_id: int) -> Track:
     return session.exec(select(Track).where(Track.organisation_id == org_id)).first() or Track(organisation_id=org_id)
 
@@ -42,7 +49,7 @@ def set_state(session: Session, org: Organisation, state: str, today: date | Non
         note(session, org.id, "state", STATE_NAMES[state])
         mode = session.get(Campaign, org.campaign_id).mode
         days = {"contacted": WAIT.get(mode, 7), "answered": 1}.get(state)
-        row.due = (today + timedelta(days=days)).isoformat() if days else ""
+        row.due = workday(today + timedelta(days=days)).isoformat() if days else ""
     row.state, row.updated_at = state, datetime.now(UTC)
     session.add(row)
     return row

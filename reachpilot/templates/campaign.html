@@ -43,7 +43,8 @@
   {% if letters %}<a class="button {{ 'secondary' if by_mail else 'go' }}" href="/campaigns/{{ c.id }}/letters">{{ t('print_letters') }} ({{ letters }})</a>{% endif %}
   {% if phones %}<a class="button secondary" href="/campaigns/{{ c.id }}/calls">{{ t('calls_start') }} ({{ phones }})</a>{% endif %}
   {% if hits|length > 2 %}<button type="button" class="secondary" data-deck>{{ t('deck_start') }}</button>{% endif %}
-  {% if around %}<a class="button secondary" href="/campaigns/{{ c.id }}/tour">{{ t('tour_start') }}</a>{% endif %}
+  {% if around %}<a class="button secondary" href="/campaigns/{{ c.id }}/city">{{ t('city_start') }}</a>
+  <a class="button secondary" href="/campaigns/{{ c.id }}/tour">{{ t('tour_start') }}</a>{% endif %}
   {% if c.mode in ['sales', 'inquiry'] and k.who in ['company', 'group'] and hits|selectattr('track', 'equalto', 'open')|rejectattr('due')|list %}<button class="secondary" title="{{ t('linkedin_plan_help') }}" data-api="/api/campaigns/{{ c.id }}/linkedin" data-body='{"per_day":2}'>{{ t('linkedin_plan') }}</button>{% endif %}
   <button class="secondary bell" aria-pressed="{{ 'true' if c.watch else 'false' }}" title="{{ t('watch_help') }}" data-api="/api/campaigns/{{ c.id }}/watch" data-method="PUT" data-body='{"on":{{ 'false' if c.watch else 'true' }}}'>{{ t('watch_on' if c.watch else 'watch_off') }}</button>
   <details class="more"><summary>{{ t('more') }}</summary><div>

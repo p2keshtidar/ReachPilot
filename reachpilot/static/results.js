@@ -7,11 +7,13 @@ if (matches) {
   const sort = document.querySelector("[data-sort]");
   const rows = [...matches.children];
   const dot = (row) => document.querySelector(`[data-dot="${row.id.slice(6)}"]`);
+  let asked = null; // the matches the assistant talks about
+  document.addEventListener("talk-only", (e) => { asked = e.detail && new Set(e.detail.map(String)); apply(); });
   let reach = Infinity; // how far the circle on the radar has been pulled, in km
   const apply = () => rows.forEach((row) => {
     row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || Boolean(state.value && row.dataset.state !== state.value)
       || Boolean(onlyOpen?.checked && row.querySelector("[data-week]")?.dataset.now !== "open")
-      || Number(row.dataset.km) > reach;
+      || Number(row.dataset.km) > reach || Boolean(asked && !asked.has(row.id.slice(6)));
     dot(row)?.toggleAttribute("hidden", row.hidden);
   });
   filter.addEventListener("input", apply);

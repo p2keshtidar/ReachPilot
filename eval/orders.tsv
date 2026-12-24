@@ -1,0 +1,28 @@
+# What people say to the assistant while a list of matches is open. Written by hand before the rules were tuned on them.	order	numbers
+wer hat denn jetzt noch auf	open	
+kann ich da jetzt noch hin	open	
+den ersten finde ich blöd	misses	1
+der zweite sieht gut aus	fits	2
+zeig sie mir der Reihe nach	cards	
+welchen würdest du nehmen	best	
+was ist das für ein Laden, der dritte	tell	3
+wie komme ich am besten zu allen	tour	
+die sind mir zu weit weg	near	
+das ist mir zu teuer	price	
+ich will von oben auf die Häuser schauen	city	
+setz einen Brief an den vierten auf	write	4
+melde dich bei den ersten zwei	write	1,2
+ich will mit dem ersten reden	call	1
+stell die ersten drei nebeneinander	compare	1,2,3
+such auch in der weiteren Umgebung	wider	
+hat einer davon einen Aufzug	with	
+ich möchte einen, der Englisch spricht	with	
+mach die Liste wieder komplett	all	
+wie viele sind es insgesamt	count	
+sag mir nächste Woche noch mal Bescheid wegen dem zweiten	remind	2
+und der danach	next	
+der dritte hat ja gesagt	state	3
+was muss ich heute noch machen	today	
+which one is still open	open	
+take me to the second one	city	2
+the first one looks great	fits	1

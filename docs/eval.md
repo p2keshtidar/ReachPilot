@@ -167,3 +167,11 @@ quality over the whole list) is the more reliable number.
 **Real results:** open a finished search, click "Treffer bewerten" and rate the matches in random order with the score hidden.
 `python scripts/evaluate_real.py <search id>` then compares ReachPilot with the order of the job board itself and writes
 totals only, no names or texts.
+
+## The assistant
+
+`scripts/evaluate_talk.py` checks what the assistant does with a sentence about the matches on the screen. On the first 27 sentences
+(`eval/orders.tsv`) rules and language model got 12 right. The rules answered too eagerly, and the 8 billion model often chose a neighbouring order.
+After the rules were tuned on these sentences, a second set of 21 (`eval/orders_unseen.tsv`) was written: rules and language model got 11.
+Then a small model learned from about 150 examples (`reachpilot/orders.txt`). With it, 20 of the 21 are right, without asking the language model.
+The examples were written by somebody who had seen the 21 sentences, so the true value is lower.

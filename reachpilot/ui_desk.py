@@ -80,7 +80,7 @@ def _tour(session: Session, campaign_id: int, asked) -> dict:
     number = lambda key, usual, low, high: min(max(int(v), low), high) if (v := asked.get(key, "")).isdigit() and len(v) < 5 else usual  # noqa: E731
     without = {int(x) for x in asked.getlist("without") if x.isdigit()}
     able = [o for o in view["organisations"] if o["place"] and point_of(o["place"]) and not (o["fit"] or {}).get("rejected")]
-    able = [o for o in able if o["track"] in ("open", "contacted", "replied")]
+    able = [o for o in able if o["track"] in ("open", "contacted", "answered")]
     if not able:
         raise HTTPException(404, "Bei dieser Suche kennt die Karte keine Orte für eine Besuchsrunde.")
     typed = asked.get("start", "").strip()[:80]

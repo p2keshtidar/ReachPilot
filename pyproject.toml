@@ -21,6 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+voice = ["faster-whisper>=1.1", "piper-tts>=1.2"]  # the assistant hears and speaks on this computer; piper-tts is GPL-3.0
 dev = ["pytest>=8", "respx>=0.21", "ruff>=0.4"]
 
 [build-system]
@@ -31,7 +32,7 @@ build-backend = "setuptools.build_meta"
 include = ["reachpilot*"]
 
 [tool.setuptools.package-data]
-reachpilot = ["templates/*.html", "static/*", "demo_data/*", "*.txt", "*.gz"]
+reachpilot = ["templates/*.html", "static/*", "demo_data/*", "demo_data/city/*", "*.txt", "*.gz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -12,6 +12,7 @@ import httpx
 
 from reachpilot.agent.fit import FitCheck
 from reachpilot.agent.research import LinkChoice, OrgFacts
+from reachpilot.city import SmallCity
 from reachpilot.embed import HashEmbedder, fold
 from reachpilot.llm.fake import FakeLLM, keywords
 from reachpilot.profile import TargetProfile
@@ -194,6 +195,7 @@ def demo_services(settings: Settings) -> Services:
         fetcher=demo_fetcher(settings),
         email_channel=None,
         sender_name=settings.sender_name or "Alex Demo",
+        city=SmallCity(DATA / "city"),
     )
 
 

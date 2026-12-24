@@ -222,6 +222,7 @@ PAGES = [  # address on the server -> file in the demo
     (r"/campaigns/(\d+)/answers", r"answers-\1.html"),
     (r"/campaigns/(\d+)/start", r"results-\1.html"),
     (r"/campaigns/(\d+)/tour", r"tour-\1.html"),
+    (r"/campaigns/(\d+)/city(?:\?.*)?", r"city-\1.html"),
     (r"/campaigns/(\d+)/(letters|calls)", r"\2-\1.html"),
     (r"/campaigns/(\d+)/calls\?skip=.*", r"calls-\1.html"),
     (r"/orgs/(\d+)", r"match-\1.html"),
@@ -265,6 +266,8 @@ def static(html: str, lang: str, page: str) -> str:
     html = re.sub(r'\s*<a href="/settings[^"]*".*?</a>', "", html, flags=re.S)
     html = re.sub(r'(action="(/campaigns/\d+/start)")', r'\1 data-result="\2"', html)
     html = re.sub(r'\b(href|src|action|data-assist|data-places|data-result)="(/[^"#]*)(#[^"]*)?"', link, html)
+    html = html.replace("/api/city/{x}/{y}", f"{up}city/{{x}}-{{y}}.json")
+    html = re.sub(r'"href": "/orgs/(\d+)"', r'"href": "match-\1.html"', html)
     html = re.sub(r'href="https?://[^"]*\.example[^"]*"', 'href="#" data-invented="1"', html)  # invented sites do not exist
     text = {
         "de": "Online-Demo mit erfundenen Firmen und aufgezeichneten Antworten eines echten Sprachmodells.",
@@ -286,6 +289,10 @@ def write_site(client: TestClient, model: str) -> None:
     finder = for_browser()
     (DIST / "static/goals.json").write_text(json.dumps(finder, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (DIST / ".nojekyll").touch()
+    (DIST / "city").mkdir()
+    small = client.app.state.services.city
+    for name in small.only:
+        (DIST / f"city/{name}.json").write_bytes(small.square(*map(int, name.split("-"))))
     use_the_desk(client)
     for s in SCENARIOS:
         api = f"/api/campaigns/{s['id']}"
@@ -352,6 +359,7 @@ def write_site(client: TestClient, model: str) -> None:
             if s["mode"] != "audience":
                 pages[f"answers-{s['id']}.html"] = page(f"/campaigns/{s['id']}/answers")
             pages[f"tour-{s['id']}.html"] = page(f"/campaigns/{s['id']}/tour")
+            pages[f"city-{s['id']}.html"] = page(f"/campaigns/{s['id']}/city")
             pages[f"letters-{s['id']}.html"] = page(f"/campaigns/{s['id']}/letters")
             pages[f"calls-{s['id']}.html"] = page(f"/campaigns/{s['id']}/calls")
             for i in ids:
@@ -361,7 +369,10 @@ def write_site(client: TestClient, model: str) -> None:
                 pages |= {f"match-{i}.html": match, f"letter-{i}.html": page(f"/orgs/{i}/letter")}
         for name, html in pages.items():
             if html:
-                (out / name).write_text(static(html, lang, name), encoding="utf-8")
+                shown_page = static(html, lang, name)
+                for link in set(re.findall(r'href="(city-\d+\.html)"', shown_page)) - pages.keys() | {k for k, v in pages.items() if not v}:
+                    shown_page = shown_page.replace(f'href="{link}"', 'data-off="href"')  # its matches lie outside the small 3D town
+                (out / name).write_text(shown_page, encoding="utf-8")
 
 
 def main() -> None:

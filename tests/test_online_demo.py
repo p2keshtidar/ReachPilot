@@ -29,7 +29,7 @@ def pages(site: Path):
 def test_every_link_leads_somewhere(site):
     for page, html in pages(site).items():
         for url in re.findall(r'(?:href|src|action|data-assist|data-places|data-result)="([^"#]+)"', html):
-            known = url.startswith(("https://github.com/p2keshtidar", "tel:"))
+            known = url.startswith(("https://github.com/p2keshtidar", "tel:", "https://www.openstreetmap.org/copyright", "https://open"))
             assert known or (page.parent / url).exists(), f"{page.name}: {url}"
 
 
@@ -112,3 +112,9 @@ def test_every_match_has_its_building(site):
 def test_replies_stand_side_by_side(site):
     page = (site / "answers-3.html").read_text(encoding="utf-8")
     assert "40 × 33 € + 120 €" in page and "1.440 €" in page and page.count("am günstigsten") == 1
+
+
+def test_the_real_town_flies_without_a_server(site):
+    page = (site / "en/city-3.html").read_text(encoding="utf-8")
+    assert "../city/{x}-{y}.json" in page and '"match-' in page and "/api/" not in page.split('id="city-data"')[1].split("</script>")[0]
+    assert (site / "city/8587-5548.json").exists() and (site / "static/city-worker.js").exists()

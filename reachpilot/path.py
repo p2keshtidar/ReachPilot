@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from sqlmodel import Session, select
 
 from reachpilot.concepts import Concept, get
-from reachpilot.desk import PLANNED, is_workday, note, set_due, set_state, track_of
+from reachpilot.desk import PLANNED, note, set_due, set_state, track_of, workday
 from reachpilot.firm import Firm
 from reachpilot.me import Me
 from reachpilot.models import Campaign, Contact, Entry, Message, Organisation
@@ -158,8 +158,7 @@ def begin(session: Session, org_ids: list[int], per_day: int, today: date | None
     for i, org_id in enumerate(org_ids):
         if i and i % per_day == 0:
             day += timedelta(days=1)
-        while not is_workday(day):
-            day += timedelta(days=1)
+        day = workday(day)
         note(session, org_id, "step", PLANNED)
         set_due(session, org_id, day.isoformat())
     session.commit()
@@ -173,8 +172,7 @@ def finish(session: Session, org: Organisation, key: str, today: date | None = N
     if key == "connect" and track_of(session, org.id).state == "open":
         set_state(session, org, "contacted")
     day = today + timedelta(days=WAIT[key])
-    while WAIT[key] and not is_workday(day):
-        day += timedelta(days=1)
+    day = workday(day) if WAIT[key] else day
     set_due(session, org.id, day.isoformat())
 
 

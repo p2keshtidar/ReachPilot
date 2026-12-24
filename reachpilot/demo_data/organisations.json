@@ -16,7 +16,9 @@
     "_place": {
      "km": 0.6,
      "deg": 35,
-     "from": "Frankfurt am Main"
+     "from": "Frankfurt am Main",
+     "lat": 50.11532,
+     "lon": 8.68693
     },
     "opening_hours": "Mo-Su 11:30-23:00"
    },
@@ -39,7 +41,9 @@
     "_place": {
      "km": 1.4,
      "deg": 140,
-     "from": "Frankfurt am Main"
+     "from": "Frankfurt am Main",
+     "lat": 50.10126,
+     "lon": 8.69472
     },
     "opening_hours": "Tu-Sa 17:00-24:00; Su 11:30-15:00"
    },
@@ -62,7 +66,9 @@
     "_place": {
      "km": 2.3,
      "deg": 265,
-     "from": "Frankfurt am Main"
+     "from": "Frankfurt am Main",
+     "lat": 50.1091,
+     "lon": 8.64997
     },
     "opening_hours": "Mo-Fr 11:30-14:30,17:30-22:30; Sa 17:30-23:00; PH,Su off"
    },
@@ -85,7 +91,9 @@
     "_place": {
      "km": 0.9,
      "deg": 200,
-     "from": "Frankfurt am Main"
+     "from": "Frankfurt am Main",
+     "lat": 50.10329,
+     "lon": 8.67778
     },
     "opening_hours": "Mo-Sa 08:00-19:00; Su 09:00-18:00"
    },
@@ -108,7 +116,9 @@
     "_place": {
      "km": 3.8,
      "deg": 80,
-     "from": "Frankfurt am Main"
+     "from": "Frankfurt am Main",
+     "lat": 50.11683,
+     "lon": 8.73458
     },
     "opening_hours": "We-Su 17:00-23:00; Mo,Tu off"
    },
@@ -131,7 +141,9 @@
     "_place": {
      "km": 5.1,
      "deg": 310,
-     "from": "Frankfurt am Main"
+     "from": "Frankfurt am Main",
+     "lat": 50.14038,
+     "lon": 8.6273
     },
     "opening_hours": "Mo-Su 11:30-23:00"
    },
@@ -154,7 +166,9 @@
     "_place": {
      "km": 1.9,
      "deg": 20,
-     "from": "Frankfurt am Main"
+     "from": "Frankfurt am Main",
+     "lat": 50.12696,
+     "lon": 8.69121
     },
     "opening_hours": "Tu-Sa 17:00-24:00; Su 11:30-15:00"
    },
@@ -177,7 +191,9 @@
     "_place": {
      "km": 4.4,
      "deg": 170,
-     "from": "Frankfurt am Main"
+     "from": "Frankfurt am Main",
+     "lat": 50.07193,
+     "lon": 8.69281
     },
     "opening_hours": "Mo-Fr 11:30-14:30,17:30-22:30; Sa 17:30-23:00; PH,Su off"
    },

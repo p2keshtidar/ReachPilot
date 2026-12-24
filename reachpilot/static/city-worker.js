@@ -1,0 +1,157 @@
+// Turns the drawing of one map square into triangles, beside the page, so that the flight does not jerk.
+
+// Triangles for a polygon with holes: every courtyard is joined to the outer ring by a cut, then one ear after the other is taken off.
+function triangles(rings) {
+  const points = [];
+  const add = (ring) => {
+    const start = points.length;
+    for (let i = 0; i < ring.length; i += 2) {
+      const n = points.length;
+      if (n > start && points[n - 1][0] === ring[i] && points[n - 1][1] === ring[i + 1]) continue;
+      points.push([ring[i], ring[i + 1], n]);
+    }
+    if (points.length - start > 1 && points[start][0] === points.at(-1)[0] && points[start][1] === points.at(-1)[1]) points.pop();
+    return points.slice(start);
+  };
+  const area = (r) => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+  let loop = add(rings[0]);
+  if (area(loop) < 0) loop.reverse();
+  const holes = rings.slice(1).map(add).filter((h) => h.length > 2);
+  for (const h of holes) if (area(h) > 0) h.reverse();
+  holes.sort((a, b) => Math.max(...b.map((p) => p[0])) - Math.max(...a.map((p) => p[0])));
+  for (const h of holes) {
+    const from = h.reduce((m, p, i) => (p[0] > h[m][0] ? i : m), 0), [hx, hy] = h[from];
+    let best = -1, near = Infinity;
+    loop.forEach((p, i) => { // the closest corner to the right that can be seen
+      const d = (p[0] - hx) ** 2 + (p[1] - hy) ** 2;
+      if (p[0] < hx || d >= near) return;
+      for (let k = 0; k < loop.length; k++) {
+        const a = loop[k], b = loop[(k + 1) % loop.length];
+        if (a === p || b === p) continue;
+        const s = (b[0] - a[0]) * (hy - a[1]) - (b[1] - a[1]) * (hx - a[0]), t = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+        const u = (p[0] - hx) * (a[1] - hy) - (p[1] - hy) * (a[0] - hx), v = (p[0] - hx) * (b[1] - hy) - (p[1] - hy) * (b[0] - hx);
+        if (s * t < 0 && u * v < 0) return;
+      }
+      best = i; near = d;
+    });
+    if (best >= 0) loop = [...loop.slice(0, best + 1), ...h.slice(from), ...h.slice(0, from + 1), ...loop.slice(best)];
+  }
+  const out = [], turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  let i = 0, tired = 0;
+  while (loop.length > 3 && tired < loop.length) {
+    const n = loop.length, a = loop[(i + n - 1) % n], b = loop[i % n], c = loop[(i + 1) % n];
+    const t = turn(a, b, c);
+    let ear = t > 0;
+    if (ear) for (const p of loop) {
+      if (p === a || p === b || p === c || (p[0] === a[0] && p[1] === a[1]) || (p[0] === c[0] && p[1] === c[1]) || (p[0] === b[0] && p[1] === b[1])) continue;
+      if (turn(a, b, p) >= 0 && turn(b, c, p) >= 0 && turn(c, a, p) >= 0) { ear = false; break; }
+    }
+    if (ear || t === 0) {
+      if (t !== 0) out.push(a[2], b[2], c[2]);
+      loop.splice(i % n, 1);
+      tired = 0;
+      if (i >= loop.length) i = 0;
+    } else { i = (i + 1) % n; tired++; }
+  }
+  if (loop.length === 3) out.push(loop[0][2], loop[1][2], loop[2][2]);
+  return [points, out];
+}
+
+const within = (x, y, ring) => {
+  let inside = false;
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+    if (ring[i + 1] > y !== ring[j + 1] > y && x < ((ring[j] - ring[i]) * (y - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) inside = !inside;
+  }
+  return inside;
+};
+const chance = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+
+self.onmessage = async ({ data }) => {
+  const { key, url, size, marks } = data; // size: metres of one square; marks: matches in this square, in its own coordinates
+  try {
+    const answer = await fetch(url);
+    if (!answer.ok) throw new Error(answer.status);
+    const map = await answer.json(), k = size / 4096, X = (x) => x * k, Y = (y) => -y * k;
+
+    // which house belongs to which match: the one around the point, otherwise the closest one within 45 metres
+    const own = new Map(), found = [];
+    marks.forEach(([x, y, id]) => {
+      let best = -1, near = 45 / k;
+      map.houses.forEach(([, low, rings], i) => {
+        if (low > 0) return;
+        const ring = rings[0];
+        if (near > 0 && within(x, y, ring)) { best = i; near = 0; return; }
+        for (let j = 0; j < ring.length && near > 0; j += 2) { const d = Math.hypot(ring[j] - x, ring[j + 1] - y); if (d < near) { near = d; best = i; } }
+      });
+      if (best >= 0) { own.set(best, id); found.push([id, map.houses[best][0]]); }
+    });
+
+    const v = [], idx = []; // x, y, z, along the wall, height on the wall (-1 = roof), kind of house, match
+    let n = 0;
+    map.houses.forEach(([tall, low, rings], i) => {
+      const seed = chance(i + key.length + rings[0][0]), mark = own.get(i) ?? -1;
+      const [points, roof] = triangles(rings);
+      for (const [x, y] of points) v.push(X(x), Y(y), tall, 0, -1, seed, mark);
+      for (const t of roof) idx.push(n + t);
+      n += points.length;
+      for (const ring of rings) {
+        let along = 0;
+        for (let j = 0; j < ring.length; j += 2) {
+          const ax = ring[j], ay = ring[j + 1], bx = ring[(j + 2) % ring.length], by = ring[(j + 3) % ring.length], long = Math.hypot(bx - ax, by - ay) * k;
+          if (long < 0.05) continue;
+          v.push(X(ax), Y(ay), low, along, 0, seed, mark, X(bx), Y(by), low, along + long, 0, seed, mark, X(ax), Y(ay), tall, along, tall - low, seed, mark, X(bx), Y(by), tall, along + long, tall - low, seed, mark);
+          idx.push(n, n + 1, n + 2, n + 2, n + 1, n + 3);
+          n += 4;
+          along += long;
+        }
+      }
+    });
+
+    const flat = [], fi = []; // x, y, kind: 0 grass, 1 wood, 2 field, 3 water, 4 street, 5 path, 6 rails
+    let m = 0;
+    const area = (rings, kind) => {
+      if (rings[0].length > 1600) return;
+      const [points, tri] = triangles(rings);
+      for (const [x, y] of points) flat.push(X(x), Y(y), kind);
+      for (const t of tri) fi.push(m + t);
+      m += points.length;
+    };
+    for (const [sort, rings] of map.green) area(rings, sort - 1);
+    for (const rings of map.water) area(rings, 3);
+    const roads = [];
+    map.streets.sort((a, b) => a[0] - b[0]);
+    for (const [wide, rail, line] of map.streets) {
+      const kind = rail ? 6 : wide <= 3 ? 5 : 4, h = wide / 2;
+      let length = 0;
+      for (let j = 0; j + 3 < line.length; j += 2) {
+        const ax = X(line[j]), ay = Y(line[j + 1]), bx = X(line[j + 2]), by = Y(line[j + 3]), d = Math.hypot(bx - ax, by - ay);
+        if (!d) continue;
+        length += d;
+        const ux = ((bx - ax) / d) * h, uy = ((by - ay) / d) * h;
+        flat.push(ax - ux - uy, ay - uy + ux, kind, ax - ux + uy, ay - uy - ux, kind, bx + ux - uy, by + uy + ux, kind, bx + ux + uy, by + uy - ux, kind);
+        fi.push(m, m + 1, m + 2, m + 2, m + 1, m + 3);
+        m += 4;
+      }
+      if (!rail && wide >= 6 && length > 90) roads.push([wide, length, line.map((c, j) => (j % 2 ? Y(c) : X(c)))]);
+    }
+
+    const trees = [];
+    map.green.forEach(([sort, rings], g) => {
+      if (sort === 3 || trees.length > 6000) return;
+      const ring = rings[0];
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let j = 0; j < ring.length; j += 2) { x0 = Math.min(x0, ring[j]); x1 = Math.max(x1, ring[j]); y0 = Math.min(y0, ring[j + 1]); y1 = Math.max(y1, ring[j + 1]); }
+      x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(4096, x1); y1 = Math.min(4096, y1);
+      const many = Math.min(420, ((x1 - x0) * (y1 - y0) * k * k) / (sort === 2 ? 170 : 620));
+      for (let t = 0; t < many; t++) {
+        const x = x0 + chance(g * 97 + t * 3.1) * (x1 - x0), y = y0 + chance(g * 31 + t * 7.7) * (y1 - y0);
+        if (within(x, y, ring) && !rings.slice(1).some((h) => within(x, y, h))) trees.push(X(x), Y(y), 5 + chance(t + g) * 7, chance(t * 5 + g));
+      }
+    });
+
+    const mesh = { v: new Float32Array(v), i: new Uint32Array(idx), flat: new Float32Array(flat), fi: new Uint32Array(fi), trees: new Float32Array(trees) };
+    self.postMessage({ key, found, roads: roads.sort((a, b) => b[1] * b[0] - a[1] * a[0]).slice(0, 60), ...mesh }, Object.values(mesh).map((a) => a.buffer));
+  } catch (e) {
+    self.postMessage({ key, failed: String(e) });
+  }
+};

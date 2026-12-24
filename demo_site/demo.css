@@ -4,3 +4,6 @@
 a.concept { color: var(--ink); text-decoration: none; background: var(--accent-soft); border-color: transparent; padding: 1.2rem 1.3rem; }
 .demo-list { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
 @media print { .demo-banner { display: none; } }
+
+/* the assistant needs the server */
+.talk-open, .find-mic { display: none !important; }

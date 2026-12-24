@@ -88,9 +88,13 @@ def think(data: GoalIn, request: Request) -> dict:
     services = request.app.state.services
     if not getattr(services.llm, "free", False) or notice(data.text):
         return {"goals": []}
-    if not hasattr(request.app.state, "opinion"):
-        request.app.state.opinion = SecondOpinion(services.llm)
-    return {"goals": [h.model_dump() for h in request.app.state.opinion.goals(data.text)]}
+    return {"goals": [h.model_dump() for h in get_second_opinion(request.app).goals(data.text)]}
+
+
+def get_second_opinion(app) -> SecondOpinion:
+    if not hasattr(app.state, "opinion"):
+        app.state.opinion = SecondOpinion(app.state.services.llm)
+    return app.state.opinion
 
 
 def run_in_background(app, campaign_id: int) -> None:

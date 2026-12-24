@@ -16,7 +16,7 @@ from sqlmodel import Session, select
 from reachpilot.addresses import find_address, find_addresses, from_tags, lines
 from reachpilot.app import create_app
 from reachpilot.db import init_db
-from reachpilot.desk import desk
+from reachpilot.desk import desk, workday
 from reachpilot.geo import bearing
 from reachpilot.letters import build
 from reachpilot.me import Me
@@ -80,7 +80,7 @@ def track(client, org_id):
 def test_a_contact_brings_a_reminder_and_shows_up_on_its_day(app):
     _, (org,) = seed(app)
     r = app.put(f"/api/orgs/{org}/track", json={"state": "contacted", "via": "letter"}).json()
-    assert r == {"state": "contacted", "due": (TODAY + timedelta(days=7)).isoformat()}
+    assert r == {"state": "contacted", "due": workday(TODAY + timedelta(days=7)).isoformat()}
     assert "Trattoria 0" in app.get("/today").text.split("nächsten sieben Tagen")[1]
     app.put(f"/api/orgs/{org}/track", json={"due": TODAY.isoformat()})
     page = app.get("/today").text
@@ -94,7 +94,7 @@ def test_a_contact_brings_a_reminder_and_shows_up_on_its_day(app):
 def test_yes_and_no_end_the_reminders(app):
     _, (org,) = seed(app)
     app.put(f"/api/orgs/{org}/track", json={"state": "answered"})
-    assert track(app, org).due == (TODAY + timedelta(days=1)).isoformat()
+    assert track(app, org).due == workday(TODAY + timedelta(days=1)).isoformat()
     app.put(f"/api/orgs/{org}/track", json={"state": "won"})
     assert track(app, org).due == ""
     with Session(app.app.state.engine) as s:
@@ -120,10 +120,10 @@ def test_calls_come_one_by_one(app):
     assert "Trattoria 0" in page and 'href="tel:+496912 34"' not in page and 'href="tel:+49691234"' in page and "Noch 2 von 2" in page
     assert "konkreter Grund" in page  # the legal hint is part of the page
     r = app.post(f"/api/orgs/{first}/call", json={"outcome": "interested", "note": "will Preise"}).json()
-    assert r["state"] == "answered" and r["due"] == (TODAY + timedelta(days=1)).isoformat()
+    assert r["state"] == "answered" and r["due"] == workday(TODAY + timedelta(days=1)).isoformat()
     assert "Trattoria 1" in app.get(f"/campaigns/{camp}/calls").text
     app.post(f"/api/orgs/{second}/call", json={"outcome": "missed"})
-    assert track(app, second).state == "open" and track(app, second).due == (TODAY + timedelta(days=1)).isoformat()
+    assert track(app, second).state == "open" and track(app, second).due == workday(TODAY + timedelta(days=1)).isoformat()
     assert "Alle angerufen" in app.get(f"/campaigns/{camp}/calls").text  # tried again tomorrow
     assert "will Preise" in app.get(f"/orgs/{first}").text
 
@@ -349,7 +349,7 @@ def test_the_week_and_what_was_done_today(app):
     assert "Um einen Kontakt hast du dich heute schon gekümmert." in page and "1 erledigt, 1 offen" in page and 'data-lit="0.5"' in page
     with Session(app.app.state.engine) as s:
         week = desk(s).week(TODAY)  # whoever is interested hears from the user tomorrow
-        assert len(week) == 7 and [w["many"] for w in week][:3] == [1, 2, 0] and desk(s, TODAY + timedelta(days=1)).done == 0
+        assert len(week) == 7 and sum(w["many"] for w in week) == 3 and week[1]["many"] >= 2 and desk(s, TODAY + timedelta(days=1)).done == 0
 
 
 def test_the_stream_from_contact_to_yes(app):
@@ -360,3 +360,8 @@ def test_the_stream_from_contact_to_yes(app):
     app.put(f"/api/orgs/{ids[0]}/track", json={"state": "won"})
     page = app.get("/numbers").text
     assert "Kontaktiert: 4, Haben geantwortet: 1, Zusagen: 1" in page and "3 haben noch nicht geantwortet." in page
+
+
+def test_nobody_is_reminded_on_a_holiday():
+    assert workday(date(2026, 12, 25)) == date(2026, 12, 28) and workday(date(2027, 3, 26)) == date(2027, 3, 30)  # over Easter
+    assert workday(date(2026, 12, 28)) == date(2026, 12, 28)

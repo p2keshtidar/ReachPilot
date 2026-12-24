@@ -6,6 +6,7 @@ from pathlib import Path
 
 import httpx
 
+from reachpilot.city import City, SmallCity
 from reachpilot.embed import Embedder, make_embedder, make_matcher
 from reachpilot.live import Boards
 from reachpilot.llm import LLMProvider, make_llm
@@ -16,6 +17,7 @@ from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Source
 from reachpilot.sources.open_data import AwardSource, CallSource, ResearchSource
 from reachpilot.sources.osm import OSMSource
+from reachpilot.voice import Voice
 from reachpilot.web.fetcher import Fetcher
 
 
@@ -35,6 +37,8 @@ class Services:
     attachments: list[Path] = field(default_factory=list)
     matcher: Embedder | None = None  # small embedding model for the quick search
     quick: bool = False
+    voice: Voice | None = None  # hears and speaks on this computer, if installed
+    city: City | SmallCity | None = None  # houses and streets for the flight over the town
     live: Boards = field(default_factory=Boards)  # what running searches are doing, for the moving radar
     free: threading.Event = field(default_factory=lambda: _set(threading.Event()))  # nobody is waiting for the language model
 
@@ -63,4 +67,6 @@ def make_services(settings: Settings) -> Services:
         sender_name=settings.sender_name,
         matcher=make_matcher(settings),
         quick=settings.quick,
+        city=City(client, Path(settings.data_dir) / "city"),
+        voice=Voice(Path(settings.data_dir) / "voice"),
     )

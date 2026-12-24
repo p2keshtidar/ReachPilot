@@ -38,6 +38,7 @@
   </ol>
   <div class="actions">
     <button class="go" data-api="/api/visits" data-body='{{ {"ids": tour.stops|map(attribute="id")|list, "day": when.strftime("%Y-%m-%d")}|tojson }}' data-stay="1" data-said="{{ t('tour_remembered') }}">{{ t('tour_remember') }}</button>
+    <a class="button secondary" href="/campaigns/{{ c.id }}/city?round={{ tour.stops|map(attribute='id')|join(',') }}">{{ t('city_start') }}</a>
     <a class="button secondary" href="{{ base }}.gpx?{{ query }}">{{ t('tour_gpx') }}</a>
     {% if without %}<a class="button secondary" href="{{ base }}">{{ t('tour_all') }}</a>{% endif %}
   </div>

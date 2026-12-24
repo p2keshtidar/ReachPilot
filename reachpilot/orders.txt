@@ -1,0 +1,204 @@
+# What people say while a list of matches is on the screen. talk.py learns from these examples, see textmodel.py for the format.
+
+[open]
++ geöffnet, offen, noch auf, gerade auf, jetzt da, heute noch, um diese Uhrzeit, Öffnungszeiten, sofort hin, open now, still open
+Wer hat gerade auf
+Hat da um diese Zeit noch jemand offen
+Wo kann ich jetzt sofort hingehen
+Bei wem erreiche ich heute noch jemanden
+Welcher Laden hat am Abend noch auf
+Ist da überhaupt noch wer da
+Zeig mir, wer jetzt Zeit hat
+Who is open right now
+
+[near]
++ nah, näher, in der Nähe, Entfernung, zu weit, um die Ecke, zu Fuß erreichbar, nicht so weit, kurzer Weg, close by, walking distance
+Das ist mir alles zu weit weg
+Gibt es was um die Ecke
+Wer ist am dichtesten dran
+Ich habe kein Auto, es muss zu Fuß gehen
+Lieber etwas in meiner Nähe
+Welcher hat den kürzesten Weg
+What is closest to me
+
+[best]
++ der beste, Empfehlung, empfehlen, Favorit der App, wen nehmen, wofür entscheiden, top, recommend
+Wen soll ich nehmen
+Für wen würdest du dich entscheiden
+Was ist deine Empfehlung
+Wer passt am besten zu mir
+Ich kann mich nicht entscheiden, hilf mir
+Which one should I take
+
+[tell]
++ mehr erzählen, mehr wissen, Einzelheiten, was machen die, wer sind die, was für ein Laden, was hältst du von, ist der gut, details, more about
+Was machen die eigentlich genau
+Was weißt du über den ersten
+Ist der dritte was für mich
+Was hältst du von denen
+Lohnt sich der zweite
+Sag mir mehr zu Nummer vier
+Was steckt hinter dem Laden
+Tell me about the first one
+
+[write]
++ schreiben, anschreiben, Nachricht, Brief, Mail, anfragen, Text formulieren, Kontakt aufnehmen, sich melden, write, message
+Frag mal bei denen an
+Mach mir einen Text für die ersten zwei
+Setz was auf für den dritten
+Kannst du denen eine nette Nachricht machen
+Nimm Kontakt mit dem ersten auf
+Bereite die Anfragen vor
+Draft a message to them
+
+[call]
++ anrufen, telefonieren, Telefonnummer, Nummer geben, Durchwahl, sprechen, reden, ans Telefon, phone, call
+Ich will mit denen sprechen
+Wie lautet die Telefonnummer
+Gib mir mal die Nummer
+Ich rufe da lieber direkt an
+Kann ich da kurz durchklingeln
+What is their phone number
+
+[compare]
++ vergleichen, Vergleich, nebeneinander, Unterschied, Gegenüberstellung, was ist besser, compare, difference
+Was ist der Unterschied zwischen den beiden
+Stell sie mal gegenüber
+Zeig mir die drei im Vergleich
+Wo unterscheiden die sich
+Compare these for me
+
+[fits]
++ gefällt mir, passt, finde ich gut, Favorit, sympathisch, genau richtig, den nehme ich, merken, I like, favourite
+Der gefällt mir richtig gut
+Das ist genau das Richtige
+Den ersten behalte ich im Auge
+Der ist mein Favorit
+Mit dem kann ich mir das vorstellen
+Den merk dir bitte
+I like this one
+
+[misses]
++ gefällt mir nicht, passt nicht, raus damit, aussortieren, weglassen, entfernen, streichen, kommt nicht infrage, finde ich schlecht, remove, not for me
+Den kannst du rausnehmen
+Der kommt für mich nicht infrage
+Das ist nichts für mich
+Wirf den zweiten raus
+Den will ich nicht mehr sehen
+Sortier den dritten aus
+Take that one off the list
+
+[state]
++ hat zugesagt, hat abgesagt, Zusage bekommen, Absage bekommen, hat geantwortet, hat sich gemeldet, habe ich angerufen, habe ich geschrieben, got a reply
+Vom ersten kam eine Absage
+Der zweite hat sich gemeldet
+Ich habe eine Zusage bekommen
+Mit dem dritten habe ich schon telefoniert
+Die haben mir geantwortet
+The first one said no
+
+[remind]
++ erinnern, Erinnerung, später noch mal, nächste Woche wieder, Bescheid sagen, wiedervorlegen, nicht vor Montag, remind me
+Sag mir am Montag noch mal Bescheid
+Damit will ich mich erst nächste Woche beschäftigen
+Leg mir den ersten auf Dienstag
+Ich will das später noch mal sehen
+Melde dich deswegen in drei Tagen wieder
+Remind me tomorrow
+
+[city]
++ Stadt zeigen, 3D, fliegen, Flug, von oben, Rundflug, durch die Stadt, Häuser ansehen, fly, bird's eye
+Ich will die Stadt sehen
+Flieg mich da hin
+Zeig mir das Haus von oben
+Führ mich durch die Straßen
+Lass uns eine Runde fliegen
+Show me where that is from above
+
+[tour]
++ besuchen, Besuch, Route, Runde, vorbeischauen, hinfahren, abklappern, reinschauen, Reihenfolge der Besuche, visit, route
+Ich will bei allen persönlich vorbeischauen
+In welcher Reihenfolge fahre ich die am besten an
+Plan mir einen Weg zu den Läden
+Ich möchte überall kurz reingehen
+Wie schaffe ich alle an einem Tag
+Plan a route to visit them
+
+[cards]
++ durchblättern, einzeln zeigen, einen nach dem anderen, nacheinander, Stapel, durchgehen, one by one
+Zeig mir einen nach dem anderen
+Ich will sie einzeln durchgehen
+Lass mich alle kurz bewerten
+Go through them one by one
+
+[wider]
++ größerer Umkreis, mehr Treffer, weiter weg, zu wenige, noch mehr finden, größere Umgebung, erweitern, more results, larger area
+Das sind mir zu wenige
+Gibt es weiter draußen noch welche
+Such in einem größeren Gebiet
+Da muss es doch noch andere geben
+Ich fahre auch gern ein Stück weiter
+Find more of them
+
+[place]
++ andere Stadt, stattdessen in, lieber in, woanders suchen, in einer anderen Stadt, another town, instead in
+Versuch es lieber in Hannover
+Und wie sieht es in Kiel aus
+Such dasselbe mal in Bremen
+Ich ziehe nach Leipzig, gibt es das dort auch
+Try the same in Hamburg
+
+[with]
++ mit Parkplatz, mit Terrasse, die etwas anbieten, die etwas haben, bietet jemand, spricht jemand, kann einer, nimmt einer, only those with, does anyone have
+Bietet das jemand auch samstags an
+Spricht da jemand Englisch
+Ich brauche einen mit Garten
+Kann man bei einem mit Karte zahlen
+Wer von denen macht Hausbesuche
+Nimmt einer davon neue Kunden
+Gibt es welche mit Kinderecke
+Liefert jemand nach Hause
+Does any of them speak English
+
+[price]
++ Preis, Kosten, was kostet, teuer, günstig, billig, Geld, leisten, how much, cheap
+Was verlangen die dafür
+Wer ist am günstigsten
+Ist das teuer
+Mit wie viel Geld muss ich rechnen
+Das kann ich mir nicht leisten
+How much do they charge
+
+[all]
++ alle zeigen, ganze Liste, Filter weg, wieder alles, komplett, zurück zur Liste, show everything
+Zeig mir wieder die ganze Liste
+Mach den Filter weg
+Ich will alles sehen
+Show me the whole list
+
+[count]
++ wie viele, Anzahl, wie viel sind es, schon jemanden kontaktiert, Stand, how many
+Wie viele sind das
+Wie viele habe ich schon angeschrieben
+Habe ich hier schon jemanden kontaktiert
+How many are left
+
+[next]
++ weiter, nächster, der danach, und dann, noch einer, next
+Und wer kommt danach
+Zeig mir den nächsten
+Weiter bitte
+What about the next one
+
+[today]
++ heute zu tun, Aufgaben, was steht an, was ist fällig, to do
+Was habe ich heute noch zu tun
+Was ist heute fällig
+Muss ich heute an etwas denken
+
+[new]
++ neue Suche, etwas anderes, von vorn, vergiss das, ganz andere Sache, start over
+Vergiss das, ich brauche etwas anderes
+Lass uns neu anfangen
+Jetzt mal was ganz anderes
+Let us start over

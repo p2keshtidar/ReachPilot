@@ -25,6 +25,16 @@ data about public contracts and research projects.*
 | **Go there yourself.** The app reads opening hours from the open map, shows who is open right now and puts open doors first when you make calls. A round of visits gets an order that saves distance and avoids closed doors, on foot, by bicycle or by car, and a file for the phone. | ![A round of visits](docs/screenshot-tour.png) |
 | **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. A page with numbers shows which way brings answers. | ![Today](docs/screenshot-today.png) |
 
+**Just talk to it.** Say "Unser Wasserhahn tropft" into the microphone. The assistant asks for the town, starts the search, reports what it found and
+goes on listening: "only those within five kilometres", "what about parking?", "write to the first three", "fly to the second". It hears and
+speaks on your own computer (Whisper and Piper, optional), and it never invents an answer: rules and a small model understand the sentence, the
+local language model is asked only when both are unsure, and everything said about a match is taken from what was found.
+
+**Your matches in the real town.** Fly over the actual streets in 3D: houses, rivers and heights from OpenStreetMap, drawn with WebGL and without a
+library. The houses of your matches glow, and a planned round of visits can be flown from the air.
+
+![The real town in 3D of Frankfurt at dusk, with invented matches](docs/screenshot-city.png)
+
 **Big undertakings.** "We are getting married in Potsdam" starts five searches at once: venue, catering, photos, flowers, hair. Place, date and
 number of guests are entered once, and one page shows what is found and what is done. Weddings, moving house, starting a company, renovating,
 parties, holidays, a new baby or dog and a death in the family are built in, and a text file (`projects.txt`) takes more.
@@ -171,6 +181,8 @@ flowchart LR
 | `writer.py`, `rag.py`, `agent/rewrite.py` | Grounded messages, your documents, changing tone and length. |
 | `static/scene.js`, `static/travel.js` | The town above every page, without a library: seven layers with a camera, the light of the hour, the weather of the season, and the drive from one page to the next. |
 | `static/play.js`, `static/deck.js` | What can be touched: houses that stand for matches, the plane, the sun, the distance on the radar, and the matches as a pile of cards. |
+| `city.py`, `static/city.js`, `static/city-worker.js` | Reads vector tiles without a library; triangles, shaders, camera and flight over the real town. |
+| `talk.py`, `orders.txt`, `ui_talk.py`, `voice.py`, `static/talk.js` | The assistant: what a sentence means, the conversation, hearing and speaking on this computer. |
 | `static/route.js` | The form as four stops. |
 | `social.py`, `frames.py` | Posting plans, claim checks, hand-written question posts, picture ideas. |
 | `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
@@ -185,7 +197,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 875 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 920 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py
@@ -228,6 +240,7 @@ This is not legal advice. Check the rules that apply to you before contacting pe
 |---|---|---|
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Businesses near a place | ODbL, © OpenStreetMap contributors |
 | [Bekanntmachungsservice](https://oeffentlichevergabe.de) of the federal government | Public contracts awarded, open calls | CC0 |
+| [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) | Houses and streets for the 3D town | ODbL, © OpenStreetMap contributors |
 | [CORDIS](https://cordis.europa.eu) of the European Union | EU research projects and who works in them | CC BY 4.0, © European Union |
 | [GeoNames](https://www.geonames.org) | Positions of postal codes in `reachpilot/postcodes.txt.gz` | CC BY 4.0 |
 

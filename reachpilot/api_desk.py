@@ -22,7 +22,7 @@ from reachpilot.agent.comment import comment_on, suggestions
 from reachpilot.agent.rewrite import rewrite
 from reachpilot.concepts import get
 from reachpilot.db import get_session
-from reachpilot.desk import STATE_NAMES, block, note, set_due, set_state, track_of
+from reachpilot.desk import STATE_NAMES, block, note, set_due, set_state, track_of, workday
 from reachpilot.firm import sender_of
 from reachpilot.letters import build, to_docx
 from reachpilot.llm.base import LLMError
@@ -132,7 +132,7 @@ def call(org_id: int, data: CallIn, session: Session = Depends(get_session)) -> 
         set_state(session, org, state)
     days = {"interested": 1, "later": 7, "missed": 1}.get(data.outcome)
     if days:
-        set_due(session, org_id, (data.due or date.today() + timedelta(days=days)).isoformat())
+        set_due(session, org_id, (data.due or workday(date.today() + timedelta(days=days))).isoformat())
     session.commit()
     row = track_of(session, org_id)
     return {"state": row.state, "due": row.due}

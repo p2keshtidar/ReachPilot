@@ -1,0 +1,22 @@
+# A second set, written after the rules and examples were fixed. Nothing was changed afterwards.	order	numbers
+gibts da wen, der heute Abend noch Zeit hat	open	
+nimm den dritten mal raus	misses	3
+ich hab beim zweiten grad ne Absage bekommen	state	2
+kannst du die mal vergleichen	compare	
+wer von denen nimmt Kreditkarte	with	
+was hältst du vom vierten	tell	4
+ist der zweite gut	tell	2
+führ mich mal durch die Stadt	city	
+ich möchte bei allen kurz reinschauen	tour	
+formulier was Nettes für die ersten beiden	write	1,2
+gib mir die Nummer vom ersten	call	1
+das sind viel zu wenige, da muss es doch mehr geben	wider	
+hab ich da schon jemanden angeschrieben	count	
+der fünfte ist mein Favorit	fits	5
+bis Montag will ich nichts mehr vom ersten hören	remind	1
+gibt es was in Laufweite	near	
+wo krieg ich das am billigsten	price	
+vergiss das, ich brauche doch einen Zahnarzt	new	
+probier es mal in Kassel	place	
+show me the rest again	all	
+does anyone deliver	with	
