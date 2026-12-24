@@ -418,7 +418,7 @@ _WISH = re.compile(
 
 
 def told(goal: str) -> str:
-    """What the goal says about the offer. 'Kompass soll bekannter werden.' is meant for ReachPilot, not for the readers."""
+    """What the goal says about the offer. 'Buntwerk soll bekannter werden.' is meant for ReachPilot, not for the readers."""
     kept = " ".join(_WISH.sub(".", x) for x in _SENTENCE.split(goal.strip()) if x.strip() and not _AIM.search(x))
     return kept if len(kept.split()) >= 4 else goal.strip()
 
@@ -569,6 +569,7 @@ def from_facts(brief: Brief, topics: list[tuple[date, str, Topic]]) -> dict[int,
     if brief.voice == "wir" and re.search(r"\b(?:ich|mein\w*)\b", goal, re.I):  # the readers would wonder who is speaking
         return {}
     goal = goal if goal[-1:] in ".!?" else f"{goal}."
+    lines = [x for x in lines if fold(x).rstrip(".") != fold(goal).rstrip(".")]
     mine = [i for i, (_, kind, _) in enumerate(topics) if kind in ("Einblick", "Angebot", "Aufruf", "Termin")]
     out = {}
     for n, i in enumerate(mine):

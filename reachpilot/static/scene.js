@@ -219,6 +219,6 @@ if (window.scene && details) {
     const line = { industries: 1, job_titles: 1, subject: 1, audience: 1, must_have: 1, keywords: 1 }[e.target.name] && e.target.value.split("\n").pop().trim();
     if (line) window.scene.set({ banner: line });
   });
-  details.addEventListener("focusout", () => { if (window.scene.state.banner !== goal) window.scene.fly(goal); });
+  details.addEventListener("focusout", () => { window.scene.fly(window.scene.rest || goal); });
   look();
 }

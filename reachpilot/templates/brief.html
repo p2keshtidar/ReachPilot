@@ -22,7 +22,7 @@
   <input type="text" id="audience" name="audience" value="{{ b.audience }}">{{ need('audience') }}
   {% if not k.single %}<p class="hint">{{ t('b_audience_help') }}</p>{% endif %}
   <fieldset class="picks"><legend class="field">{{ t('b_platforms') }}</legend>
-    {% for name in platforms %}<label class="check"><input type="checkbox" name="platforms" value="{{ name }}" {% if name in b.platforms %}checked{% endif %}> {{ name }}</label>{% endfor %}
+    {% for name in platforms %}<label class="check"><input type="checkbox" name="platforms" value="{{ name }}" {% if name in b.platforms %}checked{% endif %}> {{ {'Nachbarschaft': 'Neighbourhood app', 'Aushang': 'Notice board', 'Kleinanzeige': 'Classified ad', 'Profiltext': 'Profile text'}.get(name, name) if lang == 'en' else name }}</label>{% endfor %}
   </fieldset>{{ need('platforms') }}
   </section><section class="part" data-part="facts" data-title="{{ t('part_facts') }}" data-ask="{{ t('ask_facts') }}">
   <label class="field" for="facts">{{ t('b_facts') }}</label>

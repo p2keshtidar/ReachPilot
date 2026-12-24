@@ -246,7 +246,11 @@ def countdown(days: int) -> str:
 def composed(plan: str, subject: str, goal: str, facts: list[str], address: str, number: int, days: int | None = None, step: str = "") -> str:
     """facts: the user's own sentences. number: how many such posts came before. days: until the event. step: the user's last line."""
     i = 1 if address == "du" else 0
-    if plan not in HOOKS or len(facts) < 2 or not subject:
+    if plan == "selling":  # a company about its own offer: the offer and one proven fact are enough
+        plan, enough = "offer", 1
+    else:
+        enough = 2
+    if plan not in HOOKS or len(facts) < enough or not subject:
         return ""
     at = number % len(facts)
     turned = [x if x[-1] in ".!?" else f"{x}." for x in facts[at:] + facts[:at]]

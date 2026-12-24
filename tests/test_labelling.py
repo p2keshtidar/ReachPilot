@@ -1,6 +1,7 @@
 """Blind rating page and the evaluation on rated results."""
 
 import json
+import re
 
 import numpy as np
 from fastapi.testclient import TestClient
@@ -37,7 +38,7 @@ def test_label_page_hides_score_and_walks_through(settings):
         with Session(app.state.engine) as s:
             cid = fill(s, 2)
         page = client.get(f"/campaigns/{cid}/label").text
-        assert "0 / 2" in page and "99" not in page and "0.98" not in page
+        assert "0 / 2" in page and "99" not in re.sub(r"\?v=\d+", "", page) and "0.98" not in page
         for org in client.get(f"/api/campaigns/{cid}").json()["organisations"]:
             client.post(f"/api/orgs/{org['id']}/feedback", json={"label": 1})  # a thumb on the result list is not blind
         assert "0 / 2" in client.get(f"/campaigns/{cid}/label").text

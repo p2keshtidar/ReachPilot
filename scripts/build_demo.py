@@ -69,21 +69,22 @@ SCENARIOS = [
         },
         "choices": {"platforms": ["Instagram", "Facebook"], "address": "du", "voice": "wir", "per_week": "2", "weeks": "2"},
     },
-    {  # an invented consultancy: its profile comes from its invented website, the companies from the invented open data
+    {  # an invented painter's business: its profile comes from its invented website, the companies from the invented open data
         "mode": "sales",
-        "concept": "firms-company-foerdermittel-und-finanzierung-anbieten--forschungszulage",
+        "concept": "firms-company-nachunternehmer-werden",
+        "offer": 1,
         "title": {"de": "Für eine Firma, mit Anlass", "en": "For a company, with an occasion"},
-        "description": "Kompass Förderberatung sucht im Raum Frankfurt Firmen, die etwas Neues entwickeln.",
-        "website": "kompass-foerderberatung.example",
+        "description": "Ein Malerbetrieb sucht im Raum Frankfurt Baufirmen, die gerade einen großen Auftrag gewonnen haben.",
+        "website": "malerbetrieb-buntwerk.example",
         "form": {},
-        "choices": {"where": "1", "sources": ["research", "awards"], "small_only": "on"},
+        "choices": {"where": "1", "sources": ["awards"]},
     },
     {  # the same company on LinkedIn: good paragraphs of its own articles become posts
         "mode": "audience",
         "concept": "people-company-kunden-ueber-linkedin-gewinnen",
         "title": {"de": "Beiträge aus eigenen Artikeln", "en": "Posts from your own articles"},
-        "description": "Kompass Förderberatung möchte auf LinkedIn mit Fachwissen zur Forschungszulage auffallen.",
-        "website": "kompass-foerderberatung.example",
+        "description": "Der Malerbetrieb möchte mit Wissen über Fassaden auffallen.",
+        "website": "malerbetrieb-buntwerk.example",
         "form": {},
         "choices": {"platforms": ["LinkedIn"], "address": "Sie", "voice": "wir", "per_week": "2", "weeks": "3"},
     },
@@ -131,7 +132,7 @@ def run_scenarios(client: TestClient) -> None:
         if "website" in s:
             firm = firm or client.post("/api/firms", json={"website": s["website"]}).json()["id"]
             way = "people" if s["mode"] == "audience" else "firms"
-            page = client.post(f"/firm/{firm}/start", data={"offer": 0, "way": way, "region": "Frankfurt am Main", "radius": "50"})
+            page = client.post(f"/firm/{firm}/start", data={"offer": s.get("offer", 0), "way": way, "region": "Frankfurt am Main", "radius": "50"})
         else:
             page = client.post("/campaigns", data={"concept": s["concept"], "description": s["description"]})
         s["id"] = int(page.url.path.rsplit("/", 1)[1])

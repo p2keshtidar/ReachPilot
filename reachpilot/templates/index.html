@@ -58,7 +58,6 @@
 </form>
 
 {% if waiting %}<a class="strip-today" href="/today">{{ t('today_strip')|format(waiting) if waiting > 1 else t('today_strip_one') }} <strong>{{ t('today_look') }}</strong></a>{% endif %}
-{% if not firm_name %}<section class="for-firm"><h2>{{ t('firm_title') }}</h2><p class="muted">{{ t('firm_lead') }}</p>{% include "_new_firm.html" %}</section>{% endif %}
 <section id="previous">{% if campaigns %}
 <h2>{{ t('previous') }}</h2>
 <ul class="history">
@@ -73,5 +72,6 @@
   {% endfor %}
 </ul>
 {% endif %}</section>
+{% if not firm_name %}<section class="for-firm"><h2>{{ t('firm_title') }}</h2><p class="muted">{{ t('firm_lead') }}</p>{% include "_new_firm.html" %}</section>{% endif %}
 {% endblock %}
 {% block scripts %}<script type="module" src="/static/start.js?v={{ static_version }}"></script>{% endblock %}

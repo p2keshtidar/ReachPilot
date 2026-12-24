@@ -514,3 +514,13 @@ button.chip small { color: var(--muted); font-weight: 400; }
   .stage ol { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, .door svg * { transition: none !important; animation: none !important; } }
+
+/* a phone shows the question, not the preface */
+@media (max-width: 40rem) {
+  .match { grid-template-columns: 3rem minmax(0, 1fr) !important; }
+  .scene.lot { width: 2.8rem; height: 2.6rem; }
+  main:has(.route) :is(.way, .lead, .steps) { display: none; }
+  main:has(.route) .hero { margin-bottom: 1rem; }
+  .part > .notice:first-child { margin-top: .8rem; }
+  .found .best { position: static; display: inline-block; margin-left: .5rem; }
+}

@@ -19,7 +19,7 @@ from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepar
 from reachpilot.concepts import BY_ID, TREE, WHO, get
 from reachpilot.db import get_session
 from reachpilot.desk import desk, follow_up, history, in_words
-from reachpilot.firm import firms, sender_of, usual_sender
+from reachpilot.firm import firms, sender_of
 from reachpilot.frames import picture_idea
 from reachpilot.i18n import translator
 from reachpilot.intent import micro_goal
@@ -95,7 +95,7 @@ def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLRespons
         "own": speaker(lang),
         "tracks": TRACK_STATES,
         "waiting": waiting,
-        "firm_name": companies[0][1].short if len(companies) == 1 else translator(lang)("nav_firm") if companies else "",
+        "firm_name": translator(lang)("nav_firm") if companies else "",
         "quick": getattr(request.app.state.services, "quick", False),
         "lang_url": str(request.url.include_query_params(lang="de" if lang == "en" else "en").replace(scheme="", netloc="")),
     }
@@ -169,7 +169,6 @@ async def create(
     if csv is not None and csv.filename:
         csv_text = (await csv.read()).decode("utf-8-sig", errors="replace")
     camp = Campaign(mode=mode, concept=concept, description=description.strip(), csv_text=csv_text, status="drafting")
-    camp.sender_id = usual_sender(session, concept)
     session.add(camp)
     session.commit()
     session.refresh(camp)

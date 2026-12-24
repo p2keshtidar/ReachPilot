@@ -34,10 +34,15 @@ class DemoSource:
         self.name, self.items = name, items
 
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
-        return [_dated(Candidate(**i)) for i in self.items][:limit]
+        return [_dated(Candidate(**i)) for i in self._of_trade(profile)][:limit]
 
     def count(self, profile: TargetProfile) -> int:
-        return len(self.items)
+        return len(self._of_trade(profile))
+
+    def _of_trade(self, profile: TargetProfile) -> list[dict]:
+        """A painter who wants to work for builders is not shown cleaning contracts."""
+        codes = tuple(profile.trades)
+        return [i for i in self.items if not codes or not i.get("raw", {}).get("cpv") or i["raw"]["cpv"].startswith(codes)]
 
 
 def _dated(cand: Candidate) -> Candidate:

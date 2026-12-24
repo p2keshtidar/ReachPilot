@@ -119,7 +119,7 @@ def test_from_the_website_to_a_filled_form(app):
     assert app.post("/api/firms", json={"website": "www.gibt-es-nicht.example"}).status_code == 422
     firm_id = app.post("/api/firms", json={"website": "kompass.example"}).json()["id"]
     page = app.get("/firm").text  # the only company opens at once
-    assert "Kompass Förderberatung GmbH" in page and "Firmen finden" in page and ">Kompass Förderberatung</a>" in page
+    assert "Kompass Förderberatung GmbH" in page and "Firmen finden" in page and ">Firma</a>" in page
     r = app.post(f"/firm/{firm_id}/start", data={"offer": 0, "way": "firms", "region": "Kassel", "radius": "30"})
     assert "Wir prüfen, welche Entwicklung gefördert wird." in r.text and 'value="Kassel"' in r.text and 'value="30"' in r.text
     assert re.search(r'name="sources" value="research" checked', r.text) and "Forschungszulage: Kunden für Kompass" in app.get("/firm").text

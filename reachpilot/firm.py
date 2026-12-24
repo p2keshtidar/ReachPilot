@@ -13,7 +13,7 @@ from sqlmodel import Session, select
 from reachpilot.addresses import find_address, lines
 from reachpilot.agent.research import Reading, contacts_in
 from reachpilot.articles import SENTENCE
-from reachpilot.concepts import BY_ID, TREE, Concept
+from reachpilot.concepts import TREE, Concept
 from reachpilot.dedupe import registrable_domain
 from reachpilot.embed import fold
 from reachpilot.homepage import imprint_link, like
@@ -56,7 +56,7 @@ class Firm(Me):
 
     @property
     def short(self) -> str:
-        """'Kompass Förderberatung GmbH' is called Kompass Förderberatung in conversation."""
+        """'Malerbetrieb Buntwerk GmbH' is called Malerbetrieb Buntwerk in conversation."""
         return re.sub(r"\s+(?:g?GmbH|UG|AG|KG|OHG|SE|eG|e\.\s?V\.|e\.\s?K\.|GbR|mbH)\b.*$", "", self.firm).strip() or self.firm
 
 
@@ -258,10 +258,3 @@ def save_firm(session: Session, firm: Firm, sender_id: int = 0) -> int:
 def sender_of(session: Session, camp: Campaign, name: str = "") -> Me:
     """Who writes for this search: the company it belongs to, or the user as a private person."""
     return load_firm(session, camp.sender_id) or load_me(session, name)
-
-
-def usual_sender(session: Session, concept: str) -> int:
-    """A goal of a company belongs to the company, if there is exactly one."""
-    known = firms(session)
-    goal = BY_ID.get(concept)
-    return known[0][0] if len(known) == 1 and goal and goal.who == "company" else 0

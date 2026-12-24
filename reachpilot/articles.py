@@ -49,7 +49,7 @@ class Article(BaseModel):
 def _stems(topic: str) -> set[str]:
     """Beginnings of the long words and whole abbreviations: 'KI und Software einführen' gives ' ki ', 'software' and 'einfuehr'."""
     small = {"fuer", "eine", "einer", "oder", "ohne", "beim", "ihre", "unsere", "mehr"}
-    long = {w[:8] for w in re.findall(r"[a-z0-9]{4,}", fold(topic)) if w not in small}
+    long = {w[:7] for w in re.findall(r"[a-z0-9]{4,}", fold(topic)) if w not in small}
     return long | {f" {fold(w)} " for w in re.findall(r"\b[A-ZÄÖÜ]{2,4}\b", topic)}
 
 

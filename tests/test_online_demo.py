@@ -56,12 +56,12 @@ def test_posting_plan_is_part_of_the_demo(site):
 
 def test_a_company_sets_itself_up_and_finds_occasions(site):
     firm = (site / "firm.html").read_text(encoding="utf-8")
-    assert "Kompass Förderberatung GmbH" in firm and 'action="form-5.html"' in firm
+    assert "Malerbetrieb Buntwerk GmbH" in firm and 'action="form-5.html"' in firm
     form = (site / "form-5.html").read_text(encoding="utf-8")
-    assert form.count('name="sources"') == 3 and form.count("checked") >= 3 and 'data-places="places-5.json"' in form
-    assert json.loads((site / "places-5.json").read_text(encoding="utf-8"))["research"] >= 3
+    assert form.count('name="sources"') == 3 and form.count("checked") >= 2 and 'data-places="places-5.json"' in form
+    assert json.loads((site / "places-5.json").read_text(encoding="utf-8"))["awards"] >= 3
     found = (site / "results-5.html").read_text(encoding="utf-8")
-    assert found.count('class="rank"') >= 5 and "EU-Forschungsprojekt bis" in found and "Öffentlicher Auftrag über" in found
+    assert found.count('class="rank"') >= 3 and "Öffentlicher Auftrag über" in found
     match = (site / re.search(r'href="(match-\d+\.html)"', found)[1]).read_text(encoding="utf-8")
     assert "Vernetzen, ohne zu werben" in match and "cordis.europa.eu" not in match  # an invented project has no page there
 
@@ -91,9 +91,9 @@ def test_everything_after_the_search_is_there(site):
 
 def test_the_company_quotes_its_own_articles(site):
     plan = (site / "results-6.html").read_text(encoding="utf-8")
-    assert plan.count("Fachwissen") >= 4 and "Dafür sind wir zu klein.“" in plan
+    assert plan.count("Fachwissen") >= 4 and "Im Frühling streichen Sie doch sicher am liebsten.“" in plan
     assert "bekannt werden" not in (site / "posts-6.csv").read_text(encoding="utf-8")  # the aim is for ReachPilot, not for the readers
-    assert 'value="kompass-foerderberatung.example"' in (site / "form-6.html").read_text(encoding="utf-8")
+    assert 'value="malerbetrieb-buntwerk.example"' in (site / "form-6.html").read_text(encoding="utf-8")
 
 
 def test_the_town_and_the_route_run_without_a_server(site):

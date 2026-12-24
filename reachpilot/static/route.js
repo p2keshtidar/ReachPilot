@@ -40,13 +40,14 @@ if (parts.length > 1) {
     next.hidden = at === parts.length - 1;
     if (!next.hidden) next.textContent = `${form.dataset.next}: ${parts[at + 1].dataset.title}`;
     tell();
-    window.scene?.fly(parts[at].dataset.ask);
+    if (window.scene) { window.scene.rest = parts[at].dataset.ask; window.scene.fly(window.scene.rest); }
     if (focus) parts[at].querySelector("input:not([type=hidden], [type=checkbox]), textarea, select")?.focus({ preventScroll: true });
   };
   next.addEventListener("click", () => go(at + 1, true));
   actions.prepend(next);
   form.prepend(route);
   const help = document.querySelector("[data-assist]");
+  document.querySelectorAll("main > .notice").forEach((n) => parts[0].prepend(n)); // a tip about the first question
   if (help) parts[0].append(help); // the suggestions belong to the words they are about
   form.querySelectorAll("[data-part] details.extra").forEach((d) => { d.open = true; d.classList.add("plain-extra"); });
   form.addEventListener("input", tell);

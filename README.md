@@ -3,7 +3,7 @@
 **Say in one sentence whom you want to reach. ReachPilot finds the right firms, checks them against your needs, writes to them and
 reminds you to ask again. Or it plans posts and notices that reach many people at once.**
 
-For applicants, sales teams, consultancies, clubs, founders, people who need a plumber or want to make friends. Everything runs on your
+For people who need a plumber, a flat or a job, who want to make friends or find singers for their choir, for clubs, founders and companies. Everything runs on your
 own computer.
 
 [![CI](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml)
@@ -20,14 +20,21 @@ data about public contracts and research projects.*
 | **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 91 goals and 243 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
 | **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
-| **Write when there is a reason.** Who has just won a public contract, who works in an EU research project, who asks for offers right now: official open data give every message a true first sentence instead of a cold one. | ![Companies with an occasion](docs/screenshot-occasions.png) |
-| **Set it up for a company in seconds.** Enter a web address. ReachPilot takes over address, offers and facts from there. Every offer becomes a search, or a posting plan made of good paragraphs from the company's own articles, word for word and with a link. | ![A company and its offers](docs/screenshot-company.png) |
-| **From a stranger to a conversation on LinkedIn**, one step at a time, two people a day: whom to look for, what to write, what is allowed at this point. An offer only after a documented yes. | ![The way over LinkedIn](docs/screenshot-linkedin.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
 | **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. A page with numbers shows which way brings answers. | ![Today](docs/screenshot-today.png) |
 
 For reaching many people it plans posts for social media, notices with tear-off strips, classified ads and profile texts: with a
 calendar, ideas for pictures, and buttons to make a text shorter, friendlier or more formal.
+
+### If you do it for a company
+
+All of this is optional. ReachPilot works for private persons, clubs and companies of any trade.
+
+| | |
+|---|---|
+| **Write when there is a reason.** Who has just won a public contract, who works in an EU research project, who asks for offers right now: official open data give every message a true first sentence instead of a cold one. | ![Companies with an occasion](docs/screenshot-occasions.png) |
+| **Set it up for a company in seconds.** Enter a web address. ReachPilot takes over address, offers and facts from there. Every offer becomes a search, or a posting plan made of good paragraphs from the company's own articles, word for word and with a link. | ![A company and its offers](docs/screenshot-company.png) |
+| **From a stranger to a conversation on LinkedIn**, one step at a time, two people a day: whom to look for, what to write, what is allowed at this point. An offer only after a documented yes. | ![The way over LinkedIn](docs/screenshot-linkedin.png) |
 
 ## What makes it interesting
 

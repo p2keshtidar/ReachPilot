@@ -1247,47 +1247,20 @@
     "hashtags": []
    }
   },
-  "1e8d00a1a9d77be14d9390a0": {
+  "b6acd9e4cf4741b3b34cb54f": {
    "schema": "Industries",
    "answer": {
     "industries": [
-     "Software",
-     "Elektronikreparatur",
-     "Forschungsinstitut"
+     "Bauunternehmen",
+     "Architekt",
+     "Ingenieurbüro"
     ]
    }
   },
-  "2258d64177707790851c5a42": {
+  "449f153e14f3a684c58bd4c0": {
    "schema": "FitCheck",
    "answer": {
-    "main_task": "unknown",
-    "reason": "",
-    "match": "different",
-    "checks": []
-   }
-  },
-  "12af25113e93d0d1a7655aaa": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "",
-    "reason": "",
-    "match": "different",
-    "checks": []
-   }
-  },
-  "18f66d59c31d910f2717abf4": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "",
-    "reason": "",
-    "match": "different",
-    "checks": []
-   }
-  },
-  "594ff21b883d6ab32e27f314": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "Entwicklungsarbeit",
+    "main_task": "Elektroarbeiten für die Erweiterung der Grundschule am Riedbogen",
     "reason": "unknown",
     "match": "different",
     "checks": [
@@ -1305,21 +1278,11 @@
       "number": 3,
       "evidence": "",
       "verdict": "unknown"
-     },
-     {
-      "number": 4,
-      "evidence": "",
-      "verdict": "unknown"
-     },
-     {
-      "number": 5,
-      "evidence": "",
-      "verdict": "unknown"
      }
     ]
    }
   },
-  "21b498e6daeb2b12b770392f": {
+  "536ecdfa7e0b2084e2bae2bf": {
    "schema": "FitCheck",
    "answer": {
     "main_task": "",
@@ -1328,7 +1291,7 @@
     "checks": []
    }
   },
-  "94c405cc5ab5db0abe82f131": {
+  "83d739e971689e2f5cf4e08a": {
    "schema": "FitCheck",
    "answer": {
     "main_task": "",
@@ -1337,116 +1300,27 @@
     "checks": []
    }
   },
-  "42e9ea0b02a6dedd373613d8": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "unknown",
-    "reason": "",
-    "match": "different",
-    "checks": []
-   }
-  },
-  "d3f63d80fa146aa207054c54": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "",
-    "reason": "",
-    "match": "different",
-    "checks": []
-   }
-  },
-  "fcf53da8cfede4105298f957": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "",
-    "reason": "",
-    "match": "different",
-    "checks": []
-   }
-  },
-  "83948bec52923b4789ea7650": {
-   "schema": "OrgFacts",
-   "answer": {
-    "summary": "Lumora Photonics GmbH",
-    "products_or_services": [
-     "optische Sensoren",
-     "Trinkwasser"
-    ],
-    "hiring": null,
-    "open_roles": [],
-    "size_hint": null,
-    "emails": [],
-    "phones": [],
-    "contact_form_url": null,
-    "relevant_quotes": [
-     "Wir prüfen, welche Entwicklungsarbeit gefördert wird, und bereiten den Antrag vor.",
-     "",
-     ""
-    ]
-   }
-  },
-  "08e527d1f79d5e7d793f256c": {
-   "schema": "OrgFacts",
-   "answer": {
-    "summary": "Aerovolt Speicher GmbH",
-    "products_or_services": [
-     "Speicher für Windräder und Betriebe"
-    ],
-    "hiring": null,
-    "open_roles": [],
-    "size_hint": null,
-    "emails": [],
-    "phones": [],
-    "contact_form_url": null,
-    "relevant_quotes": [
-     "Wir prüfen, welche Entwicklungsarbeit gefördert wird, und bereiten den Antrag vor."
-    ]
-   }
-  },
-  "772f8083dbf5e03c434d42d7": {
-   "schema": "OrgFacts",
-   "answer": {
-    "summary": "Feldrobotik Wetterau GmbH",
-    "products_or_services": [
-     "Roboter",
-     "Unkraut zwischen den Reihen"
-    ],
-    "hiring": null,
-    "open_roles": [],
-    "size_hint": null,
-    "emails": [],
-    "phones": [],
-    "contact_form_url": null,
-    "relevant_quotes": [
-     "Wir prüfen, welche Entwicklungsarbeit gefördert wird, und bereiten den Antrag vor.",
-     "",
-     ""
-    ]
-   }
-  },
-  "5c4d590fdd1e8bfb3dcf7e6d": {
+  "cfef389549de998c9d8224ce": {
    "schema": "OrgFacts",
    "answer": {
     "summary": "Facts about Falkner Elektrotechnik GmbH",
     "products_or_services": [
-     "elektrische Anlagen für Schulen",
-     "Kitas",
-     "Bürogebäude"
+     "elektrische Anlagen"
     ],
     "hiring": true,
     "open_roles": [
-     "Lehrlinge (2)"
+     "Lehrlinge"
     ],
     "size_hint": "34 Leute",
     "emails": [],
     "phones": [],
     "contact_form_url": null,
     "relevant_quotes": [
-     "Wir prüfen, welche Entwicklungsarbeit gefördert wird, und bereiten den Antrag vor."
+     "Wir übernehmen Malerarbeiten für Baufirmen, die einen großen Auftrag haben."
     ]
    }
   },
-  "34fe139304584f08b3a98be0": {
+  "716ca399af1651ace1c0cede": {
    "schema": "OrgFacts",
    "answer": {
     "summary": "Holzbau Brandt GmbH",
@@ -1455,49 +1329,24 @@
      "Aufstockungen",
      "ganze Häuser aus Holz"
     ],
-    "hiring": false,
+    "hiring": null,
     "open_roles": [],
     "size_hint": null,
     "emails": [],
     "phones": [],
     "contact_form_url": null,
     "relevant_quotes": [
-     "Wir prüfen, welche Entwicklungsarbeit gefördert wird, und bereiten den Antrag vor."
+     "Wir übernehmen Malerarbeiten für Baufirmen, die einen großen Auftrag haben."
     ]
    }
   },
-  "bdb447f715d7990009bba5f1": {
-   "schema": "OrgFacts",
-   "answer": {
-    "summary": "Rheinblick Gebäudereinigung GmbH",
-    "products_or_services": [
-     "Büros",
-     "Schulen",
-     "Praxen"
-    ],
-    "hiring": true,
-    "open_roles": [
-     "new objects"
-    ],
-    "size_hint": null,
-    "emails": [],
-    "phones": [],
-    "contact_form_url": null,
-    "relevant_quotes": [
-     "Wir prüfen, welche Entwicklungsarbeit gefördert wird, und bereiten den Antrag vor.",
-     "",
-     ""
-    ]
-   }
-  },
-  "dd201fdcb89c02e0158a1952": {
+  "457c8d20bdada9a0adb799f0": {
    "schema": "OrgFacts",
    "answer": {
     "summary": "Kern & Lindner Metallbau GmbH",
     "products_or_services": [
      "Fassaden",
-     "Treppen",
-     "Geländer aus Stahl und Aluminium"
+     "Treppen und Geländer aus Stahl und Aluminium"
     ],
     "hiring": null,
     "open_roles": [],
@@ -1506,62 +1355,10 @@
     "phones": [],
     "contact_form_url": null,
     "relevant_quotes": [
-     "Wir prüfen, welche Entwicklungsarbeit gefördert wird, und bereiten den Antrag vor."
-    ]
-   }
-  },
-  "f4d5c5b6dbe4b02b6d4be230": {
-   "schema": "OrgFacts",
-   "answer": {
-    "summary": "Medivox Systems GmbH",
-    "products_or_services": [
-     "Software"
-    ],
-    "hiring": null,
-    "open_roles": [],
-    "size_hint": null,
-    "emails": [],
-    "phones": [],
-    "contact_form_url": null,
-    "relevant_quotes": [
-     "Wir prüfen, welche Entwicklungsarbeit gefördert wird, und bereiten den Antrag vor."
-    ]
-   }
-  },
-  "0a13cd794172b4745057b13d": {
-   "schema": "OrgFacts",
-   "answer": {
-    "summary": "Here are the extracted facts about Grünwerk Taunus GmbH:",
-    "products_or_services": [
-     "Schulhöfe",
-     "Spielplätze",
-     "Stadtgärten"
-    ],
-    "hiring": null,
-    "open_roles": [],
-    "size_hint": null,
-    "emails": [],
-    "phones": [],
-    "contact_form_url": null,
-    "relevant_quotes": [
-     "Wir prüfen, welche Entwicklungsarbeit gefördert wird, und bereiten den Antrag vor.",
+     "Wir übernehmen Malerarbeiten für Baufirmen, die einen großen Auftrag haben.",
      "",
      ""
     ]
-   }
-  },
-  "76b5615a67452a47c9170a56": {
-   "schema": "PostText",
-   "answer": {
-    "text": "Für mittelständische Unternehmen bieten wir eine umfassende Unterstützung bei der Beantragung von Fördermitteln für Entwicklungsprojekte an. Wir prüfen, welche Arbeit gefördert wird und bereiten den Antrag vor. Mit unserer Erfahrung aus 140 begleiteten Projekten seit 2011 können wir Sie bei der erfolgreichen Umsetzung Ihrer Vorhaben unterstützen. Wenn Sie Interesse haben, wenden Sie sich an uns.",
-    "hashtags": []
-   }
-  },
-  "49134e7c208de2046da0317c": {
-   "schema": "PostText",
-   "answer": {
-    "text": "Seit 2011 haben wir mittelständischen Unternehmen bei der Beantragung von Fördermitteln für Entwicklungsprojekte Unterstützung angeboten. Wir prüfen, welche Entwicklungsarbeit gefördert wird und bereiten den Antrag vor. Wenn Sie Interesse an unserer Unterstützung haben, würden wir gerne mit Ihnen in Kontakt treten.",
-    "hashtags": []
    }
   }
  }
