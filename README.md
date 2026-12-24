@@ -15,20 +15,21 @@ For applicants, sales people, clubs, founders, people who need a plumber or want
 
 | | |
 |---|---|
-| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 77 goals and 191 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
+| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 78 goals and 195 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
 | **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
-| **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, and which posts are planned. | ![Today](docs/screenshot-today.png) |
+| **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. | ![Today](docs/screenshot-today.png) |
 
 For reaching many people it plans posts for social media, notices with tear-off strips, classified ads and profile texts: with a
 calendar, ideas for pictures, and buttons to make a text shorter, friendlier or more formal.
 
 ## What makes it interesting
 
-- **The right model for the job.** Finding the goal behind a sentence looks like work for a language model. A linear model trained on
-  1,000 example sentences does it better than Llama 3.1 8B and in one millisecond ([numbers](docs/eval.md)). Shrunk to 150 KB it even runs
-  in the browser of the online demo. Reading replies works the same way.
+- **Two models, each for what it does well.** Finding the goal behind a sentence looks like work for a language model. A linear model that
+  learns in half a second is just as good (69 % on unseen sentences, like Llama 3.1 8B) and 2,000 times faster. Only when it is unsure, Llama
+  is asked too, and both together reach 80 % ([how this was measured](docs/eval.md), including the test that was too kind at first).
+  Shrunk to 150 KB, the small model runs in the browser of the online demo.
 - **Evidence or it does not count.** The language model (Llama 3.1 8B, local) judges each match against your criteria. Every verdict needs
   a quote that literally appears in the source, and code checks that. Unproven stays "unclear".
 - **Skim first, then read.** There are 200 lawyers around Bonn. Reading the eight nearest found none who names tenancy law. Skimming the
@@ -54,7 +55,8 @@ calendar, ideas for pictures, and buttons to make a text shorter, friendlier or 
 4. **Read and check.** Homepage, pages about your criteria, contact and imprint. Each must-have criterion gets a verdict with a quote.
 5. **Rank.** Criteria check plus a transparent rule score, plus a logistic regression that learns from your 👍/👎.
 6. **Write.** Code pairs passages of the posting with passages of your documents and quotes them; the model only writes what is in between.
-7. **Follow up.** Print, call or send, file what happened, get reminded, paste the answer.
+7. **Follow up.** Print, call or send, file what happened, get reminded, paste the answer. A search can also repeat itself once a day and
+   tell only what is new.
 
 ## Online demo
 
@@ -94,7 +96,7 @@ A step-by-step guide in German is in [docs/setup-local.md](docs/setup-local.md),
 
 ```mermaid
 flowchart LR
-  Q[One sentence] --> I[Goal finder<br/>small linear model]
+  Q[One sentence] --> I[Goal finder<br/>small model, asks the<br/>language model if unsure]
   I --> P[Profile<br/>language model + form]
   P --> S{Sources}
   S --> BA[Job board API]
@@ -115,14 +117,14 @@ flowchart LR
 | Module | Responsibility |
 |---|---|
 | `catalog.txt`, `concepts.py` | The tree of goals. New goals need no programming. |
-| `phrases.txt`, `intent.py`, `textmodel.py` | Finding the goal behind a sentence; the shared small text model. |
+| `phrases.txt`, `intent.py`, `textmodel.py`, `agent/goals.py` | Finding the goal behind a sentence: small model and second opinion. |
 | `llm/` | One interface, four providers (Anthropic, OpenAI, Ollama, fake). JSON schema output, one repair attempt, cost meter. |
 | `sources/`, `dedupe.py`, `addresses.py` | Job board, OpenStreetMap, CSV; same organisation or not; postal addresses. |
 | `web/fetcher.py`, `agent/skim.py`, `agent/research.py` | Polite fetching, skimming many pages, reading few. |
 | `agent/fit.py`, `agent/triage.py`, `ranking.py` | Verdicts with verified quotes, sorting titles, score and learning. |
 | `writer.py`, `rag.py`, `agent/rewrite.py` | Grounded messages, your documents, changing tone and length. |
 | `social.py`, `frames.py` | Posting plans, claim checks, hand-written question posts, picture ideas. |
-| `desk.py`, `replies.py`, `letters.py` | Reminders and history, reading replies, letters for a window envelope. |
+| `desk.py`, `replies.py`, `letters.py`, `watch.py` | Reminders and history, reading replies, letters for a window envelope, standing searches. |
 | `send/` | Which channel is allowed, and sending email. |
 | `security.py` | Keeps other websites and private network addresses out. |
 | `pipeline.py`, `api*.py`, `ui*.py`, `views.py` | Orchestration, JSON API, server-rendered pages. |
@@ -130,12 +132,12 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 497 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 508 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 ```
 
-Measurements of the goal finder and the ranking are in [docs/eval.md](docs/eval.md).
+Measurements of the goal finder, the skimming and the ranking are in [docs/eval.md](docs/eval.md).
 
 ## Known limits
 

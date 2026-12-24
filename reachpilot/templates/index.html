@@ -13,6 +13,7 @@
     <p class="sr" id="find-state" role="status"></p>
     <div id="find-notice" class="notice" role="alert" hidden></div>
     <ul id="found" class="found"></ul>
+    <p id="find-think" class="muted small" hidden>{{ t('find_think') }}</p>
     <p class="tries">{{ t('find_try') }} {% for x in t('find_tries').split('|') %}<button type="button" class="chip" data-try>{{ x }}</button>{% endfor %}</p>
     {% for key in ['crisis', 'violence', 'private'] %}<template data-notice="{{ key }}">{{ t('notice_' ~ key)|safe }}</template>{% endfor %}
   </div>

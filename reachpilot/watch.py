@@ -42,6 +42,10 @@ def run_due(app) -> int:
         ids = due(session)
         for campaign_id in ids:  # one after the other: the language model can only do one thing at a time
             log.info("standing search %s", campaign_id)
+            camp = session.get(Campaign, campaign_id)
+            camp.batch_approved, camp.progress = False, ""  # what is found now needs an approval of its own
+            session.add(camp)
+            session.commit()
             run_campaign(session, campaign_id, app.state.services)
     return len(ids)
 

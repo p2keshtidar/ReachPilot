@@ -61,7 +61,8 @@ def micro_goal(text: str, goal: str) -> str:
 
 # Words that stand in every request and say nothing about its goal. Who is speaking does say something, so "ich" and "wir" become marks.
 FILLER = set(
-    """hallo hi hey test new neu make to have can ich wir mir mich uns man du sie er es ihr sich der die das den dem des ein eine einen einem einer eines und oder aber
+    """hallo hi hey test new make have can
+    ich wir mir mich uns man du sie er es ihr sich der die das den dem des ein eine einen einem einer eines und oder aber
     auch als am an auf aus bei bin ist sind war wird werden wurde fuer im in ins mit nach ueber um von vom vor zu zum zur so sehr noch schon nur
     mehr nicht kein keine keinen dass was wie wo wer welche welcher welches wann warum ob wenn weil bis durch ohne gegen unter zwischen
     suche suchen sucht gesucht such brauche brauchen braucht benoetige benoetigen benoetigt moechte moechten will wollen wuerde wuerden kann

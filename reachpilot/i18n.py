@@ -70,6 +70,7 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Unser Wasserhahn tropft|Wir suchen Investoren|Ich kenne hier noch niemanden|Unser Verein braucht neue Trikots",
         "The tap is dripping|We are looking for investors|I want to make new friends|Promote our concert",
     ),
+    "find_think": ("Deine lokale KI denkt kurz mit …", "Your local AI is thinking along …"),
     "find_best": ("Passt am besten", "Best match"),
     "find_none": (
         "Dazu kenne ich noch kein Ziel. Sag es mit anderen Worten oder geh unten Schritt für Schritt vor.",

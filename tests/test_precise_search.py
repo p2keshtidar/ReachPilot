@@ -56,6 +56,7 @@ def test_empty_phrases_and_echoes_are_no_reason():
     assert _sentence(FitCheck(reason="Der Text beschreibt einen Hof, auf dem Spargel wächst.", match="exact")) == "Ein Hof, auf dem Spargel wächst."
     calls = FitCheck(reason="Die Website beschreibt sich selbst als Labor und bietet Lesekreise.", match="exact")
     assert _sentence(calls) == ""  # too short to say anything
+    assert _sentence(FitCheck(main_task="Kanzlei Weber", reason="Kanzlei Weber", match="exact"), said, "Kanzlei Weber") == ""
     assert _sentence(FitCheck(main_task="Hofladen mit Milch", reason=f"{said}.", match="exact"), said) == "Schwerpunkt: Hofladen mit Milch"
 
 

@@ -5,18 +5,18 @@
     python scripts/evaluate_goals.py --file eval/goals_llama.tsv
     python scripts/evaluate_goals.py --write new.tsv      let the language model write new test sentences
 
-eval/goals.tsv was written by hand before the training sentences in reachpilot/phrases.txt. eval/goals_llama.tsv comes from Llama 3.1,
-which has never seen phrases.txt."""
+goals.tsv: written by hand before the training sentences in reachpilot/phrases.txt, from the same pen and therefore too easy.
+goals_llama.tsv: by Llama 3.1, used to improve the model. goals_unseen.tsv: by Llama 3.1 in other styles, looked at only once at the end."""
 
 import argparse
 import re
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from reachpilot.agent.goals import SIDES, ask, together
 from reachpilot.concepts import TREE
 from reachpilot.embed import fold
 from reachpilot.intent import GOALS, MICRO, find_goals, model
@@ -25,23 +25,8 @@ from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.settings import get_settings
 
 ROOT = Path(__file__).resolve().parents[1]
-SIDES = {"person": "Privatperson", "company": "Firma", "group": "Verein"}
-NAMES = {f"{SIDES[c.who]}: {c.goal[0]}": goal for goal, c in GOALS.items()}
 
 Rows = list[tuple[str, set[str]]]
-
-
-class Pick(BaseModel):
-    need: str = Field(description="German, 3 to 8 words: what has to happen so that the wish comes true.")
-    goals: list[Literal[tuple(NAMES)]] = Field(description="Three different goals, best first.", json_schema_extra={"minItems": 3, "maxItems": 3})
-
-
-SYSTEM = """People describe a wish or a problem in everyday words. Choose from the list of goals the ones that solve it.
-"ich, mein" is usually a Privatperson; a business, shop, product or staff is a Firma; a choir, club, school, kindergarten or
-citizens' group is a Verein. Choose what they want in the end, not a word that happens to look similar.
-
-Goals:
-""" + "\n".join(f"- {name} ({', '.join([m.micro[0] for m in MICRO[goal]] + GOALS[goal].words)})" for name, goal in NAMES.items())
 
 
 class Sentences(BaseModel):
@@ -65,20 +50,11 @@ def by_words(text: str) -> list[str]:
     return [goal for _, _, goal in sorted(ranked)[:3]]
 
 
-def by_llm(llm: LLMProvider) -> Callable[[str], list[str]]:
-    def ask(text: str) -> list[str]:
-        try:
-            return [NAMES[n] for n in dict.fromkeys(llm.complete(SYSTEM, f"Text: {text}", Pick).goals)][:3]
-        except LLMError:
-            return []
-
-    return ask
-
-
-def measure(name: str, rows: Rows, find: Callable[[str], list[str]], show: bool) -> str:
+def measure(name: str, rows: Rows, find: Callable[[str], list[str]], show: bool, waited: dict[str, float]) -> str:
+    """waited: seconds for answers of the language model that were already known from the line before."""
     start = time.perf_counter()
     answers = [find(text) for text, _ in rows]
-    each = (time.perf_counter() - start) / len(rows)
+    each = (time.perf_counter() - start + sum(waited.values())) / len(rows)
     first = sum(bool(a) and a[0] in ok for (_, ok), a in zip(rows, answers, strict=True)) / len(rows)
     three = sum(bool(ok & set(a)) for (_, ok), a in zip(rows, answers, strict=True)) / len(rows)
     if show:
@@ -132,10 +108,30 @@ def main() -> None:
     rows = load(a.file, a.part)
     model()  # learning is not part of the time per sentence
     ways: dict[str, Callable[[str], list[str]]] = {"Word search": by_words, "Small model": lambda t: [h.id.split("--")[0] for h in find_goals(t)]}
+    waited: dict[str, float] = {}
     if a.llm:
+        llm, known = make_llm(settings), {}
         names = {"ollama": settings.ollama_model, "anthropic": settings.anthropic_model, "openai": settings.openai_model}
-        ways[names.get(settings.llm, settings.llm)] = by_llm(make_llm(settings))
-    lines = [measure(name, rows, find, a.show) for name, find in ways.items()]
+
+        def large(text: str) -> list[str]:
+            if text in known:
+                waited[text] = known[text][1]
+            else:
+                start = time.perf_counter()
+                known[text] = ask(text, llm), time.perf_counter() - start
+            return known[text][0]
+
+        def both(text: str) -> list[str]:
+            hits = find_goals(text)
+            small = [h.id.split("--")[0] for h in hits]
+            return small if hits and hits[0].sure else together(small, large(text))
+
+        ways[names.get(settings.llm, settings.llm)] = large
+        ways["Small model, language model if unsure"] = both
+    lines = []
+    for name, find in ways.items():
+        waited.clear()
+        lines.append(measure(name, rows, find, a.show, waited))
     print(f"{len(rows)} sentences from {a.file.name} {a.part}\n")
     print("| Method | First answer right | Right one among three | Time per sentence |\n|---|---|---|---|")
     print("\n".join(lines))

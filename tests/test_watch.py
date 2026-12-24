@@ -32,6 +32,7 @@ def test_only_new_matches_are_reported(settings):
         with Session(client.app.state.engine) as s:  # a day later there is one more posting
             camp = s.get(Campaign, cid)
             camp.last_run = (watch.now() - timedelta(days=1)).isoformat()
+            camp.batch_approved = True
             s.add(camp)
             s.commit()
         client.app.state.services.sources["arbeitsagentur"].cands.append(
@@ -41,6 +42,7 @@ def test_only_new_matches_are_reported(settings):
             assert watch.run_due(client.app) == 1
         finally:
             client.app.state.services.sources["arbeitsagentur"].cands.pop()
+        assert campaign(client, cid).batch_approved is False  # nobody has seen the new ones yet
         assert "1 neuer Treffer" in client.get("/today").text and 'class="count">1<' in client.get("/documents").text
         page = client.get(f"/campaigns/{cid}").text
         assert page.count('class="tag fresh"') == 1 and "Neu GmbH" in page

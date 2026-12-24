@@ -263,7 +263,7 @@ def matches_csv(campaign_id: int, session: Session = Depends(get_session)) -> Pl
         row = [o["name"], o["city"], o["title"], f"{o['score']:.0%}", criteria, first.get("phone"), first.get("email"), first.get("address")]
         w.writerow([safe_cell(x) for x in [*row, o["website"], STATE_NAMES[o["track"]], o["due"], o["source_url"]]])
     return PlainTextResponse(
-        "﻿" + out.getvalue(),
+        "\ufeff" + out.getvalue(),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="treffer-{campaign_id}.csv"'},
     )

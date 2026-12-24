@@ -107,32 +107,46 @@ const list = (hits, sure = false, special = false) => {
 };
 let asked = 0;
 let timer;
+const thinking = document.getElementById("find-think");
+const precise = (best) => { // the more precise goals below a clear answer, those with words from the sentence first
+  const said = plain(input.value).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+  const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && Math.abs(a.length - b.length) <= 3 && (a.startsWith(b) || b.startsWith(a)));
+  const general = new Set(index.find((x) => x.e === best).words);
+  return index.filter((x) => x.e.micro && x.e.id.startsWith(`${best.id}--`))
+    .map((x) => ({ e: x.e, fit: said.filter((w) => x.words.some((y) => y.length > 2 && !general.has(y) && same(w, y))).length }))
+    .sort((a, b) => b.fit - a.fit);
+};
+const known = (answer) => (answer.goals || []).map((g) => byId[g.id]).filter(Boolean);
+const think = async (typed, mine) => { // the local language model reads along when the small one is unsure
+  thinking.hidden = false;
+  let answer = {};
+  try { answer = await api("POST", "/api/goals/think", { text: typed }); } catch { /* it was only a second opinion */ }
+  if (mine !== asked) return;
+  thinking.hidden = true;
+  if (known(answer).length && !found.matches(":hover, :focus-within")) list(known(answer)); // never move what somebody is about to click
+};
 const search = () => {
-  const typed = input.value.trim();
+  const typed = input.value.trim().slice(0, 600);
   const mine = ++asked;
   const words = byWords(typed);
   clearTimeout(timer);
-  hint.hidden = true;
+  hint.hidden = thinking.hidden = true;
   if (typed.length < 2) { list([]); return; }
   if (words.length) list(words.slice(0, 6));
   timer = setTimeout(async () => {
     let answer = {};
-    try { answer = await api("POST", "/api/goals", { text: typed.slice(0, 600) }); } catch { /* without the server the words have to do */ }
+    try { answer = await api("POST", "/api/goals", { text: typed }); } catch { /* without the server the words have to do */ }
     if (mine !== asked) return; // somebody kept typing
-    const best = (answer.goals || []).map((g) => byId[g.id]).filter(Boolean);
+    const best = known(answer);
     const sure = Boolean(answer.goals?.[0]?.sure);
-    if (sure && !best[0].micro) { // the more precise goals below it, those with words from the sentence first
-      const said = plain(typed).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
-      const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && Math.abs(a.length - b.length) <= 3 && (a.startsWith(b) || b.startsWith(a)));
-      const general = new Set(index.find((x) => x.e === best[0]).words);
-      const micro = index.filter((x) => x.e.micro && x.e.id.startsWith(`${best[0].id}--`))
-        .map((x) => ({ e: x.e, fit: said.filter((w) => x.words.some((y) => y.length > 2 && !general.has(y) && same(w, y))).length }))
-        .sort((a, b) => b.fit - a.fit);
-      best.splice(micro[0]?.fit ? 0 : 1, 0, ...micro.slice(0, 5).map((x) => x.e));
+    if (sure && !best[0].micro) {
+      const below = precise(best[0]);
+      best.splice(below[0]?.fit ? 0 : 1, 0, ...below.slice(0, 5).map((x) => x.e));
     }
-    list(answer.goals && (best.length || answer.notice || typed.length > 2) ? best.slice(0, 6) : words.slice(0, 6), sure, Boolean(answer.notice));
+    list(answer.goals ? best.slice(0, 6) : words.slice(0, 6), sure, Boolean(answer.notice));
     hint.hidden = !answer.notice;
     if (answer.notice) hint.innerHTML = document.querySelector(`template[data-notice="${answer.notice}"]`).innerHTML;
+    if (best.length && !sure && typed.split(/\s+/).length > 1) timer = setTimeout(() => think(typed, mine), 800);
   }, 130);
 };
 input.addEventListener("input", search);

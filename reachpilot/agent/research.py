@@ -85,13 +85,52 @@ def _topic_links(links: list[tuple[str, str]], profile: TargetProfile, k: int) -
     return list(dict.fromkeys(url for url, hay in paths if any(w in hay for w in words)))[:k]
 
 
-def _verify(facts: OrgFacts, corpus: str, known_urls: set[str]) -> OrgFacts:
-    low = corpus.lower()
+def _stems(text: str) -> set[str]:
+    return {w[:6] for w in re.findall(r"[a-z0-9]{4,}", fold(text))}
+
+
+_CONTACT = re.compile(r"[\w.+-]+@|\d{5,}|\bUhr\b|Telefon|Adresse", re.I)
+
+
+def _own_facts(text: str, corpus: str, offer: str) -> str:
+    """Sentences the pages support. Small models mix up the reader and the organisation: asked by the owner of three cafés, Llama wrote
+    that the farm shop runs three cafés. So a word that only the user said, a new number or mostly unknown words rule a sentence out."""
+    known, numbers = _stems(corpus), set(re.findall(r"\d+", corpus))
+    only_user = _stems(offer) - known
+    out = []
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text.strip()):
+        words = _stems(sentence)
+        heading = sentence.endswith(":") or len(sentence.split()) < 4 or sentence.startswith("Facts about")
+        if heading or _CONTACT.search(sentence) or words & only_user or set(re.findall(r"\d+", sentence)) - numbers:
+            continue
+        if len(words & known) >= 0.6 * len(words):
+            out.append(sentence)
+    return " ".join(out[:2])
+
+
+def _verify(facts: OrgFacts, corpus: str, known_urls: set[str], offer: str = "", name: str = "") -> OrgFacts:
+    low, plain, stems = corpus.lower(), " ".join(re.findall(r"[a-z0-9]+", fold(corpus))), _stems(corpus)
     digits = _digits(corpus)
-    emails = [e for e in dict.fromkeys(x.strip() for x in facts.emails) if EMAIL.fullmatch(e) and e.lower() in low]
-    phones = [p for p in dict.fromkeys(facts.phones) if len(_digits(p)) >= 6 and _digits(p) in digits]
-    form = facts.contact_form_url if facts.contact_form_url in known_urls else None
-    return facts.model_copy(update={"emails": emails, "phones": phones, "contact_form_url": form})
+
+    def named(items: list[str]) -> list[str]:
+        return [x for x in dict.fromkeys(items) if _stems(x) and _stems(x) <= stems]
+
+    quotes = [q.strip(' „“"') for q in facts.relevant_quotes]
+    offers = named(facts.products_or_services)
+    summary = _own_facts(facts.summary, corpus, offer)
+    if not _stems(summary) - _stems(name):  # nothing but the name: the checked list of offers says more
+        summary = f"Im Angebot: {', '.join(offers[:5])}." if offers else ""
+    return facts.model_copy(
+        update={
+            "summary": summary,
+            "products_or_services": offers,
+            "open_roles": named(facts.open_roles),
+            "relevant_quotes": [q for q in quotes if len(q.split()) >= 3 and " ".join(re.findall(r"[a-z0-9]+", fold(q))) in plain],
+            "emails": [e for e in dict.fromkeys(x.strip() for x in facts.emails) if EMAIL.fullmatch(e) and e.lower() in low],
+            "phones": [p for p in dict.fromkeys(facts.phones) if len(_digits(p)) >= 6 and _digits(p) in digits],
+            "contact_form_url": facts.contact_form_url if facts.contact_form_url in known_urls else None,
+        }
+    )
 
 
 @dataclass
@@ -145,12 +184,17 @@ def extract_facts(cand: Candidate, profile: TargetProfile, reading: Reading, llm
     if not reading.pages:
         return ResearchResult("partial", reason=reading.reason)
     corpus, urls = reading.text, [p.url for p in reading.pages]
-    user = f"User offer: {profile.offer_summary}\nOrganisation: {cand.name} ({cand.city})\n\n{corpus}"
+    user = (
+        f"Organisation: {cand.name} ({cand.city})\n\n{corpus}\n\n"
+        f"Only for choosing relevant_quotes, this is about the reader and NOT about {cand.name}: {profile.offer_summary}"
+    )
     try:
         facts = llm.complete(FACTS_SYSTEM, user, OrgFacts)
     except LLMError as e:
         return ResearchResult("partial", sources=urls, reason=f"Auswertung fehlgeschlagen: {e}")
-    return ResearchResult("ok", facts=_verify(facts, corpus, set(urls) | reading.links), sources=urls, reason=reading.reason)
+    return ResearchResult(
+        "ok", facts=_verify(facts, corpus, set(urls) | reading.links, profile.offer_summary, cand.name), sources=urls, reason=reading.reason
+    )
 
 
 def research(cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: LLMProvider, max_pages: int = 4) -> ResearchResult:

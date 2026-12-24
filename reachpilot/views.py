@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 from collections import defaultdict
 
 from fastapi import HTTPException
@@ -9,21 +10,7 @@ from sqlmodel import Session, func, select
 
 from reachpilot.models import Campaign, Contact, Feedback, FitResult, Message, Organisation, Post, Research, Score, Track
 
-TECHNICAL = (
-    "Inhaltlich ähnlich",
-    "In deiner Region",
-    "Kontaktadresse vorhanden",
-    "0%",
-    "1",
-    "2",
-    "3",
-    "4",
-    "5",
-    "6",
-    "7",
-    "8",
-    "9",
-)  # no help in a list
+_TECHNICAL = re.compile(r"Inhaltlich ähnlich|In deiner Region|Kontaktadresse vorhanden|\d+ ?% deiner")  # true, but no help in a list
 
 
 def _by_org(session: Session, table: type, campaign_id: int) -> dict[int, list]:
@@ -83,7 +70,7 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
                 "place": json.loads(org.raw_json).get("_place"),
                 "score": round(score.value, 4) if score else 0.0,
                 "reasons": (reasons := json.loads(score.reasons_json) if score else []),
-                "why": [r for r in reasons if not r.startswith(TECHNICAL)][:2],
+                "why": [r for r in reasons if not _TECHNICAL.match(r)][:2],
                 "fit": json.loads(fit.data_json) if fit and fit.data_json else None,
                 "track": track.state if track else "open",
                 "due": track.due if track else "",

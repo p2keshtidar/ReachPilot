@@ -1,7 +1,7 @@
 import httpx
 import respx
 
-from reachpilot.agent.research import LinkChoice, OrgFacts, research
+from reachpilot.agent.research import LinkChoice, OrgFacts, _verify, research
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
@@ -116,3 +116,19 @@ def test_page_text_strips_scripts_and_collects_links():
     page = fetcher().get(f"{SITE}/")
     assert page.ok and "Italienische Küche" in page.text and "var x" not in page.text
     assert (f"{SITE}/impressum", "Impressum") in page.links
+
+
+def test_facts_about_the_reader_are_no_facts_about_the_organisation():
+    corpus = "MarOle's Hofladen in Barbing bei Regensburg. Wir verkaufen Eier und Kartoffeln aus eigenem Anbau. Seit 1998 für Sie da."
+    offer = "Wir betreiben drei Cafés in Regensburg und suchen Lieferanten für Bio-Milch und Eier."
+    facts = OrgFacts(
+        summary="MarOle's Hofladen verkauft Eier und Kartoffeln aus eigenem Anbau. Der Hofladen betreibt drei Cafés in Regensburg. "
+        "Seit 1950 in Barbing. Telefon 0941 123456. Hier sind die Fakten:",
+        products_or_services=["Eier", "Bio-Milch", "Kartoffeln"],
+        relevant_quotes=["Wir verkaufen Eier und Kartoffeln", "Beste Bio-Milch der Region"],
+    )
+    v = _verify(facts, corpus, set(), offer)
+    assert v.summary == "MarOle's Hofladen verkauft Eier und Kartoffeln aus eigenem Anbau."
+    only_name = _verify(facts.model_copy(update={"summary": "MarOle's Hofladen"}), corpus, set(), offer, "MarOle's Hofladen")
+    assert only_name.summary == "Im Angebot: Eier, Kartoffeln."
+    assert v.products_or_services == ["Eier", "Kartoffeln"] and v.relevant_quotes == ["Wir verkaufen Eier und Kartoffeln"]

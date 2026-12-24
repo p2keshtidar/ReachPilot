@@ -27,7 +27,9 @@ RELEVANCE = {"exact": 1.0, "related": 0.6, "different": 0.15}  # small models ju
 
 
 class FitCheck(BaseModel):
-    main_task: str = Field(default="", description="German, up to 12 words: main work of the job, or main business of the organisation.")
+    main_task: str = Field(
+        default="", description="German, up to 12 words: main work of the job, or main business of the organisation in the text, never of the user."
+    )
     reason: str = Field(
         description="German, 8 to 25 words, about the organisation or job itself and what matters for the user, "
         "e.g. 'Kanzlei in Bonn mit Schwerpunkt Mietrecht, berät auch abends.' Never start with 'Der Text' or 'Die Website'."
@@ -164,14 +166,19 @@ def _direct(reason: str) -> str:
     return short[:1].upper() + short[1:]
 
 
-def _sentence(raw: FitCheck, own: str = "") -> str:
-    """Small models sometimes answer with a single word, in English or by repeating the user; the main task then says more."""
+def _sentence(raw: FitCheck, own: str = "", name: str = "") -> str:
+    """Small models sometimes answer with a single word, in English or by repeating the user; the main task then says more.
+    A sentence that only repeats the name of the organisation is left out too."""
+    said, called = set(norm(own).split()), set(norm(name).split())
+
+    def empty(text: str) -> bool:
+        words = set(norm(text).split())
+        return len(words & said) > 0.7 * len(words) or words <= called or bool(_NO_ANSWER.search(text))
+
     reason, task = _direct(raw.reason.strip()), raw.main_task.strip()
-    words = set(norm(reason).split())
-    echo = len(words & set(norm(own).split())) > 0.7 * len(words)
-    if len(reason.split()) >= 5 and not _NO_ANSWER.search(reason) and not echo:
+    if len(reason.split()) >= 5 and not empty(reason):
         return html.unescape(reason)
-    return f"Schwerpunkt: {html.unescape(task)}" if len(task) >= 4 and not _NO_ANSWER.search(task) else ""
+    return f"Schwerpunkt: {html.unescape(task)}" if len(task) >= 4 and not empty(task) else ""
 
 
 def by_code(criterion: str, body: str) -> dict | None:
@@ -249,4 +256,6 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     else:
         value = relevance
     rejected = any(r["verdict"] == "no" for r in result)
-    return Fit(value=min(value, 0.25) if rejected else value, rejected=rejected, reason=_sentence(raw, profile.offer_summary), criteria=result)
+    return Fit(
+        value=min(value, 0.25) if rejected else value, rejected=rejected, reason=_sentence(raw, profile.offer_summary, cand.name), criteria=result
+    )

@@ -23,6 +23,7 @@ async function findGoals(text) {
 window.fetch = async (url, options = {}) => {
   const to = String(url);
   if (to.endsWith("/api/goals")) return json(await findGoals(JSON.parse(options.body).text));
+  if (to.endsWith("/api/goals/think")) return json({ goals: [] }); // no language model in the browser
   if (to.endsWith("/api/status")) return json({ ok: true, model: "Demo", help: "" });
   if (to.endsWith("/reply")) return realFetch(`${root}reply-${document.getElementById("reply-form").dataset.mode}.json`);
   if ((options.method || "GET") === "GET") return realFetch(url, options);

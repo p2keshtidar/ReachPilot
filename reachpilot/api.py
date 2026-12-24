@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
 from reachpilot.agent.assist import Assist, assist
+from reachpilot.agent.goals import SecondOpinion
 from reachpilot.concepts import BY_ID
 from reachpilot.db import get_session
 from reachpilot.intent import find_goals, notice
@@ -72,6 +73,17 @@ def goals(data: GoalIn) -> dict:
     """Which goals does this sentence mean? Answers in milliseconds, so the start page can ask while somebody is typing."""
     special = notice(data.text)  # somebody in need gets a helpline and nothing else
     return {"goals": [] if special else [h.model_dump() for h in find_goals(data.text)], "notice": special}
+
+
+@router.post("/goals/think")
+def think(data: GoalIn, request: Request) -> dict:
+    """The local language model helps when the small model is unsure. Never with a paid provider: people only typed something."""
+    services = request.app.state.services
+    if not getattr(services.llm, "free", False) or notice(data.text):
+        return {"goals": []}
+    if not hasattr(request.app.state, "opinion"):
+        request.app.state.opinion = SecondOpinion(services.llm)
+    return {"goals": [h.model_dump() for h in request.app.state.opinion.goals(data.text)]}
 
 
 def run_in_background(app, campaign_id: int) -> None:
