@@ -132,7 +132,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 508 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 510 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 ```

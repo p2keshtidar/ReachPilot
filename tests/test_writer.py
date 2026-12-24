@@ -195,3 +195,23 @@ def test_named_kinds_of_businesses_win():
     concept = "firms-company-kunden-gewinnen--gastronomie-und-hotels"
     assert draft_profile("Wir liefern Kaffee und suchen Cafés in Darmstadt", "sales", llm, concept).industries == ["Cafe"]
     assert len(draft_profile("Wir liefern Kaffee in Darmstadt", "sales", llm, concept).industries) == 3
+
+
+def test_search_wishes_stay_out_of_an_application():
+    text = "Ich studiere Informatik und suche eine Werkstudentenstelle in Frankfurt. Python ist Pflicht, kein Vertrieb."
+    assert for_recipient(text, "job_application") == "Ich studiere Informatik."
+    goal = "Ich bin gelernte Tischlerin und möchte mich in Kassel vorstellen."
+    profile = TargetProfile(mode="job_application", concept="initiative", offer_summary=goal)
+    draft = write_message(profile, Candidate(name="Schreinerei", source="t", source_url="u"), None, [], FakeLLM(), "Alex")
+    assert "ich bin gelernte Tischlerin. Gern stelle ich mich bei Ihnen vor." in draft.body and "Kassel" not in draft.body
+
+
+def test_businesses_addressed_by_name_are_searched_and_nothing_is_made_a_must():
+    found = TargetProfile(offer_summary="x", regions=["Kassel"], must_have=["Erfahrung im Schreinerhandwerk"])
+    p = draft_profile(
+        "Ich bin gelernte Tischlerin und möchte mich bei Schreinereien im Raum Kassel vorstellen.",
+        "job_application",
+        FakeLLM({TargetProfile: lambda u: found}),
+        "firms-person-initiativ-bewerben--im-handwerk",
+    )
+    assert p.industries == ["Schreiner"] and p.must_have == []

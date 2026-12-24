@@ -98,10 +98,23 @@ def _only_repeats(criterion: str, known: list[str]) -> bool:
     return bool(words) and all(w[:4] in stems for w in words)
 
 
+_DEMANDS = re.compile(
+    r"\b(muss|muessen|nur|ohne|kein\w*|mindestens|hoechstens|maximal|pflicht|unbedingt|wichtig|ideal\w*|bis|ab|mit|must|without)\b|\d"
+)
+
+
+def _addressed(low: str) -> list[str]:
+    """Kinds of businesses named as a target: 'bei Schreinereien', 'an Restaurants'. 'Unsere Bäckerei' is the user's own."""
+    from reachpilot.sources.osm import INDUSTRY_NAMES  # the map source itself needs the profile
+
+    after = " ".join(m[1] for m in re.finditer(r"\b(?:bei|an|suchen?|erreichen|anschreiben)\s+((?:\w+\s*){1,2})", low))
+    return [name for name in INDUSTRY_NAMES if len(name) > 4 and re.search(rf"\b{re.escape(fold(name)[:7])}", after)]
+
+
 def _places(guessed: list[str], description: str, usual: list[str]) -> list[str]:
     """Kinds of businesses the user named win; otherwise the usual ones for this concept."""
     low = fold(description)
-    named = [g for g in guessed if fold(g)[:6] in low] or [u for u in usual if fold(u)[:5] in low]
+    named = _addressed(low) or [g for g in guessed if fold(g)[:6] in low] or [u for u in usual if fold(u)[:5] in low]
     return (named or usual) if usual else guessed
 
 
@@ -120,7 +133,8 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
     regions = [r for r in profile.regions if r[:1].isupper() and (re.findall(r"[a-z]+", fold(r)) or [""])[0] in said]
     exclusions = [x for x in profile.exclusions if fold(x)[:6] in low]  # "no freelancers" was invented, not asked for
     searched = [*profile.regions, *profile.industries, *get(concept, mode).industries]
-    must = [m for m in profile.must_have if grounded(m, low) and not _only_repeats(m, searched)]
+    # "Ich bin gelernte Tischlerin" is no demand on the businesses: without a demanding word nothing is a must
+    must = [m for m in profile.must_have if _DEMANDS.search(low) and grounded(m, low) and not _only_repeats(m, searched)]
     known = ("Werkstudent", "Praktikum", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob")
     kind = next((k for k in known if fold(k)[:7] in low), "") if mode == "job_application" else ""
     radius = profile.radius_km if "km" in low or "umkreis" in low else get(concept, mode).radius or DEFAULT_RADIUS[mode]

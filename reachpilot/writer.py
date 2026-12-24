@@ -320,8 +320,14 @@ _SEARCHING = re.compile(r"^(ideal|am liebsten|gesucht|(unsere |meine )?zielgrupp
 _AND_SEARCH = re.compile(r"(,| und)\s+(wir |ich )?(suchen?|möchten?|wollen|will|brauchen?)\b[^.!?]*", re.I)
 
 
+_ABOUT_ME = re.compile(r"^ich (bin|habe|studiere|arbeite|lerne|mache|kann)\b", re.I)
+
+
 def for_recipient(text: str, mode: str) -> str:
     """The description was written for the search. 'Ideal sind Betriebe ohne Online-Buchung' must not stand in a letter to such a business."""
+    if mode == "job_application":  # only what the sentence says about the person, not what they search for
+        about_me = [_AND_SEARCH.sub("", x.strip()).rstrip(" ,.") for x in _SENTENCE.split(text.strip()) if _ABOUT_ME.search(x.strip())]
+        return " ".join(f"{x}." for x in about_me if len(x.split()) >= 3)
     if mode != "sales":
         return text.strip()
     kept = [_AND_SEARCH.sub("", x.strip()).rstrip(" ,") for x in _SENTENCE.split(text.strip()) if x.strip() and not _SEARCHING.search(x.strip())]
@@ -464,7 +470,7 @@ def finish(
     bye = "\n".join(["Mit freundlichen Grüßen", *([sender] if sender else []), *(reach or [])])
     me = f"Guten Tag, hier ist {sender}." if sender else "Guten Tag."
     regards = "Viele Grüße" + (f", {sender}" if sender else "")
-    goal = _first_sentence(for_recipient(profile.offer_summary, profile.mode))
+    goal = _first_sentence(for_recipient(profile.offer_summary, profile.mode) or profile.offer_summary)
     if job and profile.from_map:
         call = f"{me} {goal} {call_for}"
         note = f"Guten Tag, {goal} Ich freue mich über einen kurzen Austausch. {regards}"
@@ -496,7 +502,8 @@ def _prompt(profile: TargetProfile, cand: Candidate, facts: OrgFacts | None, own
     research = facts.model_dump_json(exclude_none=True, exclude={"emails", "phones", "contact_form_url"}) if facts else "(no research available)"
     listing = "\n".join(f"- They: {m.wanted} | Sender: {m.proof}" for m in pairs) or "(none)"
     # the goal names wished fields; next to a posting the model mistook them for what the employer is looking for
-    goal = "" if pairs and profile.mode == "job_application" else f"Sender goal: {profile.offer_summary}"
+    job = profile.mode == "job_application"
+    goal = "" if pairs and job else f"Sender goal: {(for_recipient(profile.offer_summary, profile.mode) if job else '') or profile.offer_summary}"
     source = "(use only the pairs above)" if pairs else own or "(no documents uploaded)"
     return (
         f"Mode: {profile.mode}\nSender name: {sender_name}\n{goal}\n\n"
@@ -539,6 +546,11 @@ def write_message(
     pairs: list[Match] = []
     if text and (documents or own):
         pairs = find_pairs(text, documents or own)
+    if profile.from_map and not pairs:  # nothing proven to write about: a model would invent experience
+        about_me = for_recipient(profile.offer_summary, profile.mode)
+        told = " ".join(x.strip() for x in profile.details.splitlines() if x.strip() and "? " not in x)  # not the questions of the form
+        body = f"{about_me} {told} Gern stelle ich mich bei Ihnen vor.".strip()
+        return finish(Letter(subject="Initiativbewerbung", body=re.sub(r"\s+", " ", body)), profile, cand, sender_name, [], text, reach)
     system = SYSTEM.format(language="German" if language == "de" else "English")
     user = _prompt(profile, cand, facts, own, sender_name, pairs)
     # first-person sentences may also mention facts about the organisation (e.g. "I read that you have 60 seats")
