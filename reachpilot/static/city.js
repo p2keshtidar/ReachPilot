@@ -90,8 +90,8 @@ const TREE = program(`layout(location=0) in vec4 aPos; layout(location=1) in vec
 void main(){ vec3 p = aPos.xyz * vec3(.36, .36, 1.) * aTree.z * uGrow; vPos = vec3(aTree.xy + uMove, 0.) + p; vSeed = aTree.w; vHigh = aPos.z; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} in vec3 vPos; in float vSeed; in float vHigh; uniform vec3 uLeaf; out vec4 o;
 void main(){ vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos))); if (dot(n, uEye - vPos) < 0.) n = -n;
   vec3 c = uLeaf * (.8 + .4 * vSeed); c = mix(c, vec3(.93,.95,.99), uSnow * smoothstep(.1, .6, n.z) * .85); c *= uSky * (.6 + .4 * n.z) + uSunColour * max(dot(n, uSun), 0.); o = vec4(foggy(c * mix(.7, 1., vHigh), vPos), 1.); }`);
-const HEAVEN = program(`out vec2 vAt; void main(){ vAt = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1.; gl_Position = vec4(vAt, 1., 1.); }`, `${LIGHT} in vec2 vAt; uniform vec3 uRight, uUp, uAhead, uHigh; uniform vec2 uLens; uniform float uAside; out vec4 o;
-void main(){ vec3 d = normalize(uAhead + uRight * (vAt.x - uAside) * uLens.x + uUp * vAt.y * uLens.y); vec3 c = mix(uFog, uHigh, pow(clamp((d.z - .03) * 2.2, 0., 1.), .75));
+const HEAVEN = program(`out vec2 vAt; void main(){ vAt = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1.; gl_Position = vec4(vAt, 1., 1.); }`, `${LIGHT} in vec2 vAt; uniform vec3 uRight, uUp, uAhead, uHigh; uniform vec2 uLens; uniform float uAside, uAbove; out vec4 o;
+void main(){ vec3 d = normalize(uAhead + uRight * (vAt.x - uAside) * uLens.x + uUp * (vAt.y - uAbove) * uLens.y); vec3 c = mix(uFog, uHigh, pow(clamp((d.z - .03) * 2.2, 0., 1.), .75));
   float s = dot(d, uSun); c += uSunColour * (.10 * pow(max(s, 0.), 6.) + .25 * pow(max(s, 0.), 90.)); c = mix(c, mix(vec3(1.,.95,.75), vec3(.96,.95,.87), uNight), smoothstep(.9994, .99955, s));
   vec2 g = vec2(atan(d.y, d.x) * 70., d.z * 95.); vec2 id = floor(g); float h = hash(id); vec2 q = fract(g) - .5 - (vec2(hash(id + 3.), hash(id + 7.)) - .5) * .6;
   c += uNight * step(.86, h) * smoothstep(.09, .0, length(q)) * smoothstep(.02, .2, d.z) * (.5 + .5 * sin(uTime * 2. + h * 90.)); o = vec4(c, 1.); }`);
@@ -204,6 +204,7 @@ const show = (i, how = "") => {
   pick = i;
   const m = stops[i];
   card(m);
+  if (how !== "still" && beside && innerWidth <= 760) beside.scrollTo({ top: panel.offsetTop - 14, behavior: calm() ? "auto" : "smooth" }); // on a phone the reasons lie below the list
   if (how !== "still") flyTo(m.at[0], m.at[1], Math.max(210, m.tall * 5 + 130), () => { wait = performance.now() + 4200; });
 };
 
@@ -225,7 +226,7 @@ const draw = (t) => {
   slow = mix(slow, t - last, 0.05);
   last = t;
   if (slow > 30 && density > 0.8 && t > 6000) { density *= 0.85; slow = 16; W = 0; } // a weak graphics card gets fewer pixels, not fewer frames
-  const w = canvas.clientWidth, h = canvas.clientHeight, aside = beside && w > 760 ? beside.offsetWidth / w : 0; // what is looked at stands in the middle of the free part
+  const w = canvas.clientWidth, h = canvas.clientHeight, aside = beside && w > 760 ? beside.offsetWidth / w : 0, above = beside && w <= 760 ? beside.offsetHeight / h : 0; // what is looked at stands in the middle of the free part
   if (w !== W || h !== H) { W = w; H = h; canvas.width = w * density; canvas.height = h * density; }
   drift(1 - Math.exp(-dt * 2.2));
 
@@ -248,14 +249,14 @@ const draw = (t) => {
   need(eye.x + Math.cos(eye.yaw) * reach * 0.2, eye.y + Math.sin(eye.yaw) * reach * 0.2, calm() ? 1500 : Math.min(2300, reach * 0.72));
   const f = unit(sub(target, from)), r = unit(cross(f, [0, 0, 1])), u = cross(r, f), a = 1 / Math.tan(0.42), near = 2, end = 9000;
   const camera = new Float32Array([r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, from), -dot(u, from), dot(f, from), 1]);
-  view = mul(new Float32Array([a / (w / h), 0, 0, 0, 0, a, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, (2 * end * near) / (near - end), 0].map((v, i) => (i === 8 ? -aside : v))), camera);
+  view = mul(new Float32Array([a / (w / h), 0, 0, 0, 0, a, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, (2 * end * near) / (near - end), 0].map((v, i) => (i === 8 ? -aside : i === 9 ? -above : v))), camera);
   lens = [w / h / a, 1 / a];
-  frame = { eye: from, reach: reach * 1.5 + eye.far, f, r, u, aside };
+  frame = { eye: from, reach: reach * 1.5 + eye.far, f, r, u, aside, above };
 
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
   light(HEAVEN, time);
-  gl.uniform3fv(HEAVEN.u.uRight, r); gl.uniform3fv(HEAVEN.u.uUp, u); gl.uniform3fv(HEAVEN.u.uAhead, f); gl.uniform3fv(HEAVEN.u.uHigh, now.high); gl.uniform2fv(HEAVEN.u.uLens, lens); gl.uniform1f(HEAVEN.u.uAside, aside);
+  gl.uniform3fv(HEAVEN.u.uRight, r); gl.uniform3fv(HEAVEN.u.uUp, u); gl.uniform3fv(HEAVEN.u.uAhead, f); gl.uniform3fv(HEAVEN.u.uHigh, now.high); gl.uniform2fv(HEAVEN.u.uLens, lens); gl.uniform1f(HEAVEN.u.uAside, aside); gl.uniform1f(HEAVEN.u.uAbove, above);
   gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
   light(FLAT, time);
@@ -426,7 +427,7 @@ if (data.ask) {
   canvas.addEventListener("pointerup", async (e) => {
     if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 5 || e.button) return;
     const b = canvas.getBoundingClientRect(), sx = ((e.clientX - b.left) / b.width) * 2 - 1, sy = 1 - ((e.clientY - b.top) / b.height) * 2;
-    const d = frame.f.map((v, i) => v + frame.r[i] * (sx - frame.aside) * lens[0] + frame.u[i] * sy * lens[1]);
+    const d = frame.f.map((v, i) => v + frame.r[i] * (sx - frame.aside) * lens[0] + frame.u[i] * (sy - frame.above) * lens[1]);
     if (d[2] > -0.02) return;
     const k = (frame.eye[2] - 8) / -d[2], x = frame.eye[0] + d[0] * k, y = frame.eye[1] + d[1] * k;
     const lon = ((home[0] + x / SIDE) / N) * 360 - 180, lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (home[1] - y / SIDE)) / N))) * 180) / Math.PI;

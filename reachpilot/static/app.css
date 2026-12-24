@@ -690,7 +690,7 @@ html:active-view-transition-type(dive)::view-transition-new(root) { animation: s
 @media (prefers-reduced-motion: reduce) { .deck-card, .scene .b, .door { transition: none; } }
 
 /* The real town, see city.js */
-body:has(.city) { overflow: hidden; height: 100svh; display: flex; flex-direction: column; } main#main:has(> .city) { flex: 1; min-height: 0; width: 100%; padding: 0; max-width: none; margin: 0; }
+body:has(#city) { overflow: hidden; height: 100svh; display: flex; flex-direction: column; } main#main:has(> #city) { flex: 1; min-height: 0; width: 100%; padding: 0; max-width: none; margin: 0; }
 .city { position: relative; height: 100%; background: #0b1838; overflow: hidden; view-transition-name: hero; }
 .city canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; opacity: 0; transition: opacity 1s; } .city.ready canvas { opacity: 1; } .city canvas:active { cursor: grabbing; } .city canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--accent); }
 .city-wait, .city-none { position: absolute; inset: 0; margin: auto; height: 2rem; text-align: center; color: #dbe6ff; pointer-events: none; } .city.ready .city-wait, .city-none, .no-3d .city-wait { display: none; } .no-3d .city-none { display: block; }

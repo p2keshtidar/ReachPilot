@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
@@ -71,3 +74,13 @@ def test_documents_and_settings_pages(settings):
 def test_unknown_campaign_404(settings):
     with TestClient(create_app(settings, services=make_services())) as client:
         assert client.get("/campaigns/999").status_code == 404
+
+
+def test_only_the_3d_town_stops_the_page_from_scrolling():
+    """The drawn town once had a group with the class of the real one, and no page could be scrolled any more."""
+    static = Path(__file__).resolve().parents[1] / "reachpilot/static"
+    css = (static / "app.css").read_text(encoding="utf-8")
+    rules = re.findall(r"([^{}]+)\{[^{}]*overflow(?:-y)?: hidden", css)
+    still = [rule for rule in rules if re.search(r"(?:^|[\s,])(?:html|body)[^\s,]*\s*$", rule.strip())]
+    assert [rule.strip().split("\n")[-1] for rule in still] == ["body:has(#city)"]
+    assert 'id="city"' not in (static / "scene.js").read_text(encoding="utf-8")
