@@ -61,10 +61,11 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .or { padding: 0; margin: 0 0 .7rem; color: var(--muted); }
 [hidden] { display: none !important; }
 
+main#main:has(> .hero) { padding-top: 0; }
 /* the town above a search. It grows out of what the user types, see scene.js */
 @property --sky { syntax: "<color>"; inherits: true; initial-value: #b9d1ff; }
 @property --sky-low { syntax: "<color>"; inherits: true; initial-value: #edf1f7; }
-.hero { --sky: #b5ceff; --sky-low: #e6eefc; position: relative; margin: -2.5rem calc(50% - 50vw) 1.6rem; background: linear-gradient(var(--sky), var(--sky-low) 82%); transition: --sky .7s, --sky-low .7s; }
+.hero { --sky: #b5ceff; --sky-low: #e6eefc; position: relative; margin: 0 calc(50% - 50vw) 1.6rem; background: linear-gradient(var(--sky), var(--sky-low) 82%); transition: --sky .7s, --sky-low .7s; }
 [data-door="people"] .hero { --sky: #ffbfd5; --sky-low: #ffeaf1; }
 .hero-text { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 2.4rem 2rem 0; pointer-events: none; }
 .hero-text .lead { margin-bottom: 0; color: color-mix(in oklab, var(--ink) 82%, var(--sky)); }
@@ -88,6 +89,11 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .scene .flight { transform: translate(772px, 50px); transition: transform .55s cubic-bezier(.6, 0, .9, .6); }
 .scene .flight.off { transform: translate(1700px, 20px); } .scene .flight.in { transition: none; animation: flyin .9s cubic-bezier(.1, .7, .3, 1); }
 @media (min-width: 56rem) { .start-hero .scene { margin-top: -8.4rem; } .start-hero .lead { max-width: 42ch; } .scene .flight { transform: translate(1066px, 78px); } .start-hero .flight { transform: translate(1066px, 70px); } .scene .flight.off { transform: translate(1900px, 30px); } }
+.scene .spot { fill: var(--lamp); opacity: 0; transition: opacity .8s; }
+.scene.searching .spot { opacity: .28; }
+.scene.searching .mine .win { fill: var(--deep); } .scene.searching .mine .win.lamp { fill: var(--lamp); }
+@media (prefers-reduced-motion: no-preference) { .scene.searching .flight { animation: patrol 6.5s ease-in-out infinite alternate; } }
+@keyframes patrol { from { transform: translate(470px, 80px); } to { transform: translate(1010px, 80px); } }
 @keyframes flyin { from { transform: translate(-420px, 120px); } }
 @keyframes rise { from { transform: translateY(190px); } }
 @keyframes sink { to { transform: translateY(190px); } }

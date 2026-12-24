@@ -28,7 +28,7 @@
 {% endmacro %}
 
 {% macro stage(c, t) %}
-<section class="stage" data-live="/api/campaigns/{{ c.id }}/live"{% if c.profile.thorough %} data-thorough="1"{% endif %} aria-label="{{ t('running') }}">
+<section class="stage" data-found="{{ t('live_found') }}" data-read="{{ t('live_read') }}" data-fits="{{ t('live_fits') }}" data-live="/api/campaigns/{{ c.id }}/live"{% if c.profile.thorough %} data-thorough="1"{% endif %} aria-label="{{ t('running') }}">
   <canvas aria-hidden="true"></canvas>
   <div class="tell">
     <dl><div><dt>{{ t('live_found') }}</dt><dd data-count="found">0</dd></div><div><dt>{{ t('live_read') }}</dt><dd data-count="read">0</dd></div><div><dt>{{ t('live_fits') }}</dt><dd data-count="fits">0</dd></div></dl>

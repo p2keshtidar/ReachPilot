@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
       play = { ...JSON.parse(document.getElementById("demo-live").textContent), lines: lines.filter((x) => !/^[✓✗✉]/.test(x)), at: performance.now() };
       const title = document.querySelector("main h1");
       title.textContent = form.elements.offer_summary?.value || title.textContent;
-      document.querySelector("main").replaceChildren(title, stage.content.cloneNode(true));
+      document.querySelector("main").replaceChildren(...document.querySelectorAll("main > .hero"), title, stage.content.cloneNode(true)); // the town stays
       document.querySelector(".stage").dataset.next = form.dataset.result;
       scrollTo(0, 0);
       document.body.append(Object.assign(document.createElement("script"), { type: "module", src: `${root}static/live.js` }));

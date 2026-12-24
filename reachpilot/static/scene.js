@@ -121,7 +121,7 @@ class Scene {
       <g class="towns" transform="translate(0 262)"></g><rect class="street" x="-400" y="262" width="2000" height="28"/><path class="dashes" d="M-400 277H1600"/>
       <g class="car" transform="translate(0 281)"><g><path d="M0-4v-7a3 3 0 0 1 3-3h4l5-7h14l7 7h4a4 4 0 0 1 4 4v6Z" class="roof"/><path d="M11-14l3-4h4v4ZM20-18h4l4 4h-8Z" class="paper"/><circle cx="10" cy="-4" r="4" class="dark"/><circle cx="32" cy="-4" r="4" class="dark"/></g></g>
       <g class="board" transform="translate(${root.closest(".start-hero") ? 388 : 316} 262)"></g>
-      <g class="flight"><g class="bob"><g class="tow"></g><path d="M0 0c8-9 24-11 42-11l10-13h7l-4 14c12 1 20 4 24 9-6 6-18 8-34 8l-12 13h-8l5-14C18 6 6 5 0 0Z" class="plane"/><path d="M58-6h9l5 4H58Z" class="paper"/><circle class="prop" cx="80" cy="0" r="9"/></g></g></svg>`;
+      <g class="flight"><g class="bob"><path class="spot" d="M34 6-70 196H138Z"/><g class="tow"></g><path d="M0 0c8-9 24-11 42-11l10-13h7l-4 14c12 1 20 4 24 9-6 6-18 8-34 8l-12 13h-8l5-14C18 6 6 5 0 0Z" class="plane"/><path d="M58-6h9l5 4H58Z" class="paper"/><circle class="prop" cx="80" cy="0" r="9"/></g></g></svg>`;
     this.svg = root.querySelector("svg");
     const d = root.dataset;
     this.set({ door: d.door, words: d.words, place: d.place, km: +d.km || 0, banner: d.banner }, true);
@@ -159,6 +159,14 @@ class Scene {
     if (!text) { g.innerHTML = ""; return; }
     const short = text.length > 30 ? `${text.slice(0, 29).trimEnd()}…` : text, w = Math.max(70, short.length * 10.400 + 30);
     g.innerHTML = `<path d="M0 0H-26" class="line rope"/><g class="wave"><path d="M-26-17H${-26 - w}l9 17-9 17H-26Z" class="cloth"/><text x="${-26 - w / 2 + 4}" y="6" class="cloth-text">${escapeText(short)}</text></g>`;
+  }
+
+  search(found, read, fits, words) { // the plane looks around, and a window lights up for every website that has been read
+    this.root.classList.add("searching");
+    const share = found ? read / found : 0;
+    this.svg.querySelectorAll(".towns > g:not(.gone) .mine .win").forEach((w, i) => w.classList.toggle("lamp", (((i * 37) % 101) + 1) / 101 <= share));
+    const banner = fits ? `${fits} ${words.fits}` : read ? `${read} ${words.read}` : found ? `${found} ${words.found}` : "";
+    if (banner) this.set({ banner });
   }
 
   fly(banner) { // off to the right with the old banner, back from the left with the new one

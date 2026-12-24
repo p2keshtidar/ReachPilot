@@ -131,6 +131,7 @@ if (stage) {
     counts.found.textContent = all.length;
     counts.read.textContent = past("read");
     counts.fits.textContent = past("fits");
+    window.scene?.search(all.length, past("read"), past("fits"), stage.dataset); // the town above takes part
     if (judged || (!list.children.length && past("fits"))) rank();
     // only the thorough search takes long enough for an estimate
     const done = past("fits") + all.filter((d) => d.state === "out").length, open = all.filter((d) => d.state === "chosen").length;
