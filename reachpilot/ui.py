@@ -15,7 +15,7 @@ from jinja2 import pass_context
 from sqlmodel import Session, select
 
 from reachpilot import watch
-from reachpilot.api import draft_in_background, plan_posts, run_in_background
+from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepare_in_background, run_in_background
 from reachpilot.concepts import BY_ID, TREE, WHO, get
 from reachpilot.db import get_session
 from reachpilot.desk import desk, follow_up, history, in_words
@@ -160,8 +160,12 @@ async def create(
     session.commit()
     session.refresh(camp)
     from starlette.background import BackgroundTask
+    from starlette.concurrency import run_in_threadpool
 
-    return RedirectResponse(f"/campaigns/{camp.id}", status_code=303, background=BackgroundTask(draft_in_background, request.app, camp.id))
+    # most descriptions are clear enough for code: then the form is there with the very next page
+    at_once = await run_in_threadpool(fill_at_once, request.app, camp.id)
+    task = prepare_in_background if at_once else draft_in_background
+    return RedirectResponse(f"/campaigns/{camp.id}", status_code=303, background=BackgroundTask(task, request.app, camp.id))
 
 
 @router.get("/campaigns/{campaign_id}", response_class=HTMLResponse)

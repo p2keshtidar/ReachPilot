@@ -1,0 +1,93 @@
+"""Fills the form from the description without a language model, so that it is there at once.
+
+Only when place and kind are clear. Otherwise the language model reads the description as before, and in both cases it adds
+suggestions to the form while the user is already looking at it."""
+
+import re
+
+from reachpilot.concepts import get, usual_places
+from reachpilot.embed import fold
+from reachpilot.profile import DEFAULT_RADIUS, TargetProfile, _addressed, _only_repeats, _places, is_known_word, is_soft, named_fields, seats
+
+_PLACE = re.compile(
+    r"\b(?:in|aus|bei|um|Raum|nahe|nach|von)\s+((?:Bad |Sankt |St\. )?[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)*"
+    r"(?: am Main| am Rhein| an der \w+| im Breisgau| \([^)]+\))?)"
+)
+_END = (
+    r"(?=[.;!?]|,\s*(?:gern|am |bis|ab|der|die|das|denn|weil)|"
+    r"\s+(?:für|in|im|bei|suche|gesucht|haben|hat|ist|sind|machen|bis|ab|vermieten|anbieten)\b|$)"
+)
+_WITH = re.compile(rf"\bmit\s+(?!meine|unsere|dem\b|der\b|einander)(.+?){_END}")
+_MUST = re.compile(
+    r"([A-ZÄÖÜ][\wäöüß+#-]*(?: [A-ZÄÖÜ][\w-]+)?)\s+(?:ist|sind|wäre)\s+(?:eine? )?"
+    r"(?:Pflicht|Muss|nötig|notwendig|Voraussetzung|wichtig|Bedingung)"
+)
+_NOT = re.compile(r"\b(?:[Kk]ein(?:e|en|er)?|[Oo]hne)\s+((?:[a-zäöüß]+[ns]?\s+)?[A-ZÄÖÜ][\wäöüß-]+)")
+_LAW = re.compile(r"\b(?:für|im|in)\s+([A-ZÄÖÜ][a-zäöüß]*recht)\b")
+_ARTICLE = re.compile(
+    r"^(?:mit |auch )*(?:ein(?:e[mnrs]?)?|der|die|das|dem|den|etwas|viel|gute[nmrs]?|große[rnms]?|eigene[nmrs]?)\s+|^(?:mit|auch)\s+", re.I
+)
+_OF_SIZE = re.compile(r"^\d+\s|^(?:etwa|ca\.?|rund|bis zu)\s+\d+|\b(?:Gäste|Personen|Leute|Quadratmeter|Jahre|Euro|Mitglieder|Kinder)n?\b")
+KINDS = ("Werkstudent", "Praktikum", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob")
+
+
+def places_in(text: str) -> list[str]:
+    """Words that stand where a town would stand. Whether they are towns is asked on the map."""
+    found = [m[1].strip() for m in _PLACE.finditer(text)]
+    return [x for x in dict.fromkeys(found) if not is_known_word(x) and not re.search(r"(?:zeit|recht|bereich|firma|verein|jahr|monat)$", x, re.I)]
+
+
+def demands(text: str) -> list[str]:
+    """'mit Terrasse und veganem Essen', 'Python ist Pflicht', 'Anwalt für Mietrecht': in the user's own words."""
+    out = [m[1] for m in _MUST.finditer(text)] + [m[1] for m in _LAW.finditer(text)]
+    for m in _WITH.finditer(text):
+        for part in re.split(r",|\bund\b|\boder\b|\bsowie\b", m[1]):
+            part = re.sub(r"em (?=Essen\b|Frühstück\b)", "es ", _ARTICLE.sub("", part.strip()))
+            if part and not _OF_SIZE.search(part) and len(part.split()) <= 3 and re.search(r"[A-ZÄÖÜ]", part):
+                out.append(part)
+    return list(dict.fromkeys(out))
+
+
+def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: True) -> TargetProfile | None:
+    """None if something necessary is unclear: then the language model has to read the description."""
+    text, plan, low = text.strip(), get(concept, mode), fold(text)
+    if mode == "audience" or len(text) > 600:
+        return None
+    town = next((p for p in places_in(text) if is_town(p)), "")
+    job = mode == "job_application" and concept and not get(concept, mode).industries and "initiativ" not in concept
+    titles = named_fields(text) if job else []
+    titles = [x for x in titles if x != town and fold(x) not in {fold(k) for k in KINDS}]
+    me = re.search(r"\b[Ii]ch bin (?:gelernte[r]? |ausgebildete[r]? |examinierte[r]? )?([A-ZÄÖÜ][\w-]+)", text)
+    if job and me and not re.match(r"Student|Schüler|Absolvent|Mutter|Vater|Rentner", me[1]):
+        titles = [me[1], *titles]
+    industries = [] if job else (_places([], text, plan.industries) or usual_places(concept))
+    if not town or not (titles if job else industries) or (not job and not _addressed(low) and not plan.industries and not usual_places(concept)):
+        return None
+    wanted = [d for d in demands(text) if d != town and not _only_repeats(d, [town, *industries, *titles])]
+    soft = [w for w in wanted if is_soft(w, low)]
+    no = [_ARTICLE.sub("", m[1]) for m in _NOT.finditer(text)]
+    must = [w for w in wanted if w not in soft]
+    if not job:
+        must += [f"Keine {x}" if x[:1].isupper() else f"Ohne {x}" for x in no]
+        no = []
+    if mode == "inquiry":
+        must += seats(text, must)
+    kind = next((k for k in KINDS if fold(k)[:7] in low), "") if job else ""
+    km = re.search(r"(\d{1,3})\s*km\b", low)
+    return TargetProfile(
+        mode=mode,
+        offer_summary=text,
+        concept=concept,
+        job_titles=titles,
+        industries=industries,
+        regions=[town],
+        must_have=list(dict.fromkeys([*must, *plan.must])),
+        nice_to_have=[n for n in dict.fromkeys([*soft, *plan.nice]) if n not in must],
+        exclusions=list(dict.fromkeys([*no, *plan.no])),
+        employment_type=kind or plan.employment,
+        radius_km=int(km[1]) if km else plan.radius or DEFAULT_RADIUS.get(mode, 25),
+        remote_ok=bool(re.search(r"homeoffice|home office|remote|von zu hause", low)) and job,
+        use_documents=mode == "job_application",
+        max_results=15,
+        max_drafts=5,
+    )

@@ -127,10 +127,11 @@ class Fetcher:
     def _request(self, url: str) -> httpx.Response:
         host = urlsplit(url).hostname or ""
         with self._locks[host]:  # several sites are read at the same time, but never one site twice at once
-            for _ in range(6):
+            for hop in range(6):
                 if self.check_address and not is_public(url):
                     raise httpx.UnsupportedProtocol("Adresse im eigenen Netz")
-                self._wait(host)
+                if hop == 0:  # following a redirect is part of the same visit
+                    self._wait(host)
                 r = self.client.get(url, headers={"User-Agent": self.user_agent}, timeout=15, follow_redirects=False)
                 if not r.has_redirect_location:
                     return r
@@ -153,6 +154,7 @@ class Fetcher:
                     self._robots[base] = None
             except httpx.HTTPError:
                 self._robots[base] = None
+            self._last.pop(parts.hostname or "", None)  # asking for the rules is no visit yet: the first page may follow at once
         rp = self._robots[base]
         return True if rp is None else rp.can_fetch(self.user_agent, url)
 

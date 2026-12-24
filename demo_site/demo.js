@@ -20,8 +20,27 @@ async function findGoals(text) {
   return { goals: good.map((g, i) => ({ id: g.id, sure: i === 0 && sure })), notice: "" };
 }
 
+// The recorded search again, in about five seconds: the same organisations, distances and verdicts as in the real run.
+let play;
+function replay() {
+  const t = performance.now() - play.at;
+  const { dots, lines } = play;
+  const judged = dots.filter((d) => d.org !== undefined);
+  const state = (d, i) => {
+    if (t < 250 + 500 * Math.min(d.km / play.radius, 1)) return null;
+    const read = 900 + (1300 * i) / dots.length;
+    if (t < read) return "found";
+    if (t < 2400) return d.org === undefined ? "read" : "names";
+    if (d.org === undefined) return "read";
+    return t < 2700 + (1700 * judged.indexOf(d)) / judged.length ? "chosen" : d.state;
+  };
+  const now = dots.map((d, i) => ({ ...d, state: state(d, i) })).filter((d) => d.state);
+  return { ...play, at: undefined, lines: undefined, version: Math.round(t), dots: now, status: t < 4800 ? "running" : "ready", line: lines[Math.min(lines.length - 1, Math.floor((t / 4800) * lines.length))] };
+}
+
 window.fetch = async (url, options = {}) => {
   const to = String(url);
+  if (to.includes("/live?")) return json(replay());
   if (to.endsWith("/api/goals")) return json(await findGoals(JSON.parse(options.body).text));
   if (to.endsWith("/api/goals/think")) return json({ goals: [] }); // no language model in the browser
   if (to.endsWith("/api/status")) return json({ ok: true, model: "Demo", help: "" });
@@ -76,6 +95,17 @@ document.addEventListener("DOMContentLoaded", () => {
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const lines = JSON.parse(document.getElementById("demo-progress").textContent);
+    const stage = document.getElementById("demo-stage");
+    if (stage) {
+      play = { ...JSON.parse(document.getElementById("demo-live").textContent), lines: lines.filter((x) => !/^[✓✗✉]/.test(x)), at: performance.now() };
+      const title = document.querySelector("main h1");
+      title.textContent = form.elements.offer_summary?.value || title.textContent;
+      document.querySelector("main").replaceChildren(title, stage.content.cloneNode(true));
+      document.querySelector(".stage").dataset.next = form.dataset.result;
+      scrollTo(0, 0);
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: `${root}static/live.js` }));
+      return;
+    }
     const box = Object.assign(document.createElement("div"), { className: "progress" });
     const bar = Object.assign(document.createElement("progress"), { max: lines.length, value: 0 });
     const live = Object.assign(document.createElement("section"), { className: "panel live" });

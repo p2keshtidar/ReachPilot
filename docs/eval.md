@@ -57,7 +57,15 @@ Real searches through the app on the same laptop, 15 matches each, from pressing
 | Cafés and hotels in Leipzig, started at once, map server slow | 13.1 |
 | Electrician jobs in Leipzig | 1.3 |
 
-If the map server does not answer within five seconds, ReachPilot takes up to 40 places per kind from the faster address search and says so.
+Later the same day the needless waits went, the form is filled by code, and matches appear one by one. Measured in the browser, restaurant
+for a wedding, 15 matches, laptop on battery or charging:
+
+| Search | Form there | First match on screen | Done |
+|---|---|---|---|
+| Passau, started at once, map never asked before | 0.2 s | 6.0 s | 8.8 s |
+| Trier, form checked for four seconds | 0.1 s | 3.0 s | 8.0 s |
+
+If the map server does not answer within 2.5 seconds, ReachPilot takes up to 40 places per kind from the faster address search and says so.
 A rare trade without such a selection still has to wait for the map.
 
 Sorting job titles, 115 real titles for five professions, labelled by hand before any score was seen (`eval/titles.tsv`,

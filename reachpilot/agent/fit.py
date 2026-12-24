@@ -45,6 +45,7 @@ class Fit(BaseModel):
     rejected: bool = False
     reason: str = ""
     criteria: list[dict] = Field(default_factory=list)  # {text, verdict, evidence}
+    wishes: float = 0.0  # share of the wishes found on the page
 
 
 SYSTEM = """You check strictly whether an organisation or job posting fits what the user looks for.
@@ -428,10 +429,12 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     rejected = any(r["verdict"] == "no" for r in result)
     wanted = " ".join([profile.offer_summary, *profile.job_titles])
     seen = " ".join([cand.name, cand.title or "", cand.city, *profile.regions, *profile.industries, "das die ein in"])
+    share_of_wishes = 0.0
     said = quote_known or _sentence(raw, wanted, seen)
     if profile.mode != "job_application" or profile.from_map:
         if profile.nice_to_have and not rejected:  # wishes decide between matches that are otherwise equal
             met = sum(bool(_keyword_quote(w, body)) for w in profile.nice_to_have)
+            share_of_wishes = met / len(profile.nice_to_have)
             value *= 0.8 + 0.2 * min(met / min(len(profile.nice_to_have), 2), 1.0)
         if cand.distance_km:
             value *= 1 - 0.1 * min(cand.distance_km / max(profile.radius_km, 1), 1.0)
@@ -440,4 +443,5 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
         rejected=rejected,
         reason=said,
         criteria=result,
+        wishes=round(share_of_wishes, 2),
     )

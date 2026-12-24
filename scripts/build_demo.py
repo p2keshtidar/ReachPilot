@@ -21,6 +21,7 @@ from jinja2 import ChoiceLoader, FileSystemLoader
 from reachpilot.app import create_app
 from reachpilot.concepts import BY_ID, TREE
 from reachpilot.demo import demo_services
+from reachpilot.i18n import translator
 from reachpilot.intent import for_browser
 from reachpilot.llm import make_llm
 from reachpilot.llm.replay import RecordingLLM, ReplayLLM
@@ -132,6 +133,8 @@ def run_scenarios(client: TestClient) -> None:
         s["assist"] = client.post(f"/api/campaigns/{s['id']}/assist", json=now | {"employment_type": s["values"].get("employment_type", "")}).json()
         client.post(f"/campaigns/{s['id']}/start", data=s["values"] | {"max_drafts": "20", "use_documents": "on"})
         s["result"] = wait(client, s["id"], ("ready", "failed"))
+        if board := client.app.state.services.live.get(s["id"]):
+            s["live"] = board.view()
         if s["result"]["status"] == "failed" or not s["result"]["organisations"]:
             raise SystemExit(f"Scenario {s['mode']} failed:\n{s['result']['progress']}")
 
@@ -257,6 +260,13 @@ def write_site(client: TestClient, model: str) -> None:
         for s in SCENARIOS:
             progress = json.dumps(speaker(lang)(s["result"]["progress"]).splitlines(), ensure_ascii=False).replace("</", "<\\/")
             data = f'<script type="application/json" id="demo-progress">{progress}</script>'
+            if s["mode"] != "audience":  # the moving radar replays what this search really did
+                own = speaker(lang)
+                dots = [d | ({"reason": own(d["reason"])} if d.get("reason") else {}) for d in s["live"]["dots"]]
+                board = json.dumps(s["live"] | {"dots": dots}, ensure_ascii=False).replace("</", "<\\/")
+                view = {"id": s["id"], "profile": {"thorough": False}, "progress": ""}
+                stage = templates.env.get_template("_parts.html").module.stage(view, translator(lang))
+                data += f'<script type="application/json" id="demo-live">{board}</script><template id="demo-stage">{stage}</template>'
             pages[f"form-{s['id']}.html"] = s["intake"][lang].replace("</main>", f"{data}</main>")
             pages[f"results-{s['id']}.html"] = page(f"/campaigns/{s['id']}")
             if s["mode"] == "audience":

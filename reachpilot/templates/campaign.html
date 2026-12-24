@@ -12,7 +12,9 @@
 </div>
 {% endif %}
 
-{% if c.status in ['running', 'drafting'] %}
+{% if c.status == 'running' and 'Prüfung fertig' not in c.progress %}
+{{ parts.stage(c, t) }}
+{% elif c.status in ['running', 'drafting'] %}
 <section class="panel live">
   <h2>{{ t('drafting' if c.status == 'drafting' else 'running') }}</h2>
   <progress id="live-bar" max="100" aria-label="{{ t('running') }}"></progress>
@@ -54,12 +56,16 @@
 </div>{% endif %}
 <p id="send-report" class="muted small" aria-live="polite"></p>
 
-{% if c.status == 'ready' and 'Die KI feilt noch an' in c.progress and 'Alle Texte sind fertig' not in c.progress %}<p class="notice" data-polish="/api/campaigns/{{ c.id }}" data-done="{{ t('polished') }}" data-reload-text="{{ t('reload') }}" aria-live="polite">{{ t('polishing') }}</p>{% endif %}
+{% if c.status == 'ready' and 'Die KI feilt noch an' in c.progress and 'Alle Texte sind fertig' not in c.progress %}<p class="muted" data-polish="/api/campaigns/{{ c.id }}" data-done="{{ t('polished') }}" data-reload-text="{{ t('reload') }}" aria-live="polite">{{ t('polishing') }}</p>{% endif %}
 {% if ': Fehler (' in c.progress %}<div class="notice"><strong>{{ t('source_failed') }}</strong>{{ t('source_failed_help') }}</div>{% endif %}
 {% set legal %}{% if c.mode == 'sales' and hits %}<details class="panel hint-box"><summary>{{ t('legal_title') }}</summary><p>{{ t('legal_text') }}</p></details>{% endif %}{% endset %}
-{% if not around %}{{ legal }}{% endif %}
+{% if not around and not (hits|length > 3) %}{{ legal }}{% endif %}
 
-<div class="{{ 'beside' if around }}">
+{% set tune = [('near', around), ('must', hits|map(attribute='must')|unique|list|length > 1), ('wish', hits|map(attribute='wish')|unique|list|length > 1)]|selectattr(1)|map(attribute=0)|list if hits|length > 3 else [] %}
+{% set tuner %}{% if tune %}<fieldset class="tune" data-tune><legend>{{ t('tune') }}</legend>
+  {% for x in tune %}<label>{{ t('tune_' ~ x) }}<input type="range" name="{{ x }}" min="0" max="2" step="0.1" value="1" aria-valuetext="{{ t('tune_normal') }}" data-words="{{ t('tune_not') }}|{{ t('tune_less') }}|{{ t('tune_normal') }}|{{ t('tune_more') }}|{{ t('tune_most') }}"></label>{% endfor %}
+  <button type="button" class="quiet" hidden>{{ t('tune_reset') }}</button></fieldset>{% endif %}{% endset %}
+<div class="{{ 'beside' if around or tune }}">
 <section>
 <h2>{{ t('results') }} ({{ hits|length }})</h2>
 {% if hits %}
@@ -72,7 +78,7 @@
 <ol class="matches">
   {% for o in hits %}
   {% set km = o.place.km if o.place else none %}
-  <li class="match" id="match-{{ o.id }}" data-state="{{ o.track }}" data-score="{{ o.score }}" data-km="{{ km if km is not none else 9999 }}" data-name="{{ o.name|lower }}">
+  <li class="match" id="match-{{ o.id }}" data-state="{{ o.track }}" data-score="{{ o.score }}" data-km="{{ km if km is not none else 9999 }}" data-near="{{ o.near }}" data-must="{{ o.must }}" data-wish="{{ o.wish }}" data-name="{{ o.name|lower }}">
     <span class="rank">{{ loop.index }}</span>
     <div class="org">
       <a href="/orgs/{{ o.id }}">{{ o.name }}</a>
@@ -107,8 +113,8 @@
 {% endif %}
 <details class="after"><summary class="muted">{{ t('log') }}</summary><div class="progress">{{ own(c.progress) }}</div></details>
 </section>
-{% if around %}<aside>{{ parts.radar(around, t) }}{{ legal }}</aside>{% endif %}
+{% if around or tune %}<aside>{% if around %}{{ parts.radar(around, t) }}{% endif %}{{ tuner }}{{ legal }}</aside>{% endif %}
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/results.js?v={{ static_version }}"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/{{ 'live' if c.status == 'running' and 'Prüfung fertig' not in c.progress else 'results' }}.js?v={{ static_version }}"></script>{% endblock %}

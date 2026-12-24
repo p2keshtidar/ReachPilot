@@ -47,7 +47,13 @@ calendar, ideas for pictures, and buttons to make a text shorter, friendlier or 
 
 ## How a search works
 
-A search takes seconds, not minutes: in real searches 1 to 13 seconds for 15 matches on a laptop ([measurements](docs/eval.md)). Code and a
+![The radar while a real search runs: every dot is a place, lit up as soon as its website names what is needed](docs/live.gif)
+
+*A real search in real time, names hidden. While it runs, every dot is a real place and every change something the search has just done.
+Map data © OpenStreetMap contributors.*
+
+A search takes seconds, not minutes: in real searches 1 to 13 seconds for 15 matches on a laptop ([measurements](docs/eval.md)), and the
+first matches appear before that. Most descriptions fill the form at once, without a language model. Code and a
 small embedding model decide, the language model improves the texts afterwards while you already read the results. While you check the form,
 ReachPilot asks the map for the place and kind of business and loads start pages. If you want the language model to read every match itself,
 tick "Check thoroughly".
@@ -140,7 +146,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 590 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 598 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py

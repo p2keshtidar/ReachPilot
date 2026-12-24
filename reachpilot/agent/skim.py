@@ -5,6 +5,7 @@ first; whoever shows what the user does not want goes last. No model is involved
 
 import re
 import time
+from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from reachpilot.agent.fit import FILLER, by_code, is_absence, norm
@@ -44,28 +45,30 @@ def points(profile: TargetProfile, text: str) -> float:
     return total + sum(0.3 for wish in wishes(profile) if _names(wish, low))
 
 
-def skim(cands: list[Candidate], profile: TargetProfile, fetcher: Fetcher, seconds: float = SECONDS) -> tuple[list[Candidate], int, int]:
+def skim(
+    cands: list[Candidate], profile: TargetProfile, fetcher: Fetcher, seconds: float = SECONDS, seen: Callable | None = None
+) -> tuple[list[Candidate], int, int]:
     """Same candidates, the promising ones first; plus how many pages were read and how many named something the user needs."""
     if not (profile.must_have or wishes(profile)):
         return cands, 0, 0
     head, rest = cands[:MOST], cands[MOST:]
     pool = ThreadPoolExecutor(max_workers=WORKERS)
     jobs = {pool.submit(fetcher.get, url): i for i, c in enumerate(head) if (url := start_url(c.website))}
+    value, read = dict.fromkeys(range(len(head)), 0.0), 0
     until = time.monotonic() + seconds
     open_, late = set(jobs), False
     while open_ and (left := until - time.monotonic()) > 0:
-        _, open_ = wait(open_, timeout=min(left, 0.5), return_when=FIRST_COMPLETED)
+        now, open_ = wait(open_, timeout=min(left, 0.5), return_when=FIRST_COMPLETED)
+        for job in now:
+            page = job.result() if job.exception() is None else None
+            if page and page.ok and page.text:
+                read += 1
+                value[jobs[job]] = points(profile, page.text)
+                if seen:
+                    seen(head[jobs[job]], value[jobs[job]] > 0)
         if not late and len(open_) <= (1 - ENOUGH) * len(jobs):
-            until, late = min(until, time.monotonic() + 3), True
-    done = [j for j in jobs if j.done() and not j.cancelled()]
+            until, late = min(until, time.monotonic() + min(3.0, seconds / 6)), True
     pool.shutdown(wait=False, cancel_futures=True)
-    value = dict.fromkeys(range(len(head)), 0.0)
-    read = 0
-    for job in done:
-        page = job.result() if job.exception() is None else None
-        if page and page.ok and page.text:
-            read += 1
-            value[jobs[job]] = points(profile, page.text)
 
     def far(i: int) -> float:  # one more wish on the page does not make up for the whole way to the edge of the area
         return FAR * min((head[i].distance_km or 0) / max(profile.radius_km, 1), 1.0)

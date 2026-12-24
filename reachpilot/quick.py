@@ -8,19 +8,20 @@ import logging
 import re
 import threading
 import time
-from concurrent.futures import Future, ThreadPoolExecutor, wait
+from collections.abc import Iterator
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 
 import numpy as np
 
-from reachpilot.agent.research import Reading, read_pages
+from reachpilot.agent.research import Reading
 from reachpilot.agent.skim import skim
 from reachpilot.embed import Embedder, HashEmbedder
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 
 log = logging.getLogger(__name__)
-SKIM_SECONDS = 6.0
-READ_SECONDS = 7.0
+SKIM_SECONDS = 4.5
+READ_SECONDS = 5.0
 READERS = 24  # different websites at the same time; one website never gets two requests at once
 PAGES = 3
 TITLES = 150  # titles compared by meaning; the word comparison before it takes all
@@ -34,6 +35,23 @@ KNOWN = {  # abbreviations share no letters with what they stand for
     "lkw": "Berufskraftfahrer",
 }
 _NOISE = re.compile(r"\((?:[mwdfxiMWDFX*,/| ]|gn)+\)|\b(?:Teilzeit|Vollzeit|Werkstudent\S*|Praktikant\S*|Praktikum|Minijob|ab sofort)\b", re.I)
+
+
+class Hurry:
+    """The small model with a purse of seconds. While the big model occupies the graphics card, a question can take long:
+    when the purse is empty, the words alone decide the rest."""
+
+    def __init__(self, matcher: Embedder, seconds: float) -> None:
+        self.matcher, self.left = matcher, seconds
+
+    def embed(self, texts: list[str]) -> np.ndarray:
+        if self.left <= 0.1:
+            raise TimeoutError("no time left")
+        start = time.monotonic()
+        try:
+            return self.matcher.embed(texts, timeout=self.left)
+        finally:
+            self.left -= time.monotonic() - start
 
 
 def plain_title(title: str) -> str:
@@ -85,25 +103,24 @@ class Places:
         return self.found.get(cand.source_url, "")
 
 
-def read_all(cands: list[Candidate], profile: TargetProfile, read, fetcher, seconds: float = READ_SECONDS) -> list[Future[Reading]]:
-    """Every website gets the same few seconds. Whoever is slower is judged by the start page, which is known already."""
+def read_each(cands: list[Candidate], read, fetcher, seconds: float = READ_SECONDS) -> Iterator[tuple[Candidate, Future[Reading]]]:
+    """Every website as soon as it is read, so that the first match appears after a second and not with the slowest one.
+    When nearly all are through, the rest gets one more second and is then judged by the start page, which is known already."""
     until = time.monotonic() + seconds
     pool = ThreadPoolExecutor(max_workers=READERS)
-    jobs = [pool.submit(read, c, until) for c in cands]
-    wait(jobs, timeout=seconds + 0.5)
+    jobs = {pool.submit(read, c, until): c for c in cands}
+    open_, late = set(jobs), False
+    while open_ and (left := until - time.monotonic()) > 0:
+        now, open_ = wait(open_, timeout=min(left, 0.3), return_when=FIRST_COMPLETED)
+        yield from ((jobs[job], job) for job in now)
+        if not late and len(open_) <= 0.2 * len(jobs):
+            until, late = min(until, time.monotonic() + 1), True
     pool.shutdown(wait=False, cancel_futures=True)
-    out: list[Future[Reading]] = []
-    for cand, job in zip(cands, jobs, strict=True):
-        if not job.done() or job.cancelled():
-            job = Future()
-            known = fetcher.known(cand.website)
-            job.set_result(Reading([known]) if known else Reading(reason="Website antwortet zu langsam"))
-        out.append(job)
-    return out
-
-
-def read_in_time(cand: Candidate, profile: TargetProfile, fetcher, until: float) -> Reading:
-    return read_pages(cand, profile, fetcher, None, max_pages=PAGES, until=until)
+    for job in open_:
+        known = fetcher.known(jobs[job].website)
+        answer: Future[Reading] = Future()
+        answer.set_result(Reading([known]) if known else Reading(reason="Website antwortet zu langsam"))
+        yield jobs[job], answer
 
 
 def prepare(profile: TargetProfile, services, limit: int = 400) -> None:

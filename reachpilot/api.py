@@ -15,6 +15,7 @@ from reachpilot.agent.assist import Assist, assist
 from reachpilot.agent.goals import SecondOpinion
 from reachpilot.concepts import BY_ID
 from reachpilot.db import get_session
+from reachpilot.instant import instant_profile
 from reachpilot.intent import find_goals, notice
 from reachpilot.models import (
     BlindRating,
@@ -110,32 +111,63 @@ def _ask_the_map(app, profile: TargetProfile) -> None:
         log.info("map not asked early: %s", e)
 
 
+def fill_at_once(app, campaign_id: int) -> bool:
+    """The form without a language model, if the description is clear enough."""
+    services = app.state.services
+    if not services.quick:
+        return False
+    with Session(app.state.engine) as s:
+        camp = s.get(Campaign, campaign_id)
+        try:
+            is_town = getattr(services.sources.get("openstreetmap"), "is_town", lambda name: True)
+            profile = instant_profile(camp.description, camp.mode, camp.concept, is_town)
+        except Exception:
+            log.exception("instant form failed")
+            return False
+        if profile is None:
+            return False
+        camp.profile_json, camp.status = profile.model_dump_json(), "intake"
+        s.add(camp)
+        s.commit()
+    return True
+
+
+def prepare_in_background(app, campaign_id: int) -> None:
+    """The map is the slowest part of many searches: be ready when the user presses the button."""
+    with Session(app.state.engine) as s:
+        camp = s.get(Campaign, campaign_id)
+        if camp is None or camp.mode == "audience" or not camp.profile_json:
+            return
+        profile = TargetProfile.model_validate_json(camp.profile_json)
+    try:
+        prepare(profile, app.state.services)
+    except Exception as e:
+        log.info("search not prepared: %s", e)
+
+
 def draft_in_background(app, campaign_id: int) -> None:
-    """Prepare the intake form. Whatever happens, the user ends up at the form."""
+    """The language model reads the description. Whatever happens, the user ends up at the form."""
+    services = app.state.services
     with Session(app.state.engine) as s:
         camp = s.get(Campaign, campaign_id)
         mode, text, concept = camp.mode, camp.description, camp.concept
         s.rollback()  # no open transaction during the slow call
-        guess = early_guess(text, mode, concept) if app.state.services.quick else None
+        guess = early_guess(text, mode, concept) if services.quick else None
         if guess:
             threading.Thread(target=_ask_the_map, args=(app, guess), daemon=True).start()
-        app.state.services.free.clear()
+        services.free.clear()
         try:
-            llm = app.state.services.llm
+            llm = services.llm
             profile = draft_brief(text, llm, concept) if mode == "audience" else draft_profile(text, mode, llm, concept)
         except Exception:
             log.exception("intake draft failed")
             profile = Brief(goal=text, concept=concept) if mode == "audience" else TargetProfile(mode=mode, offer_summary=text, concept=concept)
         finally:
-            app.state.services.free.set()
+            services.free.set()
         camp.profile_json, camp.status = profile.model_dump_json(), "intake"
         s.add(camp)
         s.commit()
-    if mode != "audience":
-        try:  # the map is the slowest part of many searches: be ready when the user presses the button
-            prepare(profile, app.state.services)
-        except Exception as e:
-            log.info("search not prepared: %s", e)
+    prepare_in_background(app, campaign_id)
 
 
 @router.post("/campaigns", status_code=201)
@@ -199,6 +231,25 @@ def get_campaign(campaign_id: int, request: Request, session: Session = Depends(
     """progress is what the page reads, log is what it shows: the same lines in the language of the page."""
     view = campaign_view(session, campaign_id)
     return view | {"log": speaker(request.cookies.get("lang", "de"))(view["progress"])}
+
+
+@router.get("/campaigns/{campaign_id}/live")
+def live_campaign(campaign_id: int, request: Request, since: int = -1, session: Session = Depends(get_session)) -> dict:
+    """The moving radar asks here several times a second. Without news the answer is short."""
+    camp = session.get(Campaign, campaign_id)
+    if camp is None:
+        raise HTTPException(404, "Kampagne nicht gefunden")
+    own = speaker(request.cookies.get("lang", "de"))
+    lines = [x for x in camp.progress.splitlines() if x[:1] not in "✓✗✉"]
+    out = {"status": camp.status, "line": own(lines[-1]) if lines else "", "checked": "Prüfung fertig" in camp.progress}
+    board = request.app.state.services.live.get(campaign_id)
+    if board and board.version != since:
+        view = board.view()
+        for dot in view["dots"]:
+            if dot.get("reason"):
+                dot["reason"] = own(dot["reason"])
+        out |= view
+    return out
 
 
 class PostPatch(BaseModel):

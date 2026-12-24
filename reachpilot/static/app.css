@@ -152,7 +152,7 @@ button:disabled { opacity: .5; cursor: wait; }
 .beside aside { position: sticky; top: 1.5rem; align-self: start; margin-top: 2.5rem; }
 .matches { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .match { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: .3rem .9rem; background: var(--surface); border-radius: 14px; padding: 1.05rem 1.2rem; border: 2px solid transparent; }
-.match:is(:hover, :focus-within, :target) { border-color: var(--accent); }
+.match:is(:hover, :focus-within, :target, .lit) { border-color: var(--accent); }
 .rank { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--accent); font-size: 1.1rem; }
 .fit { white-space: nowrap; }
 .next { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; margin-top: .4rem; }
@@ -247,6 +247,40 @@ textarea.tall { min-height: 17rem; }
 /* feedback from the app */
 .toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 9; max-width: min(92vw, 40rem); background: var(--ink); color: var(--bg); padding: .75rem 1.3rem; border-radius: 12px; font-weight: 600; }
 .toast.bad { background: var(--stop); color: var(--on-accent); }
+/* the running search: a radar screen, dark in both colour schemes */
+.stage { --night: #0c1b35; --ring: #27406b; --dim: #8aa0c6; --dot: #b9cbee; --hit: #ffd27a; --fit: #ffffff; --beam: rgba(120, 165, 255, .34);
+  display: grid; grid-template-columns: minmax(0, 33rem) minmax(0, 1fr); gap: 2.5rem; align-items: center; background: var(--night); color: #eef3ff; border-radius: 26px; padding: 1.6rem 2rem; }
+[data-door="people"] .stage { --beam: rgba(255, 150, 190, .32); }
+.stage canvas { display: block; width: min(100%, max(17rem, 100svh - 23rem)); aspect-ratio: 1; margin: 0 auto; }
+main:has(.stage) .steps, main:has(.stage) .profile { display: none; } /* while it runs, the radar is what counts */
+main:has(.stage) h1.page { font-size: 1.35rem; max-width: 80ch; margin-bottom: 1.1rem; }
+main:has(.stage) { padding-top: 1.5rem; }
+.stage dl { display: flex; gap: 1.8rem; margin: 0; }
+.stage dl div { display: flex; flex-direction: column-reverse; }
+.stage dt { color: var(--dim); font-size: .92rem; }
+.stage dd { margin: 0; font-size: clamp(1.8rem, 3.6vw, 2.7rem); line-height: 1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stage dl div:last-child dd { color: var(--hit); }
+.stage p { color: var(--dim); margin: .9rem 0 0; min-height: 1.5em; }
+.stage p[data-left]:empty, .stage p[hidden] { display: none; }
+.stage ol { list-style: none; margin: 1rem 0 0; padding: 0; min-height: 19rem; }
+.stage li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; padding: .32rem 0; line-height: 1.4; border-top: 1px solid var(--ring); }
+.stage li :is(a, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage li a { color: #fff; font-weight: 700; text-decoration: none; }
+.stage li a:hover { text-decoration: underline; }
+.stage li b { color: var(--hit); font-variant-numeric: tabular-nums; }
+.stage li span { grid-column: 1 / -1; color: var(--dim); font-size: .85rem; }
+
+/* what matters to you: the list follows the sliders */
+.tune { margin-top: 1rem; background: var(--surface); border-radius: 18px; padding: 1rem 1.1rem; }
+.radar + .tune { margin-top: 1rem; }
+aside > .tune:first-child { margin-top: 0; }
+.tune legend { float: left; width: 100%; padding: 0; font-weight: 700; margin-bottom: .5rem; }
+.tune label { display: grid; grid-template-columns: 8.2rem 1fr; align-items: center; gap: .6rem; clear: both; font-size: .94rem; padding: .3rem 0; }
+.tune input { width: 100%; accent-color: var(--accent); padding: 0; margin: 0; }
+.tune button { margin-top: .4rem; }
+.match.up .rank { color: var(--ok); }
+.radar a { transition: opacity .2s; }
+
 .live h2 { margin-top: 0; }
 .live progress { width: 100%; height: .8rem; accent-color: var(--accent); }
 .live .progress { background: var(--raised); }
@@ -299,7 +333,11 @@ button.chip small { color: var(--muted); font-weight: 400; }
 
 @media (max-width: 1000px) {
   .beside { grid-template-columns: 1fr; }
-  .beside aside { position: static; margin-top: 0; max-width: 24rem; }
+  .beside { gap: 1rem; }
+  .beside aside { position: static; order: -1; margin-top: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; align-items: start; }
+  .beside aside > * { margin-top: 0 !important; }
+  .radar svg { max-width: 20rem; margin: 0 auto; }
+  .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
 }
 @media (max-width: 760px) {
   html { font-size: 16px; }
@@ -321,5 +359,8 @@ button.chip small { color: var(--muted); font-weight: 400; }
   .month td { height: 2.4rem; }
   .month td > span, .month a { padding: .3rem .2rem; text-align: center; }
   .funnel div { grid-template-columns: 6.5rem 1fr; }
+  .stage { grid-template-columns: minmax(0, 1fr); gap: .8rem; padding: 1rem 1.1rem 1.2rem; border-radius: 20px; }
+  .stage canvas { max-width: 21rem; margin: 0 auto; }
+  .stage ol { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, .door svg * { transition: none !important; animation: none !important; } }

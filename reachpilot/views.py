@@ -84,8 +84,13 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
                 "feedback": thumbs[-1].label if thumbs else None,
             }
         )
+    radius = json.loads(camp.profile_json or "{}").get("radius_km") or 25
     for o in orgs:
         o["about"] = _about(o["facts"].get("summary", "")) or (o["fit"] or {}).get("reason", "")
+        checks, km = (o["fit"] or {}).get("criteria", []), (o["place"] or {}).get("km")
+        o["must"] = round(sum({"yes": 1.0, "likely": 0.7}.get(k["verdict"], 0.0) for k in checks) / len(checks), 2) if checks else 0.0
+        o["wish"] = (o["fit"] or {}).get("wishes", 0.0)
+        o["near"] = round(1 - min(km / max(radius, 1), 1.0), 2) if km is not None else 0.0
     orgs.sort(key=lambda o: o["score"], reverse=True)
     return {**camp.model_dump(mode="json", exclude={"csv_text"}), "profile": json.loads(camp.profile_json or "{}"), "organisations": orgs}
 
@@ -121,7 +126,7 @@ def radar(orgs: list[dict], size: int = 320) -> dict | None:
     for rank, o in enumerate(orgs, 1):
         if o not in placed:
             continue
-        r = outer * min(o["place"]["km"] / (ring * 3), 1)
+        r = outer * math.sqrt(min(o["place"]["km"] / (ring * 3), 1))  # the root gives the crowded centre more room
         angle = math.radians(o["place"]["deg"])
         dots.append(
             {
@@ -134,5 +139,5 @@ def radar(orgs: list[dict], size: int = 320) -> dict | None:
                 "y": round(middle - r * math.cos(angle), 1),
             }
         )
-    rings = [{"r": round(outer * i / 3, 1), "km": f"{ring * i:g}".replace(".", ",")} for i in (1, 2, 3)]
+    rings = [{"r": round(outer * math.sqrt(i / 3), 1), "km": f"{ring * i:g}".replace(".", ",")} for i in (1, 2, 3)]
     return {"size": size, "middle": middle, "from": centre, "rings": rings, "dots": dots[::-1]}  # the best match is drawn last, on top

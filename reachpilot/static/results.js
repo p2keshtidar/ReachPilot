@@ -17,7 +17,7 @@ if (matches) {
     km: (a, b) => a.dataset.km - b.dataset.km,
     name: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "de"),
   };
-  sort.addEventListener("change", () => matches.append(...rows.toSorted(order[sort.value])));
+  sort.addEventListener("change", () => arrange(rows.toSorted(order[sort.value])));
   for (const row of rows) {
     const mark = (on) => dot(row)?.classList.toggle("lit", on);
     row.addEventListener("pointerenter", () => mark(true));
@@ -25,6 +25,70 @@ if (matches) {
     row.addEventListener("focusin", () => mark(true));
     row.addEventListener("focusout", () => mark(false));
   }
+  // dot to row, not only row to dot
+  document.querySelectorAll("[data-dot]").forEach((d) => {
+    const row = document.getElementById(`match-${d.dataset.dot}`);
+    const mark = (on) => row?.classList.toggle("lit", on);
+    d.addEventListener("pointerenter", () => mark(true));
+    d.addEventListener("pointerleave", () => mark(false));
+    d.addEventListener("focus", () => { mark(true); row?.scrollIntoView({ block: "nearest" }); });
+    d.addEventListener("blur", () => mark(false));
+  });
+
+  // Moves rows to a new order so that the eye can follow where each one went.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const arrange = (sorted) => {
+    const before = new Map(rows.map((r) => [r, r.getBoundingClientRect().top]));
+    matches.append(...sorted);
+    if (calm) return;
+    for (const row of sorted) {
+      const by = before.get(row) - row.getBoundingClientRect().top;
+      if (by && !row.hidden) row.animate([{ transform: `translateY(${by}px)` }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    }
+  };
+
+  // What matters to you: the sliders change the order at once. The score of the match itself stays what it is.
+  const tune = document.querySelector("[data-tune]");
+  if (tune) {
+    const sliders = [...tune.querySelectorAll("input")];
+    const reset = tune.querySelector("button");
+    const first = new Map(rows.map((r, i) => [r, i + 1]));
+    const weigh = () => {
+      const value = (row) => sliders.reduce((sum, s) => sum + 0.45 * (s.value - 1) * row.dataset[s.name], Number(row.dataset.score));
+      const sorted = rows.toSorted((a, b) => value(b) - value(a) || first.get(a) - first.get(b));
+      sort.value = "score";
+      arrange(sorted);
+      sorted.forEach((row, i) => {
+        row.querySelector(".rank").textContent = i + 1;
+        row.classList.toggle("up", i + 1 < first.get(row));
+        const number = dot(row)?.querySelector("text");
+        if (number) number.textContent = i + 1;
+      });
+      reset.hidden = sliders.every((s) => Number(s.value) === 1);
+    };
+    for (const s of sliders) {
+      const words = s.dataset.words.split("|");
+      s.addEventListener("input", () => {
+        s.setAttribute("aria-valuetext", words[Math.round(s.value * 2)]);
+        weigh();
+      });
+    }
+    reset.addEventListener("click", () => { sliders.forEach((s) => { s.value = 1; s.setAttribute("aria-valuetext", s.dataset.words.split("|")[2]); }); weigh(); sliders[0].focus(); });
+  }
+
+  // Straight from the running search: its radar moves to its place in the margin, the matches follow one after the other.
+  try {
+    const [path, x, y, width] = JSON.parse(sessionStorage.getItem("reachpilot-arrive")) || [];
+    sessionStorage.removeItem("reachpilot-arrive");
+    if (path === location.pathname && !calm) {
+      const radar = document.querySelector(".radar svg");
+      const to = radar?.getBoundingClientRect();
+      if (to?.width) radar.animate(
+        [{ transformOrigin: "0 0", transform: `translate(${x - to.left}px, ${y - to.top}px) scale(${width / to.width})` }, { transformOrigin: "0 0", transform: "none" }],
+        { duration: 520, easing: "cubic-bezier(.2, .8, .2, 1)" });
+      rows.slice(0, 8).forEach((row, i) => row.animate([{ opacity: 0, transform: "translateY(1.2rem)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 45 * i, fill: "backwards", easing: "ease-out" }));
+    }
+  } catch { /* nothing stored */ }
   const dock = document.getElementById("dock");
   const picks = [...matches.querySelectorAll('.pick input')];
   const count = () => {

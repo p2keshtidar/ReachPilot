@@ -350,6 +350,17 @@ class OSMSource:
         for region in profile.regions[:3]:
             self._elements(region, profile)
 
+    def is_town(self, name: str) -> bool:
+        """'in Teilzeit' names no town, 'in Freiburg' does. The answer is kept and used again by the search."""
+        try:
+            self._geocode(name)
+            hits = self._kept(f"place {name}", list)
+        except ValueError:
+            return False
+        except httpx.HTTPError:
+            return True  # without the map the user decides in the form
+        return hits[0].get("class") in ("place", "boundary", None)
+
     def _geocode(self, place: str) -> tuple[float, float]:
         def ask() -> list:
             r = self.client.get(self.NOMINATIM, params={"q": place, "format": "json", "limit": "1"}, headers=self.headers, timeout=30)
@@ -405,7 +416,7 @@ class OSMSource:
         r.raise_for_status()
         return r
 
-    def search_quick(self, profile: TargetProfile, limit: int, patience: float = 5.0) -> list[Candidate]:
+    def search_quick(self, profile: TargetProfile, limit: int, patience: float = 2.5) -> list[Candidate]:
         """The full map if it answers in time. Otherwise a smaller selection at once, while the full answer is kept for the next search."""
         answer: Future[list[Candidate]] = Future()
 

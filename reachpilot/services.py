@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 
 from reachpilot.embed import Embedder, make_embedder, make_matcher
+from reachpilot.live import Boards
 from reachpilot.llm import LLMProvider, make_llm
 from reachpilot.send.channels import EmailChannel
 from reachpilot.settings import Settings
@@ -32,6 +33,7 @@ class Services:
     attachments: list[Path] = field(default_factory=list)
     matcher: Embedder | None = None  # small embedding model for the quick search
     quick: bool = False
+    live: Boards = field(default_factory=Boards)  # what running searches are doing, for the moving radar
     free: threading.Event = field(default_factory=lambda: _set(threading.Event()))  # nobody is waiting for the language model
 
 

@@ -19,11 +19,13 @@ from reachpilot.agent.triage import sort_titles, suggest_terms
 from reachpilot.concepts import get
 from reachpilot.dedupe import SHARED_DOMAINS, all_keys, dedupe_key, merge_candidates, name_key, registrable_domain
 from reachpilot.desk import blocked_keys, note, set_state
+from reachpilot.embed import Embedder
+from reachpilot.live import CHOSEN, FITS, NAMES, OUT, READ, Board
 from reachpilot.me import load_me
 from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
 from reachpilot.power import HINT, on_battery
 from reachpilot.profile import TargetProfile, build_profile
-from reachpilot.quick import PAGES, READ_SECONDS, SKIM_SECONDS, Places, read_all, sort_by_words
+from reachpilot.quick import PAGES, READ_SECONDS, SKIM_SECONDS, Hurry, Places, read_each, sort_by_words
 from reachpilot.rag import retrieve
 from reachpilot.ranking import Ranker, features, org_text, prefilter_score
 from reachpilot.send.policy import ALLOWED_EMAIL_BASIS, check_send, decide_channel
@@ -177,6 +179,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
 
     limit = limit or profile.max_results
     fast = services.quick and not profile.thorough
+    board = services.live.start(camp.id)
+    matcher = Hurry(services.matcher, 2.5) if fast and services.matcher else None
     cands: list[Candidate] = []
     for src in _sources_for(camp, profile, services):
         try:
@@ -189,12 +193,13 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         except Exception as e:  # one failing source must not stop the run
             _log(session, camp, f"{src.name}: Fehler ({type(e).__name__}: {e})", progress)
 
+    board.found(cands, (profile.regions or [""])[0], profile.radius_km)
     existing = blocked_keys(session)  # whoever objected once never comes up again
     for o in session.exec(select(Organisation).where(Organisation.campaign_id == camp.id)):
         existing |= {o.dedupe_key, o.name_key}
     if camp.mode == "job_application" and not profile.from_map:
         if fast:
-            sort_by_words(profile, cands, services.matcher)
+            sort_by_words(profile, cands, matcher)
             fits = [c for c in cands if c.match != "different"]
             exact = sum(c.match == "exact" for c in fits)
             line = f"Titel verglichen: {len(cands)} gelesen, {exact} passen genau, {len(cands) - len(fits)} aus anderen Bereichen entfernt"
@@ -210,10 +215,18 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     pool = [c for c in shortlist(cands, profile, services) if not (all_keys(c) & existing)]
     if len(pool) > limit and any(c.source == "openstreetmap" for c in pool):
         _log(session, camp, "Ich überfliege die Startseiten und suche nach dem, was dir wichtig ist", progress)
-        pool, read, good = skim(pool, profile, services.fetcher, *([SKIM_SECONDS] if fast else []))
+        pool, read, good = skim(
+            pool,
+            profile,
+            services.fetcher,
+            **({"seconds": SKIM_SECONDS} if fast else {}),
+            seen=lambda c, good: board.mark(c, NAMES if good else READ),
+        )
         if read:
             _log(session, camp, f"{read} Startseiten überflogen, {good} davon nennen, was du brauchst", progress)
     new = pool[:limit]
+    for cand in new:
+        board.mark(cand, CHOSEN)
     _log(session, camp, f"{len(new)} neue Organisationen", progress)
     if len(pool) > len(new):
         _log(session, camp, f"Vorauswahl: die {len(new)} besten von {len(pool)} werden genau geprüft", progress)
@@ -224,13 +237,14 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     sources = services.sources
     if fast:
         places = Places(new, services.sources, READ_SECONDS)
-        readings = read_all(new, profile, lambda c, until: _read(c, profile, services, ask_model=False, until=until), services.fetcher)
+        readings = read_each(new, lambda c, until: _read(c, profile, services, ask_model=False, until=until), services.fetcher)
         sources = {name: places for name in services.sources}
     else:
-        readings = _read_all(new, profile, services)
-    for cand, reading in zip(new, readings, strict=True):
+        readings = zip(new, _read_all(new, profile, services), strict=True)
+    for cand, reading in readings:
         try:
-            item = _check(session, camp, profile, cand, reading.result(), services, sources, fast)
+            item = _check(session, camp, profile, cand, reading.result(), services, sources, fast, matcher)
+            _show(session, camp, cand, board)
             if item:
                 to_write.append(item)
             _log(session, camp, f"✓ {cand.name}", progress)
@@ -253,6 +267,19 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             session.rollback()
             _log(session, camp, f"✗ {cand.name}: {type(e).__name__}: {e}", progress)
     rescore_campaign(session, camp.id)
+
+
+def _show(session: Session, camp: Campaign, cand: Candidate, board: Board) -> None:
+    """Puts a judged match on the moving radar, with the score of this moment."""
+    org = session.exec(select(Organisation).where(Organisation.campaign_id == camp.id, Organisation.source_url == cand.source_url)).first()
+    fit = session.exec(select(FitResult).where(FitResult.organisation_id == org.id)).first() if org else None
+    if not org:
+        return
+    judged = Fit.model_validate_json(fit.data_json) if fit and fit.data_json else None
+    met = sum(c["verdict"] in ("yes", "likely") for c in judged.criteria) if judged else 0
+    more = {"org": org.id, "title": org.title, "city": org.city, "reason": judged.reason if judged else ""}
+    more |= {"score": round(judged.value, 3) if judged else 0.0, "met": met, "asked": len(judged.criteria) if judged else 0}
+    board.mark(cand, OUT if judged and judged.rejected else FITS, **more)
 
 
 def shortlist(cands: list[Candidate], profile: TargetProfile, services: Services) -> list[Candidate]:
@@ -307,6 +334,7 @@ def _check(
     services: Services,
     sources_: dict | None = None,
     fast: bool = False,
+    matcher: Embedder | None = None,
 ) -> tuple[float, Organisation, Candidate, Reading] | None:
     """Read and judge one organisation. Returns what is needed to write to it, or None for a weak match (see write_up)."""
     org = Organisation(
@@ -329,7 +357,7 @@ def _check(
     fit: Fit | None = None
     if reading.text:
         try:
-            fit = check_fit(profile, cand, reading.text, None if fast else services.llm, services.matcher if fast else None)
+            fit = check_fit(profile, cand, reading.text, None if fast else services.llm, matcher)
         except Exception as e:
             log.warning("fit check failed for %s: %s", cand.name, e)
     session.add(FitResult(organisation_id=org.id, data_json=fit.model_dump_json() if fit else ""))

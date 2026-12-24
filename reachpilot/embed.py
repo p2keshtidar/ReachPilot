@@ -60,8 +60,9 @@ class OllamaEmbedder:
         self.url, self.model = url.rstrip("/"), model
         self.client = client or httpx.Client(timeout=120)
 
-    def embed(self, texts: list[str]) -> np.ndarray:
-        r = self.client.post(f"{self.url}/api/embed", json={"model": self.model, "input": texts})
+    def embed(self, texts: list[str], timeout: float | None = None) -> np.ndarray:
+        more = {"timeout": timeout} if timeout else {}
+        r = self.client.post(f"{self.url}/api/embed", json={"model": self.model, "input": texts}, **more)
         r.raise_for_status()
         return _normalise(np.array(r.json()["embeddings"], dtype=np.float32))
 

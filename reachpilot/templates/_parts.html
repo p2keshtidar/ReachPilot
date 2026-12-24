@@ -21,3 +21,17 @@
   <figcaption><strong>{{ t('around') }} {{ r['from'] }}</strong> {{ t('radar_help') }}</figcaption>
 </figure>
 {% endmacro %}
+
+{% macro stage(c, t) %}
+<section class="stage" data-live="/api/campaigns/{{ c.id }}/live"{% if c.profile.thorough %} data-thorough="1"{% endif %} aria-label="{{ t('running') }}">
+  <canvas aria-hidden="true"></canvas>
+  <div class="tell">
+    <dl><div><dt>{{ t('live_found') }}</dt><dd data-count="found">0</dd></div><div><dt>{{ t('live_read') }}</dt><dd data-count="read">0</dd></div><div><dt>{{ t('live_fits') }}</dt><dd data-count="fits">0</dd></div></dl>
+    <p data-line aria-live="polite">{{ t('running') }}</p>
+    <ol data-most="7" data-met="{{ t('live_met') }}"></ol>
+    <p class="small" data-left data-text="{{ t('time_left') }}" data-minutes="{{ t('minutes') }}" data-seconds="{{ t('seconds') }}"></p>
+    <p class="small" data-spread hidden>{{ t('live_spread') }}</p>
+    {% if 'läuft auf Akku' in c.progress %}<p class="small">{{ t('on_battery') }}</p>{% endif %}
+  </div>
+</section>
+{% endmacro %}
