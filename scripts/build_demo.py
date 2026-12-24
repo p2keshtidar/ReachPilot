@@ -10,6 +10,7 @@ import re
 import shutil
 import tempfile
 import time
+from datetime import date
 from html import unescape
 from pathlib import Path
 
@@ -17,9 +18,9 @@ from fastapi.testclient import TestClient
 from jinja2 import ChoiceLoader, FileSystemLoader
 
 from reachpilot.app import create_app
-from reachpilot.concepts import BY_ID
+from reachpilot.concepts import BY_ID, TREE
 from reachpilot.demo import demo_services
-from reachpilot.i18n import translator
+from reachpilot.intent import for_browser
 from reachpilot.llm import make_llm
 from reachpilot.llm.replay import RecordingLLM, ReplayLLM
 from reachpilot.settings import Settings
@@ -130,66 +131,143 @@ def run_scenarios(client: TestClient) -> None:
             raise SystemExit(f"Scenario {s['mode']} failed:\n{s['result']['progress']}")
 
 
+ME = {"name": "Alex Demo", "street": "Musterstraße 1", "postcode": "60311", "city": "Frankfurt am Main", "phone": "069 90009 000"}
+REPLIES = {
+    "job_application": "Vielen Dank für Ihre Bewerbung. Wir möchten Sie gern kennenlernen. Passt Ihnen Donnerstag, der 14. Januar, um 15 Uhr? "
+    "Bitte bringen Sie Ihre Zeugnisse mit.",
+    "sales": "Guten Tag, das klingt interessant. Was kostet das System im Monat, und können wir es vorher testen?",
+    "inquiry": "Gern! Unser Nebenraum kostet 180 € am Abend, das Menü 34,50 € pro Person. Wie viele Gäste erwarten Sie genau?",
+}
+
+
+def use_the_desk(client: TestClient) -> None:
+    """A little history, so that "Today" has something to show."""
+    client.put("/api/me", json=ME)
+    sales = next(s for s in SCENARIOS if s["mode"] == "sales")["result"]["organisations"]
+    client.put(f"/api/orgs/{sales[0]['id']}/track", json={"state": "contacted", "via": "letter"})
+    client.put(f"/api/orgs/{sales[0]['id']}/track", json={"due": date.today().isoformat()})
+    client.post(f"/api/orgs/{sales[1]['id']}/call", json={"outcome": "interested", "note": "Möchte die Preise sehen"})
+
+
+PAGES = [  # address on the server -> file in the demo
+    (r"/", "index.html"),
+    (r"/today", "today.html"),
+    (r"/documents", "documents.html"),
+    (r"/campaigns/(\d+)", r"results-\1.html"),
+    (r"/campaigns/(\d+)/form", r"form-\1.html"),
+    (r"/campaigns/(\d+)/start", r"results-\1.html"),
+    (r"/campaigns/(\d+)/(letters|calls)", r"\2-\1.html"),
+    (r"/campaigns/(\d+)/calls\?skip=.*", r"calls-\1.html"),
+    (r"/orgs/(\d+)", r"match-\1.html"),
+    (r"/orgs/(\d+)/letter", r"letter-\1.html"),
+]
+FILES = [
+    (r"/static/(.*)", r"static/\1"),
+    (r"/api/campaigns/(\d+)/calls\.csv", r"calls-\1.csv"),
+    (r"/api/campaigns/(\d+)/matches\.csv", r"matches-\1.csv"),
+    (r"/api/campaigns/(\d+)/posts\.(\w+)", r"posts-\1.\2"),
+    (r"/api/campaigns/(\d+)/assist", r"assist-\1.json"),
+    (r"/api/orgs/(\d+)/letter\.docx", r"letter-\1.docx"),
+]
+
+
 def static(html: str, lang: str, page: str) -> str:
     """Turn server links into relative file links and add the demo banner."""
     up = "" if lang == "de" else "../"
     other = f"en/{page}" if lang == "de" else f"../{page}"
-    html = re.sub(r'<link rel="(?:preconnect|stylesheet)" href="https://fonts[^>]*>\n?', "", html)  # no request to third parties
-    html = re.sub(r"\s*<a href=\"/settings\".*?</a>", "", html, flags=re.S)
-    html = re.sub(r'href="\?lang=\w+"', f'href="{other}"', html)
-    html = re.sub(r'(?:href|action)="/campaigns/(\d+)/(?:refine|label|switch)"', 'data-off="1"', html)
-    html = re.sub(r'href="/api/campaigns/(\d+)/calls.csv"', rf'href="{up}calls-\1.csv" download', html)
-    html = re.sub(r'href="/api/campaigns/(\d+)/posts\.(\w+)"', rf'href="{up}posts-\1.\2" download', html)
-    html = re.sub(r'href="/campaigns/(\d+)/form"', r'href="form-\1.html"', html)
-    html = re.sub(r'href="/campaigns/(\d+)"', r'href="results-\1.html"', html)
-    html = re.sub(r'action="/campaigns/(\d+)/start"', r'action="results-\1.html" data-result="results-\1.html"', html)
-    html = re.sub(r'data-assist="/api/campaigns/(\d+)/assist"', rf'data-assist="{up}assist-\1.json"', html)
-    html = re.sub(r'href="/orgs/(\d+)"', r'href="match-\1.html"', html)
-    html = html.replace('action="/documents"', 'data-off="1"')
-    html = html.replace('href="/documents"', 'href="documents.html"').replace('href="/"', 'href="index.html"')
-    html = html.replace("/static/app.css", f"{up}static/app.css").replace("/static/app.js", f"{up}static/app.js")
+    search = re.search(r"(?:results|compare)-(\d+)", page)
+
+    def link(m: re.Match) -> str:
+        attribute, url, anchor = m[1], unescape(m[2]), m[3] or ""
+        if "lang=" in url:
+            return f'{attribute}="{other}"'
+        if url == "/compare" and search:
+            return f'{attribute}="compare-{search[1]}.html"'
+        for rules, start in ((PAGES, ""), (FILES, up)):
+            for pattern, target in rules:
+                if re.fullmatch(pattern, url):
+                    return f'{attribute}="{start}{re.sub(pattern, target, url)}{anchor}"' + (
+                        " download" if url.startswith("/api") and attribute == "href" else ""
+                    )
+        return f'data-off="{attribute}"'  # needs the server
+
+    html = re.sub(r'\s*<a href="/settings[^"]*".*?</a>', "", html, flags=re.S)
+    html = re.sub(r'(action="(/campaigns/\d+/start)")', r'\1 data-result="\2"', html)
+    html = re.sub(r'\b(href|src|action|data-assist|data-result)="(/[^"#]*)(#[^"]*)?"', link, html)
     html = re.sub(r'href="https?://[^"]*\.example[^"]*"', 'href="#" data-invented="1"', html)  # invented sites do not exist
     text = {
         "de": "Online-Demo mit erfundenen Firmen und aufgezeichneten Antworten eines echten Sprachmodells.",
         "en": "Online demo with invented businesses and recorded answers of a real language model.",
     }[lang]
     banner = f'<div class="demo-banner">{text} <a href="https://github.com/p2keshtidar/ReachPilot">GitHub</a></div>'
-    html = re.sub(r"<body[^>]*>", lambda m: f"{m.group(0)}\n{banner}", html, count=1).replace(
-        "</head>", f'<link rel="stylesheet" href="{up}static/demo.css">\n</head>'
-    )
-    return html.replace('<script src="', f'<script src="{up}static/demo.js"></script>\n<script src="', 1)
+    html = re.sub(r"<body[^>]*>", lambda m: f"{m.group(0)}\n{banner}", html, count=1)
+    ours = f'<link rel="stylesheet" href="{up}static/demo.css">\n'
+    if 'class="sheet' not in html:  # letters are only for looking and printing
+        ours += "".join(f'<script src="{up}static/{name}.js"></script>\n' for name in ("goals", "demo"))
+    return html.replace("</head>", f"{ours}</head>")
 
 
 def write_site(client: TestClient, model: str) -> None:
     shutil.rmtree(DIST, ignore_errors=True)
     shutil.copytree(ROOT / "reachpilot/static", DIST / "static")
-    for name in ("demo.js", "demo.css"):
+    for name in ("demo.js", "goals.js", "demo.css"):
         shutil.copy(SITE / name, DIST / "static" / name)
+    finder = for_browser()
+    (DIST / "static/goals.json").write_text(json.dumps(finder, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (DIST / ".nojekyll").touch()
+    use_the_desk(client)
     for s in SCENARIOS:
+        api = f"/api/campaigns/{s['id']}"
         if s["mode"] == "audience":
             for kind in ("ics", "csv"):
-                (DIST / f"posts-{s['id']}.{kind}").write_text(client.get(f"/api/campaigns/{s['id']}/posts.{kind}").text, encoding="utf-8", newline="")
+                (DIST / f"posts-{s['id']}.{kind}").write_text(client.get(f"{api}/posts.{kind}").text, encoding="utf-8", newline="")
             continue
         (DIST / f"assist-{s['id']}.json").write_text(json.dumps(s["assist"], ensure_ascii=False), encoding="utf-8")
-        (DIST / f"calls-{s['id']}.csv").write_text(client.get(f"/api/campaigns/{s['id']}/calls.csv").text, encoding="utf-8")
+        for kind in ("calls", "matches"):
+            (DIST / f"{kind}-{s['id']}.csv").write_text(client.get(f"{api}/{kind}.csv").text, encoding="utf-8")
+        last = s["result"]["organisations"][-1]["id"]
+        answer = client.post(f"/api/orgs/{last}/reply", json={"text": REPLIES[s["mode"]]}).json()
+        client.put(f"/api/orgs/{last}/track", json={"state": "open", "due": ""})
+        (DIST / f"reply-{s['mode']}.json").write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
+        for o in s["result"]["organisations"]:
+            word = client.get(f"/api/orgs/{o['id']}/letter.docx")
+            if word.status_code == 200:
+                (DIST / f"letter-{o['id']}.docx").write_bytes(word.content)
     templates.env.loader = ChoiceLoader([templates.env.loader, FileSystemLoader(SITE)])
-    start = FileSystemLoader(SITE).load(templates.env, "index.html")
     shown = [x | {"door": BY_ID[x["concept"]].door} for x in SCENARIOS]
+    forms = {s["mode"]: f"form-{s['id']}.html" for s in SCENARIOS}
+    goals = json.dumps({"pages": forms, "modes": {c.id: c.mode for c in TREE}}, separators=(",", ":"))
     for lang in ("de", "en"):
         out = DIST if lang == "de" else DIST / "en"
         out.mkdir(exist_ok=True)
-        pages = {"index.html": start.render(lang=lang, t=translator(lang), page="start", scenarios=shown, model=model)}
-        pages["documents.html"] = client.get(f"/documents?lang={lang}").text
+
+        def page(url: str, lang: str = lang) -> str:
+            r = client.get(f"{url}{'&' if '?' in url else '?'}lang={lang}")
+            return r.text if r.status_code == 200 else ""
+
+        examples = templates.env.get_template("examples.html").render(lang=lang, scenarios=shown, model=model)
+        start = re.sub(r'<section id="previous">.*?</section>', lambda m, x=examples: x, page("/"), flags=re.S)
+        start = start.replace("</main>", f'<script type="application/json" id="demo-pages">{goals}</script></main>')
+        pages = {"index.html": start, "today.html": page("/today"), "documents.html": page("/documents")}
         for s in SCENARIOS:
             progress = json.dumps(s["result"]["progress"].splitlines(), ensure_ascii=False).replace("</", "<\\/")
             data = f'<script type="application/json" id="demo-progress">{progress}</script>'
             pages[f"form-{s['id']}.html"] = s["intake"][lang].replace("</main>", f"{data}</main>")
-            pages[f"results-{s['id']}.html"] = client.get(f"/campaigns/{s['id']}?lang={lang}").text
-            for o in s["result"]["organisations"]:
-                pages[f"match-{o['id']}.html"] = client.get(f"/orgs/{o['id']}?lang={lang}").text
+            pages[f"results-{s['id']}.html"] = page(f"/campaigns/{s['id']}")
+            if s["mode"] == "audience":
+                continue
+            ids = [o["id"] for o in s["result"]["organisations"]]
+            pages[f"compare-{s['id']}.html"] = page("/compare?" + "&".join(f"id={i}" for i in ids) + "&all=1")
+            pages[f"letters-{s['id']}.html"] = page(f"/campaigns/{s['id']}/letters")
+            pages[f"calls-{s['id']}.html"] = page(f"/campaigns/{s['id']}/calls")
+            for i in ids:
+                match = page(f"/orgs/{i}").replace(
+                    'maxlength="20000" required></textarea>', f'maxlength="20000" required>{REPLIES[s["mode"]]}</textarea>'
+                )
+                pages |= {f"match-{i}.html": match, f"letter-{i}.html": page(f"/orgs/{i}/letter")}
         for name, html in pages.items():
-            (out / name).write_text(static(html, lang, name), encoding="utf-8")
+            if html:
+                (out / name).write_text(static(html, lang, name), encoding="utf-8")
 
 
 def main() -> None:

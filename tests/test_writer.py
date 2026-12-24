@@ -1,13 +1,16 @@
+import re
+
 import pytest
 from pydantic import ValidationError
 
 from reachpilot.agent.research import OrgFacts
+from reachpilot.concepts import ALL
 from reachpilot.llm.base import LLMError
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.models import Chunk
-from reachpilot.profile import TargetProfile
+from reachpilot.profile import TargetProfile, draft_profile
 from reachpilot.sources.base import Candidate
-from reachpilot.writer import Draft, Letter, _drop_guessed_expansions, clean_title, find_pairs, problems, tighten, write_message
+from reachpilot.writer import Draft, Letter, _drop_guessed_expansions, as_we, clean_title, find_pairs, for_recipient, problems, tighten, write_message
 
 PROFILE = TargetProfile(mode="job_application", offer_summary="Werkstudent Backend-Entwicklung")
 CAND = Candidate(name="Beispiel Software GmbH", city="Frankfurt", title="Werkstudent Python (m/w/d)", source="t", source_url="u")
@@ -168,3 +171,27 @@ def test_padding_and_skill_lists_are_cut_if_something_concrete_remains():
     skills = "Ich kenne Python, Java, SQL, Git, Docker, Scikit-learn und Linux."
     assert tighten(f"{story} {skills} Ich bin daher geeignet für die Stelle.") == story
     assert tighten(skills) == skills
+
+
+def test_the_recipient_reads_an_offer_not_a_search():
+    text = "Wir liefern frisch geröstete Kaffeebohnen und suchen Cafés in Darmstadt, die wechseln möchten. Ideal sind kleine Betriebe."
+    assert for_recipient(text, "sales") == "Wir liefern frisch geröstete Kaffeebohnen."
+    assert for_recipient("Wir suchen Kunden.", "sales") == "Wir suchen Kunden."  # better than nothing
+    assert for_recipient(text, "inquiry") == text  # a request is the message
+
+
+def test_companies_and_clubs_say_we():
+    for c in ALL:
+        assert not re.search(r"\b(ich|mir|mich)\b", as_we(f"{c.ask} {c.call}"), re.I) or c.mode in ("audience", "job_application"), c.id
+    profile = TargetProfile(mode="sales", concept="firms-company-kunden-gewinnen", offer_summary="Wir reinigen Büros in Fulda.")
+    cand = Candidate(name="Kanzlei", source="t", source_url="u")
+    draft = write_message(profile, cand, None, [], FakeLLM(), "Alex", text="Unsere Büros in Fulda haben täglich für Sie geöffnet.")
+    assert "auf Ihrer Website haben wir gelesen" in draft.body and " ich " not in draft.body
+
+
+def test_named_kinds_of_businesses_win():
+    found = TargetProfile(offer_summary="x", regions=["Darmstadt"])
+    llm = FakeLLM({TargetProfile: lambda u: found})
+    concept = "firms-company-kunden-gewinnen--gastronomie-und-hotels"
+    assert draft_profile("Wir liefern Kaffee und suchen Cafés in Darmstadt", "sales", llm, concept).industries == ["Cafe"]
+    assert len(draft_profile("Wir liefern Kaffee in Darmstadt", "sales", llm, concept).industries) == 3

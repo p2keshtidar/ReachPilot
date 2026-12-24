@@ -1,0 +1,1340 @@
+# Everyday sentences for every goal. intent.py learns from them which goal somebody means.
+# [goal id], a line "+ word, word" with vocabulary, then one sentence per line.
+# New goals in catalog.txt need at least five sentences here.
+
+[firms-person-stelle-finden]
++ Arbeit in der Pflege, Arbeit in der IT, Arbeit im Handwerk, Arbeit im Büro, Ausbildung im Bereich, Ausbildung beginnen, Beschäftigung, berufstätig, Berufseinstieg, Anstellung, Festanstellung, Studium finanzieren, Job ohne Erfahrung, Job für Studenten, Arbeitsstelle in Teilzeit, eine Stelle als, Stelle im Vertrieb, Branche wechseln, wieder arbeiten gehen
++ Arbeitsplatz, Arbeitsstelle, Beruf, Stellenangebot, Stellenanzeige, Jobsuche, Vollzeit, Teilzeit, Minijob, Aushilfsjob, Ferienjob, Schülerjob, Studentenjob, Nebenverdienst, Werkstudent, Praktikum, Pflichtpraktikum, Praxissemester, Trainee, Volontariat, Ausbildungsplatz, Lehrstelle, duales Studium, Azubi werden, Verkäufer, Kassierer, Erzieher, Pfleger, Krankenpfleger, Altenpfleger, Buchhalter, Sachbearbeiter, Sekretärin, Fahrer, Lagerarbeiter, Staplerfahrer, Programmierer, Informatiker, Ingenieur, Koch, Kellner, Lehrer, Sozialarbeiter, Elektroniker, Schichtarbeit, Homeoffice, Remote, Gehalt, Lohn, unbefristet, befristet, Quereinsteiger, Jobwechsel, arbeitslos, Agentur für Arbeit, neben dem Studium arbeiten, Geld verdienen, wieder einsteigen, job, work, position, vacancy, apprenticeship, internship, career change
+Ich suche Arbeit in Stuttgart
+Ich brauche dringend einen neuen Job
+Mein Vertrag läuft aus und ich muss mich bewerben
+Ich möchte als Krankenschwester in einem anderen Krankenhaus arbeiten
+Teilzeitstelle im Büro gesucht
+Ich will nach der Elternzeit wieder arbeiten
+Gibt es offene Stellen als Lagerist in meiner Nähe
+Ich bin arbeitslos und möchte wieder Geld verdienen
+Ich suche ein Praktikum in der Softwareentwicklung
+Ausbildungsplatz als Mechatroniker gesucht
+Werkstudentenstelle im Marketing
+Nebenjob am Wochenende
+Ich will den Arbeitgeber wechseln
+Quereinstieg als Lehrer
+I am looking for a job as a nurse
+Find an internship in Berlin
+Part-time work for students
+Bewerbung als Medizinische Fachangestellte
+Ich bewerbe mich als Verkäuferin
+I need a job
+
+[firms-person-initiativ-bewerben]
++ in einem Betrieb anfangen, bei einem Betrieb fragen, Traumfirma, direkt bei Betrieben, ohne offene Stelle, einfach vorstellen, mich vorstellen bei Firmen
++ Initiativbewerbung, Blindbewerbung, unaufgefordert bewerben, ohne Ausschreibung, auf gut Glück, direkt vorstellen, persönlich vorsprechen, Bedarf anfragen, Betriebe abklappern, Mappe schicken, Lebenslauf dalassen, bei Firmen anklopfen, eigeninitiativ, spontane Bewerbung, unsolicited application
+Ich möchte mich bei Firmen bewerben, die gerade nichts ausgeschrieben haben
+Initiativbewerbung bei Tischlereien
+Ich will einfach bei Betrieben anfragen, ob sie jemanden brauchen
+Welche Hotels könnten mich gebrauchen, auch ohne Anzeige
+Ich möchte mich auf Verdacht bei Agenturen vorstellen
+Bewerbung ohne Stellenanzeige
+Ich will bei Handwerksbetrieben in der Umgebung nach Arbeit fragen
+Kann ich mich blind bei Pflegeheimen bewerben
+Ich schreibe Firmen direkt an, weil im Netz nichts Passendes steht
+Ich würde gern in einer kleinen Buchhandlung arbeiten und frage dort einfach nach
+Ich möchte Architekturbüros meine Mappe schicken und nach Arbeit fragen
+Speculative application to design studios
+Apply to companies without an open position
+
+[firms-person-schnuppern-und-lernen]
++ Praktikum für Schüler, Praktikumsplatz für eine Woche, Praktikumsplätze, Praktikumsmöglichkeiten, Praktikum im Sommer, Praktikum in einer Firma, in einen Beruf reinschauen, beruflich orientieren
++ Schülerpraktikum, Schulpraktikum, Betriebspraktikum, Schnupperpraktikum, Schnuppertag, Probetag, Probearbeiten, Hospitation, hospitieren, Berufserkundung, Berufswahl, reinschnuppern, Einblick in den Beruf, Girls Day, Boys Day, neunte Klasse, zehnte Klasse, Ferienpraktikum, mitlaufen, shadowing, work experience
+Unser Sohn braucht einen Platz für das Schulpraktikum
+Schülerpraktikum in der neunten Klasse
+Ich möchte einen Tag lang ausprobieren, ob der Beruf zu mir passt
+Zwei Wochen Betriebspraktikum für meine Tochter
+Schnuppertag in einer Bäckerei
+Ich will in den Beruf hineinschauen, bevor ich mich entscheide
+Hospitation in einer Kanzlei
+Probearbeiten in einer Werkstatt
+Boys Day oder Girls Day Platz
+Berufsorientierung für Schüler
+Ich möchte jemandem bei der Arbeit über die Schulter schauen
+Wo darf mein Kind im Praktikum mitarbeiten
+Trial day in a workshop
+School placement for two weeks
+
+[firms-person-kurs-oder-schule-finden]
++ Deutschkenntnisse verbessern, Englischkenntnisse, Sprachkenntnisse, Englisch verbessern, Sprache lernen, Instrument lernen, Musik lernen, neue Fähigkeiten lernen, Lehrer für mein Kind, bessere Noten, Prüfung schaffen Schule, programmieren lernen, kochen lernen, schwimmen lernen, Kurs für Erwachsene
++ Kurs, Unterricht, Lehrer, Schule, Sprachschule, Sprachkurs, Englischkurs, Deutschkurs, Integrationskurs, Spanisch, Französisch, Italienisch, Musikschule, Klavier, Geige, Gitarre, Schlagzeug lernen, Gesangsunterricht, Fahrschule, Führerschein, Theorieprüfung, Fahrstunden, Motorradführerschein, Nachhilfe, Mathenachhilfe, Hausaufgaben, Zeugnis, Note, Tanzschule, Tanzkurs, Salsa, Walzer, Ballett, Schwimmkurs, Yoga, Pilates, Nähkurs, Malkurs, Töpfern, Kochkurs, Computerkurs, Excel lernen, Weiterbildung, Fortbildung, Umschulung, Abendschule, Volkshochschule, Seminar besuchen, Zertifikat, Prüfungsvorbereitung, Erste-Hilfe-Kurs, course, lessons, classes, learn, school, tutoring
+Ich möchte Spanisch lernen
+Klavierunterricht für meine Tochter
+Ich will den Führerschein machen
+Mein Sohn ist schlecht in Mathe und braucht Unterricht
+Tanzkurs für Paare
+Ich suche einen Deutschkurs auf B1
+Gitarre spielen lernen
+Schwimmkurs für Kinder
+Ich möchte einen Computerkurs besuchen
+Weiterbildung in Buchhaltung
+Yogakurs am Abend
+Nachhilfeinstitut für Englisch
+Kochkurs als Geschenk
+Volkshochschule Töpferkurs
+Where can I take driving lessons
+I want to learn the guitar
+Language school for beginners
+
+[firms-person-anwalt-finden]
++ rechtliche Hilfe, rechtliche Beratung, Rechtsfrage, Rechtsstreit, juristischer Rat, Streit mit dem Vermieter, Streit mit dem Arbeitgeber, Mietvertrag Streit, Erbschaft, Erbschaftsangelegenheit, Nachlass, Testament prüfen, ungerecht behandelt, Vertrag anfechten, Auto abgeschleppt, Auto gestohlen
++ Anwalt, Rechtsanwalt, Rechtsanwältin, Jurist, Kanzlei, Rechtsberatung, verklagen, klagen, Klage, Gericht, Prozess, Kündigungsschutz, gekündigt, Kündigung bekommen, entlassen, Abfindung, Überstunden, Arbeitszeugnis, Mobbing, Abmahnung, Vermieter, Kaution, Nebenkosten, Mietminderung, Eigenbedarf, Räumung, Schimmel Mietminderung, Scheidung, Unterhalt, Sorgerecht, Umgangsrecht, Trennung rechtlich, Unfall, Schadensersatz, Schmerzensgeld, Bußgeld, Blitzer, Führerschein weg, Fahrverbot, Punkte in Flensburg, Visum, Aufenthaltstitel, Einbürgerung, Asyl, Duldung, Familiennachzug, Ausländerbehörde, Erbe, Erbstreit, Pflichtteil, Testament anfechten, Betrug, betrogen, Abzocke, Rückerstattung, Gewährleistung, Garantie, Widerruf, Inkasso Brief, Mahnung bekommen, Flug verspätet, Ticket erstatten, Pauschalreise, Behandlungsfehler, Ärztepfusch, Anzeige, Strafanzeige, Polizei, Vorladung, Verteidiger, Beleidigung, Nachbarschaftsstreit, Nachbar, Lärm, rechtlich, Recht, sich wehren, dagegen vorgehen, erlaubt, verboten, Vertrag kommt nicht raus, lawyer, attorney, sue, legal, court
+Ich brauche einen Anwalt
+Mein Vermieter zahlt die Kaution nicht zurück
+Ich wurde fristlos entlassen
+Ich möchte mich scheiden lassen und weiß nicht, wie
+Der Händler weigert sich, das kaputte Gerät zurückzunehmen
+Ich habe einen Bußgeldbescheid bekommen und will Einspruch einlegen
+Mein Arbeitgeber bezahlt meine Überstunden nicht
+Ich wurde betrogen und will mein Geld zurück
+Streit um das Erbe in der Familie
+Mein Visum läuft ab und ich brauche rechtlichen Rat
+Ich habe eine Abmahnung bekommen
+Nach einem Unfall zahlt die Versicherung nicht
+Der Arzt hat einen Fehler gemacht, ich will Schadensersatz
+Ich habe eine Vorladung von der Polizei bekommen
+Die Fluggesellschaft erstattet mir das Ticket nicht
+Mieterhöhung, ist das überhaupt erlaubt
+Beratung zum Sorgerecht für mein Kind
+I need legal advice about my rent
+My employer fired me and I want to go to court
+
+[firms-person-notar-finden]
++ Testament aufsetzen, Testament schreiben, Erbfolge regeln, Nachlass regeln, Haus überschreiben, Eigentum übertragen, Immobilie kaufen Vertrag, Vollmacht
++ Notar, Notarin, Notartermin, beurkunden, beurkundet, Beglaubigung, beglaubigen, Kaufvertrag Immobilie, Grundbuch, Grundschuld, Auflassung, Grundstückskauf, Wohnungskauf Vertrag, Schenkungsvertrag, Überschreibung, Erbvertrag, Ehevertrag, Vorsorgevollmacht, Patientenverfügung, Testament hinterlegen, Erbschein, Adoption, Vereinsregister, notary, notarised
+Ich brauche einen Termin beim Notar
+Wir kaufen ein Haus und der Kaufvertrag muss beurkundet werden
+Unterschrift beglaubigen lassen
+Ich möchte ein Testament notariell machen
+Ehevertrag beurkunden
+Grundstück auf die Kinder überschreiben
+Schenkung einer Immobilie beurkunden
+Vorsorgevollmacht notariell beglaubigen
+Grundschuld eintragen lassen
+Wer beglaubigt meine Unterschrift
+Notary appointment for buying a flat
+Have a signature certified
+
+[firms-person-steuerberater-finden]
++ steuerliche Fragen, Steuerfragen, Steuern sparen, Steuern zahlen, von der Steuer absetzen, geltend machen, Finanzen ordnen, Steuerproblem
++ Steuer, Steuern, Steuererklärung, Einkommensteuer, Steuerberater, Lohnsteuerhilfe, Finanzamt, Steuerbescheid, Steuernachzahlung, Steuerrückzahlung, Elster, Werbungskosten, Pendlerpauschale, absetzen, Freibetrag, Kleinunternehmer, Umsatzsteuer, Einnahmenüberschussrechnung, Einkünfte, Vermietung und Verpachtung, Kapitalerträge, Krypto Gewinne, Abfindung versteuern, Rente versteuern, Steuerklasse, Doppelbesteuerung, tax, tax return, accountant
+Ich brauche Hilfe bei der Steuererklärung
+Das Finanzamt hat mir geschrieben und ich verstehe es nicht
+Wer macht meine Steuern
+Ich habe zum ersten Mal Einkünfte aus Vermietung
+Ich bin nebenbei selbstständig und weiß nicht, was ich versteuern muss
+Steuerberater für Freiberufler
+Ich möchte Einspruch gegen meinen Steuerbescheid einlegen
+Steuererklärung für Rentner
+Wie versteuere ich meine Aktiengewinne
+Lohnsteuerhilfe in meiner Stadt
+Tax adviser for freelancers
+Help with my income tax
+
+[firms-person-finanzierung-und-versicherung]
++ Finanzproblem, Finanzen planen, Geld sicher anlegen, Geld sparen, Geld vermehren, Ersparnisse, Schulden, Schulden zusammenlegen, Vorsorge fürs Alter, Haus finanzieren, Familie absichern, versichern, Versicherungsschutz
++ Kredit, Darlehen, Ratenkredit, Autokredit, Umschuldung, Finanzierung, Baufinanzierung, Hypothek, Zinsen, Eigenkapital, Bausparvertrag, Bank, Sparkasse, Bankberater, Konto eröffnen, Girokonto, Geld anlegen, Altersvorsorge, Rente ansparen, Riester, Fonds, Sparplan, Versicherung, Haftpflicht, Hausrat, Rechtsschutz, Lebensversicherung, Berufsunfähigkeit, Krankenversicherung, Zusatzversicherung, Kfz-Versicherung, Tierversicherung, Versicherungsmakler, absichern, Beitrag zu hoch, insurance, loan, mortgage, bank account
+Ich brauche einen Kredit für ein Auto
+Wir wollen ein Haus finanzieren
+Welche Bank gibt mir einen guten Zins
+Ich suche eine günstige Haftpflichtversicherung
+Berufsunfähigkeit absichern
+Unsere Baufinanzierung läuft aus, wir brauchen einen Anschluss
+Ich möchte für das Alter vorsorgen
+Privatkredit über 10.000 Euro
+Meine Versicherungen sind zu teuer
+Hausratversicherung vergleichen
+Ich will Geld anlegen und brauche Beratung bei einer Bank
+Krankenversicherung wechseln
+Mortgage for our first home
+Compare car insurance
+
+[firms-person-handwerker-finden]
++ Reparatur in der Wohnung, Reparatur im Haus, Fachmann für Heizung, Wartung der Heizung, Haus streichen, Wohnung streichen, Notfall im Haus, Installation, etwas im Haus reparieren, Garagentor, Küche montieren, Baumängel
++ Handwerker, Reparatur, reparieren, kaputt, defekt, undicht, tropft, Wasserhahn, Armatur, Rohr, Rohrbruch, Abfluss, verstopft, Toilette, Spülung, Klempner, Installateur, Badsanierung, Dusche, Badewanne, Heizung, Heizkörper, Therme, Boiler, Wärmepumpe, Warmwasser, Gasgeruch, Elektriker, Strom, Stromausfall, Sicherung, Steckdose, Lampe, Lichtschalter, Kabel, Leitung, Wallbox, Maler, streichen, tapezieren, Wandfarbe, Fassade, Dachdecker, Dach, Ziegel, Dachrinne, Regen kommt rein, Schreiner, Tischler, Schrank, Küche einbauen, Treppe, Parkett, Laminat, Boden verlegen, Fliesen, Fliesenleger, Fenster, Rollladen, Tür klemmt, Haustür, Schloss, Schlüssel verloren, ausgesperrt, Schlüsseldienst, Garten, Gärtner, Hecke, Baum fällen, Rasen, Zaun, Terrasse, Pflaster, Maurer, Trockenbau, Dämmung anbringen, Schimmel, Renovierung, renovieren, sanieren, Umbau, Montage, Möbel aufbauen, Waschmaschine anschließen, Waschmaschine läuft aus, Wasserschaden, plumber, electrician, painter, roofer, carpenter, repair, leaking
+Unsere Heizung ist kaputt
+Der Abfluss in der Küche ist verstopft
+Ich habe mich ausgesperrt
+Das Dach ist undicht
+Ich möchte mein Wohnzimmer streichen lassen
+Unser Bad soll renoviert werden
+Die Steckdosen funktionieren nicht
+Ich brauche einen Tischler für einen Einbauschrank
+Der Rasen muss gemäht und die Hecke geschnitten werden
+In der Wohnung sollen neue Böden verlegt werden
+Ein Fenster schließt nicht mehr richtig
+Der Boiler gibt kein warmes Wasser
+Rohrbruch im Keller
+Fliesenleger gesucht
+Neue Haustür einbauen lassen
+Bei uns schimmelt die Wand
+I need a plumber
+Someone to repair my roof
+Paint my flat
+I lost my keys and cannot get in
+The tap is dripping
+No hot water since yesterday
+The power is out in my flat
+My toilet is blocked
+
+[firms-person-auto-oder-fahrrad-reparieren]
++ Auto kaputt, Wagen kaputt gefahren, fährt nicht mehr, Problem mit dem Rad, Problem mit dem Auto, Unfallschaden am Auto, Auto in die Werkstatt, Autopanne
++ Auto, Wagen, PKW, Motor, Werkstatt, Autowerkstatt, Kfz, Panne, liegen geblieben, Batterie leer, Anlasser, Getriebe, Kupplung, Bremsen, Bremsbeläge, Reifen, Reifenwechsel, Winterreifen, Sommerreifen, Auspuff, Ölwechsel, Inspektion, Hauptuntersuchung, TÜV, Klimaanlage Auto, Beule, Kratzer, Lackierung, Windschutzscheibe, Steinschlag, Motorrad, Roller, Fahrrad, Rad, E-Bike, Kette, Platten, Schlauch, Gangschaltung, Speiche, Fahrradwerkstatt, Abschleppdienst, car, garage, tyre, brakes, bicycle, puncture
+Mein Auto springt nicht an
+Ich brauche neue Winterreifen
+Der TÜV ist fällig
+Mein Fahrrad hat einen Platten
+Inspektion für meinen Wagen
+Die Bremsen am Rad quietschen
+Kratzer im Lack entfernen lassen
+Mein Motorrad macht komische Geräusche
+Ölwechsel
+Der Akku von meinem E-Bike lädt nicht mehr
+Auto nach Unfall reparieren lassen
+Gangschaltung einstellen
+Garage to fix my car
+Bike repair shop
+
+[firms-person-wohnung-oder-haus-finden]
++ Miete für Zimmer, zur Miete, neues Zuhause, Zuhause finden, Haus mit Garten, Haus auf dem Land, Grundstück, Zweifamilienhaus, Wohnung mit Balkon, bezahlbarer Wohnraum, Wohnraum, Immobilie erwerben
++ Wohnung, Mietwohnung, Eigentumswohnung, Haus, Reihenhaus, Einfamilienhaus, Doppelhaushälfte, Apartment, Zimmer, Zweizimmerwohnung, Balkon, Garten dabei, Altbauwohnung, Neubau, Sozialwohnung, Wohnberechtigungsschein, Kaltmiete, Warmmiete, Quadratmeter, Wohnungssuche, Wohnungsbesichtigung, Makler, Immobilie, Immobilienmakler, Hauskauf, Grundstück kaufen, größere Wohnung, kleinere Wohnung, neue Bleibe, umziehen und suchen, barrierefrei wohnen, Studentenwohnung, möblierte Wohnung, flat, apartment, house, rent, landlord
+Ich suche eine Wohnung
+Zwei Zimmer mit Balkon in Köln gesucht
+Wir möchten ein Haus mit Garten kaufen
+Ich muss bis Ende des Monats ausziehen und brauche etwas Neues
+Bezahlbare Mietwohnung für eine Familie mit drei Kindern
+Barrierefreie Wohnung für meine Eltern
+Eigentumswohnung kaufen
+Ich brauche eine Bleibe in Hamburg
+Einzimmerwohnung für Studenten
+Wir suchen ein Reihenhaus am Stadtrand
+Wohnung zur Miete bis 900 Euro
+Unsere Wohnung ist zu klein geworden
+Flat to rent in Leipzig
+We want to buy a house
+We need a bigger flat
+Looking for a room to rent
+
+[firms-person-uebersetzung-oder-hilfe-bei-aemtern]
++ Dokument übersetzen, Übersetzung aus dem Englischen, Behördengang, Behördengänge, Formulare finden, Unterlagen für das Amt, Bürokratie, Antrag stellen, staatliche Hilfe beantragen, Sozialleistung
++ Übersetzung, übersetzen, Übersetzer, Dolmetscher, beglaubigte Übersetzung, vereidigt, Geburtsurkunde, Heiratsurkunde, Zeugnis übersetzen, Diplom anerkennen, Amt, Behörde, Ämter, Amtsdeutsch, Brief verstehen, Formular, Antrag, ausfüllen, Jobcenter, Bürgergeld, Wohngeld, Kindergeld, Elterngeld, BAföG, Sozialamt, Standesamt, Bürgeramt, Ausweis, Anmeldung, Bescheid, Widerspruch schreiben, Papierkram, translation, translator, interpreter, forms, authorities
+Ich brauche eine beglaubigte Übersetzung meines Zeugnisses
+Dolmetscher für einen Termin beim Standesamt
+Wer übersetzt meine Dokumente ins Deutsche
+Ich kann das Formular vom Jobcenter nicht ausfüllen
+Hilfe beim Antrag auf Wohngeld
+Heiratsurkunde aus dem Arabischen übersetzen
+Ich verstehe diesen Brief der Behörde nicht
+Übersetzer für Ukrainisch
+Meine Unterlagen müssen auf Deutsch vorliegen
+Certified translation of my birth certificate
+Help with German forms
+
+[firms-person-umziehen]
++ Wohnung verlassen, Haushalt auflösen und umziehen, Umzugshilfe, Umzug organisieren, Sachen transportieren, Hausrat transportieren
++ Umzug, umziehen, Umzugsfirma, Umzugsunternehmen, Umzugshelfer, Möbelpacker, Möbeltransport, Umzugskartons, Transporter, Lkw mieten, Klaviertransport, Halteverbot, einlagern, Lagerraum privat, Entrümpelung, Haushaltsauflösung, Möbel tragen, schleppen, removal, movers, moving
+Ich ziehe um und brauche Hilfe beim Tragen
+Umzugsunternehmen für eine Dreizimmerwohnung
+Wer transportiert meine Möbel nach München
+Umzug mit Klavier
+Wir ziehen in eine andere Stadt
+Möbel einlagern und transportieren
+Kleintransporter mit Fahrer für den Umzug
+Umzug ins Ausland
+Entrümpelung und Umzug der Oma
+Was kostet ein Umzug von Kiel nach Bonn
+Moving company for a small flat
+We are moving to another city
+
+[firms-person-haus-planen]
++ Traumhaus, Eigenheim bauen, energieeffizient bauen, Energiekosten senken, Haus dämmen, Haus modernisieren, Architekturbüro, Planung für den Hausbau, Bauvorhaben
++ Hausbau, bauen, Bauplan, Bauantrag, Baugenehmigung, Architekt, Architektin, Statiker, Grundriss, Anbau, Dachausbau, Dachgeschoss, Keller ausbauen, Wintergarten, Carport, Garage bauen, tragende Wand, Umbau planen, Sanierung planen, Energieberater, Energieberatung, Energieausweis, Sanierungsfahrplan, Solaranlage planen, Photovoltaik Beratung, KfW Förderung, Fertighaus, Bauleitung, architect, building permit, extension
+Wir wollen ein Haus bauen und brauchen einen Plan
+Architekt für einen Anbau
+Ich möchte eine Wand herausnehmen, geht das statisch
+Dachgeschoss ausbauen
+Energieberater für die Sanierung
+Brauche ich für das Gartenhaus eine Genehmigung
+Fördermittel für eine neue Dämmung
+Bauantrag stellen
+Altbau energetisch sanieren
+Grundriss für unser Traumhaus
+Garage in Wohnraum umbauen
+Architect for an extension
+Energy adviser for our old house
+
+[firms-person-praxis-finden]
++ gesundheitliche Probleme, Gesundheit, krank, Beschwerden, ärztliche Hilfe, medizinische Hilfe, Behandlung, Untersuchung, seelische Probleme, Schlafstörungen, Facharzt, Arzttermin
++ Arzt, Ärztin, Hausarzt, Kinderarzt, Frauenarzt, Hautarzt, Augenarzt, HNO, Orthopäde, Kardiologe, Urologe, Neurologe, Zahnarzt, Zahn, Zähne, Zahnweh, Karies, Zahnspange, Kieferorthopäde, Weisheitszahn, Prophylaxe, Praxis, Sprechstunde, Termin, neue Patienten, Schmerzen, Rücken, Rückenschmerzen, Nacken, Schulter, Knie, Hüfte, Husten, Fieber, Allergie, Ausschlag, Blutdruck, Impfung, Vorsorge, Krankschreibung, Rezept, Physiotherapie, Krankengymnastik, Massage auf Rezept, Osteopathie, Ergotherapie, Logopädie, Psychotherapie, Therapeut, Therapeutin, Therapieplatz, Depression, Angst, Panikattacken, Burnout, Trauma, ADHS Diagnose, Hebamme, schwanger, Geburt, Wochenbett, Optiker, Brille, Kontaktlinsen, Hörgerät, Tierarzt, Hund krank, Katze krank, Kaninchen, Tierklinik, doctor, dentist, therapist, vet, clinic, pain
+Ich brauche einen neuen Hausarzt
+Mein Kind hat Fieber und ich suche einen Kinderarzt
+Zahnschmerzen, wer hat schnell einen Termin
+Ich suche einen Therapieplatz
+Mein Knie tut beim Laufen weh
+Krankengymnastik nach einer Operation
+Meine Katze frisst nicht mehr
+Hebamme für die Zeit nach der Geburt
+Ich sehe schlecht und brauche eine Brille
+Hautarzt, der gesetzlich Versicherte nimmt
+Ich habe Depressionen und brauche Hilfe
+Impfung vor der Reise
+Frauenärztin, die neue Patientinnen aufnimmt
+Mein Hund hinkt
+Vorsorgeuntersuchung
+I need a dentist
+Find a doctor who takes new patients
+Physiotherapy for my back
+
+[firms-person-friseur-oder-kosmetik-finden]
++ schön machen lassen, Styling, Haarstyling, Haarpflege, Haare pflegen, neues Aussehen, gepflegt aussehen, verwöhnen lassen, Hautpflege
++ Friseur, Friseurin, Frisör, Haare, Haarschnitt, Frisur, Haare schneiden, Haare färben, Strähnen, Dauerwelle, Locken, Extensions, Bart, Rasur, Barbier, Barbershop, Kosmetik, Kosmetikerin, Gesicht, Maniküre, Pediküre, Fußpflege, Nägel, Nagelstudio, Gelnägel, Wimpern, Augenbrauen, Make-up, Brautfrisur, Massage, Wellness, Waxing, Sonnenstudio, haircut, hairdresser, nails, beauty
+Ich brauche einen neuen Haarschnitt
+Strähnchen färben lassen
+Friseur für meine Tochter
+Maniküre und Pediküre
+Bart schneiden lassen
+Gesichtsbehandlung im Kosmetikstudio
+Hochsteckfrisur für die Hochzeit
+Augenbrauen zupfen lassen
+Friseurtermin am Samstag
+Entspannende Massage
+Hairdresser near me
+Nail studio appointment
+
+[firms-person-betreuung-finden]
++ Betreuung meines Sohnes, Betreuung meiner Tochter, Platz für mein Kind, Platz für meine Tochter, Pflege meines Vaters, Pflege meiner Mutter, pflegebedürftige Eltern, Betreuung für Menschen mit Behinderung, Tagesbetreuung, Kleinkind, Baby betreuen
++ Betreuung, Kita, Kitaplatz, Kindergarten, Krippe, Tagesmutter, Hort, Ganztag, Kinderbetreuung, Eingewöhnung, Pflege, Pflegedienst, Pflegeheim, Altenheim, Seniorenheim, Tagespflege, Kurzzeitpflege, betreutes Wohnen, Demenz, pflegebedürftig, Pflegegrad, Oma, Opa, Mutter ist alt, Vater ist alt, Angehörige, nicht mehr allein zu Hause, Essen auf Rädern, Haushaltshilfe Senioren, Hausnotruf, ambulante Pflege, Hospiz, 24-Stunden-Pflege, nursery, daycare, nursing home, elderly care
+Wir brauchen einen Kitaplatz
+Ab September muss meine Tochter in den Kindergarten
+Pflegedienst für meinen Vater
+Mein Opa kann nicht mehr allein wohnen
+Tagesmutter für unser Baby
+Pflegeheim in der Nähe von Kassel
+Meine Oma hat Demenz und braucht Betreuung
+Hort nach der Schule
+Kurzzeitpflege nach dem Krankenhaus
+Betreutes Wohnen für meine Eltern
+Krippenplatz für ein einjähriges Kind
+Wer kümmert sich um meinen pflegebedürftigen Mann, wenn ich arbeite
+Nursery place for my son
+Care home for my grandmother
+
+[firms-person-ort-fuer-eine-feier]
++ Platz für meine Hochzeit, Ort für meine Hochzeit, Raum für Gäste, Fest feiern, Geburtstagsfest, Familienfest, Jubiläum feiern privat, romantischer Ort, Location für eine Party, besonderer Ort zum Feiern
++ Feier, feiern, Party, Location, Partyraum, Festsaal, Saal, Raum mieten, Restaurant mit Saal, Gaststätte, Hochzeit feiern, Hochzeitslocation, heiraten wo, Polterabend, Geburtstag, Geburtstagsfeier, runder Geburtstag, 18. Geburtstag, Kindergeburtstag, Taufe, Kommunion, Konfirmation, Jugendweihe, Einschulung feiern, Abschlussfeier, Abiball, Silberhochzeit, goldene Hochzeit, Familienfeier, Leichenschmaus, Trauerkaffee, Gäste, Personen, Grillplatz, Scheune, Schloss, Biergarten, nicht zu Hause feiern, venue, party, birthday, wedding reception
+Wir suchen eine Location für unsere Hochzeit
+Raum für meinen 40. Geburtstag mieten
+Wo kann ich mit 30 Leuten feiern
+Restaurant mit Nebenraum für eine Taufe
+Kindergeburtstag feiern, aber nicht bei uns
+Ein Lokal für das Essen nach der Beerdigung
+Scheune für ein Hochzeitsfest
+Saal für eine Silberhochzeit
+Partyraum für den Abiball
+Wo feiern wir unsere Verlobung
+Gaststätte für die Konfirmation
+Ich möchte zu meinem Jubiläum 50 Gäste einladen und brauche Platz
+Venue for a wedding
+Room for a birthday party
+
+[firms-person-dienstleister-fuer-die-feier]
++ Verpflegung für Gäste, Partyverpflegung, Blumen für die Hochzeit, Fotograf für den Geburtstag, Fotograf für die Hochzeit, Catering für den Geburtstag, Unterhaltung für Gäste, Dekoration für die Feier
++ Catering, Caterer, Partyservice, Buffet, Essen für Gäste, Getränke liefern, Fotograf, Hochzeitsfotograf, Bilder von der Hochzeit, Fotobox, Videograf, Hochzeitsfilm, Blumen, Florist, Brautstrauß, Deko, Tischdekoration, Luftballons, DJ, Musiker buchen, Liveband buchen, Trauredner, Hochzeitstorte, Torte, Konditor, Zelt leihen, Geschirr leihen, Hüpfburg, Zauberer, Clown, Einladungskarten, Hochzeitsplaner, Limousine, photographer, caterer, flowers, wedding cake, band for our wedding
+Wir brauchen einen Fotografen für die Hochzeit
+Catering für 40 Gäste zu Hause
+Blumenschmuck für die Kirche
+DJ für unsere Feier
+Hochzeitstorte bestellen
+Jemand soll auf unserem Fest Musik machen
+Buffet für den Geburtstag liefern lassen
+Brautstrauß und Tischdeko
+Clown oder Zauberer für den Kindergeburtstag
+Zelt und Bänke für das Gartenfest leihen
+Wer kocht für unsere Gäste
+Fotos von der Taufe
+Wedding photographer
+Caterer for a garden party
+
+[firms-person-reise-planen]
++ Ferien verbringen, Sommerferien, schönste Orte, Ausflugsziel, Sehenswürdigkeiten, wandern mit der Familie, Ferienhäuser, Hotel am Meer, Reiseziel, verreisen mit Kindern, Tipps für den Urlaub
++ Reise, Urlaub, verreisen, Ferien, Hotel, Pension, Ferienwohnung, Ferienhaus, Hostel, Jugendherberge, Campingplatz, Unterkunft, Übernachtung, übernachten, Zimmer mit Frühstück, Reisebüro, Pauschalreise buchen, Kreuzfahrt, Rundreise, Städtereise, Wochenendtrip, Kurzurlaub, Flitterwochen, Skiurlaub, Strandurlaub, Wellnesswochenende, Klassenfahrt, Ostsee, Nordsee, Alpen, Bodensee, holiday, trip, vacation, accommodation
+Ich suche eine Ferienwohnung an der Ostsee
+Hotel in Dresden für zwei Nächte
+Wir wollen im Sommer in den Urlaub
+Reisebüro für eine Kreuzfahrt
+Unterkunft mit Hund im Allgäu
+Jugendherberge für eine Gruppe
+Wo übernachten wir in Wien
+Pension im Schwarzwald
+Flitterwochen planen
+Campingplatz am Bodensee
+Städtereise mit der Bahn
+Holiday flat by the sea
+Hotel for the weekend
+
+[firms-person-selbststaendig-machen]
++ Idee umsetzen, Idee verwirklichen, von der Idee zum Unternehmen, erfolgreiches Unternehmen aufbauen, eigenes Geschäft aufbauen, eigenes Projekt starten, Unternehmen starten, Geschäftsidee umsetzen, Gründung planen
++ selbstständig machen, Selbstständigkeit, Gründung, gründen, Existenzgründung, Existenzgründer, eigenes Geschäft, eigener Laden, eigenes Café, eigene Firma, eigener Chef, Gewerbeanmeldung, Gewerbeschein, Businessplan, Geschäftsplan, Gründungszuschuss, Gründerberatung, Gründerzentrum, IHK Beratung, Rechtsform wählen, Einzelunternehmen, GmbH gründen, nebenberuflich, Kleingewerbe, Coworking, Schreibtisch mieten, Startkapital, start a business, self-employed
+Ich will mein eigener Chef sein
+Ich möchte ein Café eröffnen und weiß nicht, wo ich anfangen soll
+Wie gründe ich ein Unternehmen
+Hilfe beim Businessplan
+Ich möchte nebenberuflich ein Gewerbe anmelden
+Gründungszuschuss beantragen
+Welche Rechtsform passt zu meiner Idee
+Ich suche einen Schreibtisch in einem Coworking
+Aus dem Angestelltenverhältnis in die Selbstständigkeit
+Existenzgründung nach der Arbeitslosigkeit
+Beratung für Gründerinnen
+I want to start my own business
+Advice on becoming self-employed
+
+[firms-person-erste-kunden-finden]
++ meine Dienstleistungen bewerben, meine Leistungen anbieten, Kunstwerke zeigen, Kunst verkaufen, als Künstler bekannt, freiberuflich bekannter, Auftraggeber finden, Projekte als Freelancer, meine Arbeit einem Publikum vorstellen
++ Freelancer, freiberuflich, Freiberufler, freie Mitarbeit, Auftrag, Aufträge, Auftraggeber, Honorar, Portfolio, Grafikerin, Grafikdesign, Illustratorin, Texterin, Webdesigner, freier Fotograf, freier Übersetzer, Lektorin, freie Journalistin, Virtuelle Assistenz, Coach, Musiker für Feiern, Künstler, Kunstwerke, Gemälde, Bilder ausstellen, Bilder verkaufen, Ausstellung, Galerie, Skulpturen, Kunsthandwerk, Solo-Selbstständige, erste Kundschaft, freelance, clients, commissions, exhibit my art
+Ich bin Freelancer und brauche Aufträge
+Ich habe mich gerade selbstständig gemacht und habe noch keine Kunden
+Wer braucht einen freien Texter
+Ich übersetze freiberuflich und suche Auftraggeber
+Ich male und möchte meine Werke in Cafés zeigen
+Aufträge als freie Fotografin
+Ich biete Webdesign an und will Betriebe anschreiben
+Ich mache Musik und suche Leute, die mich buchen
+Als Einzelunternehmer neue Auftraggeber gewinnen
+Ich programmiere freiberuflich und möchte Firmen ansprechen
+Meine Keramik soll in Läden stehen
+Freelance designer looking for clients
+Find my first customers
+
+[firms-person-verlag-oder-buehne-finden]
++ Buch vorstellen, Verleger, Interesse von Verlagen, Bestseller, Lyriklesung, Gedichte präsentieren, mein Werk veröffentlichen, Plattform für mein Werk, Theatergruppe auftreten, vor Publikum
++ Verlag, Buch veröffentlichen, Roman, Manuskript, Autor, Autorin, Schriftsteller, Gedichte, Lyrik, Kinderbuch, Krimi, Lektorat, Literaturagentur, Lesung halten, vorlesen, Bühne, Auftritt, auftreten, Auftritte, Konzert geben, Band sucht Bühne, Musiker, Sänger, Singer-Songwriter, Kabarett, Comedy, Stand-up, Poetry Slam, Zauberer auftreten, Theaterstück zeigen, Kleinkunst, Club spielen, publisher, publish my book, gig, perform
+Ich habe ein Buch geschrieben und suche einen Verlag
+Wer druckt meinen Roman
+Unsere Band sucht Auftritte
+Ich möchte aus meinen Gedichten vorlesen
+Bühne für mein Kabarettprogramm
+Kinderbuch veröffentlichen
+Wo kann ich als Zauberer auftreten
+Buchhandlung für eine Lesung
+Mein Manuskript ist fertig
+Konzertlocation für unsere Jazzband
+Kleinkunstbühne gesucht
+Publisher for my novel
+A stage for my band
+
+[firms-company-kunden-gewinnen]
++ Kunden gewinnen, neue Kunden, mehr Kunden, Kunden für unser Unternehmen, Kunden für unsere Firma, Kunden überzeugen, Geschäft ausbauen, Marktanteil, neue Märkte, Produkte an Betriebe verkaufen, Dienstleistung an Firmen verkaufen, gewerbliche Kunden
++ Kunden, Neukunden, Kundengewinnung, Akquise, Kaltakquise, Vertrieb, Verkauf, verkaufen an Firmen, wir verkaufen, wir liefern, wir bieten Unternehmen, B2B, Geschäftskunden, Firmenkunden gewinnen, Auftragslage, Auftragsbuch leer, Aufträge für unseren Betrieb, Umsatz steigern, Leads, Außendienst, Zielgruppe Firmen, Restaurants beliefern, Büros beliefern, Praxen als Kunden, Kanzleien als Kunden, Hotels als Kunden, Softwarelösung verkaufen, Kassensystem, Kaffeemaschinen, Büroartikel, Arbeitskleidung, Reinigungsmittel, Wartungsverträge, Dienstleistung für Unternehmen, customers, sales, clients, prospects, sell to companies
+Wir brauchen mehr Kunden
+Wir verkaufen Kassensysteme an Einzelhändler
+Unsere Reinigungsfirma sucht neue Auftraggeber
+Ich möchte unsere Software an Arztpraxen verkaufen
+Neukundengewinnung für unsere Agentur
+Wir bieten Büromöbel an und suchen Firmen, die einrichten
+Wie finden wir Betriebe, die unsere Maschinen brauchen
+Wir wollen Hotels unsere Wäscherei anbieten
+Leads für unseren Außendienst
+Unser Betrieb braucht dringend Aufträge
+Wir installieren Solaranlagen auf Gewerbedächern und suchen Abnehmer
+Kaltakquise bei Steuerkanzleien
+Wir liefern Obstkörbe an Unternehmen
+Our company wants to win new clients
+Sell our service to restaurants
+
+[firms-company-haendler-und-vertriebspartner]
++ Produkte in Läden platzieren, in den Einzelhandel bringen, Partner für den Einzelhandel, Partner für den Vertrieb, Vertriebsstrategie, Vertriebsweg, Produkte verbreiten, Marke im Handel, Verkaufsstellen, Regalfläche
++ Händler, Wiederverkäufer, Vertriebspartner, Handelspartner, Handelsvertreter, Großhändler nehmen uns auf, Einzelhändler, Fachhandel, Ladenregal, Regalplatz, Sortiment, ins Sortiment aufnehmen, Produkte in Läden, Boutique, Geschenkeladen, Feinkostladen, Konzeptstore, Kommission, Franchise, Franchisenehmer, Lizenz, Vertrieb aufbauen, unsere Marke in Geschäften, wir stellen her und suchen Läden, Manufaktur, resellers, retailers, distributor, shops
+Wir suchen Läden, die unsere Produkte ins Regal stellen
+Händler für unsere Naturkosmetik
+Wer nimmt unseren Honig in den Verkauf
+Vertriebspartner in Süddeutschland
+Wir stellen Schmuck her und möchten über Boutiquen verkaufen
+Großhändler, der unsere Getränke vertreibt
+Handelsvertreter für unsere Werkzeuge
+Unsere Marmelade soll in Hofläden stehen
+Wiederverkäufer für unsere Fahrradtaschen
+Wir wollen Franchisenehmer finden
+Unsere Weine sollen in Restaurants und Geschäften angeboten werden
+Shops that sell our products
+Find distributors for our brand
+Unsere Brauerei möchte in mehr Kneipen vertreten sein
+Unser Wein soll auf die Karte von Restaurants
+Unsere Rösterei sucht Cafés, die unseren Kaffee ausschenken
+
+[firms-company-oeffentliche-auftraggeber]
++ öffentliche Aufträge, öffentliche Bauvorhaben, Bauprojekte der Stadt, für Städte tätig, für Kommunen tätig, Zusammenarbeit mit Behörden, mit Behörden zusammenarbeiten, staatliche Aufträge
++ öffentliche Hand, Behörden als Kunden, Stadtverwaltung, Rathaus, Gemeinde, Kommune, Landkreis, Ministerium, Ausschreibung, Vergabe, Vergabestelle, öffentlicher Auftrag, öffentliche Gebäude, städtische Einrichtungen, Bauhof, Schulträger, Stadtwerke, Rahmenvertrag, public sector, tender, municipality, government contract
+Wir möchten für die Stadt arbeiten
+Aufträge von Behörden bekommen
+Wie erreichen wir Kommunen mit unserem Angebot
+Unsere Gärtnerei möchte städtische Parks pflegen
+Wir bieten Schulen und Ämtern unsere Software an
+Ausschreibungen der öffentlichen Hand
+Wir wollen Rathäuser als Kunden
+Straßenbau für Gemeinden
+Landkreise ansprechen
+Lieferant für öffentliche Einrichtungen werden
+Win public sector contracts
+Work for city councils
+
+[firms-company-investoren-finden]
++ Finanzierung für mein Unternehmen, Unternehmen finanzieren, Firma finanzieren, schnell wachsen, Wachstum, regionale Förderer, Förderung für mein Projekt, innovatives Konzept, Partner für Start-up, Startfinanzierung
++ Investor, Investoren, Kapital, Kapitalgeber, Geldgeber, Beteiligung, Anteile, Wagniskapital, Risikokapital, Venture Capital, Business Angel, Seed, Pre-Seed, Finanzierungsrunde, Series A, Pitch, Pitchdeck, Bewertung, Wachstum finanzieren, skalieren, expandieren, Prototyp finanzieren, Erfindung finanzieren, Patent, Produktion aufbauen, Startup Geld, Fördermittel Innovation, Gründerstipendium, funding, venture, investor, raise money for our startup
+Wir suchen Investoren für unser Unternehmen
+Unser Start-up braucht eine Finanzierungsrunde
+Business Angel gesucht
+Wer beteiligt sich an unserer Firma
+Wir brauchen 500.000 Euro Wachstumskapital
+Risikokapital für ein Medizintechnikprodukt
+Wir geben Anteile ab gegen Kapital
+Förderung für unsere Innovation
+Seed-Finanzierung
+Geldgeber für unseren Prototyp
+Wir wollen expandieren und suchen Beteiligungskapital
+Investors for our startup
+Raise venture capital
+
+[firms-company-bankkredit]
++ Geld für Investitionen, Investition finanzieren, finanzielle Grundlage, Liquidität sichern, zahlungsfähig bleiben, finanzieller Engpass, Kredit für mein Unternehmen, Fremdkapital
++ Firmenkredit, Geschäftskredit, Betriebsmittelkredit, Investitionskredit, Darlehen für Betrieb, Hausbank, Kreditlinie, Kontokorrent, Liquidität, Zahlungsengpass, Maschine finanzieren, Fahrzeug finanzieren, Leasing, KfW, Förderbank, Bürgschaft, Sicherheiten, Umbau finanzieren, Lager finanzieren, business loan, credit line
+Wir brauchen einen Kredit für eine neue Maschine
+Betriebsmittelkredit für unsere Firma
+Welche Bank finanziert unseren Lieferwagen
+Darlehen für den Umbau unseres Ladens
+Unser Konto ist im Minus, weil Kunden spät zahlen
+KfW-Kredit für Unternehmen
+Wir möchten unsere Werkstatt vergrößern und brauchen ein Darlehen
+Firmenkredit über 50.000 Euro
+Leasing oder Kredit für unseren Fuhrpark
+Überbrückungskredit für die Wintermonate
+Business loan for new equipment
+Our shop needs a bank loan
+
+[firms-company-nachfolge-oder-verkauf]
++ Geschäftsanteile übertragen, Anteile verkaufen, Führung übergeben, Leitung abgeben, Übernahme, Übergabe an Nachfolger, Zukunft der Firma ohne mich, Lebenswerk weitergeben
++ Nachfolge, Nachfolger, Nachfolgerin, Betriebsübergabe, Übergabe, Unternehmensverkauf, Firma verkaufen, Geschäft aufgeben, Laden abgeben, in Rente gehen, Ruhestand, Lebenswerk, weiterführen, übernehmen, Käufer für den Betrieb, Unternehmenswert, Firmenwert, Praxisverkauf, Altersgründe, successor, sell the business, retire
+Ich möchte meinen Betrieb verkaufen
+Wer übernimmt meine Bäckerei
+Meine Kinder wollen die Firma nicht weiterführen
+Nachfolger für eine Autowerkstatt gesucht
+Unternehmensnachfolge regeln
+Was ist mein Unternehmen wert
+Ich höre in drei Jahren auf und suche jemanden für den Betrieb
+Praxisübergabe planen
+Firmenübernahme durch einen Mitarbeiter
+Ich will mich aus dem Geschäft zurückziehen
+Sell my company
+Find a successor for my shop
+
+[firms-company-anwalt-finden]
++ rechtliche Beratung für Unternehmen, Anwaltskanzlei für Unternehmen, Rechtsanwalt für unsere Firma, Vertragsfragen, Rechtsform ändern, Streit mit Geschäftspartner, Haftung, Compliance
++ Wirtschaftsrecht, Firmenanwalt, Vertragsrecht, Verträge prüfen, AGB, Impressum, Datenschutz, DSGVO, Markenrecht, Markenanmeldung, Logo geklaut, Patentanwalt, Urheberrecht, Wettbewerbsrecht, Gesellschaftsvertrag, Gesellschafter, Geschäftsführervertrag, GmbH, Mitarbeiter kündigen, Arbeitsvertrag erstellen, Betriebsrat, Kunde zahlt nicht, offene Rechnung, Mahnverfahren, Forderung eintreiben, Inkasso, säumige Zahler, Schadensersatz von Lieferant, Gewerbemietvertrag prüfen, Abmahnung Onlineshop, contracts, trademark, corporate lawyer, unpaid invoice
+Unsere Firma braucht rechtliche Beratung
+Ein Kunde zahlt seine Rechnung nicht
+Wir brauchen neue AGB für unseren Shop
+Wir müssen einem Mitarbeiter kündigen und wollen keinen Fehler machen
+Unsere Marke schützen lassen
+Ein Konkurrent kopiert unser Logo
+Datenschutzerklärung für unsere Website prüfen
+Gesellschaftervertrag für unsere GmbH
+Vertrag mit einem Lieferanten prüfen lassen
+Wir haben eine Abmahnung von einem Wettbewerber erhalten
+Offene Forderungen eintreiben
+Arbeitsverträge rechtssicher gestalten
+Lawyer for our company contracts
+Protect our trademark
+
+[firms-company-steuerberater-finden]
++ Erstellung des Jahresabschlusses, Finanzen der Firma organisieren, Steuern der Firma, laufende Buchhaltung, Fachmann für Buchhaltung, Abrechnung der Löhne
++ Buchhaltung, Buchführung, Finanzbuchhaltung, Lohnabrechnung, Lohnbuchhaltung, Gehaltsabrechnung, Jahresabschluss, Bilanz, Gewerbesteuer, Umsatzsteuer, Voranmeldung, Betriebsprüfung, Belege, DATEV, Steuerkanzlei, Steuerbüro, Mandant werden, Löhne, Angestellte abrechnen, bookkeeping, payroll, annual accounts, tax adviser for our company
+Unsere GmbH braucht einen Steuerberater
+Wer macht unsere Lohnabrechnung
+Buchhaltung auslagern
+Jahresabschluss für unser Unternehmen
+Unser Steuerberater geht in Rente und wir brauchen einen neuen
+Umsatzsteuervoranmeldung jeden Monat
+Betriebsprüfung vom Finanzamt steht an
+Wir haben zehn Angestellte und brauchen Hilfe bei den Löhnen
+Bilanz erstellen lassen
+Digitale Buchführung für unseren Betrieb
+Accountant for our company
+Payroll for our employees
+
+[firms-company-unternehmensberatung]
++ Unternehmen optimieren, effizienter machen, effizienter werden, erfolgreicher werden, langfristig erfolgreich, Unternehmensführung, Produktionsplanung, Wertschöpfungskette, Prozesse optimieren, Unternehmensstrategie, Organisation verbessern, wettbewerbsfähig, Mitarbeiterzufriedenheit, Firma verbessern
++ Unternehmensberatung, Unternehmensberater, Berater, Consulting, Strategie, Umsatzrückgang, Gewinn sinkt, Verluste, Krise, Sanierung der Firma, Insolvenz vermeiden, Restrukturierung, Prozesse, Abläufe, Effizienz, Digitalisierung, Kosten senken, Preise kalkulieren, Qualitätsmanagement, ISO Zertifizierung, Führungskräfte, Coaching, Blick von außen, Geschäftsmodell überarbeiten, consulting, strategy, turnaround
+Unser Umsatz sinkt und wir wissen nicht, warum
+Wir brauchen einen Berater für unsere Strategie
+Unsere Abläufe sind chaotisch und kosten zu viel
+Wie machen wir unseren Betrieb wieder rentabel
+Beratung zur Digitalisierung unseres Unternehmens
+Wir wollen unsere Kosten senken
+Coaching für Führungskräfte
+Unsere Firma steckt in der Krise
+Prozesse verbessern mit externer Hilfe
+Wir möchten uns neu aufstellen
+Consultant for our business
+Help us restructure the company
+
+[firms-company-lieferanten-finden]
++ regionale Zulieferer, Zulieferer für Lebensmittel, frische Früchte liefern, Händler die liefern können, Lieferantenbeziehungen, Hersteller für Bio-Produkte, zuverlässiger Lieferant, Beschaffung, Vorprodukte
++ Lieferant, Lieferanten, Zulieferer, Hersteller, Produzent, Großhandel, Großhändler, Einkauf, einkaufen für den Betrieb, Bezugsquelle, Rohstoffe, Material, Verpackung, Verpackungsmaterial, Kartons, Etiketten, Flaschen, Gläser, Stoffe, Leder, Holz, Metall, Stahl, Kunststoffteile, Schrauben, Bauteile, Elektronik, Lebensmittel, Obst, Gemüse, frisches Gemüse, Milch, Mehl, Eier, Fleisch, Fisch, Kaffeebohnen, Bauer, Bauernhof, Erzeuger, regional einkaufen, Bioware, Mengenrabatt, große Mengen, Ware beschaffen, produzieren lassen, Lohnfertigung, supplier, wholesaler, manufacturer, raw materials
+Wir suchen einen Lieferanten für Kaffeebohnen
+Wer stellt Etiketten für uns her
+Bezugsquelle für Biogemüse für unsere Kantine
+Großhändler für Bastelbedarf
+Unser bisheriger Zulieferer ist ausgefallen
+Wir brauchen Stoffe für unsere Kollektion
+Hersteller, der Metallteile für uns fertigt
+Fleisch von regionalen Höfen für unser Restaurant
+Wo kaufen wir Holz in größeren Mengen ein
+Günstigere Einkaufspreise für Büromaterial
+Kartons und Verpackung für unseren Onlineshop einkaufen
+Supplier for our bakery
+Manufacturer for custom parts
+
+[firms-company-dienstleister-finden]
++ Wartung der Computer, Büro-Computer, Drucker kaputt, Drucksystem, technisches Problem im Büro, neue Website erstellen, Reinigungsaufgaben, Fachmann für IT, Aufgaben auslagern, externe Firma beauftragen, Systeme warten
++ Dienstleister, Agentur, Webseite, Website, Homepage, Onlineshop bauen, Webdesign, Programmierer, App entwickeln, Software entwickeln, IT, IT-Service, Server, Netzwerk, Computerprobleme im Büro, Cloud, Werbung, Werbeagentur, Marketingagentur, SEO, Logo, Grafik, Social Media betreuen lassen, Druckerei, Flyer drucken, Visitenkarten, Broschüre, Schilder, Beschriftung, Reinigung, Gebäudereinigung, putzen, geputzt, Reinigungskraft, Fensterputzer, Hausmeister, Winterdienst, Spedition, Transport, Kurier, Versand, Logistik, Lieferdienst beauftragen, Fotograf für Firma, Imagefilm, Produktfotos, Übersetzungsdienst, Sicherheitsdienst, Wachdienst, Callcenter, Schulung für Mitarbeiter, Entsorgung, agency, cleaning, printing, freight, web development, outsourcing
+Wir brauchen eine neue Website
+Unser Büro soll regelmäßig gereinigt werden
+Wer programmiert uns eine App
+Agentur für unsere Werbung
+Flyer und Visitenkarten drucken lassen
+Spedition für unsere Waren
+IT-Betreuung für unser Büro
+Produktfotos für unseren Katalog
+Unsere Server fallen ständig aus
+Wir suchen einen Hausmeisterservice für unser Gebäude
+Logo für unsere Firma gestalten lassen
+Jemand soll unsere Social-Media-Kanäle betreuen
+Sicherheitsdienst für unser Gelände
+Kurierdienst für tägliche Lieferungen
+We need a cleaning company for our office
+Web agency for our shop
+
+[firms-company-raeume-finden]
++ Standort für eine Filiale, Standorte, neue Niederlassung Räume, Gewerbegebiet, Einkaufszentrum, Lagerräume, Gewerbemiete, Fläche mieten, größere Räume für die Firma
++ Büro, Büroräume, Bürofläche, Gewerbefläche, Gewerberaum, Gewerbeimmobilie, Ladenlokal, Ladenfläche, Verkaufsfläche, Halle, Lagerhalle, Lager, Lagerfläche, Produktionshalle, Werkstattraum, Praxisräume, Atelier, Showroom, Küche mieten, Gastronomiefläche, Filiale, neuer Standort, mehr Platz, zu klein geworden, Firmensitz, Quadratmeter Gewerbe, office space, warehouse, premises, retail space
+Wir suchen ein größeres Büro
+Ladenfläche in der Innenstadt mieten
+Lagerhalle für unseren Onlinehandel
+Unsere Werkstatt platzt aus allen Nähten
+Gewerberäume für eine Praxis
+Halle mit Rampe und Kran
+Büro für ein Team von fünf Leuten
+Wir brauchen eine Produktionsfläche
+Unser Mietvertrag für den Laden läuft aus
+Küche für unseren Lieferdienst mieten
+Office space for ten people
+Storage space for our stock
+
+[firms-company-partner-finden]
++ Partner für Zusammenarbeit, strategische Zusammenarbeit, strategischer Partner, Kooperationen und Partnerschaften, gemeinsame Projekte, Zusammenarbeit mit anderen Firmen, Netzwerk von Partnern, regionale Partner, gemeinsames Forschungsprojekt, Geschäftsbeziehungen aufbauen
++ Kooperation, kooperieren, Kooperationspartner, Zusammenarbeit, zusammenarbeiten, Partnerschaft, Partnerunternehmen, Netzwerkpartner, gegenseitig empfehlen, Empfehlungen, Bündnis, gemeinsames Angebot, gemeinsames Projekt, Paketangebot, Konsortium, Forschung, Forschungsprojekt, Hochschule, Universität, Institut, Technologiepartner, cooperation, partnership, joint project
+Wir suchen Firmen für eine Kooperation
+Mit wem können wir uns gegenseitig Kunden schicken
+Gemeinsames Paket mit einem Hotel anbieten
+Wir möchten mit einer Hochschule forschen
+Kooperationspartner für ein gemeinsames Projekt
+Unser Yogastudio will mit Physiopraxen zusammenarbeiten
+Als Fotografin mit Hochzeitsplanern zusammenarbeiten
+Netzwerkpartner in der Baubranche
+Wir wollen uns mit anderen Betrieben zusammentun
+Forschungspartner für ein neues Material
+Business partners for a joint offer
+Cooperate with a university
+
+[firms-company-personal-ueber-partner-finden]
++ Zusammenarbeit mit Schulen, Zusammenarbeit mit Hochschulen, Nachwuchs über Schulen, Personal vermitteln lassen, Vermittlung von Fachkräften, Stellen durch Agentur besetzen
++ Personalvermittlung, Personalvermittler, Personaldienstleister, Zeitarbeit, Zeitarbeitsfirma, Leiharbeit, Headhunter, Recruiter beauftragen, Recruiting-Agentur, Fachkräftemangel, Bewerbermangel, Berufsschule ansprechen, Schulkooperation, Ausbildungsmesse, Hochschulmarketing, Absolventen, Fachkräfte aus dem Ausland, staffing, recruitment agency, temp agency
+Wir finden keine Mitarbeiter und wollen eine Personalvermittlung beauftragen
+Zeitarbeitsfirma für unsere Produktion
+Headhunter für eine Führungsposition
+Mit Schulen zusammenarbeiten, um Azubis zu gewinnen
+Recruiter, der für uns Fachkräfte sucht
+Hochschulen ansprechen wegen Absolventen
+Welche Agentur vermittelt Pflegekräfte aus dem Ausland
+Wir wollen an Berufsschulen auf uns aufmerksam machen
+Leiharbeiter für die Erntezeit
+Personaldienstleister in Nürnberg
+Recruitment agency for our company
+Work with schools to find apprentices
+
+[firms-company-presse-erreichen]
++ in die Medien bringen, in die Schlagzeilen, in den Medien bewerben, Medienkontakt, Medienpräsenz, Berichterstattung über unsere Firma, Zeitungsartikel über unsere Firma
++ Presse, Pressemitteilung, Pressearbeit, Zeitung, Lokalzeitung, Tageszeitung, Wochenblatt, Fachzeitschrift, Magazin, Redaktion, Journalist, Reporter, Artikel, Bericht über uns, Interview geben, Radio, Radiosender, Fernsehen, Medien, Medienbericht, Öffentlichkeitsarbeit, PR, Firmenjubiläum in der Zeitung, press, newspaper, journalist, media coverage
+Die Zeitung soll über unsere Firma berichten
+Pressemitteilung zu unserem neuen Produkt verschicken
+Wir haben Jubiläum und möchten in die Presse
+Journalisten auf unser Unternehmen aufmerksam machen
+Radiobeitrag über unsere Eröffnung
+Kontakt zu Redaktionen für unser Start-up
+Ein Artikel über unseren Betrieb wäre toll
+Fachzeitschriften für unsere Neuheit
+Das Lokalfernsehen in unsere Werkstatt einladen
+Wir haben einen Preis gewonnen und wollen, dass es bekannt wird
+Get our company into the newspaper
+Press contacts for our launch
+
+[firms-company-ort-fuer-eine-veranstaltung]
++ Raum für unsere Weihnachtsfeier, Location für unser Sommerfest, Saal für ein Seminar, Veranstaltungssaal, Veranstaltungsort, Saal für Teilnehmer, Betriebsfest Ort, Räume für ein Firmenevent
++ Firmenfeier, Betriebsfeier, Weihnachtsfeier, Sommerfest der Firma, Betriebsausflug, Teamevent, Teambuilding, Tagung, Tagungsraum, Konferenz, Konferenzraum, Seminarraum, Seminarhotel, Schulungsraum, Workshopraum, Klausur, Kongress, Kundenveranstaltung, Produktpräsentation, Messe ausrichten, Hauptversammlung, Kollegen, Belegschaft, conference venue, meeting room, company party
+Wir planen eine Weihnachtsfeier für das Team
+Tagungsraum für 25 Personen
+Wo können wir unser Firmenjubiläum feiern
+Seminarhotel für zwei Tage
+Location für ein Sommerfest mit der Belegschaft
+Raum für einen Kundenabend
+Betriebsausflug mit Essen
+Konferenzraum mit Beamer mieten
+Ort für unsere Produktvorstellung
+Klausurtagung im Grünen
+Venue for our company party
+Meeting room for a workshop with clients
+
+[firms-group-sponsoren-finden]
++ Unterstützung für unsere Mannschaft, Unterstützung für unsere Fußballmannschaft, Unterstützung für die Jugendliga, Geld für eine Veranstaltung des Vereins, Firmen die Vereine unterstützen, lokale Firmen als Unterstützer
++ Sponsor, Sponsoren, Sponsoring, Sponsorengeld, Trikot, Trikots, Trikotsponsor, Trainingsanzüge, Bälle, Bandenwerbung, Vereinsheim, Mannschaft, Jugendmannschaft, Fußballverein, Handball, Turnier, Vereinsbus, Festival, Stadtfest, Schulfest, Anzeigen im Programmheft, Tombolapreise, Unterstützer aus der Wirtschaft, örtliche Betriebe, sponsor, team shirts, sponsorship
+Unser Verein sucht Sponsoren
+Wer unterstützt unsere Handballmannschaft
+Wir brauchen neue Trikots und haben kein Geld
+Sponsor für das Stadtfest
+Firmen, die unser Turnier unterstützen
+Bandenwerbung auf unserem Sportplatz verkaufen
+Unsere Schülerzeitung braucht Anzeigenkunden
+Unterstützer für unser Jugendorchester
+Unser Kulturfestival sucht Partner aus der Wirtschaft
+Preise für das Vereinsturnier von örtlichen Geschäften
+Sponsors for our sports club
+Local businesses that support our festival
+
+[firms-group-spenden-und-stiftungen]
++ private Förderer, Förderer für den Verein, Mittel für den Verein, mehr Mittel sichern, Geld für die Vereinsarbeit, Geld- und Sachhilfe, Förderprogramm für Vereine, Finanzierung für unser soziales Projekt
++ Stiftung, Stiftungen, Fördermittel, Fördergelder, Förderantrag, Zuschuss, Zuwendung, Projektförderung, Aktion Mensch, Bürgerstiftung, Lottomittel, Sachspende, Sachspenden, Lebensmittelspende, Tafel, Suppenküche, Kleiderkammer, gebrauchte Möbel für Verein, gebrauchte Computer, Tombola, Großspender, Unternehmensspende, foundation, grant, donation in kind
+Welche Stiftung fördert unser Projekt
+Fördermittel für unseren Verein beantragen
+Wir brauchen Sachspenden für die Tombola
+Lebensmittelspenden für die Tafel
+Zuschuss für ein Integrationsprojekt
+Supermärkte, die uns übrig gebliebene Ware geben
+Stiftungen für Umweltprojekte
+Unsere Initiative braucht Geld von Förderern
+Antrag bei einer Bürgerstiftung stellen
+Gebrauchte Computer von Firmen für unsere Schule
+Foundation that funds social projects
+Donations in kind from shops
+
+[firms-group-raum-finden]
++ Räume für Vereinsaktivitäten, Räume für unseren Verein, Raum für regelmäßige Treffen, Räume für Training, Trainingsgruppe Raum, Location für unser Vereinsfest, Raum für Vereinsfeier, Verein sucht Räume
++ Vereinsraum, Proberaum, proben, Probe, Übungsraum, Trainingshalle, Sporthalle, Turnhalle, Hallenzeit, Sportplatz, Gemeindesaal, Bürgerhaus, Gemeindezentrum, Kirche, Aula, Jugendzentrum, Versammlungsraum, Gruppenraum, Treffen, sich treffen, Gruppentreffen, Vereinstreffen, Mitgliederversammlung, einmal im Monat treffen, Krabbelgruppe, Seniorenkreis, Theaterprobe, Chorprobe, Vereinsfest Saal, kein Platz mehr, Raum verloren, rehearsal room, hall, club room
+Unser Chor sucht einen Proberaum
+Wo kann sich unsere Gruppe jede Woche treffen
+Turnhalle für unser Training
+Saal für unsere Jahreshauptversammlung
+Unsere Krabbelgruppe braucht einen Raum
+Die Halle ist zu, wir können nicht mehr trainieren
+Ort für unser Vereinsfest
+Kirche oder Gemeindesaal für ein Konzert
+Raum für einen Sprachtreff mit Geflüchteten
+Unsere Initiative trifft sich bisher im Wohnzimmer
+Übungsraum für die Tanzgruppe
+Room for our club meetings
+A hall for our rehearsals
+
+[firms-group-helfer-mit-gewerbe]
++ Technik mieten, Ausrüstung mieten, Technik für Veranstaltung, Ausrüstung leihen, Organisation von Events, Catering für Veranstaltung des Vereins, lokale Gewerbetreibende, Fest organisieren Verein, großes Ereignis organisieren
++ Vereinsfest beliefern, Getränkelieferant für Fest, Bierwagen, Grillwagen, Imbiss, Foodtruck, Brötchen, Kuchen, Verpflegung, Verköstigung, Tontechnik, Lichttechnik, Bühnenbau, Bühne leihen, Zelte leihen, Bierbänke, Stromaggregat, Toilettenwagen, Plakate drucken, Banner, Vereins-T-Shirts drucken, Pokale, Programmheft drucken, catering for club, sound equipment
+Wer liefert Getränke für unser Vereinsfest
+Bäckerei, die uns Brötchen für das Turnier gibt
+Unser Sommerfest braucht ein Catering
+Tontechnik für das Benefizkonzert
+Plakate für unseren Verein drucken lassen
+Zelte und Bierbänke für das Dorffest leihen
+Foodtruck für das Schulfest
+Bühne und Licht für unser Theater im Park
+Grillstand für den Tag der offenen Tür im Verein
+Toilettenwagen für unser Fest
+Catering for our club event
+Print posters for our association
+
+[firms-group-presse-erreichen]
++ unsere Arbeit in der Öffentlichkeit, öffentlichkeitswirksam, unsere Projekte öffentlich zeigen, Öffentlichkeit für den Verein, in die Lokalpresse
++ Vereinsbericht, Zeitung über unseren Verein, Presse für Initiative, Radio über unser Projekt, Medien für unsere Aktion, Lokalredaktion, Pressetermin, Pressemitteilung Verein, Artikel über Ehrenamt, Bürgerfunk, Regionalfernsehen, Berichterstattung, unser Projekt in der Zeitung, press for our charity
+Die Zeitung soll über unseren Verein schreiben
+Unser Projekt soll in den Medien vorkommen
+Pressebericht über unser Benefizkonzert
+Radio zu unserer Aktion einladen
+Wir möchten, dass Journalisten über unsere Bürgerinitiative berichten
+Lokalredaktion auf unser Dorffest hinweisen
+Artikel über unsere Ehrenamtlichen
+Presse zur Einweihung des Spielplatzes einladen
+Unser Reparaturcafé hat es verdient, in der Zeitung zu stehen
+Get our charity into the local news
+
+[firms-group-andere-vereine-und-traeger]
++ Zusammenarbeit mit Schulen und Kitas, gemeinsam mit Schulen, mit Sozialprojekten zusammenarbeiten, Einrichtungen für gemeinsames Projekt, andere Gemeinschaftseinrichtungen, Vereine verbinden, Turnier mit anderen Vereinen
++ Vereine vernetzen, Partnerverein, Netzwerk von Initiativen, Dachverband, Bündnis, Träger, Wohlfahrtsverband, Schulen für Projekt gewinnen, Kitas für Projekt gewinnen, gemeinsames Konzert, Vereinskooperation, Jugendhilfe, Kirchengemeinde, Nachbarschaftshaus, Städtepartnerschaft, zusammen veranstalten, partner organisations, other associations
+Unser Verein möchte mit anderen Vereinen zusammenarbeiten
+Welche Schule macht bei unserem Projekt mit
+Wir wollen uns mit anderen Initiativen vernetzen
+Gemeinsames Konzert mit einem anderen Chor
+Kitas, die unser Bewegungsprogramm ausprobieren
+Seniorenheime, die unser Theater besuchen möchten
+Partnerverein für ein Jugendturnier
+Soziale Träger für ein gemeinsames Angebot
+Andere Umweltgruppen in der Region finden
+Mit der Gemeinde und dem Jugendzentrum etwas auf die Beine stellen
+Other clubs to work with
+Schools that join our project
+
+[firms-group-fachliche-hilfe]
++ Vorstand wählen, neuer Vorstand Regeln, Finanzplan für den Verein, Vereinsrecht in Deutschland, Steuern für unseren Verein, Rechte und Pflichten im Verein, Vereinsführung
++ Vereinsrecht, Vereinsgründung, Verein gründen, Satzung, eingetragener Verein, gemeinnützig, Gemeinnützigkeit, Vereinsregister, Vorstandswahl, Haftung Vorstand, Spendenquittung, Zuwendungsbestätigung, Kassenprüfung, Vereinssteuer, Übungsleiterpauschale, Ehrenamtspauschale, Versicherung für den Verein, Vereinsauflösung, non-profit status, association law
+Unser Verein will gemeinnützig werden
+Hilfe bei der Vereinssatzung
+Muss unser Verein Steuern zahlen
+Wie gründet man einen eingetragenen Verein
+Rechtliche Fragen zur Haftung im Vorstand
+Steuerberater, der sich mit Vereinen auskennt
+Wir müssen Spendenquittungen ausstellen und wissen nicht wie
+Datenschutz in unserem Verein
+Unser Verein soll aufgelöst werden
+Beratung für unseren Förderverein
+Legal help for our association
+Tax rules for non-profits
+
+[people-person-freunde-finden]
++ gemeinsame Aktivitäten, gemeinsame Unternehmungen, Gesprächspartner, nette Leute, freundliche Leute, zusammen essen gehen, Menschen treffen, soziale Kontakte, Freizeitpartner, Freunde treffen
++ Freunde, Freundschaft, Freundin, Freundeskreis, Kumpel, Kumpels, Bekannte, Leute kennenlernen, kennenlernen, Anschluss, Anschluss finden, neu in der Stadt, zugezogen, hergezogen, hingezogen, niemanden kennen, kenne niemanden, einsam, Einsamkeit, allein, alleine, unter Leute kommen, Gesellschaft, quatschen, reden, Kaffee trinken, ausgehen, Kino, Kneipe, Spaziergang, Unternehmungen, Freizeit gemeinsam, Mamafreundin, andere Eltern, Rentner, Senioren, Brieffreund, Sprachtandem, Tandem, friends, friendship, lonely, meet people, company
+Ich suche neue Freunde
+Ich kenne in der Stadt noch niemanden
+Ich möchte Leute kennenlernen
+Seit der Trennung habe ich kaum noch Freunde
+Wer hat Lust, am Wochenende etwas zu unternehmen
+Ich bin neu hierhergezogen und suche Anschluss
+Mütter zum Austauschen und Spazierengehen
+Kumpels für Kneipe und Fußball
+Ich bin Rentnerin und fühle mich einsam
+Tandempartner, um Französisch zu üben
+Brieffreundin gesucht
+Freundin zum Shoppen und Reden
+Jemanden zum Kaffeetrinken
+Ich will nicht mehr jeden Abend allein zu Hause sitzen
+I want to make new friends
+I just moved here and feel lonely
+
+[people-person-partner-fuer-ein-hobby]
++ gemeinsam laufen, gemeinsames Laufen, gemeinsam Musik machen, zusammen Spiele spielen, Online-Spiele Partner, gemeinsam wandern, gleiche Interessen, ähnliche Interessen, kreative Zusammenarbeit privat, Sportpartner
++ Mitspieler, Trainingspartner, Laufpartner, joggen, laufen gehen, Tennispartner, Squash, Badminton, Tischtennis, Schach, Schachpartner, Schach spielen, Skat, Doppelkopf, Poker, Brettspiele, Rollenspiel, Zocken, Gaming, Playstation, Musik machen, Band gründen, Bandkollegen, Schlagzeuger, Gitarrist, Bassist, zusammen musizieren, Jammen, Wandern, Wanderpartner, Radfahren, Rennrad, Klettern, Bouldern, Schwimmen gehen, Fitness zu zweit, Angeln, Fotografieren, Malen zusammen, Stricken, Hobby, nicht alleine spielen, hobby partner, play together, running, hiking buddy
+Ich suche jemanden zum Tennisspielen
+Laufpartner für den Halbmarathon
+Wer spielt mit mir Schach
+Gitarrist sucht Leute zum Musizieren
+Wandergruppe für Sonntage
+Mitspieler für Dungeons and Dragons
+Jemand, der mit mir ins Fitnessstudio geht
+Fotografieren macht zu zweit mehr Spaß
+Radtour am Wochenende, wer fährt mit
+Ich möchte in einer Band singen
+Partnerin zum Tanzen
+Badminton zu zweit, abends
+Zocker für Onlinespiele gesucht
+Kletterpartner
+Someone to go running with
+Looking for a chess partner
+
+[people-person-gruppen-und-orte-finden]
++ Gemeinschaft, Yogagruppe, Gemeinschaft für Yoga, Kreativraum, Ort zum Treffen, Ort um Freunde zu treffen, Veranstaltungen in meiner Nähe, wo man gemeinsam spielen kann, Organisation für Menschen mit Behinderung, Gruppe für ältere Leute, Interessengruppe
++ Treffpunkt, Treffpunkte, Stammtisch, Gruppe, Gruppen, Verein beitreten, Sportverein, Sportgruppe, Turnverein, Chor beitreten, Spieletreff, Spieleladen, Nachbarschaftstreff, Mehrgenerationenhaus, Jugendtreff, Seniorentreff, Elterncafé, Eltern-Kind-Gruppe, Reparaturcafé, offene Werkstatt, Selbsthilfe, Selbsthilfegruppe, Trauergruppe, anonyme Alkoholiker, Suchthilfe, Angehörigengruppe, Orte zum Kennenlernen, wo treffen sich Leute, clubs, meetup, support group, community centre
+Wo treffen sich hier Leute zum Spielen
+Gibt es hier einen Sportverein, der Anfänger nimmt
+Stammtisch in meiner Nähe
+Ich möchte einem Verein beitreten
+Orte, an denen man leicht ins Gespräch kommt
+Selbsthilfegruppe für Angehörige von Alkoholikern
+Trauergruppe
+Treffpunkt für Eltern und Kinder
+Offene Werkstatt oder Reparaturcafé in der Stadt
+Chor, der noch Sänger aufnimmt
+Wo kann ich Leute mit gleichen Interessen treffen
+Gruppe für Menschen mit Angststörung
+Where can I meet people
+Clubs I can join
+
+[people-person-ehrenamt-finden]
++ Ehrenamt, ehrenamtlich, ehrenamtlich arbeiten, Freiwilligenarbeit, freiwillig helfen, Freiwilligendienst, FSJ, Bundesfreiwilligendienst, sich engagieren, Engagement, etwas zurückgeben, Zeit spenden, Lesepate werden, Vorlesepate, im Tierheim helfen, Besuchsdienst, Hausaufgabenhilfe geben, bei der Tafel mithelfen, Flüchtlingen helfen, Naturschutz mitmachen, Müll sammeln gehen, Trainer werden im Verein, Patenschaft, Freiwilligenagentur, volunteer, voluntary work, give back
+Ich möchte in meiner Freizeit anderen helfen
+Wo kann ich mich ehrenamtlich engagieren
+Ich habe viel Zeit und will etwas Sinnvolles tun
+Ich würde gern im Tierheim mit anpacken
+Kann ich als Rentner irgendwo freiwillig mithelfen
+Ich möchte Kindern vorlesen
+Welche Organisation braucht Freiwillige
+Ich will etwas zurückgeben
+Ich möchte mich für Geflüchtete einsetzen
+Freiwilliges Soziales Jahr
+Bei der Tafel aushelfen
+I want to volunteer
+Where can I help people in need
+
+[people-person-partner-fuers-leben-finden]
++ wieder Liebe, Liebe und Glück, neue Chance nach der Trennung, Person mit Humor, offen für Neues zu zweit, lange allein und Sehnsucht, Begegnung, jemanden fürs Herz, zusammen alt werden
++ Liebe, verlieben, verliebt, Beziehung, Partnerschaft, Partner fürs Leben, Partnerin fürs Leben, Partnersuche, Lebensgefährte, Lebensgefährtin, Single, Singles, Dating, Datingprofil, Date, Tinder, Parship, Kontaktanzeige, Traummann, Traumfrau, heiraten wollen, feste Beziehung, neue Liebe, nach der Trennung jemanden, geschieden, verwitwet, alleinerziehend, Zweisamkeit, love, relationship, girlfriend, boyfriend, dating
+Ich bin Single und suche eine Beziehung
+Ich wünsche mir eine Partnerin
+Ich suche einen Mann, der es ernst meint
+Hilfe beim Text für mein Datingprofil
+Kontaktanzeige für die Zeitung schreiben
+Ich bin verwitwet und möchte nicht allein alt werden
+Was schreibe ich in mein Tinder-Profil
+Eine Frau fürs Leben finden
+Ich suche die große Liebe
+Alleinerziehend und auf Partnersuche
+Nach langer Ehe wieder daten
+Freund gesucht, etwa in meinem Alter
+Looking for a serious relationship
+Write my dating profile
+
+[people-person-mitbewohner-finden]
++ Zimmer teilen, Wohnung teilen, mit mir wohnen, zum Wohnen gesucht, freies Zimmer in der Wohnung, WG-Partner
++ Mitbewohner, Mitbewohnerin, WG, Wohngemeinschaft, WG-Zimmer, Zimmer frei, Zimmer vermieten, Untermieter, untervermieten, Zwischenmiete, zusammenziehen, Senioren-WG, Studenten-WG, einziehen, wer will einziehen, Zimmer abzugeben, flatmate, roommate, shared flat
+Wir suchen einen neuen Mitbewohner
+In unserer WG ist ein Zimmer frei
+Ich möchte ein Zimmer untervermieten
+Wer gründet mit mir eine WG
+Mitbewohnerin für eine Frauen-WG
+Zwischenmiete für drei Monate
+Meine Mitbewohnerin zieht aus
+Zimmer in meiner Wohnung zu vergeben
+Nette Leute für eine Wohngemeinschaft gesucht
+Ich habe eine große Wohnung und möchte sie teilen
+Flatmate wanted
+Room available in our shared flat
+
+[people-person-nachmieter-finden]
++ Wohnung übernimmt, jemand der die Wohnung übernimmt, neuer Mieter gesucht, Wohnung steht leer, leerstehende Wohnung, Vermietung, privat vermieten
++ Nachmieter, Mieter, Mieterin, vermieten, Wohnung vermieten, Haus vermieten, Mietvertrag übernehmen, vorzeitig ausziehen, Kündigungsfrist verkürzen, Wohnungsübergabe, Küche übernehmen, Stellplatz vermieten, Garage vermieten, Einliegerwohnung, zuverlässige Mieter, new tenant, tenant, let my flat
+Ich suche einen Nachmieter
+Ich will früher aus dem Mietvertrag heraus
+Wer übernimmt meine Wohnung ab Juni
+Ich möchte meine Wohnung vermieten
+Unsere Einliegerwohnung ist frei
+Nachmieter mit Übernahme der Küche
+Mieter für mein Apartment gesucht
+Ich kündige meine Wohnung und soll jemanden vorschlagen
+Garage zu vermieten
+Neuer Mieter für zwei Zimmer mit Balkon
+Find a new tenant for my flat
+Someone to take over my lease
+
+[people-person-hilfe-suchen-oder-anbieten]
++ Kind nach Hause bringen, Kind abholen, Hilfe im Haushalt, Hilfe bei der Gartenarbeit, auf die Katze aufpassen, vom Flughafen abholen, Fahrt gesucht, jemand der kurz hilft, Hilfe im Alltag
++ Babysitter, Babysitting, aufpassen, auf mein Kind aufpassen, Kinderbetreuung privat, Leihoma, Hundesitter, Gassi gehen, Hund ausführen, Katze füttern, Tiersitter, Haushaltshilfe, Putzhilfe, Einkaufshilfe, Einkaufen für Nachbarn, Nachbarschaftshilfe, Gartenhilfe, Rasen mähen Nachbar, Blumen gießen, Nachhilfe geben, Nachhilfeschüler, Mitfahrgelegenheit, Fahrgemeinschaft, mitnehmen, Computerhilfe, Begleitung, tragen helfen, gegen Taschengeld, ich helfe gern, helping hand, babysitter, dog walker, neighbour, carpool
+Ich suche einen Babysitter
+Wer geht mit meinem Hund spazieren
+Haushaltshilfe für zwei Stunden in der Woche
+Ich biete Nachhilfe in Englisch an
+Jemand soll meine Blumen gießen, wenn ich im Urlaub bin
+Mitfahrgelegenheit zur Arbeit
+Ich kann älteren Nachbarn beim Einkaufen helfen
+Nachbarn um Hilfe im Garten bitten
+Wer kann mir beim Computer helfen
+Studentin bietet Kinderbetreuung an
+Katzensitter über Weihnachten
+Fahrgemeinschaft nach Frankfurt
+Wer trägt mir ein Regal in den dritten Stock
+Ich biete an, bei Behördengängen zu begleiten
+I offer babysitting
+Someone to walk my dog
+
+[people-person-etwas-verkaufen-oder-suchen]
++ neues Zuhause für alte Möbel, alte Möbelstücke, altes Fahrrad loswerden, altes Auto entsorgen, Bücher kostenlos abgeben, gebrauchte Sachen, Dinge abgeben, entsorgen
++ verkaufen, privat verkaufen, zu verkaufen, verschenken, zu verschenken, loswerden, abzugeben, Flohmarkt Anzeige, Kleinanzeige, Kleinanzeigen, gebraucht, gebraucht kaufen, secondhand, Sofa, Kühlschrank, Waschmaschine verkaufen, Schrank verkaufen, Tisch, Bett, Fernseher, Handy, Kinderwagen, Spielzeug, Kleidung, Bücher, Fahrrad verkaufen, Auto privat verkaufen, Sammlung, Haushaltsauflösung verkaufen, tauschen, Selbstabholer, suche gebraucht, sell, second-hand, give away
+Ich möchte mein Fahrrad verkaufen
+Alte Schränke zu verschenken
+Ich suche einen gebrauchten Kinderwagen
+Wer braucht noch Umzugskartons
+Mein Auto verkaufen
+Kleiderschrank gegen Abholung
+Ich suche eine alte Schreibmaschine
+Kinderkleidung günstig abzugeben
+Konzertkarte übrig
+Wohnungsauflösung, vieles muss weg
+Anzeige für meine Waschmaschine
+Briefmarkensammlung verkaufen
+Sell my old bike
+Give away furniture
+
+[people-person-von-arbeitgebern-gefunden-werden]
++ meine Fähigkeiten zeigen, mein berufliches Profil, berufliche Sichtbarkeit, online sichtbarer als Bewerber, für Firmen interessant sein
++ Personaler, Recruiter, Headhunter, gefunden werden, auf mich aufmerksam, auffallen, sichtbar für Arbeitgeber, LinkedIn-Profil, Xing-Profil, Jobangebote bekommen, Selbstmarketing, Personal Branding für den Job, Arbeitsproben zeigen, Projekte zeigen, offen für neue Aufgaben, Berufseinsteiger sichtbar, recruiters, get noticed, open to work
+Recruiter sollen auf mich aufmerksam werden
+Mein LinkedIn-Profil soll mehr gesehen werden
+Ich möchte, dass Firmen auf mich zukommen
+Headhunter sollen mich finden
+Ich will zeigen, was ich kann, damit mich jemand einstellt
+Beiträge schreiben, um einen Job zu bekommen
+Als Berufseinsteiger bei Unternehmen sichtbar werden
+Mein Profil für Arbeitgeber interessant machen
+Ich bin offen für Angebote und will das zeigen
+Employers should find me
+Get noticed by recruiters
+
+[people-person-netzwerk-aufbauen]
++ Austausch über Projekte, Austausch mit Freiberuflern, Coach oder Mentor, erfahrene Person als Begleitung, Fachleute kennenlernen, Kontakte zu Kollegen
++ Netzwerk, netzwerken, Networking, berufliche Kontakte, Kontakte knüpfen, Branchenkontakte, Mentor, Mentorin, Mentoring, Fachaustausch, Austausch mit Kollegen, Gleichgesinnte im Beruf, Podcastgast, Gäste für meinen Podcast, Interviewpartner, Gesprächspartner aus der Branche, Fachgruppe, network, mentor, contacts, peers
+Ich möchte berufliche Kontakte knüpfen
+Mentor gesucht
+Austausch mit anderen Projektmanagern
+Mehr Kontakte in meiner Branche
+Ich suche Gäste für meinen Podcast
+Netzwerken auf LinkedIn
+Ich möchte mit Leuten aus der Medizintechnik ins Gespräch kommen
+Jemand mit Erfahrung, der mich beruflich begleitet
+Andere Lehrer kennenlernen, um Ideen auszutauschen
+Interviewpartner für meine Sendung
+Build my professional network
+Find a mentor
+
+[people-person-mitgruender-finden]
++ Partner für mein Projekt, Partner für mein Start-up, Mitstreiter für meine Idee, Person mit technischen Fähigkeiten, Unterstützung im Start-up, Partner in der Technologiebranche, gemeinsam ein Unternehmen aufbauen
++ Mitgründer, Mitgründerin, Co-Founder, Geschäftspartner, Geschäftspartnerin, Gründungspartner, Geschäftsidee mit Partner, Startup-Idee, Idee für eine App, kann nicht programmieren, technischer Partner, CTO, Entwickler für meine Idee, Gründerteam, gemeinsam gründen, zusammen ein Geschäft aufbauen, Teilhaber, co-founder, technical partner, founding team
+Ich suche einen Mitgründer
+Ich habe eine Geschäftsidee und brauche einen Partner dafür
+Programmierer für mein Start-up gesucht, der mitgründet
+Wer baut mit mir ein Unternehmen auf
+CTO für eine Gründung
+Ich kann entwickeln, aber nicht verkaufen, und suche jemanden für das Team
+Gründerteam sucht Verstärkung für das Marketing
+Jemand, der mit mir ein Café aufmacht
+Co-Founder mit technischem Hintergrund
+Ich will meine Erfindung nicht allein auf den Markt bringen
+Looking for a co-founder
+Technical partner for my startup idea
+
+[people-person-fuer-ein-thema-bekannt-werden]
++ berühmt werden, in der Öffentlichkeit stehen, als Experte anerkannt, mein Projekt bekannt machen, mein eigenes Unternehmen bekannt machen, meine Idee bekannt machen, mehr Menschen erreichen mit meinem Thema
++ bekannt werden, Follower, Abonnenten, Influencer, Blog, Blogger, YouTube, Kanal, Instagram-Account, TikTok-Kanal, Reichweite, Personal Brand, Personenmarke, Experte, Expertin, Fachwissen teilen, Redner, Speaker, Vorträge halten, Kolumne, eigene Marke, Community aufbauen, followers, audience, influencer, blog, speaker
+Ich möchte als Expertin für Ernährung bekannt werden
+Mehr Follower für meinen Blog
+Ich will über mein Fachgebiet schreiben
+Influencer für Reisen werden
+Ich möchte mein Wissen über Pilze teilen
+Mein YouTube-Kanal soll wachsen
+Man soll an mich denken, wenn es um alte Autos geht
+Ich will als Redner gebucht werden
+Regelmäßig Beiträge über Geldanlage veröffentlichen
+Mir eine Marke als Fotograf aufbauen
+Reichweite für meine Kochvideos
+Become known for my topic
+Grow my blog
+
+[people-person-lerngruppe-finden]
++ gemeinsam studieren, zusammen üben, Lerntreffen, Klausurvorbereitung, Übungsgruppe
++ Lerngruppe, Lernpartner, Lernpartnerin, gemeinsam lernen, zusammen lernen, Prüfung, Klausur, Examen, Abitur lernen, Studium, Staatsexamen, Meisterprüfung, Vorlesung, Kommilitonen, Studiengruppe, Hausarbeit gemeinsam, Sprachprüfung lernen, study group, study buddy, exam
+Ich suche eine Lerngruppe für Mathe
+Wer lernt mit mir für die Prüfung
+Gemeinsam auf das Examen vorbereiten
+Mitstreiter für die Meisterprüfung
+Zusammen Deutsch für den B2-Test lernen
+Lernpartner für Statistik
+Ich schaffe es allein nicht, für das Abitur zu lernen
+Studiengruppe an der Uni
+Andere Studierende, die auch Anatomie wiederholen
+Lernen macht zu zweit mehr Spaß
+Study group for the exam
+Someone to study with
+
+[people-person-zu-etwas-einladen]
++ Party im Garten, Nachbarn zum Grillen, Grillfest, gemeinsames Grillen, Fest für die Familie, Konzert von mir bekannt machen, Leute zu meinem Fest, Gartenparty
++ einladen, Einladung, Gäste einladen, mein Konzert, meine Lesung, meine Ausstellung, Vernissage, Hoffest, Hofflohmarkt, Garagenflohmarkt, Nachbarschaftsfest, Straßenfest, Wohnzimmerkonzert, offener Garten, mein Workshop, mein Kurs, Spieleabend, Party ankündigen, Zuhörer, Besucher für mein, invite, my concert, my exhibition, yard sale
+Ich gebe ein kleines Konzert und möchte Leute einladen
+Hofflohmarkt in unserer Straße
+Ich lese aus meinem Buch und hoffe auf Zuhörer
+Einladung zu meiner Vernissage
+Straßenfest in der Nachbarschaft ankündigen
+Ich biete einen Malworkshop an, wer kommt
+Offener Garten am Sonntag
+Spieleabend bei mir, es sind noch Plätze frei
+Meine Ausstellung eröffnet nächste Woche
+Wohnzimmerkonzert, ich brauche Gäste
+Invite people to my exhibition
+People should come to my reading
+
+[people-company-angebot-bekannt-machen]
++ unsere Marke präsentieren, Unternehmen präsentieren, Firma präsentieren, Firma bekannter machen, vor der Öffentlichkeit, online besser sichtbar, Kunden für unsere neue Filiale, Kunden für unser neues Produkt, unsere Dienstleistung nutzen, unsere Produkte kaufen, bei den Leuten beliebt, neue Produktlinie
++ Werbung, werben, bekannt machen, bekannter werden, Bekanntheit, Marketing, Neueröffnung, eröffnen, Eröffnung, neuer Laden, neues Geschäft, neues Restaurant, neue Filiale, neues Produkt, Produktneuheit, neue Dienstleistung, Kampagne, Aktion, Rabatt, Sonderangebot, Schlussverkauf, Weihnachtsgeschäft, Gutscheine, Onlineshop bewerben, Instagram-Beiträge, Facebook-Beiträge, Social Media Posts, mehr Gäste, mehr Besucher im Laden, Laufkundschaft, Privatkunden, Endkunden, Podcast der Firma, App bewerben, promote, advertise, launch, new product, more people know
+Unser Laden soll bekannter werden
+Werbung für unsere neue Speisekarte
+Wir eröffnen eine Praxis und niemand kennt uns
+Neues Produkt auf Instagram vorstellen
+Wir bieten jetzt auch Lieferung an
+Mehr Gäste für unser Restaurant
+Rabattaktion zum Jahresende bekannt machen
+Unsere Kurse sind nicht ausgebucht
+Beiträge für Facebook über unser Angebot
+Endkunden sollen von unserer App erfahren
+Marketing für unseren Onlineshop
+Unser Podcast braucht mehr Hörer
+Unser Fahrradladen will mehr Laufkundschaft
+Promote our new service
+Advertise our opening
+
+[people-company-stammkunden-halten]
++ Kundenbindung steigern, langfristige Kunden, langfristige Beziehungen zu Kunden, Kunden an uns binden, Angebote für treue Kunden, Kundentreue
++ Stammkunden, Stammkundschaft, Stammgäste, Kundenbindung, wiederkommen, kommen nicht wieder, nur einmal, Newsletter, Rundmail, Kundenbrief, Bestandskunden, Treuekarte, Treueprogramm, Kunden informieren, Kontakt halten, frühere Kunden, zufriedene Kunden, loyal, retention, returning customers, newsletter
+Unsere Kunden sollen wiederkommen
+Newsletter für bestehende Kunden
+Stammgäste über Neuigkeiten informieren
+Wie binden wir Kunden an unser Geschäft
+Rundbrief an unsere Mandanten
+Alte Kunden wieder ansprechen
+Unsere Käufer regelmäßig auf dem Laufenden halten
+Treueaktion für Stammkundschaft
+Wir wollen den Kontakt zu früheren Kunden nicht verlieren
+Keep our regular customers
+Newsletter for our clients
+
+[people-company-vor-ort-sichtbar-werden]
++ in der Region bekannter, Kunden aus der Umgebung, lokale Firma, lokal etablieren, im Ort sichtbar, regional bekannt, Leute aus der Gegend
++ Flyer, Flyer auslegen, Handzettel, Plakat, Plakate, Aushang, aushängen, Schwarzes Brett, Schaufenster, Nachbarschaft, Viertel, Stadtteil, Kiez, vor Ort, im Ort bekannt, Postwurf, Briefkasten, Auslage, Visitenkarten auslegen, Infostand, local, flyer, poster, noticeboard
+Flyer für unser Geschäft auslegen
+Plakate in der Stadt aufhängen
+Wo dürfen wir unseren Aushang machen
+Schwarze Bretter für unser Angebot
+In der Nachbarschaft bekannt werden
+Unsere Handzettel in Cafés und Bibliotheken verteilen
+Die Leute im Viertel sollen wissen, dass es uns gibt
+Aushänge in Supermärkten für unseren Hausmeisterdienst
+Orte finden, die unsere Karten auslegen
+Local flyers for our business
+Places that display our poster
+
+[people-company-offene-stelle-bekannt-machen]
++ freie Stellen, freie Stellen bei uns, offene Stellen in unserer Firma, qualifizierte Mitarbeiter, erfahrene Fachleute, Mitarbeiter für neue Niederlassung, Mitarbeiter mit Erfahrung, Auszubildende für unsere Firma, Leute einstellen, Team vergrößern, Softwareentwickler gesucht, Buchhalter gesucht, gute Bezahlung
++ Mitarbeiter gesucht, Mitarbeiter finden, Mitarbeiterin, Personal, Personalsuche, Fachkräfte, Bewerber, Bewerbungen, Stellenausschreibung, Stellenanzeige schreiben, einstellen, wir stellen ein, Verstärkung, Team sucht, uns fehlt jemand, fehlt jemand für, Verkäuferin gesucht, Koch gesucht, Kellner gesucht, Fahrer gesucht, Azubi gesucht, Auszubildende gesucht, Aushilfe gesucht, Minijobber gesucht, Werkstudent gesucht, Praktikant gesucht, Fachkraft gesucht, offene Stelle, unbesetzt, Schichtplan voll, hire, hiring, staff wanted, vacancy
+Wir stellen ein und möchten, dass es viele erfahren
+Unser Restaurant sucht eine Bedienung
+Stellenanzeige für einen Elektriker schreiben
+Wir brauchen dringend einen Verkäufer
+Auszubildende für unseren Friseursalon gesucht
+Niemand bewirbt sich auf unsere Stelle
+Fachkräfte über Social Media ansprechen
+Uns fehlt eine Pflegekraft im Team
+Aushilfe für den Sommer im Eiscafé
+Werkstudenten für unser Büro gewinnen
+Verstärkung für unsere Küche gesucht
+Fahrer mit Führerschein C gesucht
+We are hiring a cook
+Post a job on social media
+
+[people-company-als-arbeitgeber-bekannt-werden]
++ zufriedene Mitarbeiter, Mitarbeiterzufriedenheit zeigen, gute Arbeitsbedingungen, moderner Arbeitgeber, Bewerber anziehen, Fachkräfte anziehen
++ Arbeitgebermarke, Employer Branding, attraktiver Arbeitgeber, Arbeitgeberimage, Ausbildungsbetrieb zeigen, Arbeitsklima, Benefits, Betriebsklima, Karriereseite, warum bei uns arbeiten, Mitarbeiterstimmen, employer brand, workplace
+Wir wollen als guter Arbeitgeber gelten
+Zeigen, wie es ist, bei uns zu arbeiten
+Unser Unternehmen kennt als Arbeitgeber niemand
+Employer Branding für unseren Betrieb
+Bewerber sollen sehen, was wir unseren Leuten bieten
+Junge Leute sollen Lust bekommen, bei uns anzufangen
+Unsere Mitarbeiter erzählen von ihrer Arbeit
+Image als Ausbildungsbetrieb verbessern
+Langfristig attraktiver für Fachkräfte werden
+Become an attractive employer
+Show what it is like to work here
+
+[people-company-fuer-ein-thema-bekannt-werden]
++ als Experte präsentieren, Unternehmen als Experte, über ein Thema positionieren, zu einem Thema positionieren, Marke mit einem Thema verbinden, nachhaltige Marke, führend in einem Bereich
++ Fachbetrieb, Spezialist, Spezialisten, Kompetenz zeigen, Expertenwissen, Fachbeitrag, Fachartikel, Unternehmensblog, Ratgeber, Tipps geben, Themenführer, Positionierung, positionieren, Whitepaper, thought leadership, specialist, expert company
+Unsere Kanzlei möchte als Spezialist für Baurecht gelten
+Wir wollen Fachbeiträge über Heizungen veröffentlichen
+Unsere Firma soll für Nachhaltigkeit stehen
+Kunden sollen bei Datensicherheit an uns denken
+Wir möchten unser Fachwissen zeigen
+Als Fachbetrieb für Altbausanierung wahrgenommen werden
+Blog für unser Unternehmen
+Wir teilen Tipps zur Zahnpflege aus unserer Praxis
+Expertenstatus für unsere Beratung
+Our company wants to be seen as an expert
+Share our knowledge on LinkedIn
+
+[people-company-einblicke-in-den-betrieb]
++ unsere Arbeit zeigen, so arbeiten wir, unsere Produktion, Firma von innen, menschliche Seite der Firma
++ Einblick, Einblicke, hinter den Kulissen, Blick in die Werkstatt, Herstellung zeigen, Produktion zeigen, Handarbeit, Entstehung, Alltag im Betrieb, Team vorstellen, Mitarbeiter vorstellen, Baustelle zeigen, Making-of, behind the scenes, our workshop
+Einen Blick hinter die Kulissen zeigen
+Wie unser Brot entsteht
+Unser Team auf Instagram vorstellen
+Zeigen, wie wir Möbel bauen
+Die Leute sollen sehen, wie viel Handarbeit in unseren Taschen steckt
+Alltag in unserer Werkstatt filmen
+Fotos von der Baustelle teilen
+Menschen zeigen, die bei uns arbeiten
+Vom Rohstoff bis zum fertigen Produkt erzählen
+Behind the scenes of our workshop
+Show how we make our products
+
+[people-company-meinungen-einholen]
++ Umfrage beantworten, Online-Befragung, Befragung über unsere Marke, kostenloser Produkttest, Interesse an neuer Produktlinie, Rückmeldungen von Kunden, wissen was Kunden wollen
++ Meinung, Meinungen, Umfrage, Befragung, Feedback, Rückmeldung, Marktforschung, Bedarf ermitteln, Geschäftsidee testen, was Leute davon halten, Idee prüfen, Prototyp testen, Produkttester, Testpersonen, Testkunden, Betatester, Tester, Fokusgruppe, Abstimmung, Namen finden, survey, opinions, testers, feedback, market research
+Wir wollen wissen, was Kunden von unserer Idee halten
+Umfrage zu unserem neuen Produkt
+Testkunden für unsere App
+Welcher Name gefällt den Leuten besser
+Feedback zu unserem Prototyp
+Marktforschung vor der Eröffnung
+Betatester gesucht
+Was wünschen sich Gäste auf unserer Speisekarte
+Bedarf für unser geplantes Angebot herausfinden
+Leute, die unser Spiel ausprobieren
+Survey about our product idea
+Test users for our software
+
+[people-company-veranstaltung-bewerben]
++ Gäste für unsere Firmenveranstaltung, Besucher für unsere Veranstaltung, Teilnehmer gewinnen, Event unserer Firma bekannt machen
++ Tag der offenen Tür, Hausmesse, Messestand, Messe, Webinar, Online-Seminar, Workshop, Kundenabend, Firmenjubiläum, Weinprobe, Verkostung, Vorführung, Produktvorführung, Modenschau, Eröffnungsfeier, Teilnehmer für unser Seminar, Anmeldungen, open day, webinar, trade fair, workshop seats
+Unsere Firma lädt zum Tag der offenen Tür ein
+Teilnehmer für unser Webinar
+Wir sind auf einer Messe und möchten Besucher am Stand
+Weinprobe in unserem Laden ankündigen
+Workshop für Kunden bewerben
+Hausmesse bekannt machen
+Unser Autohaus feiert Jubiläum und alle sind eingeladen
+Noch freie Plätze in unserem Seminar
+Late-Night-Shopping in unserem Geschäft
+Promote our open day
+Fill the seats at our webinar
+
+[people-group-mitglieder-gewinnen]
++ Menschen für den Verein begeistern, Kinder für den Verein, Jugendliche für Vereinsarbeit, Vereinsleben attraktiver, Ältere sollen mitmachen, neue Gesichter im Verein, mehr Menschen im Verein
++ Mitglied, Mitglieder, Mitgliederwerbung, Mitgliederschwund, Vereinsmitglieder, Nachwuchs, Nachwuchsspieler, Jugendabteilung, beitreten, eintreten, mitmachen, mitsingen, mitspielen, Sänger, Sängerin, Chor wächst, Bläser, Musiker für Orchester, Spieler für Mannschaft, Feuerwehr, Verein wächst wieder, wieder wachsen, überaltert, nur noch wenige, members, join our club, new players, singers
+Unser Verein braucht neue Mitglieder
+Wir verlieren jedes Jahr Mitglieder
+Kinder für unsere Turngruppe begeistern
+Der Schützenverein sucht Nachwuchs
+Neue Sängerinnen für unseren Chor
+Unsere Feuerwehr braucht junge Leute
+Mitspieler für unsere Volleyballmannschaft
+Der Musikverein hat zu wenige Bläser
+Unser Schachklub möchte wachsen
+Neue Leute für unsere Theatergruppe
+Unsere Partei braucht mehr aktive Mitglieder
+Win new members for our club
+Our choir needs more singers
+
+[people-group-helfer-finden]
++ für einen Tag helfen, regelmäßig Zeit für den Verein, Freiwillige für den Vorstand, Freiwillige für die Geschäftsstelle, Unterstützung leisten, helfende Hände
++ Helfer, Helferin, Ehrenamt, Ehrenamtliche, ehrenamtlich, Freiwillige, freiwillig, mit anpacken, anpacken, mithelfen, aushelfen, Aufbau, Abbau, Standdienst, Kuchenverkauf, Fahrdienst, Trainer, Übungsleiter, Betreuer, Lesepate, Pate, Kassenwart, Schriftführer, Vorstand, Vorsitz, Amt übernehmen, Tierheim Helfer, Flüchtlingshilfe, Hospizbegleiter, volunteers, helpers, board member
+Wir suchen Ehrenamtliche für das Tierheim
+Freiwillige zum Müllsammeln
+Helfer für unser Sommerfest
+Wer übernimmt das Amt des Kassenwarts
+Lesepaten für die Grundschule
+Fahrer für die Tafel gesucht
+Trainer für unsere Jugendmannschaft
+Unser Vorstand ist unterbesetzt
+Leute, die Geflüchtete beim Deutschlernen unterstützen
+Menschen, die im Hospiz Zeit schenken
+Aufbauhelfer für das Zeltlager
+Volunteers for our food bank
+Helpers for our event
+
+[people-group-spenden-sammeln]
++ finanzielle Unterstützung für Kinder, Kinder in Not, Opfer unterstützen, Familien in Not, Hilfe nach einem Unfall, Projekt braucht Geld, Projekt für behinderte Kinder, dringend Geld für, Spender
++ Spende, Spenden, Spendenaktion, Spendenaufruf, Spendenlauf, Spendenkonto, Geld sammeln, Crowdfunding, Klettergerüst, Spielplatz, Spielgeräte, neues Dach, Orgel, Rettungswagen, Brunnen, Hilfe nach Brand, Hochwasser, Erdbeben, Notfall, Kinderhospiz, Tierarztkosten Tierheim, Förderverein sammelt, donations, fundraising, crowdfunding, raise money
+Wir sammeln Spenden für ein neues Dach
+Crowdfunding für unseren Jugendtreff
+Spendenaktion für Erdbebenopfer
+Unser Förderverein braucht 3.000 Euro
+Geld sammeln für einen neuen Rettungswagen
+Das Tierheim ist auf Spenden angewiesen
+Hilfe für eine Familie nach einem Brand
+Wir möchten einen Brunnen in Kenia bauen und sammeln Geld
+Spendenlauf bekannt machen
+Unsere Orgel muss restauriert werden und kostet viel Geld
+Raise money for our project
+Donations after the flood
+
+[people-group-unterschriften-sammeln]
++ Unterstützung für unser Anliegen, politische Entscheidung, Bürger mobilisieren, Gemeinde soll handeln, Stadt soll handeln
++ Unterschrift, Unterschriften, Petition, Bürgerbegehren, Bürgerentscheid, Volksbegehren, Protest, Demonstration, verhindern, nicht bebauen, Bebauung, Park erhalten, Bäume fällen verhindern, Schließung verhindern, Erhalt, Tempo 30, Zebrastreifen, Ampel, Schulweg, Verkehrsberuhigung, Radweg, Buslinie, Stadtrat, Bürgermeister, fordern, petition, signatures, protest, save the park
+Wir starten eine Petition
+Unterschriften gegen die Schließung des Schwimmbads
+Tempo 30 in unserer Straße durchsetzen
+Bürgerbegehren für mehr Radwege
+Unsere Bücherei darf nicht geschlossen werden
+Eltern fordern einen sicheren Schulweg
+Wir wollen den Bau der Straße verhindern
+Petition an den Stadtrat
+Einwohner sollen für den Erhalt der Buslinie unterschreiben
+Collect signatures for a petition
+Stop the closure of our library
+
+[people-group-veranstaltung-bewerben]
++ Konzert in der Stadt bekannt machen, Turnier bekannt machen, Theatergruppe Publikum, breiteres Publikum für unser Stück, Fest für alle, Aktion die viele anspricht
++ Konzert, Chorkonzert, Orchester, spielt, Aufführung, Theaterstück, Theateraufführung, Premiere, Karten, freie Plätze, ausverkauft, Vereinsfest, Dorffest, Sommerfest, Weihnachtsmarkt, Basar, Flohmarkt Verein, Turnier, Heimspiel, Vortrag, Lesung im Verein, Infoabend, Podiumsdiskussion, Filmabend, Gottesdienst, Jubiläum Verein, Zuschauer, Besucher, viele sollen kommen, concert, tournament, performance, talk
+Unser Chor gibt ein Konzert
+Das Dorffest soll gut besucht werden
+Wir laden zum Fußballturnier ein
+Vortrag über Heimatgeschichte ankündigen
+Theateraufführung unserer Schule
+Unser Verein feiert sein Jubiläum
+Mehr Besucher für unseren Weihnachtsmarkt
+Infoabend unserer Initiative
+Flohmarkt des Fördervereins
+Unsere Aufführung ist noch nicht ausverkauft
+Filmabend im Gemeindehaus
+Promote our concert
+People should come to our tournament
+
+[people-group-auf-ein-thema-aufmerksam-machen]
++ Plastikmüll, Meer, Schutz der Bienen, Luftverschmutzung, Abfall, Umweltproblem, Problem in unserer Stadt, etwas verändern, Menschen näher bringen, unsere Ziele erklären, unsere Sache, Leute wachrütteln
++ aufmerksam machen, aufklären, Aufklärung, Bewusstsein, Kampagne, Missstand, Umwelt, Umweltschutz, Klimaschutz, Naturschutz, Bienen, Plastik, Müll, Lebensmittelverschwendung, Tierschutz, Tierheim überfüllt, Armut, Kinderarmut, Obdachlosigkeit, Rassismus, Inklusion, Barrierefreiheit, Gleichberechtigung, Organspende, seltene Krankheit, Gewalt, Lärm, niemand weiß davon, kaum bekannt Problem, awareness, campaign, issue
+Wir wollen auf Kinderarmut aufmerksam machen
+Kampagne für mehr Artenschutz
+Aufklären über seltene Krankheiten
+Die Leute sollen weniger Plastik benutzen
+Wir setzen uns gegen Rassismus ein und wollen das zeigen
+Mehr Bewusstsein für Organspende
+Unsere Bürgerinitiative möchte über Lärm informieren
+Auf die Lage von Pflegenden hinweisen
+Informieren, wie man Bienen schützt
+Raise awareness for mental health
+Campaign against food waste
+
+[people-group-hilfsangebot-bekannt-machen]
++ Menschen sollen unser Hilfsangebot kennen, Angebot für Menschen mit Behinderung bekannt, Angebot für alte Leute bekannt, Unterstützung die wir anbieten
++ Hilfsangebot, kostenlos helfen, kostenlose Beratung, Beratungsstelle, Schuldnerberatung, Suchtberatung, Sorgentelefon, Hilfetelefon, Tafel, Kleiderkammer, Suppenküche Gäste, Mittagstisch, Hausaufgabenhilfe, Sprachcafé, Deutschkurs kostenlos, Repaircafé Besucher, Sozialberatung, Rechtsberatung kostenlos, Kältebus, Notunterkunft, Betroffene erreichen, Bedürftige, free help, counselling, helpline
+Unsere Beratungsstelle ist zu wenig bekannt
+Kostenlose Hausaufgabenhilfe für Kinder anbieten
+Obdachlose sollen von unserer Kleiderkammer erfahren
+Wir helfen Schuldnern kostenlos und möchten sie erreichen
+Neues Sorgentelefon bekannt machen
+Unser Mittagstisch für Senioren hat noch Plätze
+Geflüchtete sollen wissen, dass es unseren Sprachtreff gibt
+Kostenlose Rechtsberatung unseres Vereins bekannt machen
+Unser Repaircafé hilft umsonst, aber kaum jemand kommt
+Make our free counselling known
+People in need should hear about our help
+
+[people-group-teilnehmer-fuer-eine-studie]
++ Teilnahme an einer Untersuchung, wissenschaftliche Untersuchung, Forschungsprojekt teilnehmen, an einer Befragung beteiligen, Menschen für unsere Forschung
++ Studie, Probanden, Versuchspersonen, Teilnehmer Studie, Bachelorarbeit, Masterarbeit, Doktorarbeit, Dissertation, Abschlussarbeit, Hausarbeit Umfrage, Fragebogen, Fragen beantworten, Interview für Forschung, wissenschaftliche Befragung, Experiment, Forschungsprojekt Teilnehmer, Universität Umfrage, study, participants, thesis, questionnaire, research subjects
+Probanden für eine Studie gesucht
+Teilnehmer für meine Umfrage zur Bachelorarbeit
+Wir forschen an der Uni und suchen Interviewpartner
+Eltern für eine wissenschaftliche Befragung
+Menschen mit Diabetes für eine Untersuchung
+Fragebogen für die Doktorarbeit verbreiten
+Freiwillige für ein psychologisches Experiment
+Unsere Hochschule sucht Schüler für eine Befragung
+Wer nimmt an unserer Schlafstudie teil
+Participants for our study
+People to fill in my thesis survey

@@ -143,3 +143,48 @@ def frames(concept: str, kind: str, subject: str, address: str) -> list[str]:
     pairs = own + (general if concept not in ("hire", "visible") else [])
     texts = [(du or sie) if address == "du" else sie for sie, du in pairs]
     return [x.replace("{t}", subject) for x in texts if subject or "{t}" not in x]
+
+
+# One idea for a picture or a film per kind of post. No model: "a happy team" would be the answer to everything.
+PICTURES: dict[str, list[str]] = {
+    "Einblick": [
+        "Hände bei der Arbeit, ganz nah. Gesichter braucht es dafür nicht.",
+        "Vorher und nachher nebeneinander, vom selben Platz aus fotografiert.",
+        "Der Arbeitsplatz, wie er wirklich aussieht, am Morgen bevor es losgeht.",
+        "Ein Werkzeug oder Material, das kaum jemand kennt, auf einfachem Hintergrund.",
+    ],
+    "Angebot": [
+        "Das Angebot im Gebrauch, nicht im Regal und nicht als Logo.",
+        "Ein einziges Stück groß im Bild, bei Tageslicht am Fenster.",
+        "Der Moment, in dem jemand es zum ersten Mal in der Hand hält. Vorher um Erlaubnis fragen.",
+    ],
+    "Frage": [
+        "Die Frage groß und gut lesbar auf einfarbigem Grund.",
+        "Ein handgeschriebener Zettel mit der Frage, schräg von oben fotografiert.",
+    ],
+    "Checkliste": [
+        "Die Fragen als Liste zum Speichern, je eine pro Bild.",
+        "Ein Notizblock mit den Fragen und einem Stift daneben.",
+    ],
+    "Termin": [
+        "Der Ort der Veranstaltung, dazu Datum und Uhrzeit groß im Bild.",
+        "Ein Foto vom letzten Mal, wenn alle darauf einverstanden sind.",
+        "Der Aufbau oder die Probe, kurz bevor es losgeht.",
+    ],
+    "Stelle": [
+        "Der künftige Arbeitsplatz, so wie er ist.",
+        "Das Team bei einer normalen Pause, wenn alle einverstanden sind.",
+        "Eine typische Aufgabe in drei Bildern.",
+    ],
+    "Aufruf": [
+        "Wofür die Hilfe gebraucht wird, zum Beispiel der leere Platz oder die volle Liste.",
+        "Die Menschen, die schon dabei sind, wenn sie einverstanden sind.",
+    ],
+}
+FILMED = ("TikTok",)
+WITH_PICTURE = ("Instagram", "Facebook", "LinkedIn", *FILMED)
+
+
+def picture_idea(platform: str, kind: str, number: int) -> str:
+    ideas = PICTURES.get(kind) if platform in WITH_PICTURE else None
+    return ideas[number % len(ideas)] if ideas else ""

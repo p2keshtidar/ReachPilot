@@ -1,0 +1,67 @@
+// Results: find, sort and compare in the list; a match and its dot on the radar belong together.
+const matches = document.querySelector(".matches");
+if (matches) {
+  const filter = document.querySelector("[data-filter]");
+  const state = document.querySelector("[data-filter-state]");
+  const sort = document.querySelector("[data-sort]");
+  const rows = [...matches.children];
+  const dot = (row) => document.querySelector(`[data-dot="${row.id.slice(6)}"]`);
+  const apply = () => rows.forEach((row) => {
+    row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || Boolean(state.value && row.dataset.state !== state.value);
+    dot(row)?.toggleAttribute("hidden", row.hidden);
+  });
+  filter.addEventListener("input", apply);
+  state.addEventListener("change", apply);
+  const order = {
+    score: (a, b) => b.dataset.score - a.dataset.score,
+    km: (a, b) => a.dataset.km - b.dataset.km,
+    name: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "de"),
+  };
+  sort.addEventListener("change", () => matches.append(...rows.toSorted(order[sort.value])));
+  for (const row of rows) {
+    const mark = (on) => dot(row)?.classList.toggle("lit", on);
+    row.addEventListener("pointerenter", () => mark(true));
+    row.addEventListener("pointerleave", () => mark(false));
+    row.addEventListener("focusin", () => mark(true));
+    row.addEventListener("focusout", () => mark(false));
+  }
+  const dock = document.getElementById("dock");
+  const picks = [...matches.querySelectorAll('.pick input')];
+  const count = () => {
+    const chosen = picks.filter((p) => p.checked).length;
+    dock.hidden = chosen === 0;
+    dock.querySelector("button").disabled = chosen < 2;
+    dock.querySelector("span").textContent = chosen < 2 ? dock.dataset.help : dock.dataset.count.replace("%s", chosen);
+    picks.forEach((p) => (p.disabled = !p.checked && chosen >= 4));
+  };
+  matches.addEventListener("change", (e) => { if (e.target.closest(".pick")) count(); });
+  count();
+}
+
+// While a search is running: how far it is, in one line
+const poll = document.querySelector("[data-poll]");
+if (poll) {
+  const bar = document.getElementById("live-bar");
+  const line = document.getElementById("live-line");
+  const draw = (c) => {
+    poll.textContent = c.progress;
+    poll.scrollTop = poll.scrollHeight;
+    const lines = c.progress.trim().split("\n");
+    if (line) line.textContent = lines.at(-1);
+    const planned = Number(c.progress.match(/(\d+) neue Organisationen/)?.[1]) || Number(poll.dataset.total) || 0;
+    const checked = lines.filter((x) => /^[✓✗]/.test(x)).length;
+    const toWrite = Number(c.progress.match(/Nachrichten \((\d+)\)/)?.[1]) || 0;
+    const written = lines.filter((x) => x.startsWith("✉")).length;
+    if (bar && c.status === "running" && planned) bar.value = Math.min(99, toWrite ? 60 + (40 * written) / toWrite : 5 + (55 * checked) / planned);
+  };
+  const tick = async () => {
+    let c;
+    try { c = await api("GET", poll.dataset.poll); } catch { setTimeout(tick, 4000); return; }
+    draw(c);
+    const written = (c.organisations || []).filter((o) => o.message).length;
+    const news = c.progress.includes("Prüfung fertig") && (poll.dataset.checked === "0" || written > Number(poll.dataset.seen));
+    if (c.status === "running" && news) { location.reload(); return; }
+    if (c.status === "running" || c.status === "drafting") setTimeout(tick, 1500); else location.reload();
+  };
+  setTimeout(tick, 400);
+}

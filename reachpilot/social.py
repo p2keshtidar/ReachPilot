@@ -39,6 +39,10 @@ PLATFORMS: dict[str, Platform] = {
     "X": Platform(limit=280, words="at most 30 words", hashtags=1, style="one single thought, very short"),
     "TikTok": Platform(limit=2200, words="60 to 90 words", hashtags=4, style="spoken text for a 30 second video, short sentences"),
     "Newsletter": Platform(limit=5000, words="100 to 160 words", hashtags=0, style="like a letter to one reader, no hashtags"),
+    "Nachbarschaft": Platform(limit=2000, words="40 to 80 words", hashtags=0, style="friendly text for a neighbourhood app"),
+    "Kleinanzeige": Platform(limit=4000, words="50 to 90 words", hashtags=0, style="classified ad, clear and complete"),
+    "Aushang": Platform(limit=600, words="30 to 60 words", hashtags=0, style="notice for a board, readable at a glance, short sentences"),
+    "Profiltext": Platform(limit=500, words="40 to 70 words", hashtags=0, style="short text about oneself, warm and honest"),
 }
 FORMATS = {  # rotated in code: an offer only every fourth time, otherwise a plan turns into advertising
     # no "tips": without a source the small model invented harmful ones ("cut branches to protect the roof from the sun")
@@ -48,9 +52,11 @@ FORMATS = {  # rotated in code: an offer only every fourth time, otherwise a pla
     "Angebot": "the offer itself: what it is, for whom, next step",
     "Termin": "an invitation to the event: what, when and where, exactly as in the facts",
     "Stelle": "an open position: what the work is and whom the sender is looking for, only from the facts",
+    "Gesuch": "a personal notice: who is writing, what or whom they are looking for, only from the facts",
+    "Profil": "a short, honest introduction of the writer and what they wish for, only from the facts, without clichés",
     "Aufruf": "a call to join in: what for, what people can expect, who is welcome, only from the facts",
 }
-WITH_STEP = ("Angebot", "Termin", "Stelle", "Aufruf")  # these carry the user's own call to action
+WITH_STEP = ("Angebot", "Termin", "Stelle", "Aufruf", "Gesuch", "Profil")  # these carry the user's own call to action
 COUNTDOWN = (28, 21, 14, 7, 3, 1)  # days before an event
 GIVES = ("Checkliste", "Frage")
 DAYS = {1: [1], 2: [1, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]}
@@ -79,7 +85,8 @@ class Brief(BaseModel):
     event_date: str = ""  # ISO date, only for events
 
 
-PlatformName = Literal[tuple(PLATFORMS)]
+USUAL = ("LinkedIn", "Instagram", "Facebook", "X", "TikTok", "Newsletter")  # what the model may suggest
+PlatformName = Literal[USUAL]
 BriefDraft = create_model(
     "BriefDraft",
     audience=(str, Field(default="", description="German, at most 15 words: who should see it. Only from the description.")),
@@ -230,6 +237,8 @@ def schedule(brief: Brief, today: date | None = None) -> list[date]:
     if brief.event_date:
         event = date.fromisoformat(brief.event_date)
         return [d for d in (event - timedelta(days=n) for n in COUNTDOWN) if d >= today] or ([event] if event >= today else [])
+    if get(brief.concept, "audience").single:  # one text, ready to put up now
+        return [date.fromisoformat(brief.start) if brief.start else today]
     try:
         first = date.fromisoformat(brief.start)
     except ValueError:
@@ -243,6 +252,13 @@ def _latest(days: list[date], most: int, event: bool) -> list[date]:
     return days[-most:] if event else days[:most]  # close to an event the last days matter most
 
 
+def suitable(concept: str) -> dict[str, Platform]:
+    """Places offered in the form: notices for personal searches, social networks for everything else."""
+    personal = get(concept, "audience").single
+    first = ("Aushang", "Kleinanzeige", "Nachbarschaft", "Profiltext") if personal else USUAL
+    return {k: PLATFORMS[k] for k in (*first, *(k for k in PLATFORMS if k not in first and (personal or k in ("Nachbarschaft", "Aushang"))))}
+
+
 def slots(brief: Brief, today: date | None = None) -> list[tuple[date, str]]:
     """One date and kind per topic. Every platform gets its own version of the same topic."""
     most = MAX_POSTS // max(len(brief.platforms), 1)
@@ -251,7 +267,10 @@ def slots(brief: Brief, today: date | None = None) -> list[tuple[date, str]]:
 
 
 def draft_brief(description: str, llm: LLMProvider, concept: str = "") -> Brief:
-    brief = Brief(goal=description.strip(), concept=concept)
+    about = get(concept, "audience")
+    brief = Brief(goal=description.strip(), concept=concept, platforms=about.platforms)
+    if about.single:
+        brief.per_week = brief.weeks = 1
     try:
         found = llm.complete(BRIEF_SYSTEM, f"Description:\n{description.strip()}", BriefDraft)
     except LLMError as e:
@@ -260,8 +279,9 @@ def draft_brief(description: str, llm: LLMProvider, concept: str = "") -> Brief:
     # an invented age group would steer every post: better leave it empty and ask
     brief.subject = find_subject(brief.goal, llm)
     brief.audience = "" if bad_sentences(found.audience, description) else found.audience.strip()
-    brief.platforms = list(dict.fromkeys(found.platforms))
-    brief.voice = "wir" if re.search(r"\b(wir|uns|unsere?[nmrs]?)\b", description, re.I) else "ich"
+    brief.platforms = about.platforms or [p for p in dict.fromkeys(found.platforms) if p in USUAL]
+    says_we = re.search(r"\b(wir|uns|unsere?[nmrs]?)\b", description, re.I)
+    brief.voice = "wir" if says_we or about.who in ("company", "group") else "ich"
     return brief
 
 
@@ -284,9 +304,10 @@ def find_subject(goal: str, llm: LLMProvider) -> str:
 
 def missing(brief: Brief) -> list[str]:
     out = [f for f in ("goal", "audience", "platforms") if not getattr(brief, f)]
-    if brief.concept in ("offer", "members", "topic") and not brief.subject:
+    plan = get(brief.concept, "audience").plan
+    if plan in ("offer", "members", "topic") and not brief.subject:
         out.append("subject")
-    if brief.concept == "event":
+    if plan == "event":
         try:
             past = date.fromisoformat(brief.event_date) < datetime.now().date()
         except ValueError:
@@ -399,7 +420,7 @@ class Frames:
     """Hands out each ready-made text once per plan."""
 
     def __init__(self, brief: Brief) -> None:
-        self.brief, self.left = brief, {k: frames(brief.concept, k, brief.subject, brief.address) for k in GIVES}
+        self.brief, self.left = brief, {k: frames(get(brief.concept, "audience").plan, k, brief.subject, brief.address) for k in GIVES}
         for texts in self.left.values():
             texts[:] = [x for x in texts if not _avoided(x, brief)]
 
@@ -440,7 +461,7 @@ def run_plan(session: Session, campaign_id: int, llm: LLMProvider, progress: Cal
         about = sum(kind not in GIVES for _, kind in plan)
         ours = find_topics(brief, facts, about, llm, about_us=True) if about else []
         first = [t for t in ours if t.point == brief.goal.strip()]  # the invitation itself opens an event, a vacancy or a call
-        if first and plan[0][1] in ("Termin", "Stelle", "Aufruf"):
+        if first and plan[0][1] in ("Termin", "Stelle", "Aufruf", "Gesuch", "Profil"):
             ours.remove(first[0])
             ours.insert(0, first[0])
         topics = []
@@ -512,22 +533,24 @@ def _fold_line(line: str) -> str:
     return "\r\n ".join([*out, current])
 
 
-def to_ics(posts: list[Post], now: datetime | None = None) -> str:
+def calendar(events: list[dict], now: datetime | None = None) -> str:
+    """events: uid, when (DTSTART and DTEND lines), summary and optionally description and location."""
     stamp = (now or datetime.now(UTC)).strftime("%Y%m%dT%H%M%SZ")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ReachPilot//DE"]
+    for e in events:
+        lines += ["BEGIN:VEVENT", f"UID:{e['uid']}@reachpilot", f"DTSTAMP:{stamp}", *e["when"], f"SUMMARY:{_ics_text(e['summary'])}"]
+        lines += [f"{key.upper()}:{_ics_text(e[key])}" for key in ("description", "location") if e.get(key)]
+        lines.append("END:VEVENT")
+    return "\r\n".join(_fold_line(x) for x in [*lines, "END:VCALENDAR"]) + "\r\n"
+
+
+def to_ics(posts: list[Post], now: datetime | None = None) -> str:
+    events = []
     for p in posts:
         day = date.fromisoformat(p.day)
-        lines += [
-            "BEGIN:VEVENT",
-            f"UID:post-{p.campaign_id}-{p.id}@reachpilot",
-            f"DTSTAMP:{stamp}",
-            f"DTSTART;VALUE=DATE:{day:%Y%m%d}",
-            f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}",
-            f"SUMMARY:{_ics_text(f'{p.platform}: {p.topic}')}",
-            f"DESCRIPTION:{_ics_text(p.text)}",
-            "END:VEVENT",
-        ]
-    return "\r\n".join(_fold_line(x) for x in [*lines, "END:VCALENDAR"]) + "\r\n"
+        when = [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
+        events.append({"uid": f"post-{p.campaign_id}-{p.id}", "when": when, "summary": f"{p.platform}: {p.topic}", "description": p.text})
+    return calendar(events, now)
 
 
 def brief_json(brief: Brief) -> str:

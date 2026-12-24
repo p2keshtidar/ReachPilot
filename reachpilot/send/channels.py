@@ -34,10 +34,17 @@ class EmailChannel:
             smtp.send_message(m)
 
 
+def safe_cell(value) -> str:
+    """A leading = + - @ would be run as a formula by spreadsheet programs. Phone numbers may keep their plus."""
+    text = "" if value is None else str(value)
+    risky = text[:1] in ("=", "@", "\t", "\r") or (text[:1] in ("+", "-") and not text[1:2].isdigit())
+    return f"'{text}" if risky else text
+
+
 def export_call_list(rows: list[dict]) -> str:
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=["name", "phone", "website", "call_script"], delimiter=";", extrasaction="ignore")
     w.writeheader()
     for r in rows:
-        w.writerow(r)
+        w.writerow({k: safe_cell(v) for k, v in r.items()})
     return buf.getvalue()

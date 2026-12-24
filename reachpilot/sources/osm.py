@@ -2,6 +2,7 @@
 
 import math
 import re
+import threading
 import time
 
 import httpx
@@ -73,6 +74,58 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
     "pflege": ['["amenity"="social_facility"]'],
     "einzelhandel": ['["shop"]'],
     "laden": ['["shop"]'],
+    "notar": ['["office"="notary"]'],
+    "klempner": ['["craft"="plumber"]'],
+    "sanitaer": ['["craft"="plumber"]'],
+    "heizungsb": ['["craft"="hvac"]'],
+    "maler": ['["craft"="painter"]'],
+    "dachdeck": ['["craft"="roofer"]'],
+    "gaertner": ['["craft"="gardener"]', '["shop"="garden_centre"]'],
+    "schluesseld": ['["craft"~"locksmith|key_cutter"]', '["shop"="locksmith"]'],
+    "hausverwalt": ['["office"="property_management"]'],
+    "umzugsfirm": ['["office"="moving_company"]'],
+    "energieberat": ['["office"~"energy_consultant|energy_supplier"]'],
+    "psychotherap": ['["healthcare"="psychotherapist"]'],
+    "hebamme": ['["healthcare"="midwife"]'],
+    "tierarzt": ['["amenity"="veterinary"]'],
+    "krankenh": ['["amenity"="hospital"]'],
+    "fotograf": ['["craft"="photographer"]', '["shop"~"^photo"]'],
+    "ferienwohn": ['["tourism"~"apartment|guest_house"]'],
+    "jugendherb": ['["tourism"="hostel"]'],
+    "schwimmb": ['["leisure"="water_park"]', '["leisure"="sports_centre"]["sport"="swimming"]'],
+    "museum": ['["tourism"="museum"]'],
+    "unternehmensb": ['["office"="consulting"]'],
+    "coworking": ['["office"="coworking"]', '["amenity"="coworking_space"]'],
+    "galerie": ['["tourism"="gallery"]', '["shop"="art"]'],
+    "verlag": ['["office"="publisher"]', '["office"]["name"~"verlag",i]'],
+    "buchhandl": ['["shop"="books"]'],
+    "theater": ['["amenity"="theatre"]'],
+    "hersteller": ['["man_made"="works"]'],
+    "grosshandel": ['["shop"="wholesale"]', '["wholesale"]'],
+    "behoerde": ['["office"="government"]', '["amenity"="townhall"]'],
+    "stiftung": ['["office"="foundation"]'],
+    "hofladen": ['["shop"="farm"]'],
+    "druckerei": ['["craft"="printer"]', '["shop"~"copyshop|printing"]'],
+    "reinigung": ['["craft"="cleaning"]', '["shop"="dry_cleaning"]'],
+    "spedition": ['["office"~"logistics|courier"]'],
+    "hochschul": ['["amenity"~"university|college"]'],
+    "forschungs": ['["office"="research"]', '["amenity"="research_institute"]'],
+    "personalverm": ['["office"="employment_agency"]'],
+    "kirche": ['["amenity"="place_of_worship"]'],
+    "sporthalle": ['["leisure"="sports_hall"]'],
+    "sportverein": ['["club"="sport"]'],
+    "verein": ['["club"]', '["office"="association"]'],
+    "spielelad": ['["shop"="games"]'],
+    "musikschul": ['["amenity"="music_school"]'],
+    "tanzschul": ['["amenity"="dancing_school"]', '["leisure"="dance"]'],
+    "sprachschul": ['["amenity"="language_school"]'],
+    "nachhilfe": ['["office"="tutoring"]', '["amenity"="prep_school"]'],
+    "ingenieur": ['["office"="engineer"]'],
+    "fahrradl": ['["shop"="bicycle"]'],
+    "optiker": ['["shop"="optician"]'],
+    "uebersetzung": ['["office"="translator"]'],
+    "tierheim": ['["amenity"="animal_shelter"]'],
+    "investor": ['["office"]["name"~"ventures|capital|beteiligung|invest",i]', '["office"="financial"]'],
 }
 
 
@@ -119,6 +172,57 @@ INDUSTRY_NAMES = (
     "Radio",
     "Bibliothek",
     "Gemeindezentrum",
+    "Notar",
+    "Klempner",
+    "Heizungsbau",
+    "Maler",
+    "Dachdecker",
+    "Gärtner",
+    "Schlüsseldienst",
+    "Hausverwaltung",
+    "Umzugsfirma",
+    "Energieberatung",
+    "Psychotherapie",
+    "Hebamme",
+    "Tierarzt",
+    "Krankenhaus",
+    "Fotograf",
+    "Ferienwohnung",
+    "Jugendherberge",
+    "Schwimmbad",
+    "Museum",
+    "Unternehmensberatung",
+    "Coworking",
+    "Galerie",
+    "Verlag",
+    "Buchhandlung",
+    "Theater",
+    "Hersteller",
+    "Großhandel",
+    "Behörde",
+    "Stiftung",
+    "Hofladen",
+    "Druckerei",
+    "Reinigung",
+    "Spedition",
+    "Hochschule",
+    "Forschungsinstitut",
+    "Personalvermittlung",
+    "Kirche",
+    "Sporthalle",
+    "Sportverein",
+    "Verein",
+    "Spieleladen",
+    "Musikschule",
+    "Tanzschule",
+    "Sprachschule",
+    "Nachhilfe",
+    "Ingenieurbüro",
+    "Fahrradladen",
+    "Optiker",
+    "Übersetzungsbüro",
+    "Tierheim",
+    "Investor",
 )
 
 
@@ -135,6 +239,12 @@ def _matches(word: str, key: str) -> bool:
 def _km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     x = math.radians(lon2 - lon1) * math.cos(math.radians((lat1 + lat2) / 2))
     return 6371 * math.hypot(x, math.radians(lat2 - lat1))
+
+
+def _bearing(lat1: float, lon1: float, lat2: float, lon2: float) -> int:
+    """Direction as on a compass: 0 = north, 90 = east."""
+    x = (lon2 - lon1) * math.cos(math.radians((lat1 + lat2) / 2))
+    return round(math.degrees(math.atan2(x, lat2 - lat1))) % 360
 
 
 def osm_filters(industries: list[str], keywords: list[str]) -> list[str]:
@@ -156,11 +266,14 @@ def osm_filters(industries: list[str], keywords: list[str]) -> list[str]:
 class OSMSource:
     name = "openstreetmap"
     NOMINATIM = "https://nominatim.openstreetmap.org/search"
+    REVERSE = "https://nominatim.openstreetmap.org/reverse"
     OVERPASS = "https://overpass-api.de/api/interpreter"
+    gap_s = 1.1  # the public server allows one request per second
     pauses = (5, 15, 30)  # seconds between attempts
 
     def __init__(self, client: httpx.Client, user_agent: str) -> None:
         self.client, self.headers = client, {"User-Agent": user_agent}
+        self._turn, self._next = threading.Lock(), 0.0
 
     def _geocode(self, place: str) -> tuple[float, float]:
         r = self.client.get(self.NOMINATIM, params={"q": place, "format": "json", "limit": "1"}, headers=self.headers, timeout=30)
@@ -180,6 +293,29 @@ class OSMSource:
                 if old is None or (c.distance_km or 0) < (old.distance_km or 0):
                     found[c.source_url] = c
         return sorted(found.values(), key=lambda c: c.distance_km or 0)[:limit]
+
+    def locate(self, cand: Candidate) -> str:
+        """The address at the position on the map, for entries that do not carry one. At most one request per second."""
+        place = cand.raw.get("_place") or {}
+        if "lat" not in place:
+            return ""
+        with self._turn:
+            time.sleep(max(0.0, self._next - time.monotonic()))
+            self._next = time.monotonic() + self.gap_s
+            try:
+                r = self.client.get(
+                    self.REVERSE, params={"lat": place["lat"], "lon": place["lon"], "format": "json", "zoom": "18"}, headers=self.headers, timeout=10
+                )
+                r.raise_for_status()
+                a = r.json().get("address") or {}
+            except (httpx.HTTPError, ValueError):
+                return ""
+        town = next((a[k] for k in ("city", "town", "village", "municipality") if a.get(k)), "")
+        return (
+            f"{a['road']} {a['house_number']}, {a['postcode']} {town}"
+            if a.get("road") and a.get("house_number") and a.get("postcode") and town
+            else ""
+        )
 
     def _overpass(self, query: str) -> httpx.Response:
         """The public server is often busy for a moment (429, 502, 504): wait and try again before giving up."""
@@ -204,6 +340,10 @@ class OSMSource:
             if not tags.get("name"):
                 continue
             pos = el if "lat" in el else el.get("center") or {}
+            km = round(_km(lat, lon, pos["lat"], pos["lon"]), 1) if "lat" in pos else None
+            place = {}
+            if km is not None:
+                place = {"km": km, "deg": _bearing(lat, lon, pos["lat"], pos["lon"]), "from": region, "lat": pos["lat"], "lon": pos["lon"]}
             out.append(
                 Candidate(
                     name=tags["name"],
@@ -213,9 +353,9 @@ class OSMSource:
                     phone=tags.get("phone") or tags.get("contact:phone"),
                     source=self.name,
                     source_url=f"https://www.openstreetmap.org/{el['type']}/{el['id']}",
-                    distance_km=round(_km(lat, lon, pos["lat"], pos["lon"]), 1) if "lat" in pos else None,
+                    distance_km=km,
                     match="exact" if certain else "",
-                    raw=tags,
+                    raw=tags | ({"_place": place} if place else {}),
                 )
             )
         return out

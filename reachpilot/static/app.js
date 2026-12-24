@@ -1,8 +1,17 @@
-// Small progressive enhancement: API actions, polling while a campaign runs, tabs, copy buttons.
+// Shared by all pages: calls to the API, short messages, tabs, copy buttons, small forms.
 async function api(method, url, body) {
   const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
-  if (!r.ok) { const t = await r.text(); throw new Error(t); }
-  return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
+  const data = r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(typeof data === "string" ? data : typeof data.detail === "string" ? data.detail : "Das hat nicht geklappt. Prüfe deine Eingabe.");
+  return data;
+}
+
+function toast(message, bad = false) {
+  document.querySelector(".toast")?.remove();
+  const t = Object.assign(document.createElement("div"), { className: bad ? "toast bad" : "toast", textContent: message });
+  t.setAttribute("role", bad ? "alert" : "status");
+  document.body.append(t);
+  setTimeout(() => t.remove(), bad ? 6000 : 2500);
 }
 
 document.addEventListener("click", async (e) => {
@@ -19,7 +28,7 @@ document.addEventListener("click", async (e) => {
         out.textContent = Object.entries(res).map(([k, v]) => `${k}: ${v}`).join("   ");
       }
       if (!b.dataset.stay) location.reload();
-    } catch (err) { alert(err.message); } finally { b.disabled = false; }
+    } catch (err) { toast(err.message, true); } finally { b.disabled = false; }
   }
   const tab = e.target.closest("[role=tab]");
   if (tab) {
@@ -44,22 +53,6 @@ document.addEventListener("change", async (e) => {
     location.reload();
   }
 });
-
-const poll = document.querySelector("[data-poll]");
-if (poll) {
-  const tick = async () => {
-    const c = await api("GET", poll.dataset.poll);
-    poll.textContent = c.progress;
-    poll.scrollTop = poll.scrollHeight;
-    const written = c.organisations.filter((o) => o.message).length;
-    if (c.status === "running" && c.progress.includes("Prüfung fertig") && (poll.dataset.checked === "0" || written > Number(poll.dataset.seen))) {
-      location.reload();
-      return;
-    }
-    if (c.status === "running" || c.status === "drafting") setTimeout(tick, 2000); else location.reload();
-  };
-  setTimeout(tick, 1500);
-}
 
 // Intake form: suggestions from the model. A click adds one to its field; nothing is added on its own.
 const box = document.querySelector("[data-assist]");
@@ -106,50 +99,87 @@ if (box) {
   load();
 }
 
-// Posting plan: count characters while typing, save changed texts.
+// Shorter, friendlier, more formal: the new text replaces the old one, one click brings it back.
+document.querySelectorAll("[data-rewrite]").forEach((bar) => {
+  const area = document.querySelector(bar.dataset.rewrite);
+  const undo = bar.querySelector("[data-undo]");
+  let before = "";
+  const put = (text) => { area.value = text; area.dispatchEvent(new Event("input")); };
+  bar.querySelectorAll("button[value]").forEach((b) => b.addEventListener("click", async () => {
+    bar.classList.add("busy");
+    bar.querySelectorAll("button").forEach((x) => (x.disabled = true));
+    try {
+      const r = await api("POST", "/api/rewrite", { text: area.value, style: b.value, address: bar.dataset.address });
+      if (r.text) { before = area.value; put(r.text); undo.hidden = false; }
+    } catch (err) { toast(err.message, true); }
+    bar.classList.remove("busy");
+    bar.querySelectorAll("button").forEach((x) => (x.disabled = false));
+  }));
+  undo.addEventListener("click", () => { put(before); undo.hidden = true; });
+});
+
+// Posting plan: count characters while typing, save changed texts, move posts to another day.
+document.querySelectorAll("[data-day]").forEach((field) => field.addEventListener("change", async () => {
+  if (!field.value) return;
+  try { await api("PATCH", `/api/posts/${field.dataset.day}`, { day: field.value }); location.reload(); } catch (err) { toast(err.message, true); }
+}));
 document.querySelectorAll("[data-post]").forEach((card) => {
   const area = card.querySelector("textarea");
   const save = card.querySelector("[data-save-post]");
   area.addEventListener("input", () => (card.querySelector("[data-count]").textContent = area.value.length));
   save.addEventListener("click", async () => {
     const old = save.textContent;
-    try { await api("PATCH", `/api/posts/${card.dataset.post}`, { text: area.value }); save.textContent = "✓"; } catch (err) { alert(err.message); }
+    try { await api("PATCH", `/api/posts/${card.dataset.post}`, { text: area.value }); save.textContent = "✓"; } catch (err) { toast(err.message, true); }
     setTimeout(() => (save.textContent = old), 1500);
   });
 });
 
-// Start page: the example follows the chosen concept.
-document.querySelectorAll('[name="concept"]').forEach((c) => c.addEventListener("change", () => {
-  const box = document.getElementById("description");
-  box.placeholder = c.dataset.example;
-  document.querySelector(".describe details.csv").hidden = !!c.closest(".people");
-}));
-document.querySelector("[data-use-example]")?.addEventListener("click", () => {
-  const box = document.getElementById("description");
-  box.value = document.querySelector('[name="concept"]:checked').dataset.example;
-  box.focus();
-});
-document.querySelector('[name="concept"]:checked')?.dispatchEvent(new Event("change"));
-
-// Results: find in the list, remember where you stand with each organisation.
-const filter = document.querySelector("[data-filter]");
-if (filter) {
-  const state = document.querySelector("[data-filter-state]");
-  const apply = () => document.querySelectorAll(".results tbody tr").forEach((row) => {
-    row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || (state.value && row.dataset.state !== state.value);
-  });
-  filter.addEventListener("input", apply);
-  state.addEventListener("change", apply);
-}
+// Where the user stands with an organisation, on every page
 document.addEventListener("change", async (e) => {
   const s = e.target.closest("select[data-track]");
   if (!s) return;
-  await api("PUT", `/api/orgs/${s.dataset.track}/track`, { state: s.value });
-  const row = s.closest("tr");
-  if (row) row.dataset.state = s.value;
+  try {
+    await api("PUT", `/api/orgs/${s.dataset.track}/track`, { state: s.value });
+    s.dataset.value = s.value;
+    const row = s.closest("[data-state]");
+    if (row) row.dataset.state = s.value;
+    if (s.dataset.reload) location.reload(); else toast("✓");
+  } catch (err) { s.value = s.dataset.value; toast(err.message, true); }
 });
 document.getElementById("save-msg")?.addEventListener("click", async (e) => {
   e.preventDefault();
-  await api("PATCH", `/api/messages/${e.target.dataset.id}`, { subject: document.getElementById("subject").value, body: document.getElementById("body").value });
-  e.target.textContent = "✓";
+  const old = e.target.textContent;
+  try {
+    await api("PATCH", `/api/messages/${e.target.dataset.id}`, { subject: document.getElementById("subject").value, body: document.getElementById("body").value });
+    e.target.textContent = e.target.dataset.done;
+    setTimeout(() => (e.target.textContent = old), 1500);
+  } catch (err) { toast(err.message, true); }
+});
+
+// Small forms that go to the API: the names of the fields are the names of the values.
+document.querySelectorAll("form[data-json]").forEach((form) => form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api(form.dataset.method || "POST", form.dataset.json, Object.fromEntries(new FormData(form)));
+    if (form.dataset.done) toast(form.dataset.done); else location.reload();
+  } catch (err) { toast(err.message, true); }
+}));
+
+// Is the language model there? Asked once per page, only where it matters.
+const ai = document.querySelector("[data-ai]");
+if (ai) {
+  api("GET", "/api/status").then((s) => {
+    ai.hidden = s.ok && ai.dataset.ai === "start";
+    ai.classList.toggle("ok", s.ok);
+    const line = ai.querySelector("[data-ai-line]");
+    if (line) line.textContent = `${s.ok ? ai.dataset.ok : ai.dataset.off}: ${s.model}`;
+    ai.querySelector("[data-ai-help]").textContent = s.help;
+  }).catch(() => {});
+}
+
+// "/" jumps to the first search field, as on many websites
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select")) return;
+  const field = document.querySelector('input[type="search"]');
+  if (field) { e.preventDefault(); field.focus(); }
 });

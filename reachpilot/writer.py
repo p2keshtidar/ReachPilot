@@ -163,6 +163,14 @@ _GREETING = re.compile(r"^\s*(sehr geehrte|guten tag|hallo|liebe)[^\n]*\n+", re.
 _SIGN_OFF = re.compile(r"\n+\s*(mit freundlichen|freundliche|viele|beste|herzliche) gr(ü|ue)(ß|ss)e.*", re.I | re.S)
 
 
+def split_letter(text: str) -> tuple[str, str, str]:
+    """Greeting, main part and sign-off."""
+    text = text.strip()
+    hello, bye = _GREETING.match(text), _SIGN_OFF.search(text)
+    core = text[hello.end() if hello else 0 : bye.start() if bye else len(text)]
+    return (hello.group(0).strip() if hello else ""), core.strip(), (bye.group(0).strip() if bye else "")
+
+
 def _norm(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9+#]+", fold(text)))
 
@@ -278,11 +286,47 @@ def about_the_offer(documents: str, offer: str) -> str:
     return "\n".join(x for i, x in enumerate(parts) if hit[i] or (i and hit[i - 1]))
 
 
-def telling_quote(text: str, wish: str, industries: list[str]) -> str:
+def telling_quote(text: str, wish: str, industries: list[str], least: int = 1) -> str:
     """The sentence of the organisation that has most to do with what the user offers or needs."""
     want = _terms(wish) - _terms(" ".join(industries))  # that a restaurant calls itself one says nothing
     ranked = sorted(passages(text), key=lambda x: -len(_terms(x) & want))
-    return ranked[0] if ranked and _terms(ranked[0]) & want else ""
+    return ranked[0] if ranked and len(_terms(ranked[0]) & want) >= least else ""
+
+
+_WE = [  # the ready-made sentences are written for one person; a company or a club speaks as "wir"
+    ("darf ich mich", "dürfen wir uns"),
+    ("Darf ich", "Dürfen wir"),
+    ("darf ich", "dürfen wir"),
+    ("Ich stelle", "Wir stellen"),
+    ("schicke ich", "schicken wir"),
+    ("bringe ich", "bringen wir"),
+    ("stehe ich", "stehen wir"),
+    ("kann ich", "können wir"),
+    ("komme ich", "kommen wir"),
+    ("frage ich", "fragen wir"),
+    ("habe ich", "haben wir"),
+    ("freue ich mich", "freuen wir uns"),
+    ("Sie mir", "Sie uns"),
+]
+
+
+def as_we(text: str) -> str:
+    for one, many in _WE:
+        text = text.replace(one, many)
+    return text
+
+
+_SEARCHING = re.compile(r"^(ideal|am liebsten|gesucht|(unsere |meine )?zielgruppe|passend|interessant)\b|^(wir|ich) suchen?\b", re.I)
+_AND_SEARCH = re.compile(r"(,| und)\s+(wir |ich )?(suchen?|möchten?|wollen|will|brauchen?)\b[^.!?]*", re.I)
+
+
+def for_recipient(text: str, mode: str) -> str:
+    """The description was written for the search. 'Ideal sind Betriebe ohne Online-Buchung' must not stand in a letter to such a business."""
+    if mode != "sales":
+        return text.strip()
+    kept = [_AND_SEARCH.sub("", x.strip()).rstrip(" ,") for x in _SENTENCE.split(text.strip()) if x.strip() and not _SEARCHING.search(x.strip())]
+    kept = [x if x[-1] in ".!?" else f"{x}." for x in kept if len(x.split()) >= 3]
+    return " ".join(kept) or text.strip()
 
 
 def opening(pairs: list[Match], profile: TargetProfile, text: str) -> str:
@@ -290,7 +334,11 @@ def opening(pairs: list[Match], profile: TargetProfile, text: str) -> str:
     job = profile.mode == "job_application"
     quotes = [m.wanted for m in pairs]
     if not job:
-        quotes.insert(0, telling_quote(text, " ".join([profile.offer_summary, *profile.must_have]), profile.industries))
+        needs = " ".join(profile.must_have)
+        if profile.mode == "inquiry":  # a request quotes what it is about, or nothing: a random sentence would sound like a machine
+            quotes.insert(0, telling_quote(text, needs or profile.offer_summary, profile.industries, 1 if needs else 2))
+        else:
+            quotes.insert(0, telling_quote(text, f"{profile.offer_summary} {needs}", profile.industries))
     for q in quotes:
         quote = re.sub(r"^[^:]{0,45}:\s*-?\s*", "", q).strip(" .-")
         if 4 <= len(quote.split()) <= 30 and not re.search(
@@ -387,7 +435,9 @@ def _drop_guessed_expansions(body: str, own: str) -> str:
     return re.sub(r"([\w-]*[a-zäöüß][\w-]*) \(([A-Z]{2,6})\)", fix, body)
 
 
-def finish(letter: Letter, profile: TargetProfile, cand: Candidate, sender: str, pairs: list[Match], text: str = "") -> Draft:
+def finish(
+    letter: Letter, profile: TargetProfile, cand: Candidate, sender: str, pairs: list[Match], text: str = "", reach: list[str] | None = None
+) -> Draft:
     """Greeting, sign-off and the short variants need no model, and code makes no slips in names or numbers."""
     job = profile.mode == "job_application"
     title = clean_title(cand.title or "")
@@ -396,7 +446,11 @@ def finish(letter: Letter, profile: TargetProfile, cand: Candidate, sender: str,
     if not first:
         first = f"ich interessiere mich für Ihre Stelle „{title}“." if job and title else ""
     concept = get(profile.concept, profile.mode)
+    we = concept.who in ("company", "group")
     ask_for = concept.ask or "Über eine Einladung zu einem Gespräch freue ich mich."
+    call_for = concept.call
+    if we:
+        first, ask_for, call_for = first.replace("habe ich", "haben wir", 1), as_we(ask_for), as_we(call_for)
     if job:  # what the user wrote for this very purpose must not get lost
         own_words = [x.strip() for x in profile.details.splitlines() if x.strip() and "? " not in x]
         core = " ".join([core, *(x for x in own_words if len(_tokens(x) & _tokens(core)) < 0.5 * max(len(_tokens(x)), 1))]).strip()
@@ -407,19 +461,19 @@ def finish(letter: Letter, profile: TargetProfile, cand: Candidate, sender: str,
         core = re.sub(r"^(Ich|Wir|Mein|Meine|Unser|Unsere)\b", lambda m: m.group(1).lower(), core)  # follows the comma of the greeting
     core = "\n\n".join(x for x in (first, core, ask_for) if x)
     hello = "Sehr geehrte Damen und Herren," if job else "Guten Tag,"
-    bye = "Mit freundlichen Grüßen" + (f"\n{sender}" if sender else "")
+    bye = "\n".join(["Mit freundlichen Grüßen", *([sender] if sender else []), *(reach or [])])
     me = f"Guten Tag, hier ist {sender}." if sender else "Guten Tag."
     regards = "Viele Grüße" + (f", {sender}" if sender else "")
-    goal = _first_sentence(profile.offer_summary)
+    goal = _first_sentence(for_recipient(profile.offer_summary, profile.mode))
     if job and profile.from_map:
-        call = f"{me} {goal} {concept.call}"
+        call = f"{me} {goal} {call_for}"
         note = f"Guten Tag, {goal} Ich freue mich über einen kurzen Austausch. {regards}"
     elif job:
         about = f"Ihre Stelle „{title}“" if title else f"eine Stelle bei {cand.name}"
         call = f"{me} Ich interessiere mich für {about}. Ist sie noch offen, und an wen darf ich meine Unterlagen schicken?"
         note = f"Guten Tag, {about} passt gut zu dem, was ich suche. Ich freue mich über einen kurzen Austausch. {regards}"
     else:
-        ask = concept.call
+        ask = call_for
         call = f"{me} {goal} {ask}"
         note = f"Guten Tag, {goal} {ask} {regards}"
     subject = letter.subject.strip() or f"{'Eine Idee für' if profile.mode == 'sales' else 'Anfrage an'} {cand.name}"
@@ -461,14 +515,17 @@ def write_message(
     language: str = "de",
     text: str = "",
     documents: str = "",
+    reach: list[str] | None = None,
 ) -> Draft:
-    """text: what was read about the organisation. documents: the user's full documents, to find the best proof in."""
+    """text: what was read about the organisation. documents: the user's full documents, to find the best proof in.
+    reach: phone, email and website of the sender, put below the name."""
     own = "\n---\n".join([c.text for c in user_chunks] + ([profile.details] if profile.details else []))
     if profile.mode == "sales":
         documents = own = "\n".join(x for x in (profile.details, about_the_offer(documents or own, profile.offer_summary)) if x.strip())
     if profile.mode == "inquiry" or (profile.mode == "sales" and len(own.split()) < 8):
         # the request or the offer itself is the message: with nothing else to go on, a model would only embellish it
-        wish = " ".join([profile.offer_summary.strip(), *(d.split("? ", 1)[-1].strip() for d in profile.details.splitlines())]).strip()
+        answers = [d.split("? ", 1)[-1].strip() for d in profile.details.splitlines()]
+        wish = " ".join([for_recipient(profile.offer_summary, profile.mode), *answers]).strip()
         return finish(
             Letter(subject=f"{'Anfrage an' if profile.mode == 'inquiry' else 'Eine Idee für'} {cand.name}", body=wish),
             profile,
@@ -476,6 +533,7 @@ def write_message(
             sender_name,
             [],
             text,
+            reach,
         )
     everything = f"{own}\n{documents}\n{profile.offer_summary}"
     pairs: list[Match] = []
@@ -506,4 +564,4 @@ def write_message(
     letter.body = _drop_guessed_expansions(letter.body, everything)
     if profile.mode == "job_application":
         letter.body = tighten(_SIGN_OFF.sub("", _GREETING.sub("", letter.body.strip())))
-    return finish(letter, profile, cand, sender_name, pairs, text)
+    return finish(letter, profile, cand, sender_name, pairs, text, reach)

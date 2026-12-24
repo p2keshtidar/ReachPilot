@@ -3,41 +3,44 @@
 {% block main %}
 <h1>{{ t('start_title') }}</h1>
 <p class="lead">{{ t('tagline') }}</p>
-<form method="post" action="/campaigns" enctype="multipart/form-data" class="start">
-  <fieldset class="doors">
-    <legend class="sr">{{ t('start_title') }}</legend>
-    <label class="door" data-door="firms">
-      <input type="radio" name="door" id="door-firms" value="firms" {% if door == 'firms' %}checked{% endif %}>
-      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+{% if waiting %}<a class="strip-today" href="/today">{{ t('today_strip')|format(waiting) if waiting > 1 else t('today_strip_one') }} <strong>{{ t('today_look') }}</strong></a>{% endif %}
+<div class="notice" data-ai="start" hidden><strong>{{ t('ai_off_start') }}</strong><span data-ai-help></span></div>
+<form method="post" action="/campaigns" enctype="multipart/form-data" class="start" data-finder>
+  <input type="hidden" name="concept" value="{{ form.concept }}" disabled>
+  <div class="search" hidden>
+    <label class="sr" for="find">{{ t('find') }}</label>
+    <input type="search" id="find" autocomplete="off" maxlength="600" placeholder="{{ t('find_example') }}" aria-controls="found" aria-describedby="find-state">
+    <p class="sr" id="find-state" role="status"></p>
+    <div id="find-notice" class="notice" role="alert" hidden></div>
+    <ul id="found" class="found"></ul>
+    <p class="tries">{{ t('find_try') }} {% for x in t('find_tries').split('|') %}<button type="button" class="chip" data-try>{{ x }}</button>{% endfor %}</p>
+    {% for key in ['crisis', 'violence', 'private'] %}<template data-notice="{{ key }}">{{ t('notice_' ~ key)|safe }}</template>{% endfor %}
+  </div>
+  <nav class="crumbs" aria-label="{{ t('your_way') }}" hidden></nav>
+  <fieldset class="doors" data-step="door" hidden>
+    <legend class="or">{{ t('or_step') }}</legend>
+    <button type="button" class="door" data-door="firms" data-pick="firms"><svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
         <g class="go"><path class="line" stroke-dasharray="300" d="M70 128 188 40"/><path class="line" stroke-dasharray="300" d="M70 128 262 104"/><path class="line" stroke-dasharray="300" d="M70 128 330 34"/>
         <g fill="currentColor" stroke="none"><rect x="186" y="26" width="26" height="26" rx="5"/><rect x="260" y="91" width="26" height="26" rx="5"/><rect x="328" y="20" width="26" height="26" rx="5"/></g></g>
         <g stroke-width="2" opacity=".35"><rect x="132" y="20" width="20" height="20" rx="4"/><rect x="238" y="44" width="20" height="20" rx="4"/><rect x="196" y="100" width="20" height="20" rx="4"/><rect x="322" y="84" width="20" height="20" rx="4"/><rect x="286" y="16" width="20" height="20" rx="4"/></g>
         <circle cx="70" cy="128" r="10" fill="currentColor" stroke="none"/>
-      </svg>
-      <strong>{{ t('door_firms') }}</strong><span>{{ t('door_firms_hint') }}</span>
-    </label>
-    <label class="door" data-door="people">
-      <input type="radio" name="door" id="door-people" value="people" {% if door == 'people' %}checked{% endif %}>
-      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
+      </svg><strong>{{ t('door_firms') }}</strong><span>{{ t('door_firms_hint') }}</span></button>
+    <button type="button" class="door" data-door="people" data-pick="people"><svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
         <g class="go"><circle class="ring" cx="200" cy="78" r="34"/><circle class="ring" cx="200" cy="78" r="68" opacity=".7"/><circle class="ring" cx="200" cy="78" r="104" opacity=".45"/></g>
         <g fill="currentColor" stroke="none" opacity=".55"><circle cx="118" cy="46" r="6"/><circle cx="146" cy="112" r="6"/><circle cx="252" cy="32" r="6"/><circle cx="276" cy="98" r="6"/><circle cx="92" cy="96" r="6"/><circle cx="308" cy="58" r="6"/><circle cx="226" cy="126" r="6"/><circle cx="172" cy="18" r="6"/></g>
         <circle cx="200" cy="78" r="10" fill="currentColor" stroke="none"/>
-      </svg>
-      <strong>{{ t('door_people') }}</strong><span>{{ t('door_people_hint') }}</span>
-    </label>
+      </svg><strong>{{ t('door_people') }}</strong><span>{{ t('door_people_hint') }}</span></button>
   </fieldset>
-  {% for d in ['firms', 'people'] %}
-  <fieldset class="concepts {{ d }}">
-    <legend>{{ t('concept_title') }}</legend>
-    <div class="concept-list">
-    {% for c in concepts if c.door == d %}
-      <label class="concept"><input type="radio" name="concept" value="{{ c.id }}" data-example="{{ c.example }}" {% if form.concept == c.id %}checked{% endif %} required>
-        <strong>{{ c.title[i] }}</strong><span>{{ c.hint[i] }}</span></label>
-    {% endfor %}
-    </div>
-  </fieldset>
-  {% endfor %}
-  <div class="describe">
+  <section class="level" data-step="level" hidden aria-live="polite"><h2 tabindex="-1"></h2><div class="concept-list"></div></section>
+  <noscript>
+    <label class="field" for="concept-plain">{{ t('concept_title') }}</label>
+    <select id="concept-plain" name="concept">
+    {% for door, title in [('firms', t('door_firms')), ('people', t('door_people'))] %}{% for w, name in who.items() %}
+      <optgroup label="{{ title }}: {{ name[i] }}">{% for c in tree if c.door == door and c.who == w %}<option value="{{ c.id }}">{{ c.title[i] }}</option>{% endfor %}</optgroup>
+    {% endfor %}{% endfor %}
+    </select>
+  </noscript>
+  <div class="describe" data-step="describe">
     <label class="field" for="description">{{ t('describe') }}</label>
     <textarea id="description" name="description">{{ form.description }}</textarea>
     <p class="hint">{{ t('describe_help') }} <button type="button" class="quiet" data-use-example>{{ t('use_example') }}</button></p>
@@ -47,16 +50,25 @@
     <div class="actions"><button class="go" type="submit">{{ t('next') }}</button></div>
   </div>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <script type="application/json" id="tree">{{ {'entries': entries, 'chosen': form.concept, 'text': {
+    'door': {'firms': t('door_firms'), 'people': t('door_people')}, 'who': {'person': who.person[i], 'company': who.company[i], 'group': who.group[i]},
+    'ask_who': t('ask_who'), 'ask_area': t('ask_area'), 'ask_goal': t('ask_goal'), 'ask_micro': t('ask_micro'), 'any': t('any_micro'),
+    'any_hint': t('any_micro_hint'), 'start': t('way_start'), 'none': t('find_none'), 'found': t('find_count'), 'best': t('find_best')}}|tojson }}</script>
 </form>
 
-{% if campaigns %}
+<section id="previous">{% if campaigns %}
 <h2>{{ t('previous') }}</h2>
 <ul class="history">
-  {% for c, k in campaigns %}
-  <li data-door="{{ k.door }}"><span><span class="dot"></span><a href="/campaigns/{{ c.id }}">{{ c.description[:90] }}{% if c.description|length > 90 %}…{% endif %}</a><br>
-      <span class="muted small">{{ k.title[i] }}, {{ t(c.status) }}, {{ c.created_at.strftime('%d.%m.%Y') }}</span></span>
-      <button class="quiet" data-api="/api/campaigns/{{ c.id }}" data-method="DELETE" data-confirm="{{ t('delete_ask') }}">{{ t('delete') }}</button></li>
+  {% for c, k, far in campaigns %}
+  <li data-door="{{ k.door }}"><span><span class="dot"></span><a href="/campaigns/{{ c.id }}">{{ c.description|truncate(100, False, '…', 0) }}</a>{% if c.watch %} <span class="tag" title="{{ t('watch_help') }}">{{ t('daily') }}</span>{% endif %}<br>
+      <span class="muted small">{% if k.who %}{{ who[k.who][i] }}, {% endif %}{{ k.title[i] }}, {{ c.created_at|local }}</span></span>
+      <span class="far">{% if c.status != 'ready' %}<span class="tag {{ 'failed' if c.status == 'failed' }}">{{ t(c.status) }}</span>{% endif %}
+        {% if far.matches %}<span class="tag">{{ far.matches }} {{ t('n_matches' if far.matches > 1 else 'one_match') }}</span>{% endif %}
+        {% for x in ['contacted', 'answered', 'won'] if far[x] %}<span class="tag {{ 'sent' if x == 'won' }}">{{ far[x] }} {{ t('track_' ~ x) }}</span>{% endfor %}
+        {% if far.posts %}<span class="tag">{{ far.published or 0 }}/{{ far.posts }} {{ t('published') }}</span>{% endif %}
+      <button class="quiet" data-api="/api/campaigns/{{ c.id }}" data-method="DELETE" data-confirm="{{ t('delete_ask') }}">{{ t('delete') }}</button></span></li>
   {% endfor %}
 </ul>
-{% endif %}
+{% endif %}</section>
 {% endblock %}
+{% block scripts %}<script type="module" src="/static/start.js"></script>{% endblock %}

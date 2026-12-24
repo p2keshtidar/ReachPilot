@@ -2,8 +2,8 @@ import csv
 import io
 
 from reachpilot.models import Contact, Message
-from reachpilot.send.channels import EmailChannel, export_call_list
-from reachpilot.send.policy import UWG_REASON, check_send, decide_channel
+from reachpilot.send.channels import EmailChannel, export_call_list, safe_cell
+from reachpilot.send.policy import UWG_REASON, advice, check_send, decide_channel
 
 
 def msg(status="draft", channel="email"):
@@ -46,7 +46,7 @@ def test_no_email_contact_blocked():
 
 def test_non_email_channel_never_auto_sent():
     ok, reason = check_send("job_application", msg("approved", channel="call"), email(), True)
-    assert not ok and "manuell" in reason
+    assert not ok and "selbst" in reason
 
 
 def phone():
@@ -60,11 +60,21 @@ def form():
 def test_decide_channel():
     assert decide_channel("job_application", [email("job_posting")]) == "email"
     assert decide_channel("job_application", [form()]) == "form"
-    assert decide_channel("sales", [email("none"), phone()]) == "call"
+    assert decide_channel("sales", [email("none"), phone(), form()]) == "letter"  # everything else needs consent
     assert decide_channel("sales", [email("consent"), phone()]) == "email"
-    assert decide_channel("sales", [email("none")]) == "linkedin"
+    assert decide_channel("sales", [email("none")]) == "letter"
     assert decide_channel("inquiry", [email("none"), form()]) == "form"
-    assert decide_channel("sales", []) == "linkedin"
+    assert decide_channel("inquiry", [email("none"), phone()]) == "call"
+    assert decide_channel("inquiry", [email("inquiry_request"), phone()]) == "email"
+
+
+def test_every_channel_that_needs_consent_says_so():
+    for channel in ("email", "form", "linkedin"):
+        german, english = advice("sales", "company", channel)
+        assert "Einwilligung" in german and "consent" in english
+    assert "konkreten Grund" in advice("sales", "company", "call")[0]
+    assert advice("inquiry", "person", "email") == ("", "") and "Werbung" in advice("inquiry", "company", "email")[0]
+    assert "LinkedIn" in UWG_REASON  # messages there count as electronic mail too
 
 
 class FakeSMTP:
@@ -103,3 +113,4 @@ def test_call_list_csv():
     text = export_call_list([{"name": "Trattoria", "phone": "069 1", "website": "https://t.example", "call_script": "Hallo"}])
     rows = list(csv.DictReader(io.StringIO(text), delimiter=";"))
     assert rows[0]["name"] == "Trattoria" and rows[0]["call_script"] == "Hallo"
+    assert safe_cell("=1+1") == "'=1+1" and safe_cell("+49 69 1") == "+49 69 1" and safe_cell(None) == ""

@@ -1,22 +1,40 @@
 {% extends "base.html" %}
+{% block title %}{{ t('settings_title') }} – ReachPilot{% endblock %}
 {% block main %}
 <h1 class="page">{{ t('settings_title') }}</h1>
-<p class="lead">Die Einstellungen kommen aus Umgebungsvariablen (Datei <code>.env</code>). Siehe <code>.env.example</code>.</p>
-<div class="panel">
-<dl class="facts">
-  <dt>KI-Modell</dt><dd>{{ s.llm }}{% if s.llm == 'anthropic' %} ({{ s.anthropic_model }}){% elif s.llm == 'openai' %} ({{ s.openai_model }}){% elif s.llm == 'ollama' %} ({{ s.ollama_model }}){% endif %}</dd>
-  <dt>Embeddings</dt><dd>{{ s.embed }}</dd>
-  <dt>Kosten bisher</dt><dd>{{ '%.4f'|format(usage.cost_eur) }} € ({{ usage.input_tokens }} / {{ usage.output_tokens }} Tokens)</dd>
-  <dt>E-Mail-Versand</dt><dd>{{ 'eingerichtet (' ~ s.smtp_sender ~ ')' if s.smtp_host else 'nicht eingerichtet' }}</dd>
-  <dt>Crawler-Kennung</dt><dd>{{ ua }}</dd>
-  <dt>Demo-Modus</dt><dd>{{ 'an' if s.demo else 'aus' }}</dd>
-</dl>
+
+<h2 id="me">{{ t('me_title') }}</h2>
+<form class="panel narrow" data-json="/api/me" data-method="PUT" data-done="{{ t('saved') }}">
+  <p class="hint first">{{ t('me_help') }}</p>
+  {% macro field(key, kind='text', auto='') %}<div><label class="field" for="me-{{ key }}">{{ t('me_' ~ key) }}</label><input type="{{ kind }}" id="me-{{ key }}" name="{{ key }}" maxlength="120" value="{{ me[key] }}" autocomplete="{{ auto }}"></div>{% endmacro %}
+  {{ field('name', auto='name') }}{{ field('street', auto='street-address') }}
+  <div class="pair flip">{{ field('postcode', auto='postal-code') }}{{ field('city', auto='address-level2') }}</div>
+  <div class="pair even">{{ field('phone', 'tel', 'tel') }}{{ field('email', 'email', 'email') }}</div>{{ field('website', auto='url') }}
+  <div class="actions last"><button class="go">{{ t('save') }}</button></div>
+</form>
+
+<h2>{{ t('ai_status') }}</h2>
+<div class="panel narrow ai" data-ai="settings" data-ok="{{ t('ai_ok') }}" data-off="{{ t('ai_off') }}">
+  <p class="first"><strong data-ai-line>{{ t('ai_checking') }}</strong></p><p class="muted last" data-ai-help></p>
+  <p class="muted small last">{{ t('cost_so_far') }}: {{ '%.4f'|format(usage.cost_eur)|replace('.', ',') }} € ({{ usage.input_tokens }} / {{ usage.output_tokens }} Tokens). {{ t('env_help') }}</p>
 </div>
-<h2>Sicherheit</h2>
-<div class="panel"><ul style="margin:0;padding-left:1.2rem">
-  <li>Alle Daten liegen in der Datei hinter <code>REACHPILOT_DB_URL</code> auf diesem Rechner. Mit Ollama verlässt kein Text den Rechner.</li>
-  <li>Andere Webseiten können ReachPilot nicht bedienen: Anfragen von fremden Seiten werden abgelehnt.</li>
-  <li>Beim Lesen von Firmen-Websites sind Adressen im eigenen Netz gesperrt.</li>
-  <li>Eine gelöschte Suche entfernt auch alle gefundenen Kontaktdaten.</li>
-</ul></div>
+
+<h2>{{ t('backup_title') }}</h2>
+<div class="panel narrow"><p class="first">{{ t('backup_help') }}</p>
+  {% if can_backup %}<a class="button secondary" href="/api/backup">{{ t('backup') }}</a>{% endif %}
+  <ul class="safe">{% for key in ['safe_local', 'safe_sites', 'safe_net', 'safe_delete'] %}<li>{{ t(key) }}</li>{% endfor %}</ul>
+</div>
+
+<h2>{{ t('blocked_title') }}</h2>
+<p class="muted">{{ t('blocked_help') }}</p>
+<ul class="history narrow">{% for b in blocked %}<li><span>{{ b.name }} <span class="muted small">{{ b.created_at|local }}</span></span><button class="quiet" data-api="/api/blocked/{{ b.id }}" data-method="DELETE">{{ t('unblock') }}</button></li>
+{% else %}<li class="muted">{{ t('blocked_none') }}</li>{% endfor %}</ul>
+
+<h2>{{ t('tech_title') }}</h2>
+<dl class="facts narrow">
+  <dt>{{ t('mail_out') }}</dt><dd>{{ t('mail_on') ~ ' (' ~ s.smtp_sender ~ ')' if s.smtp_host else t('mail_off') }}</dd>
+  <dt>Embeddings</dt><dd>{{ s.embed }}</dd>
+  <dt>{{ t('crawler') }}</dt><dd>{{ ua }}</dd>
+  <dt>{{ t('demo_mode') }}</dt><dd>{{ t('say_yes' if s.demo else 'say_no') }} ({{ s.llm }})</dd>
+</dl>
 {% endblock %}

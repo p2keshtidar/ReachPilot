@@ -123,7 +123,7 @@ def test_merge_keeps_consent_with_its_own_address():
     csv = cand(name="X GmbH", website="https://www.x.de", email="chef@x.de", legal_basis="consent", source="csv")
     merged = merge_candidates([osm, csv])
     assert len(merged) == 1
-    contacts = {c.value: c.legal_basis for c in _contacts_for(1, merged[0], None, "sales", [])}
+    contacts = {c.value: c.legal_basis for c in _contacts_for(1, merged[0], None, None, [])}
     assert contacts == {"info@x.de": "none", "chef@x.de": "consent"}
 
 
@@ -142,8 +142,18 @@ def test_rerun_resets_batch_approval(settings):
 # 5 – postings without employer website: apply via the posting; never auto-mail job-board addresses
 def test_job_without_website_gets_posting_as_form():
     c = cand(name="Y AG", source="arbeitsagentur", source_url="https://www.arbeitsagentur.de/jobsuche/jobdetail/1", legal_basis="job_posting")
-    contacts = _contacts_for(1, c, None, "job_application", [])
+    contacts = _contacts_for(1, c, None, "job_posting", [])
     assert [(k.kind, k.value) for k in contacts] == [("form", "https://www.arbeitsagentur.de/jobsuche/jobdetail/1")]
+
+
+def test_the_web_agency_is_no_contact():
+    from reachpilot.agent.research import OrgFacts
+
+    facts = OrgFacts(summary="s", emails=["info@webagentur.de", "kanzlei@recht.de"])
+    c = cand(name="Kanzlei", website="https://www.recht.de", source="openstreetmap")
+    assert [k.value for k in _contacts_for(1, c, facts, None, []) if k.kind == "email"] == ["kanzlei@recht.de"]
+    only = facts.model_copy(update={"emails": ["kanzlei@t-online.de"]})
+    assert [k.value for k in _contacts_for(1, c, only, None, []) if k.kind == "email"] == ["kanzlei@t-online.de"]
 
 
 def test_emails_on_shared_job_board_domains_ignored():
@@ -151,7 +161,7 @@ def test_emails_on_shared_job_board_domains_ignored():
 
     c = cand(name="Y AG", source="arbeitsagentur", source_url="https://ba/1", raw={"job_url": "https://jobs.smartrecruiters.com/Y/1"})
     facts = OrgFacts(summary="s", emails=["support@smartrecruiters.com", "jobs@y-ag.de"])
-    contacts = _contacts_for(1, c, facts, "job_application", ["https://jobs.smartrecruiters.com/Y/1"])
+    contacts = _contacts_for(1, c, facts, "job_posting", ["https://jobs.smartrecruiters.com/Y/1"])
     emails = [k.value for k in contacts if k.kind == "email"]
     assert emails == ["jobs@y-ag.de"]
 

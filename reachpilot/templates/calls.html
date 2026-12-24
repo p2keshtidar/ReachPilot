@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% block title %}{{ t('calls_title') }} – ReachPilot{% endblock %}
+{% block main %}
+<p class="muted small"><a href="/campaigns/{{ c.id }}">← {{ t('results') }}</a></p>
+<h1 class="page">{{ o.name if o else t('calls_title') }}</h1>
+{% if o %}
+{% set phone = (o.contacts|selectattr('kind', 'equalto', 'phone')|list)[0].value %}
+<p class="lead">{{ [o.title, o.city]|select|join(', ') }}{% if o.title or o.city %}. {% endif %}{{ t('calls_left')|format(left, total) }}</p>
+<div class="two even">
+  <section>
+    <p class="big-number first"><a href="tel:{{ phone|tel }}">{{ phone }}</a></p>
+    {% if hint[i] %}<p class="advice">{{ hint[i] }}</p>{% endif %}
+    {% if o.message and o.message.call_script %}<h2>{{ t('call_say') }}</h2><p class="panel prewrap say">{{ o.message.call_script }}</p>{% endif %}
+    <form id="call-form" data-org="{{ o.id }}" data-next="/campaigns/{{ c.id }}/calls{{ '?skip=' ~ c_skip if c_skip }}">
+      <label class="field" for="call-note">{{ t('call_note') }}</label>
+      <textarea id="call-note" class="short" maxlength="4000"></textarea>
+      <div class="actions">{% for x in ['interested', 'declined', 'later', 'missed'] %}<button type="submit" value="{{ x }}" class="{{ 'go' if x == 'interested' else 'secondary' }}">{{ t('call_' ~ x) }}</button>{% endfor %}
+      <a class="button secondary" href="/campaigns/{{ c.id }}/calls?skip={{ skip }}">{{ t('call_skip') }}</a></div>
+    </form>
+  </section>
+  <section>
+    {% if o.fit and o.fit.criteria %}<h2 class="first">{{ t('criteria') }}</h2><div class="panel">{{ parts.criteria(o.fit.criteria, t, quotes=True) }}</div>{% endif %}
+    {% if o.about %}<h2>{{ t('facts') }}</h2><div class="panel"><p class="first last">{{ o.about }}</p></div>{% endif %}
+    <p><a href="/orgs/{{ o.id }}">{{ t('today_look') }}</a></p>
+  </section>
+</div>
+{% else %}<div class="panel calm"><strong>{{ t('calls_done') if total else t('calls_none') }}</strong><p><a class="button go" href="/campaigns/{{ c.id }}">{{ t('results') }}</a></p></div>{% endif %}
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/org.js"></script>{% endblock %}

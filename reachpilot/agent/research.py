@@ -11,7 +11,7 @@ from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
-from reachpilot.web.fetcher import Fetcher, PageResult
+from reachpilot.web.fetcher import Fetcher, PageResult, start_url
 
 PRIORITY = ("impressum", "imprint", "kontakt", "contact", "karriere", "jobs", "career", "ueber-uns", "about", "team")
 MAX_CHARS = 12_000
@@ -23,7 +23,10 @@ class LinkChoice(BaseModel):
 
 
 class OrgFacts(BaseModel):
-    summary: str = Field(description="Two sentences: what the organisation does.")
+    summary: str = Field(
+        description="German, one or two sentences: what kind of organisation it is, what it offers and for whom, e.g. 'Familienbetrieb mit Hofladen, "
+        "verkauft Eier, Milch und Gemüse an Haushalte und Gastronomie.'"
+    )
     products_or_services: list[str] = Field(default_factory=list)
     hiring: bool | None = None
     open_roles: list[str] = Field(default_factory=list)
@@ -107,13 +110,9 @@ class Reading:
 def read_pages(cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: LLMProvider | None, max_pages: int = 4) -> Reading:
     if cand.description:  # the full posting is the best source; no need to crawl a careers portal
         return Reading([PageResult(cand.source_url, ok=True, text=cand.description)])
-    start = cand.website or cand.raw.get("job_url")
+    start = start_url(cand.website or cand.raw.get("job_url"))
     if not start:
         return Reading(reason="Keine Website bekannt")
-    if "://" not in start:
-        start = "https://" + start
-    if not urlsplit(start).path:
-        start += "/"
     home = fetcher.get(start)
     if not home.ok:
         return Reading(reason=f"Website: {home.reason}")

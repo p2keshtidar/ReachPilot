@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_parts.html" as parts %}
 {% macro need(key) %}{% if key in missing %}<p class="{{ 'error' if tried else 'hint need' }}"{% if tried %} role="alert"{% endif %}>{{ t('f_missing') }}</p>{% endif %}{% endmacro %}
 {% macro text(key, label, value, help='') %}
 <label class="field" for="{{ key }}">{{ t(label) }}</label>
@@ -8,8 +9,10 @@
 {% endmacro %}
 {% block title %}{{ t('intake_title') }} – ReachPilot{% endblock %}
 {% block main %}
-<h1 class="page">{{ k.title[1 if lang == 'en' else 0] }}: {{ t('intake_title') }}</h1>
+{{ parts.way(k, who, t, 1 if lang == 'en' else 0) }}
+<h1 class="page">{{ t('intake_title') }}</h1>
 <p class="lead">{{ t('intake_lead') }}</p>
+{% if k.tip[0] %}<div class="notice">{{ k.tip[1 if lang == 'en' else 0] }}</div>{% endif %}
 {% if not has_docs and c.mode == 'job_application' %}<div class="notice">{{ t('no_docs') }} <a href="/documents">{{ t('nav_docs') }}</a></div>{% endif %}
 <div class="panel assist" data-assist="/api/campaigns/{{ c.id }}/assist" aria-live="polite">
   <strong>{{ t('ai_title') }}</strong>
@@ -42,9 +45,6 @@
   <label class="field" for="must_have">{{ t('f_must') }}</label>
   <textarea id="must_have" name="must_have" class="short">{{ p.must_have|join('\n') }}</textarea>
   <p class="hint">{{ t('f_must_help') }}</p>
-  {{ text('nice_to_have', 'f_nice', p.nice_to_have|join(', ')) }}
-  {{ text('exclusions', 'f_exclusions', p.exclusions|join(', '), 'f_exclusions_help') }}
-  {{ text('keywords', 'f_keywords', p.keywords|join(', ')) }}
   {% if questions %}
   <h2>{{ t('f_questions') }}</h2>
   {% for q in questions %}
@@ -52,11 +52,16 @@
   <input type="text" id="answer_{{ loop.index0 }}" name="answer_{{ loop.index0 }}" value="{{ answers.get('answer_' ~ loop.index0, '') }}">
   {% endfor %}
   {% endif %}
+  <details class="extra" {% if p.nice_to_have or p.exclusions or p.details or tried %}open{% endif %}><summary>{{ t('f_extra') }}</summary>
+  {{ text('nice_to_have', 'f_nice', p.nice_to_have|join(', ')) }}
+  {{ text('exclusions', 'f_exclusions', p.exclusions|join(', '), 'f_exclusions_help') }}
+  {{ text('keywords', 'f_keywords', p.keywords|join(', ')) }}
   <label class="field" for="details">{{ t('f_details') }}</label>
   <textarea id="details" name="details" class="short">{{ p.details }}</textarea>
   {% if has_docs %}<label class="check"><input type="checkbox" name="use_documents" {% if p.use_documents %}checked{% endif %}> {{ t('b_docs') }}</label>{% endif %}
   {{ text('max_results', 'f_max', p.max_results, 'f_max_help') }}
   {{ text('max_drafts', 'f_drafts', p.max_drafts, 'f_drafts_help') }}
+  </details>
   <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div>
 </form>
 {% endblock %}

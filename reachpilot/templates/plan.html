@@ -1,12 +1,16 @@
 {% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% set i = 1 if lang == 'en' else 0 %}
 {% block title %}{{ t('plan_title') }} – ReachPilot{% endblock %}
 {% block main %}
-<h1 class="page">{{ t('plan_title') }}</h1>
+{{ parts.way(k, who, t, i) }}
+<h1 class="page">{{ t('plan_title_single' if k.single else 'plan_title') }}</h1>
 <p class="lead">{{ b.goal }}</p>
 <div class="profile">{% if b.audience %}<span class="tag">{{ b.audience }}</span>{% endif %}{% for p in b.platforms %}<span class="tag">{{ p }}</span>{% endfor %}</div>
 {% if c.status in ['running', 'drafting'] %}
-<h2>{{ t('drafting' if c.status == 'drafting' else 'running') }}</h2>
-<div class="progress" data-poll="/api/campaigns/{{ c.id }}" data-seen="0" data-checked="1" aria-live="polite">{{ c.progress }}</div>
+<section class="panel live"><h2>{{ t('drafting' if c.status == 'drafting' else 'running') }}</h2>
+<progress id="live-bar" aria-label="{{ t('running') }}"></progress>
+<div class="progress" data-poll="/api/campaigns/{{ c.id }}" data-seen="0" data-checked="1" aria-live="polite">{{ c.progress }}</div></section>
 {% else %}
 <div class="notice">{{ t('plan_help') }}</div>
 <div class="actions">
@@ -15,19 +19,27 @@
   <form method="post" action="/campaigns/{{ c.id }}/switch"><input type="hidden" name="to" value="sales"><button class="secondary">{{ t('to_sales') }}</button></form>
   <form method="post" action="/campaigns/{{ c.id }}/refine"><button class="secondary">{{ t('refine') }}</button></form>
 </div>
+{% if weeks|length > 1 %}
+<table class="month"><caption class="sr">{{ t('plan_title') }}</caption><thead><tr>{% for d in weeks[0] %}<th scope="col">{{ d.name }}</th>{% endfor %}</tr></thead>
+<tbody>{% for week in weeks %}<tr>{% for d in week %}<td>{% if d.posts %}<a href="#day-{{ d.date }}" title="{{ d.posts[0].topic }}"><strong>{{ d.date.day }}.{{ d.date.month }}.</strong><span>{{ d.posts[0].kind }}{% if d.done %} ✓{% endif %}</span></a>{% else %}<span class="muted">{{ d.date.day }}.</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+{% endif %}
 {% for day, posts in days %}
-<section class="day">
-  <h2>{{ day.strftime('%d.%m.%Y') }} <span class="muted">{{ posts[0].topic }}</span></h2>
+<section class="day" id="day-{{ day }}">
+  <h2>{{ day|day }} <span class="muted">{{ posts[0].topic }}</span></h2>
   <div class="posts">
   {% for p in posts %}
   <article class="panel post" data-post="{{ p.id }}">
     <header><strong>{{ p.platform }}</strong> <span class="tag">{{ p.kind }}</span> {% if p.status == 'published' %}<span class="tag sent">{{ t('published') }}</span>{% endif %}</header>
     {% if p.note %}<p class="{{ 'blocked-reason' if p.status == 'failed' else 'hint need' }}">{{ p.note }}</p>{% endif %}
     <textarea id="post-{{ p.id }}" aria-label="{{ p.platform }}: {{ p.topic }}" maxlength="{{ platforms[p.platform].limit }}">{{ p.text }}</textarea>
+    {{ parts.rewrite('#post-' ~ p.id, b.address, t) }}
+    {% if ideas[p.id] %}<p class="idea"><strong>{{ t('film_idea' if p.platform == 'TikTok' else 'picture_idea') }}</strong> {{ ideas[p.id] }}</p>{% endif %}
     <p class="hint"><span data-count>{{ p.text|length }}</span> / {{ platforms[p.platform].limit }}</p>
     <div class="actions">
       <button class="go" data-copy="#post-{{ p.id }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button>
       <button class="secondary" data-save-post>{{ t('save') }}</button>
+      {% if p.platform in ['Aushang', 'Kleinanzeige'] %}<a class="button secondary" href="/posts/{{ p.id }}/print">{{ t('notice_print') }}</a>{% endif %}
+      <label class="move">{{ t('move_to') }} <input type="date" value="{{ p.day }}" data-day="{{ p.id }}"></label>
       {% if p.status != 'published' %}<button class="secondary" data-api="/api/posts/{{ p.id }}" data-method="PATCH" data-body='{"status":"published"}'>{{ t('mark_published') }}</button>{% endif %}
     </div>
   </article>
@@ -35,6 +47,7 @@
   </div>
 </section>
 {% else %}<p class="muted">{{ c.progress.splitlines()[-1] if c.progress else t('empty_results') }}</p>{% endfor %}
-<details style="margin-top:2rem"><summary class="muted">Protokoll</summary><div class="progress">{{ c.progress }}</div></details>
+<details class="after"><summary class="muted">{{ t('log') }}</summary><div class="progress">{{ c.progress }}</div></details>
 {% endif %}
 {% endblock %}
+{% block scripts %}<script type="module" src="/static/results.js"></script>{% endblock %}

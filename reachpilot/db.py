@@ -30,10 +30,17 @@ def init_db(url: str) -> Engine:
 
 
 def _add_new_columns(engine: Engine) -> None:
-    """Databases from earlier versions keep their data; only missing text columns are added."""
+    """Databases from earlier versions keep their data; columns that did not exist yet are added empty."""
+    if engine.dialect.name != "sqlite":
+        return
     with engine.begin() as conn:
-        if engine.dialect.name == "sqlite" and "concept" not in {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(campaign)")}:
-            conn.exec_driver_sql("ALTER TABLE campaign ADD COLUMN concept VARCHAR NOT NULL DEFAULT ''")
+        for table in SQLModel.metadata.sorted_tables:
+            known = {row[1] for row in conn.exec_driver_sql(f'PRAGMA table_info("{table.name}")')}
+            for column in table.columns:
+                if column.name not in known:
+                    kind = column.type.compile(engine.dialect)
+                    empty = "''" if kind.startswith(("VARCHAR", "TEXT")) else "0"
+                    conn.exec_driver_sql(f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" {kind} NOT NULL DEFAULT {empty}')
 
 
 def get_session(request: Request) -> Iterator[Session]:

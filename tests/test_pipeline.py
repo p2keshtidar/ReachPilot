@@ -141,7 +141,7 @@ def test_sales_mode_without_consent_blocked(settings):
         client.post(f"/api/campaigns/{cid}/run")
         data = client.get(f"/api/campaigns/{cid}").json()
         sole = next(o for o in data["organisations"] if o["name"] == "Sole GmbH")
-        assert sole["message"]["channel"] == "call"  # phone known, no consent for email
+        assert sole["message"]["channel"] == "letter"  # no consent: neither email nor a call
         for o in data["organisations"]:
             client.post(f"/api/messages/{o['message']['id']}/approve")
         r = client.post(f"/api/campaigns/{cid}/send").json()

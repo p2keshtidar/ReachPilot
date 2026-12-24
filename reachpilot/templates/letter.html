@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('letter') }} – ReachPilot</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/print.css">
+</head>
+<body>
+<nav class="tools"><a href="{{ back }}">← {{ t('back') }}</a><button type="button" data-print>{{ t('do_print') }}</button>
+{% set gaps = letters|map(attribute='1')|map(attribute='missing')|sum(start=[]) %}
+{% if 'sender' in gaps %}<p><strong>{{ t('letter_missing_sender') }}</strong> <a href="/settings#me">{{ t('letter_missing_sender_help') }}</a></p>{% endif %}
+{% if 'address' in gaps %}<p><strong>{{ t('letter_missing_address') }}</strong></p>{% endif %}</nav>
+{% for id, x in letters %}
+<article class="sheet">
+  <header>{% for line in x.sender.address + x.sender.reach %}<span>{{ line }}</span>{% endfor %}</header>
+  <address><small>{{ x.sender.address|join(' · ') }}</small>{% for line in x.to %}<span>{{ line }}</span>{% endfor %}</address>
+  <p class="day">{{ x.day }}</p>
+  <h1>{{ x.subject }}</h1>
+  {% for p in x.paragraphs %}<p>{{ p }}</p>{% endfor %}
+  <p class="bye">Mit freundlichen Grüßen</p>
+  <p class="name">{{ x.sender.name }}</p>
+  {% if x.note %}<footer>{{ x.note }}</footer>{% endif %}
+</article>
+{% endfor %}
+<script src="/static/print.js" defer></script>
+</body>
+</html>

@@ -91,9 +91,17 @@ def grounded(text: str, source: str) -> bool:
     return bool(words) and sum(w in fold(source) for w in words) / len(words) >= 0.5
 
 
+def _only_repeats(criterion: str, known: list[str]) -> bool:
+    """'Café in Darmstadt' is no criterion: kind and place are searched for anyway."""
+    stems = {w[:4] for x in known for w in re.findall(r"[a-z0-9]+", fold(x))}
+    words = [w for w in re.findall(r"[a-z0-9]+", fold(criterion)) if len(w) > 3]
+    return bool(words) and all(w[:4] in stems for w in words)
+
+
 def _places(guessed: list[str], description: str, usual: list[str]) -> list[str]:
     """Kinds of businesses the user named win; otherwise the usual ones for this concept."""
-    named = [g for g in guessed if fold(g)[:6] in fold(description)]
+    low = fold(description)
+    named = [g for g in guessed if fold(g)[:6] in low] or [u for u in usual if fold(u)[:5] in low]
     return (named or usual) if usual else guessed
 
 
@@ -103,16 +111,19 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
         profile = build_profile(description, mode, llm)
     except LLMError as e:
         logging.getLogger(__name__).warning("profile draft failed: %s", e)
-        return TargetProfile(mode=mode, offer_summary=description.strip(), concept=concept, industries=get(concept, mode).industries)
+        plan = get(concept, mode)
+        known = {"industries": plan.industries, "must_have": plan.must, "nice_to_have": plan.nice, "exclusions": plan.no}
+        return TargetProfile(mode=mode, offer_summary=description.strip(), concept=concept, **known)
     low = fold(description)
     # a guessed place would silently search in the wrong city: keep only places the user wrote
     said = set(re.findall(r"[a-z]+", low))
     regions = [r for r in profile.regions if r[:1].isupper() and (re.findall(r"[a-z]+", fold(r)) or [""])[0] in said]
     exclusions = [x for x in profile.exclusions if fold(x)[:6] in low]  # "no freelancers" was invented, not asked for
-    must = [m for m in profile.must_have if grounded(m, low)]
+    searched = [*profile.regions, *profile.industries, *get(concept, mode).industries]
+    must = [m for m in profile.must_have if grounded(m, low) and not _only_repeats(m, searched)]
     known = ("Werkstudent", "Praktikum", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob")
     kind = next((k for k in known if fold(k)[:7] in low), "") if mode == "job_application" else ""
-    radius = profile.radius_km if "km" in low or "umkreis" in low else DEFAULT_RADIUS[mode]
+    radius = profile.radius_km if "km" in low or "umkreis" in low else get(concept, mode).radius or DEFAULT_RADIUS[mode]
     titles = [strip_kind(t) for t in profile.job_titles] if mode == "job_application" else []
     titles = list(dict.fromkeys(t for t in titles if t))
     goal = description.strip() if len(description) <= 600 else profile.offer_summary  # the user's own words lose nothing
@@ -121,9 +132,10 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
             "offer_summary": goal,
             "job_titles": titles,
             "regions": regions,
-            "exclusions": exclusions,
-            "must_have": must,
-            "employment_type": kind,
+            "exclusions": list(dict.fromkeys([*exclusions, *get(concept, mode).no])),
+            "nice_to_have": list(dict.fromkeys([*profile.nice_to_have, *get(concept, mode).nice])),
+            "must_have": list(dict.fromkeys([*must, *get(concept, mode).must])),
+            "employment_type": kind or get(concept, mode).employment,
             "radius_km": radius,
             "details": "",
             "concept": concept,

@@ -89,7 +89,17 @@ def html_to_text(html: str, base_url: str) -> tuple[str, list[tuple[str, str]]]:
     return text, links
 
 
+def start_url(website: str | None) -> str:
+    """'www.sole.de' becomes 'https://www.sole.de/'."""
+    if not website:
+        return ""
+    url = website if "://" in website else f"https://{website}"
+    return url if urlsplit(url).path else f"{url}/"
+
+
 class Fetcher:
+    keep_s = 900.0  # a page read a moment ago is not loaded again
+
     def __init__(
         self,
         client: httpx.Client,
@@ -104,6 +114,7 @@ class Fetcher:
         self._robots: dict[str, RobotFileParser | None] = {}
         self._last: dict[str, float] = {}
         self._locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
+        self._pages: dict[str, tuple[float, PageResult]] = {}
 
     def _wait(self, host: str) -> None:
         last = self._last.get(host)
@@ -146,6 +157,17 @@ class Fetcher:
         return True if rp is None else rp.can_fetch(self.user_agent, url)
 
     def get(self, url: str) -> PageResult:
+        known = self._pages.get(url)
+        if known and self.now() - known[0] < self.keep_s:
+            return known[1]
+        page = self._load(url)
+        if page.ok:
+            if len(self._pages) > 600:  # enough for a few searches, not for a whole day
+                self._pages.clear()
+            self._pages[url] = (self.now(), page)
+        return page
+
+    def _load(self, url: str) -> PageResult:
         if not self.allowed(url):
             return PageResult(url, ok=False, reason="robots.txt verbietet den Abruf")
         try:

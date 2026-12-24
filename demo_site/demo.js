@@ -1,57 +1,97 @@
 // Stands in for the server in the static online demo. Nothing is stored or sent.
 const en = document.documentElement.lang === "en";
-const say = (text) => {
-  document.querySelector(".toast")?.remove();
-  const t = Object.assign(document.createElement("div"), { className: "toast", textContent: text });
-  t.setAttribute("role", "status");
-  document.body.append(t);
-  setTimeout(() => t.remove(), 3500);
-};
+const root = document.currentScript.src.replace(/static\/demo\.js.*$/, "");
 const note = en ? "Online demo: nothing is stored or sent here." : "Online-Demo: Hier wird nichts gespeichert oder verschickt.";
-
+const say = (text) => (window.toast ? window.toast(text) : alert(text));
+const json = (data) => new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } });
 const realFetch = window.fetch.bind(window);
+
+let goalData;
+async function findGoals(text) {
+  goalData ??= realFetch(`${root}static/goals.json`).then((r) => r.json());
+  const data = await goalData;
+  const words = (fold(text).match(/[a-z0-9]+/g) || []).join(" ");
+  const special = Object.keys(data.notices).find((k) => new RegExp(data.notices[k]).test(words)) || "";
+  const ranked = rankGoals(data, text);
+  const best = ranked[0].value;
+  if (special || best < data.unsure) return { goals: [], notice: special };
+  const sure = best - ranked[1].value > data.sure;
+  const good = ranked.slice(0, 4).filter((g) => !sure || g.value >= best - data.close);
+  return { goals: good.map((g, i) => ({ id: g.id, sure: i === 0 && sure })), notice: "" };
+}
+
 window.fetch = async (url, options = {}) => {
+  const to = String(url);
+  if (to.endsWith("/api/goals")) return json(await findGoals(JSON.parse(options.body).text));
+  if (to.endsWith("/api/status")) return json({ ok: true, model: "Demo", help: "" });
+  if (to.endsWith("/reply")) return realFetch(`${root}reply-${document.getElementById("reply-form").dataset.mode}.json`);
   if ((options.method || "GET") === "GET") return realFetch(url, options);
-  if (String(url).endsWith(".json")) {
+  if (to.endsWith(".json")) {
     await new Promise((r) => setTimeout(r, 1200)); // the real model needs a few seconds here
     return realFetch(url);
   }
-  return new Response("{}", { headers: { "content-type": "application/json" } });
+  say(note);
+  return json({});
 };
 
 document.addEventListener("click", (e) => {
+  const link = e.target.closest("a[href]");
+  if (link && (link.dataset.invented || link.getAttribute("href").startsWith("/api/"))) {
+    e.preventDefault();
+    say(link.dataset.invented ? (en ? "This website is invented, like all businesses in the demo." : "Diese Website ist erfunden, wie alle Firmen in der Demo.") : note);
+    return;
+  }
   const b = e.target.closest("[data-api], #save-msg, [data-save-post]");
   if (!b) return;
   e.preventDefault();
   e.stopImmediatePropagation();
-  if (b.hasAttribute("aria-pressed")) {
-    b.parentElement.querySelectorAll("[aria-pressed]").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  }
+  if (b.hasAttribute("aria-pressed")) b.parentElement.querySelectorAll("[aria-pressed]").forEach((x) => x.setAttribute("aria-pressed", x === b));
   say(note);
 }, true);
 document.addEventListener("change", (e) => {
   if (e.target.matches("select[data-contact]")) { e.stopImmediatePropagation(); say(note); }
 }, true);
 
-const form = document.querySelector("form.intake");
-form?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const lines = JSON.parse(document.getElementById("demo-progress").textContent);
-  const box = Object.assign(document.createElement("div"), { className: "progress" });
-  box.setAttribute("aria-live", "polite");
-  const title = Object.assign(document.createElement("h2"), { textContent: en ? "Running (sped up) …" : "Läuft (im Zeitraffer) …" });
-  document.querySelector("main").replaceChildren(title, box);
-  scrollTo(0, 0);
-  for (const line of lines) {
-    box.textContent += line + "\n";
-    box.scrollTop = box.scrollHeight;
-    await new Promise((r) => setTimeout(r, line.startsWith("KI-") ? 900 : 260));
-  }
-  location.href = form.dataset.result;
-});
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("form[data-json], #call-form, form[data-off]").forEach((f) =>
+    f.addEventListener("submit", (e) => { e.preventDefault(); e.stopImmediatePropagation(); say(note); }, true));
 
-document.querySelectorAll("form[data-off]").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); say(note); }));
-document.querySelectorAll("a[data-invented]").forEach((a) => a.addEventListener("click", (e) => {
-  e.preventDefault();
-  say(en ? "This website is invented, like all businesses in the demo." : "Diese Website ist erfunden, wie alle Firmen in der Demo.");
-}));
+  // own searches need the real thing: show the recorded example that is closest to the chosen goal
+  const start = document.querySelector("form.start");
+  start?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const { pages, modes } = JSON.parse(document.getElementById("demo-pages").textContent);
+    const id = start.querySelector('input[type="hidden"][name="concept"]').value;
+    location.href = `${pages[modes[id]] || pages.sales}?own`;
+  });
+  if (location.search === "?own") {
+    const p = Object.assign(document.createElement("div"), { className: "notice", textContent: en
+      ? "Your own search runs on your computer. Here is the recorded example that comes closest."
+      : "Deine eigene Suche läuft auf deinem Rechner. Hier siehst du das aufgezeichnete Beispiel, das ihr am nächsten kommt." });
+    document.querySelector("main h1").after(p);
+  }
+
+  const form = document.querySelector("form.intake");
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const lines = JSON.parse(document.getElementById("demo-progress").textContent);
+    const box = Object.assign(document.createElement("div"), { className: "progress" });
+    const bar = Object.assign(document.createElement("progress"), { max: lines.length, value: 0 });
+    const live = Object.assign(document.createElement("section"), { className: "panel live" });
+    box.setAttribute("aria-live", "polite");
+    live.append(Object.assign(document.createElement("h2"), { textContent: en ? "Running (sped up) …" : "Läuft (im Zeitraffer) …" }), bar, box);
+    document.querySelector("main").replaceChildren(live);
+    scrollTo(0, 0);
+    for (const line of lines) {
+      box.textContent += `${line}\n`;
+      box.scrollTop = box.scrollHeight;
+      bar.value += 1;
+      await new Promise((r) => setTimeout(r, line.startsWith("KI-") ? 900 : 200));
+    }
+    location.href = form.dataset.result;
+  });
+
+  // the comparison page holds all matches, the address says which ones to show
+  const chosen = new URLSearchParams(location.search).getAll("id");
+  if (chosen.length) document.querySelectorAll("[data-col]").forEach((cell) => (cell.hidden = !chosen.includes(cell.dataset.col)));
+});

@@ -1,6 +1,6 @@
 # ReachPilot – Design
 
-Stand: 23.12.2026
+Stand: 24.12.2026
 
 ## 1. Idee und Warum
 
@@ -65,3 +65,14 @@ ein Befehl zum Starten, API bleibt offen für eine spätere React- oder Flutter-
 - Angaben vor der Suche: feste Rückfragen statt vom Modell erzeugter, weil diese oft am Nutzer vorbeigingen.
 - Versand: `Channel`-Interface (`email_smtp`, `contact_form` (nur Text), `call_list`, `linkedin_copy`); eine `SendPolicy` prüft pro Nachricht Modus + Rechtsgrundlage, bevor ein Kanal senden darf.
 - Projektname „ReachPilot“, Code/Kommentare auf Englisch, Oberfläche auf Deutsch und Englisch.
+
+## 6. Entscheidungen seit Version 1
+
+- **Zielbaum statt Betriebsarten.** `catalog.txt` ordnet 77 Ziele und 191 Unterziele nach „wen“, „wer“, Bereich und Ziel. Jedes Ziel nutzt einen von 26 Grundplänen in `concepts.py` und bringt Branchen, Kriterien und Wünsche mit. Neue Ziele brauchen keine Programmierung.
+- **Zielsuche mit kleinem Modell.** Aus einem Satz wird ein Ziel (`intent.py`). Ein lineares Modell über Wörter und Buchstabengruppen, gelernt aus 1.000 Beispielsätzen und 2.400 Wörtern, trifft öfter als Llama 3.1 8B und braucht eine Millisekunde statt Sekunden (`docs/eval.md`). Dasselbe Verfahren liest Antworten (`replies.py`).
+- **Überfliegen vor dem Lesen.** Bei vielen Treffern auf der Karte lädt `agent/skim.py` bis zu 90 Startseiten gleichzeitig und sortiert im Code nach dem, was der Nutzer braucht. Erst danach liest das Sprachmodell. Grund: Die nächstgelegenen Kanzleien in Bonn boten kein Mietrecht an.
+- **Brief als Standard für Werbung.** Frühere Fassungen empfahlen LinkedIn-Nachrichten als Ersatz für Werbe-E-Mails. Das war falsch: Laut IHK Region Stuttgart (Merkblatt „Werbung mittels Telefon, Telefax, E-Mail, SMS oder Brief“) gelten sie als elektronische Post und brauchen eine Einwilligung. Auch Anrufe bei Firmen brauchen mindestens eine mutmaßliche Einwilligung. Persönlich adressierte Briefe sind grundsätzlich zulässig, bis der Empfänger widerspricht. `send/policy.py` setzt das um, Widersprüche landen auf einer Sperrliste.
+- **Adressen mit Gegenprobe.** Impressen nennen oft auch die Webagentur. Eine Adresse aus dem Text zählt deshalb nur, wenn die Postleitzahl zur Lage auf der Karte passt.
+- **Nachfassen ohne Sprachmodell.** Erinnerungen, Termine, Preise und Antwortvorlagen sind Regeln und von Hand geschriebene Texte. Ein falsches Datum wäre schlimmer als ein schlichter Satz.
+- **Umschreiben mit Verbot.** Kürzer, freundlicher oder förmlicher: Das Modell darf nur umformulieren. Fügt es auch im zweiten Versuch etwas hinzu, bleibt der alte Text.
+- **Notlagen.** Wer auf der Startseite schreibt, dass er nicht mehr leben will oder bedroht wird, sieht Hilfetelefone und keine Ziele. Nach einzelnen Privatpersonen sucht ReachPilot nicht.

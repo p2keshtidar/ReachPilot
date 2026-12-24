@@ -28,7 +28,7 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Erwartet: `277 passed`. Die Tests brauchen kein Internet.
+Erwartet: `497 passed`. Die Tests brauchen kein Internet.
 
 ## 4. Demo starten
 
@@ -36,8 +36,9 @@ Erwartet: `277 passed`. Die Tests brauchen kein Internet.
 REACHPILOT_DEMO=1 uvicorn reachpilot.main:app --reload
 ```
 
-Öffne http://localhost:8000, wähle „Ich will Firmen erreichen“ und „Kunden gewinnen“ und beschreibe z. B.
-„Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt“. Prüfe die Angaben im Formular und klicke auf „Suche starten“. Nach ein paar Sekunden siehst du die Rangliste.
+Öffne http://localhost:8000 und schreib in das Suchfeld, was du willst, zum Beispiel
+„Wir verkaufen ein Online-Reservierungssystem an Restaurants in Frankfurt“. Wähle das vorgeschlagene Ziel, prüfe die Angaben im
+Formular und klicke auf „Suche starten“. Nach ein paar Sekunden siehst du die Rangliste mit Karte, Briefen und Anrufliste.
 Beenden mit `Strg+C`.
 
 ## 5. Echtes KI-Modell einrichten
@@ -72,9 +73,12 @@ REACHPILOT_CONTACT_EMAIL=deine@adresse.de
 # REACHPILOT_ANTHROPIC_API_KEY=...   (nur bei anthropic)
 ```
 
-## 6. Unterlagen hochladen
+## 6. Absender und Unterlagen
 
-Starte die App (`uvicorn reachpilot.main:app`), öffne „Meine Unterlagen“ und lade deinen Lebenslauf (PDF) oder
+Starte die App (`uvicorn reachpilot.main:app`) und öffne „Einstellungen“. Trag unter „Über dich“ Name und Anschrift ein, sie stehen
+dann in Briefen und unter Nachrichten. Dort siehst du auch, ob das Sprachmodell erreichbar ist, und kannst eine Sicherung herunterladen.
+
+Öffne danach „Unterlagen“ und lade deinen Lebenslauf (PDF) oder
 deine Produktbeschreibung hoch. Für Bewerbungen „bei Bewerbungen anhängen“ ankreuzen.
 
 ## 7. E-Mail-Versand (nur für Bewerbungen oder Kontakte mit Einwilligung)
@@ -108,4 +112,4 @@ Das Ergebnis steht in `docs/eval-real.md`, nur Zahlen, keine Firmennamen.
 | `arbeitsagentur: Fehler (HTTPStatusError…)` | Die Jobbörsen-API hat sich geändert (zuletzt von `v4` auf `v6`). Die Adresse steht in `reachpilot/sources/ba_jobs.py`. |
 | `openstreetmap: Fehler (ReadTimeout)` | Overpass ist überlastet. Später erneut auf „Weitere suchen“ klicken. |
 | `Invalid model output` | Kleines lokales Modell: anderes Modell probieren (`ollama pull qwen2.5:7b`, `REACHPILOT_OLLAMA_MODEL=qwen2.5:7b`). |
-| Seite lädt ohne Schrift | Ohne Internet fehlt die Webschrift; die App funktioniert trotzdem. |
+| „Das Sprachmodell antwortet nicht“ auf der Startseite | Ollama starten: `ollama serve`. Suchen geht auch ohne, nur Prüfung und Texte fehlen dann. |

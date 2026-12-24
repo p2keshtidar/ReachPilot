@@ -8,9 +8,19 @@
    "source": "openstreetmap",
    "source_url": "https://www.trattoria-sole.example/#karte",
    "raw": {
-    "amenity": "restaurant"
+    "amenity": "restaurant",
+    "addr:street": "Musterstraße",
+    "addr:housenumber": "12",
+    "addr:postcode": "60311",
+    "addr:city": "Frankfurt am Main",
+    "_place": {
+     "km": 0.6,
+     "deg": 35,
+     "from": "Frankfurt am Main"
+    }
    },
-   "match": "exact"
+   "match": "exact",
+   "distance_km": 0.6
   },
   {
    "name": "Grüne Soße Stube",
@@ -20,9 +30,19 @@
    "source": "openstreetmap",
    "source_url": "https://www.gruene-sosse-stube.example/#karte",
    "raw": {
-    "amenity": "restaurant"
+    "amenity": "restaurant",
+    "addr:street": "Beispielweg",
+    "addr:housenumber": "3",
+    "addr:postcode": "60311",
+    "addr:city": "Frankfurt am Main",
+    "_place": {
+     "km": 1.4,
+     "deg": 140,
+     "from": "Frankfurt am Main"
+    }
    },
-   "match": "exact"
+   "match": "exact",
+   "distance_km": 1.4
   },
   {
    "name": "Café Mainblick",
@@ -32,9 +52,19 @@
    "source": "openstreetmap",
    "source_url": "https://www.cafe-mainblick.example/#karte",
    "raw": {
-    "amenity": "restaurant"
+    "amenity": "restaurant",
+    "addr:street": "Am Probeplatz",
+    "addr:housenumber": "7",
+    "addr:postcode": "60311",
+    "addr:city": "Frankfurt am Main",
+    "_place": {
+     "km": 2.3,
+     "deg": 265,
+     "from": "Frankfurt am Main"
+    }
    },
-   "match": "related"
+   "match": "related",
+   "distance_km": 2.3
   },
   {
    "name": "Ramen Ichiban",
@@ -44,9 +74,19 @@
    "source": "openstreetmap",
    "source_url": "https://www.ramen-ichiban.example/#karte",
    "raw": {
-    "amenity": "restaurant"
+    "amenity": "restaurant",
+    "addr:street": "Musterstraße",
+    "addr:housenumber": "48",
+    "addr:postcode": "60311",
+    "addr:city": "Frankfurt am Main",
+    "_place": {
+     "km": 0.9,
+     "deg": 200,
+     "from": "Frankfurt am Main"
+    }
    },
-   "match": "exact"
+   "match": "exact",
+   "distance_km": 0.9
   },
   {
    "name": "Bistro Zeil 12",
@@ -56,9 +96,19 @@
    "source": "openstreetmap",
    "source_url": "https://www.bistro-zeil12.example/#karte",
    "raw": {
-    "amenity": "restaurant"
+    "amenity": "restaurant",
+    "addr:street": "Beispielallee",
+    "addr:housenumber": "21",
+    "addr:postcode": "60311",
+    "addr:city": "Frankfurt am Main",
+    "_place": {
+     "km": 3.8,
+     "deg": 80,
+     "from": "Frankfurt am Main"
+    }
    },
-   "match": "exact"
+   "match": "exact",
+   "distance_km": 3.8
   },
   {
    "name": "Weinstube Römerberg",
@@ -68,9 +118,19 @@
    "source": "openstreetmap",
    "source_url": "https://www.weinstube-roemerberg.example/#karte",
    "raw": {
-    "amenity": "restaurant"
+    "amenity": "restaurant",
+    "addr:street": "Testgasse",
+    "addr:housenumber": "5",
+    "addr:postcode": "60311",
+    "addr:city": "Frankfurt am Main",
+    "_place": {
+     "km": 5.1,
+     "deg": 310,
+     "from": "Frankfurt am Main"
+    }
    },
-   "match": "exact"
+   "match": "exact",
+   "distance_km": 5.1
   },
   {
    "name": "Burger Werk Bockenheim",
@@ -80,9 +140,19 @@
    "source": "openstreetmap",
    "source_url": "https://www.burgerwerk.example/#karte",
    "raw": {
-    "amenity": "restaurant"
+    "amenity": "restaurant",
+    "addr:street": "Musterring",
+    "addr:housenumber": "9",
+    "addr:postcode": "60311",
+    "addr:city": "Frankfurt am Main",
+    "_place": {
+     "km": 1.9,
+     "deg": 20,
+     "from": "Frankfurt am Main"
+    }
    },
-   "match": "exact"
+   "match": "exact",
+   "distance_km": 1.9
   },
   {
    "name": "Taverna Olympia",
@@ -92,9 +162,19 @@
    "source": "openstreetmap",
    "source_url": "https://www.taverna-olympia.example/#karte",
    "raw": {
-    "amenity": "restaurant"
+    "amenity": "restaurant",
+    "addr:street": "Beispielweg",
+    "addr:housenumber": "60",
+    "addr:postcode": "60311",
+    "addr:city": "Frankfurt am Main",
+    "_place": {
+     "km": 4.4,
+     "deg": 170,
+     "from": "Frankfurt am Main"
+    }
    },
-   "match": "exact"
+   "match": "exact",
+   "distance_km": 4.4
   }
  ],
  "arbeitsagentur": [

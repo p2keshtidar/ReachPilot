@@ -2,17 +2,17 @@
 {% block main %}
 <h1 class="page">{{ t('docs_title') }}</h1>
 <p class="lead">{{ t('docs_help') }}</p>
-<form method="post" action="/documents" enctype="multipart/form-data" class="panel">
-  <label class="field" for="file" style="margin-top:0">Datei (txt, md, pdf, docx)</label>
+<form method="post" action="/documents" enctype="multipart/form-data" class="panel narrow">
+  <label class="field first" for="file">{{ t('docs_file') }}</label>
   <input id="file" type="file" name="file" required accept=".txt,.md,.pdf,.docx">
-  <label style="display:flex;gap:.5rem;margin-top:1rem"><input type="checkbox" name="attach" value="1"> {{ t('attach') }}</label>
+  <label class="check"><input type="checkbox" name="attach" value="1"> {{ t('attach') }}</label>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <div class="actions"><button class="go" type="submit">{{ t('upload') }}</button></div>
 </form>
-<ul class="history" style="margin-top:2rem">
+<ul class="history">
   {% for d in docs %}
-  <li><span><strong>{{ d.name }}</strong> <span class="muted small">{{ d.text|length }} Zeichen{% if d.attach %}, wird angehängt{% endif %}</span></span>
+  <li><span><strong>{{ d.name }}</strong> <span class="muted small">{{ d.text|length }} {{ t('docs_chars') }}{% if d.attach %}, {{ t('docs_attached') }}{% endif %}</span></span>
       <button class="secondary" data-api="/api/documents/{{ d.id }}" data-method="DELETE" data-confirm="{{ t('delete_ask') }}">{{ t('delete') }}</button></li>
-  {% else %}<li class="muted">Noch keine Unterlagen. Ohne Unterlagen schreibt ReachPilot nur allgemeine Nachrichten.</li>{% endfor %}
+  {% else %}<li class="muted">{{ t('docs_none') }}</li>{% endfor %}
 </ul>
 {% endblock %}

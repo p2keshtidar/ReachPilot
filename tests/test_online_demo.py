@@ -1,5 +1,6 @@
 """The static online demo must build from the recorded answers alone and must not leak or link anything it should not."""
 
+import json
 import re
 from pathlib import Path
 
@@ -28,7 +29,8 @@ def pages(site: Path):
 def test_every_link_leads_somewhere(site):
     for page, html in pages(site).items():
         for url in re.findall(r'(?:href|src|action|data-assist|data-result)="([^"#]+)"', html):
-            assert url.startswith("https://github.com/p2keshtidar") or (page.parent / url).exists(), f"{page.name}: {url}"
+            known = url.startswith(("https://github.com/p2keshtidar", "tel:"))
+            assert known or (page.parent / url).exists(), f"{page.name}: {url}"
 
 
 def test_scenarios_have_results_and_messages(site):
@@ -54,3 +56,21 @@ def test_posting_plan_is_part_of_the_demo(site):
 
 def test_every_page_says_that_it_is_a_demo(site):
     assert all('class="demo-banner"' in html for html in pages(site).values())
+
+
+def test_the_start_page_finds_goals_without_a_server(site):
+    start = (site / "index.html").read_text(encoding="utf-8")
+    assert "data-finder" in start and 'id="demo-pages"' in start and "form-4.html" in start
+    data = json.loads((site / "static/goals.json").read_text(encoding="utf-8"))
+    assert len(data["goals"]) == len(data["bias"]) >= 77 and set(data["notices"]) == {"crisis", "violence", "private"}
+    assert (site / "static/goals.json").stat().st_size < 800_000
+
+
+def test_everything_after_the_search_is_there(site):
+    today = (site / "today.html").read_text(encoding="utf-8")
+    assert "Nachfassen und antworten (1)" in today and "Trattoria" in today
+    assert (site / "compare-2.html").read_text(encoding="utf-8").count('<th scope="col"') >= 6
+    assert 'class="sheet"' in (site / "letters-2.html").read_text(encoding="utf-8")
+    replies = {mode: json.loads((site / f"reply-{mode}.json").read_text(encoding="utf-8")) for mode in ("job_application", "sales", "inquiry")}
+    assert {mode: r["kind"] for mode, r in replies.items()} == {"job_application": "appointment", "sales": "interest", "inquiry": "offer"}
+    assert 'class="radar"' in (site / "results-3.html").read_text(encoding="utf-8")

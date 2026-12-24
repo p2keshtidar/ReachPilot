@@ -11,10 +11,15 @@ from pathlib import Path
 import numpy as np
 from sqlmodel import Session, select
 
+from reachpilot.addresses import find_address, from_tags
 from reachpilot.agent.fit import Fit, check_fit, is_excluded
 from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, extract_facts, read_pages
+from reachpilot.agent.skim import skim
 from reachpilot.agent.triage import sort_titles, suggest_terms
+from reachpilot.concepts import get
 from reachpilot.dedupe import SHARED_DOMAINS, all_keys, dedupe_key, merge_candidates, name_key, registrable_domain
+from reachpilot.desk import blocked_keys, note, set_state
+from reachpilot.me import load_me
 from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
 from reachpilot.profile import TargetProfile, build_profile
 from reachpilot.rag import retrieve
@@ -61,8 +66,36 @@ def _contact_key(kind: str, value: str) -> tuple[str, str]:
     return kind, re.sub(r"^(0049|49|0)", "", digits)
 
 
-def _contacts_for(org_id: int, cand: Candidate, facts: OrgFacts | None, mode: str, sources: list[str]) -> list[Contact]:
-    job_basis = "job_posting" if mode == "job_application" else None
+def _basis(camp: Campaign) -> str | None:
+    """Why an email may be written. A private person asking for a quote does not advertise; a firm looking for partners may well do."""
+    if camp.mode == "job_application":
+        return "job_posting"
+    return "inquiry_request" if camp.mode == "inquiry" and get(camp.concept, camp.mode).who == "person" else None
+
+
+def _address(cand: Candidate, text: str, sources: dict) -> tuple[str, str]:
+    """Postal address and where it was found."""
+    row = {k: cand.raw.get(k) or "" for k in ("street", "postcode", "city")}
+    own = f"{row['street']}, {row['postcode']} {row['city']}" if all(row.values()) else ""
+    if known := own or from_tags(cand.raw):
+        return known, cand.source_url
+    locate = getattr(sources.get(cand.source), "locate", None)
+    on_map = locate(cand) if locate else ""
+    found = find_address(text, on_map, cand.city)
+    return found, cand.source_url if found == on_map else cand.website or cand.source_url
+
+
+def _own_emails(emails: list[str], website: str | None) -> list[str]:
+    """An imprint often names the web agency too. If the organisation has an address at its own domain, only that one counts."""
+    home = registrable_domain(website) if website else ""
+    own = [e for e in emails if home and registrable_domain(e.split("@")[-1]) == home]
+    return own or emails
+
+
+def _contacts_for(
+    org_id: int, cand: Candidate, facts: OrgFacts | None, basis: str | None, sources: list[str], place: tuple[str, str] = ("", "")
+) -> list[Contact]:
+    """sources: the pages read. place: postal address and where it was found."""
     found: dict[tuple[str, str], Contact] = {}
 
     def add(kind: str, value: str | None, src: str, basis: str) -> None:
@@ -73,18 +106,22 @@ def _contacts_for(org_id: int, cand: Candidate, facts: OrgFacts | None, mode: st
         if _contact_key(kind, value) not in found:
             found[_contact_key(kind, value)] = Contact(organisation_id=org_id, kind=kind, value=value, source_url=src, legal_basis=basis)
 
-    add("email", cand.email, cand.source_url, job_basis or cand.legal_basis)
+    def of(own: str) -> str:
+        return own if own != "none" and basis != "job_posting" else basis or "none"
+
+    add("email", cand.email, cand.source_url, of(cand.legal_basis))
     add("phone", cand.phone, cand.source_url, cand.legal_basis)
     for extra in cand.extra_contacts:
-        add(extra["kind"], extra["value"], extra.get("source_url", ""), job_basis or extra.get("legal_basis", "none"))
+        add(extra["kind"], extra["value"], extra.get("source_url", ""), of(extra.get("legal_basis", "none")))
+    add("address", *place, "none")
     if facts:
         site = sources[0] if sources else cand.source_url
-        for e in facts.emails:
-            add("email", e, site, job_basis or "none")
+        for e in _own_emails(facts.emails, cand.website):
+            add("email", e, site, basis or "none")
         for p in facts.phones:
             add("phone", p, site, "none")
         add("form", facts.contact_form_url, facts.contact_form_url or site, "none")
-    if mode == "job_application":  # apply through the posting itself when nothing else is known
+    if basis == "job_posting":  # apply through the posting itself when nothing else is known
         if cand.source != "openstreetmap":
             add("form", cand.raw.get("job_url") or cand.source_url, cand.source_url, "job_posting")
     return list(found.values())
@@ -95,7 +132,7 @@ def run_campaign(
 ) -> None:
     """limit: how many organisations are read in full; default is the number chosen in the profile."""
     camp = session.get(Campaign, campaign_id)
-    camp.status = "running"
+    camp.status, camp.last_run = "running", datetime.now(UTC).replace(tzinfo=None).isoformat()
     _log(session, camp, "Start", progress)
     try:
         _run(session, camp, services, limit, progress)
@@ -133,7 +170,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         except Exception as e:  # one failing source must not stop the run
             _log(session, camp, f"{src.name}: Fehler ({type(e).__name__}: {e})", progress)
 
-    existing: set[str] = set()
+    existing = blocked_keys(session)  # whoever objected once never comes up again
     for o in session.exec(select(Organisation).where(Organisation.campaign_id == camp.id)):
         existing |= {o.dedupe_key, o.name_key}
     if camp.mode == "job_application" and not profile.from_map:
@@ -145,6 +182,11 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     cands = kept
     cands.sort(key=lambda c: (c.source != "csv", ORDER.get(c.match, 1), -prefilter_score(profile, c, services.embedder)))
     pool = [c for c in merge_candidates(cands) if not (all_keys(c) & existing)]
+    if len(pool) > limit and any(c.source == "openstreetmap" for c in pool):
+        _log(session, camp, "Ich überfliege die Startseiten und suche nach dem, was dir wichtig ist", progress)
+        pool, read, good = skim(pool, profile, services.fetcher)
+        if read:
+            _log(session, camp, f"{read} Startseiten überflogen, {good} davon nennen, was du brauchst", progress)
     new = pool[:limit]
     _log(session, camp, f"{len(new)} neue Organisationen", progress)
     if len(pool) > len(new):
@@ -229,6 +271,7 @@ def _check(
         raw_json=json.dumps(cand.raw, ensure_ascii=False, default=str),
         dedupe_key=dedupe_key(cand),
         name_key=name_key(cand),
+        found=datetime.now(UTC).replace(tzinfo=None).isoformat(),
     )
     session.add(org)
     session.commit()
@@ -243,7 +286,7 @@ def _check(
     sources = json.dumps([p.url for p in reading.pages])
     status = "ok" if reading.pages else "partial"
     session.add(Research(organisation_id=org.id, status=status, reason=reading.reason, facts_json="{}", sources_json=sources))
-    session.add_all(_contacts_for(org.id, cand, None, camp.mode, []))
+    session.add_all(_contacts_for(org.id, cand, None, _basis(camp), [], _address(cand, reading.text, services.sources)))
     _save_features(session, org, profile, cand, None, services)
     session.commit()
     if fit and (fit.rejected or fit.value < WORTH_WRITING):
@@ -299,7 +342,8 @@ def _write_up(
     row.sources_json = json.dumps(res.sources)
     session.add(row)
     known = {_contact_key(c.kind, c.value) for c in session.exec(select(Contact).where(Contact.organisation_id == org.id))}
-    session.add_all([c for c in _contacts_for(org.id, cand, res.facts, camp.mode, res.sources) if _contact_key(c.kind, c.value) not in known])
+    found = _contacts_for(org.id, cand, res.facts, _basis(camp), res.sources)
+    session.add_all([c for c in found if _contact_key(c.kind, c.value) not in known])
     _save_features(session, org, profile, cand, res.facts, services)
     session.commit()  # release the write lock before the slow LLM call
     channel = decide_channel(camp.mode, list(session.exec(select(Contact).where(Contact.organisation_id == org.id))))
@@ -309,8 +353,9 @@ def _write_up(
         chunks = retrieve(session, f"{profile.as_text()} {org_text(cand, res.facts)}", services.embedder, k=4)
     try:
         documents = "\n\n".join(d.text for d in session.exec(select(Document))) if profile.use_documents else ""
+        me = load_me(session, services.sender_name)
         session.rollback()  # no open transaction during the slow calls
-        d = write_message(profile, cand, res.facts, chunks, services.llm, services.sender_name or "", text=reading.text, documents=documents)
+        d = write_message(profile, cand, res.facts, chunks, services.llm, me.name, text=reading.text, documents=documents, reach=me.reach)
         msg = Message(
             organisation_id=org.id,
             channel=channel,
@@ -423,6 +468,8 @@ def send_campaign(session: Session, campaign_id: int, services: Services) -> dic
             try:
                 services.email_channel.send(contact.value, msg.subject, msg.body, attachments if camp.mode == "job_application" else [])
                 msg.status, msg.sent_at, msg.block_reason = "sent", datetime.now(UTC), ""
+                note(session, org.id, "sent", "E-Mail gesendet")
+                set_state(session, org, "contacted")
                 result["sent"] += 1
             except Exception as e:
                 msg.status, msg.block_reason = "failed", f"Versand fehlgeschlagen: {e}"

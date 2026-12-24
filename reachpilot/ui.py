@@ -3,25 +3,33 @@
 import json
 import random
 import re
-from datetime import date
+from calendar import month_name
+from datetime import UTC, date, datetime, timedelta
 from itertools import groupby
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from jinja2 import pass_context
 from sqlmodel import Session, select
 
-from reachpilot.api import campaign_view, draft_in_background, plan_posts, run_in_background
-from reachpilot.concepts import ALL, BY_ID, get
+from reachpilot import watch
+from reachpilot.api import draft_in_background, plan_posts, run_in_background
+from reachpilot.concepts import BY_ID, TREE, WHO, get
 from reachpilot.db import get_session
+from reachpilot.desk import desk, follow_up, history, in_words
+from reachpilot.frames import picture_idea
 from reachpilot.i18n import translator
-from reachpilot.models import MODES, TRACK_STATES, BlindRating, Campaign, Document, Organisation
+from reachpilot.me import load_me
+from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Organisation, Post
 from reachpilot.profile import TargetProfile, missing_fields
 from reachpilot.rag import add_document, extract_text
+from reachpilot.send.policy import advice
 from reachpilot.services import user_agent
-from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing
+from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing, suitable
 from reachpilot.sources.base import Candidate
+from reachpilot.views import campaign_view, progress_of, radar
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 
@@ -32,25 +40,91 @@ def safe_url(value: str | None) -> str:
     return v if v.lower().startswith(("http://", "https://")) else "#"
 
 
-templates.env.filters["safe_url"] = safe_url
+def tel(value: str | None) -> str:
+    """'+49 (0) 69 / 12 34' becomes '+49691234', which every phone understands."""
+    v = (value or "").replace("(0)", "")
+    return ("+" if v.strip().startswith("+") else "") + re.sub(r"\D", "", v)
+
+
+DAYS = {"de": "Mo Di Mi Do Fr Sa So".split(), "en": "Mon Tue Wed Thu Fri Sat Sun".split()}
+
+
+@pass_context
+def day(context, value: str | date) -> str:
+    """'2027-01-14' becomes 'Do, 14. Januar', or 'Thu, 14 January' in English."""
+    d = date.fromisoformat(value) if isinstance(value, str) else value
+    lang = context.get("lang", "de")
+    return f"{DAYS[lang][d.weekday()]}, {in_words(d) if lang == 'de' else f'{d.day} {month_name[d.month]}'}"
+
+
+def local(value: datetime) -> str:
+    """Times are stored in UTC and shown in the time of this computer."""
+    return (value if value.tzinfo else value.replace(tzinfo=UTC)).astimezone().strftime("%d.%m.%Y, %H:%M")
+
+
+templates.env.filters |= {"safe_url": safe_url, "tel": tel, "day": day, "local": local}
 router = APIRouter()
 
 
+def language(request: Request) -> str:
+    return "en" if (request.query_params.get("lang") or request.cookies.get("lang")) == "en" else "de"
+
+
 def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLResponse:
-    lang = request.query_params.get("lang") or request.cookies.get("lang") or "de"
-    lang = "en" if lang == "en" else "de"
-    resp = templates.TemplateResponse(request, name, {"lang": lang, "t": translator(lang), **ctx}, status_code=status)
+    lang = language(request)
+    with Session(request.app.state.engine) as session:
+        waiting = desk(session).open  # for the number next to "Today"
+    shared = {
+        "lang": lang,
+        "t": translator(lang),
+        "tracks": TRACK_STATES,
+        "waiting": waiting,
+        "lang_url": str(request.url.include_query_params(lang="de" if lang == "en" else "en").replace(scheme="", netloc="")),
+    }
+    resp = templates.TemplateResponse(request, name, shared | ctx, status_code=status)
     if request.query_params.get("lang"):
         resp.set_cookie("lang", lang, max_age=3600 * 24 * 365, samesite="lax")
     return resp
+
+
+def _entries(request: Request) -> list[dict]:
+    """The tree for the start page, in the language of the page."""
+    i = 1 if language(request) == "en" else 0
+    return [
+        {
+            "id": c.id,
+            "door": c.door,
+            "who": c.who,
+            "area": c.area[i],
+            "goal": c.goal[i],
+            "micro": c.micro[i],
+            "example": c.example,
+            "map": c.mode != "audience",
+            "words": " ".join([*c.words, *c.must, *c.industries, *(c.goal + c.micro + c.area)]),
+        }
+        for c in TREE
+    ]
 
 
 def _index(request: Request, session: Session, status: int = 200, error: str = "", form: dict | None = None):
     campaigns = session.exec(select(Campaign).order_by(Campaign.id.desc()).limit(20)).all()
     form = form or {"concept": request.query_params.get("concept", ""), "description": ""}
     door = BY_ID[form["concept"]].door if form["concept"] in BY_ID else ""
-    listed = [(c, get(c.concept, c.mode)) for c in campaigns]
-    return render(request, "index.html", status, page="start", campaigns=listed, concepts=ALL, error=error, form=form, door=door)
+    how_far = progress_of(session, [c.id for c in campaigns])
+    listed = [(c, get(c.concept, c.mode), how_far[c.id]) for c in campaigns]
+    return render(
+        request,
+        "index.html",
+        status,
+        page="start",
+        campaigns=listed,
+        tree=TREE,
+        who=WHO,
+        entries=_entries(request),
+        error=error,
+        form=form,
+        door=door,
+    )
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -93,12 +167,26 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
     view = campaign_view(session, campaign_id)
     if view["status"] == "intake":
         return _intake(request, session, session.get(Campaign, campaign_id))
-    return render(request, "campaign.html", c=view, page="campaign", tracks=TRACK_STATES, step=2, **_look(camp))
+    new_since = camp.seen if camp.watch else ""
+    if camp.watch and camp.status == "ready":
+        camp.seen = watch.now().isoformat()
+        session.add(camp)
+        session.commit()
+    hits = [o for o in view["organisations"] if not (o["fit"] or {}).get("rejected")]
+    fresh = [o for o in hits if o["track"] == "open"]
+    has = {kind: [o for o in fresh if any(c["kind"] == kind for c in o["contacts"])] for kind in ("phone", "address")}
+    extra = {
+        "new_since": new_since,
+        "around": radar(hits),
+        "phones": len(has["phone"]) if camp.mode != "job_application" else 0,
+        "letters": sum(1 for o in has["address"] if o["message"] and o["message"]["body"] and o["message"]["channel"] == "letter"),
+    }
+    return render(request, "campaign.html", c=view, page="campaign", step=2, **extra, **_look(camp))
 
 
 def _look(camp: Campaign) -> dict:
     concept = get(camp.concept, camp.mode)
-    return {"k": concept, "door": concept.door}
+    return {"k": concept, "door": concept.door, "who": WHO}
 
 
 def _intake(request: Request, session: Session, camp: Campaign, profile: TargetProfile | None = None, answers: dict | None = None, status: int = 200):
@@ -132,11 +220,35 @@ def _audience_page(request: Request, session: Session, camp: Campaign, brief: Br
     brief = brief or (Brief.model_validate_json(camp.profile_json) if camp.profile_json else Brief(goal=camp.description))
     if camp.status == "intake":
         has_docs = session.exec(select(Document)).first() is not None
-        extra = {"missing": missing(brief), "tried": status != 200, "platforms": PLATFORMS, "tones": TONES, "has_docs": has_docs, "most": MAX_POSTS}
+        extra = {
+            "missing": missing(brief),
+            "tried": status != 200,
+            "platforms": suitable(brief.concept),
+            "tones": TONES,
+            "has_docs": has_docs,
+            "most": MAX_POSTS,
+        }
         return render(request, "brief.html", status, page="campaign", c=camp, b=brief, step=1, **extra, **_look(camp))
     posts = plan_posts(session, camp.id)
     days = [(date.fromisoformat(d), list(group)) for d, group in groupby(posts, key=lambda p: p.day)]
-    return render(request, "plan.html", page="campaign", c=camp, b=brief, days=days, count=len(posts), platforms=PLATFORMS, step=2, **_look(camp))
+    ideas = {p.id: picture_idea(p.platform, p.kind, i // max(len(brief.platforms), 1)) for i, p in enumerate(posts)}
+    extra = {"days": days, "weeks": _weeks(days, language(request)), "ideas": ideas, "platforms": PLATFORMS}
+    return render(request, "plan.html", page="campaign", c=camp, b=brief, step=2, **extra, **_look(camp))
+
+
+def _weeks(days: list[tuple[date, list[Post]]], lang: str) -> list[list[dict]]:
+    """Whole weeks from the first to the last post, for the overview above the texts."""
+    if not days:
+        return []
+    planned = dict(days)
+    monday = min(planned) - timedelta(days=min(planned).weekday())
+    out = []
+    while monday <= max(planned):
+        week = [monday + timedelta(days=i) for i in range(7)]
+        done = {d: all(p.status == "published" for p in planned[d]) for d in week if d in planned}
+        out.append([{"name": DAYS[lang][d.weekday()], "date": d, "posts": planned.get(d, []), "done": done.get(d, False)} for d in week])
+        monday += timedelta(days=7)
+    return out
 
 
 def _start_audience(request: Request, session: Session, camp: Campaign, form: dict[str, str], platforms: list[str]):
@@ -153,7 +265,7 @@ def _start_audience(request: Request, session: Session, camp: Campaign, form: di
             "per_week": _number(form.get("per_week", ""), 1, 5, old.per_week),
             "weeks": _number(form.get("weeks", ""), 1, 8, old.weeks),
             "start": form.get("start", ""),
-            "event_date": form.get("event_date", "") if old.concept == "event" else "",
+            "event_date": form.get("event_date", "") if get(old.concept, "audience").plan == "event" else "",
         }
     )
     if missing(brief):
@@ -269,6 +381,13 @@ def label(campaign_id: int, request: Request, session: Session = Depends(get_ses
     return render(request, "label.html", page="campaign", c=camp, o=org, text=text, done=len(done), total=len(orgs), skip=skip)
 
 
+TABS = {
+    "sales": ("letter", "call", "email", "form", "linkedin"),
+    "inquiry": ("email", "form", "call", "letter", "linkedin"),
+    "job_application": ("email", "form", "letter", "call", "linkedin"),
+}
+
+
 @router.get("/orgs/{org_id}", response_class=HTMLResponse)
 def org(org_id: int, request: Request, session: Session = Depends(get_session)):
     o = session.get(Organisation, org_id)
@@ -278,7 +397,20 @@ def org(org_id: int, request: Request, session: Session = Depends(get_session)):
     data = next(x for x in view["organisations"] if x["id"] == org_id)
     data["campaign_id"] = o.campaign_id
     camp = session.get(Campaign, o.campaign_id)
-    return render(request, "org.html", o=data, m=data["message"], mode=view["mode"], page="org", tracks=TRACK_STATES, **_look(camp))
+    first = {c["kind"]: c["value"] for c in reversed(data["contacts"])}
+    me = load_me(session, request.app.state.services.sender_name)
+    concept = get(camp.concept, camp.mode)
+    tabs = TABS[camp.mode]
+    extra = {
+        "tabs": tabs,
+        "hints": {key: advice(camp.mode, concept.who, key) for key in tabs},
+        "place": first.get("address", ""),
+        "phone": first.get("phone", ""),
+        "form": first.get("form", ""),
+        "entries": history(session, org_id),
+        "again": follow_up(session, o, "\n".join([me.name, *me.reach])),
+    }
+    return render(request, "org.html", o=data, m=data["message"], mode=view["mode"], page="org", **extra, **_look(camp))
 
 
 @router.get("/documents", response_class=HTMLResponse)
@@ -305,6 +437,15 @@ async def upload(request: Request, file: UploadFile = File(...), attach: str = F
 
 
 @router.get("/settings", response_class=HTMLResponse)
-def settings_page(request: Request):
+def settings_page(request: Request, session: Session = Depends(get_session)):
     s = request.app.state.settings
-    return render(request, "settings.html", page="settings", s=s, usage=request.app.state.services.llm.usage, ua=user_agent(s))
+    services = request.app.state.services
+    shown: dict[str, Blocked] = {}
+    for b in session.exec(select(Blocked).order_by(Blocked.id.desc())):
+        shown.setdefault(b.name, b)  # an organisation is blocked by domain and by name
+    extra = {
+        "me": load_me(session, services.sender_name),
+        "blocked": list(shown.values()),
+        "can_backup": ":memory:" not in s.db_url and s.db_url != "sqlite://",
+    }
+    return render(request, "settings.html", page="settings", s=s, usage=services.llm.usage, ua=user_agent(s), **extra)

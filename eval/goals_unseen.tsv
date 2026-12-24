@@ -1,0 +1,188 @@
+# 200 of 468 sentences by Llama 3.1 in two other styles (complaining, hasty), drawn at random after the model was finished.
+# Labels by hand without knowing any answer; sentences without a recognisable wish and repetitions were left out.
+Ich suche nach einer Arbeit in Berlin für Privatpersonen	firms-person-stelle-finden	test
+Suche nach Teilzeitjobs für Menschen mit Ausbildung	firms-person-stelle-finden	test
+Ich suche nach einer Ausbildung oder einem Job in der Gastronomie	firms-person-stelle-finden|firms-person-initiativ-bewerben	test
+Büro Jobs für Privatperson	firms-person-stelle-finden|firms-person-initiativ-bewerben	test
+Privatunterricht für Erwachsene in Berlin gesucht	firms-person-kurs-oder-schule-finden	test
+Lernen als Privatperson in München, was gibt es da?	firms-person-kurs-oder-schule-finden	test
+Ausbildung ohne Beruf	firms-person-stelle-finden|firms-person-kurs-oder-schule-finden	test
+Ich suche einen Rechtsanwalt für mein Arbeitsverhältnis	firms-person-anwalt-finden	test
+Rechtliche Hilfe benötige ich, wer kann mir helfen?	firms-person-anwalt-finden	test
+Suche einen Fachanwalt für Mietrecht und Familienrecht	firms-person-anwalt-finden	test
+Privatperson braucht Rechtsberatung	firms-person-anwalt-finden	test
+Suche nach Rechtsanwalt Berlin	firms-person-anwalt-finden	test
+Ich suche einen Rechtsanwalt der in meiner Nähe wohnt.	firms-person-anwalt-finden	test
+Wo kann ich mich an einen Fachmann für Verträge wenden?	firms-person-anwalt-finden|firms-person-notar-finden	test
+Ich brauche jemanden der mir hilft bei rechtlichen Dingen.	firms-person-anwalt-finden|firms-person-notar-finden	test
+Privatpersonen Rechtsberatung in Berlin	firms-person-anwalt-finden	test
+Rechtliche Angelegenheiten für Privatpersonen	firms-person-anwalt-finden|firms-person-notar-finden	test
+Geldanlage für Privatpersonen	firms-person-finanzierung-und-versicherung	test
+Privatpersonen Rechtsberatung	firms-person-anwalt-finden	test
+Beratung für Selbstständige benötigt	firms-person-selbststaendig-machen|firms-person-steuerberater-finden	test
+Kann man als Privatperson eine Hypothek auf ein Haus nehmen?	firms-person-finanzierung-und-versicherung	test
+Was ist der Unterschied zwischen einer Immobilienfinanzierung und einem Darlehen?	firms-person-finanzierung-und-versicherung	test
+Versicherungen für den Eigenheimbau	firms-person-finanzierung-und-versicherung	test
+Kredit für mein Haus	firms-person-finanzierung-und-versicherung	test
+Suche einen Fachmann für mein Haus in [Ort]!	firms-person-handwerker-finden	test
+Privatperson sucht Hilfe für Reparatur von Heizung und Dach	firms-person-handwerker-finden	test
+Wohnung in der Nähe verkaufen	people-person-etwas-verkaufen-oder-suchen|people-person-nachmieter-finden|firms-person-wohnung-oder-haus-finden	test
+Elektriker für Hausarbeiten	firms-person-handwerker-finden	test
+Meine Maschine steht still und ich brauche Hilfe, um sie wieder zu reparieren.	firms-person-auto-oder-fahrrad-reparieren|firms-person-handwerker-finden	test
+wo kann ich ein kleines Haus kaufen in Berlin	firms-person-wohnung-oder-haus-finden	test
+Privatperson sucht Immobilie	firms-person-wohnung-oder-haus-finden	test
+Haus kaufen oder mieten	firms-person-wohnung-oder-haus-finden	test
+Wie kann ich meine englischen Dokumente in Deutsch umschreiben?	firms-person-uebersetzung-oder-hilfe-bei-aemtern	test
+Kann mir jemand helfen mit meinem Englisch bei der Behörde?	firms-person-uebersetzung-oder-hilfe-bei-aemtern|people-person-hilfe-suchen-oder-anbieten|firms-person-kurs-oder-schule-finden	test
+Wohnung in Deutschland finden	firms-person-wohnung-oder-haus-finden	test
+Wie kann ich mein Haus verkaufen, um ein neues zu kaufen?	firms-person-wohnung-oder-haus-finden|firms-person-umziehen|people-person-etwas-verkaufen-oder-suchen	test
+Ich brauche Hilfe bei der Suche nach einem geeigneten Ort für unsere neue Heimat.	firms-person-wohnung-oder-haus-finden|firms-person-umziehen	test
+Haus in ländlicher Gegend	firms-person-wohnung-oder-haus-finden	test
+Energieeffizienz bei der Renovierung	firms-person-haus-planen|firms-person-handwerker-finden	test
+Suche einen Hausarzt in meiner Nähe	firms-person-praxis-finden	test
+Wo kann ich einen Zahnarzt für Kinder finden?	firms-person-praxis-finden	test
+Ich brauche einen Physiotherapeuten in der Umgebung	firms-person-praxis-finden	test
+Suche einen Fachmann für Haare in meiner Nähe	firms-person-friseur-oder-kosmetik-finden	test
+Ich suche jemanden der sich um mein Aussehen kümmert	firms-person-friseur-oder-kosmetik-finden	test
+Ich suche nach einer Kita in meiner Nähe für mein Kind.	firms-person-betreuung-finden	test
+Wo kann ich meine Mutter unterbringen, sie braucht Hilfe bei der Pflege.	firms-person-betreuung-finden	test
+Hochzeitslocation in Berlin	firms-person-ort-fuer-eine-feier	test
+Trauungsort mit Garten	firms-person-ort-fuer-eine-feier	test
+Wo kann ich als Privatperson günstige Catering Angebote finden?	firms-person-dienstleister-fuer-die-feier	test
+Catering für Hochzeit	firms-person-dienstleister-fuer-die-feier	test
+Blumenlieferung für Party	firms-person-dienstleister-fuer-die-feier	test
+Wie kann ich eine gute Unterkunft in Italien finden?	firms-person-reise-planen	test
+Urlaub in Italien buchen	firms-person-reise-planen	test
+Reiseführer für Südtirol	firms-person-reise-planen	test
+Eigenes Projekt starten	firms-person-selbststaendig-machen	test
+Gründungsberatung benötigt	firms-person-selbststaendig-machen	test
+Wie kann ich mein Projekt bekannter machen ohne viel Geld ausgeben	firms-person-erste-kunden-finden|people-person-fuer-ein-thema-bekannt-werden|people-company-angebot-bekannt-machen	test
+Ich brauche Hilfe, um meine Arbeit online zu bewerben	firms-person-erste-kunden-finden|people-person-fuer-ein-thema-bekannt-werden|people-person-von-arbeitgebern-gefunden-werden	test
+Kann man als Privatperson überhaupt ein Buch in den Handel bringen?	firms-person-verlag-oder-buehne-finden	test
+Wir suchen nach Möglichkeiten, unsere Produkte in Hotels bekannt zu machen.	firms-company-kunden-gewinnen|firms-company-haendler-und-vertriebspartner|people-company-angebot-bekannt-machen	test
+Gastronomie und Hotels ansprechen	firms-company-kunden-gewinnen	test
+Wie kann ich meine Produkte in den richtigen Ladenhöfen unterbringen?	firms-company-haendler-und-vertriebspartner	test
+Ich suche nach Möglichkeiten, meine Waren an die passenden Geschäftsstellen zu liefern.	firms-company-haendler-und-vertriebspartner	test
+Kunden gewinnen	firms-company-kunden-gewinnen|firms-person-erste-kunden-finden|people-company-angebot-bekannt-machen	test
+Verkaufsstrategie entwickeln	firms-company-unternehmensberatung|firms-company-kunden-gewinnen|firms-company-haendler-und-vertriebspartner	test
+Kundenbindung verbessern	people-company-stammkunden-halten	test
+Geldgeber und Unterstützer für meine Firma gesucht	firms-company-investoren-finden|firms-company-bankkredit	test
+Finanzierungsmöglichkeiten für mein Wachstumskonzept benötigt	firms-company-investoren-finden|firms-company-bankkredit	test
+Finanzierung für meine Firma	firms-company-investoren-finden|firms-company-bankkredit	test
+Wie kann ich Geld für meine Firma beschaffen, um unsere Expansion voranzutreiben?	firms-company-investoren-finden|firms-company-bankkredit	test
+Finanzierung für mein Unternehmen	firms-company-investoren-finden|firms-company-bankkredit	test
+Rechtliche Beratung für Unternehmen benötigt	firms-company-anwalt-finden	test
+Fachanwälte in verschiedenen Rechtsgebieten gesucht	firms-company-anwalt-finden|firms-person-anwalt-finden	test
+Rechtsberatung für Unternehmen	firms-company-anwalt-finden	test
+Gesellschaftsrecht und Markenrecht	firms-company-anwalt-finden	test
+Ich brauche Unterstützung bei der Buchhaltung und Lohnabrechnung.	firms-company-steuerberater-finden	test
+Buchhaltungsfirmen in der Nähe	firms-company-steuerberater-finden	test
+Ich brauche Hilfe bei der Steuererklärung, aber wie funktioniert das ganze?	firms-person-steuerberater-finden	test
+Firma kaufen	firms-company-nachfolge-oder-verkauf	test
+Rechtliche Beratung	firms-company-anwalt-finden|firms-person-anwalt-finden	test
+Firmen in meiner Nähe suchen, die unsere Waren liefern	firms-company-lieferanten-finden	test
+Regionale Anbieter gesucht	firms-company-lieferanten-finden	test
+Ich brauche eine Firma in Hamburg, die meine Website überarbeitet	firms-company-dienstleister-finden	test
+Firmen für IT Lösungen	firms-company-dienstleister-finden	test
+Suche nach geeigneten Standorten für meine Firma in der Nähe von Berlin	firms-company-raeume-finden	test
+Einkauf und Dienstleister suchen nach passenden Orten für ihre Tätigkeit	firms-company-raeume-finden	test
+Suche nach möglichen Kooperationspartnern in der Branche	firms-company-partner-finden	test
+Gemeinsame Projekte anbieten	firms-company-partner-finden|firms-group-andere-vereine-und-traeger	test
+Zusammenarbeit mit Forschungseinrichtungen	firms-company-partner-finden	test
+Zusammenarbeit zwischen Firma und Schulen oder Hochschulen	firms-company-personal-ueber-partner-finden|firms-company-partner-finden|firms-group-andere-vereine-und-traeger	test
+Firmen suchen nach Möglichkeiten sich zu vernetzen	firms-company-partner-finden|people-person-netzwerk-aufbauen	test
+Partner für Firma gesucht	firms-company-partner-finden	test
+wie kann man eine größere Reichweite bei der Öffentlichkeit erzielen	firms-company-presse-erreichen|firms-group-presse-erreichen|people-company-angebot-bekannt-machen|people-company-fuer-ein-thema-bekannt-werden|people-person-fuer-ein-thema-bekannt-werden	test
+Firmenpartnerschaft mit Medien	firms-company-presse-erreichen|firms-group-presse-erreichen	test
+Suche nach einem geeigneten Raum für unsere Firma	firms-company-raeume-finden|firms-company-ort-fuer-eine-veranstaltung	test
+Brauche einen passenden Standort für ein Team-Building-Event	firms-company-ort-fuer-eine-veranstaltung	test
+Zusammenarbeit mit Unternehmen gesucht	firms-company-partner-finden	test
+Veranstaltungsraum in der Stadt	firms-company-ort-fuer-eine-veranstaltung|firms-group-raum-finden|firms-person-ort-fuer-eine-feier	test
+Spenden für Kinder und Jugendliche in unserer Gemeinde	people-group-spenden-sammeln|firms-group-sponsoren-finden|firms-group-spenden-und-stiftungen	test
+Geld für Sportverein benötigt	firms-group-sponsoren-finden|firms-group-spenden-und-stiftungen|people-group-spenden-sammeln	test
+Ich brauche Tipps, wie wir mehr Mittel für unsere Organisation aufbringen können.	firms-group-spenden-und-stiftungen|people-group-spenden-sammeln|firms-group-sponsoren-finden	test
+Suche nach Räumen in München für mein Verein	firms-group-raum-finden	test
+Freie Veranstaltungsräume in Hamburg für Treffen und Events	firms-group-raum-finden|firms-company-ort-fuer-eine-veranstaltung	test
+Räume für Vereine in Berlin gesucht	firms-group-raum-finden	test
+Möchte wissen wer sich um unsere Veranstaltungen kümmert	firms-group-helfer-mit-gewerbe|firms-company-dienstleister-finden|firms-person-dienstleister-fuer-die-feier	test
+Wer bietet Verpflegung für unsere Events an	firms-group-helfer-mit-gewerbe|firms-person-dienstleister-fuer-die-feier	test
+Wir haben ein Problem mit unserer Online-Präsenz, was können wir tun?	firms-company-dienstleister-finden|people-company-angebot-bekannt-machen	test
+Öffentlichkeit informieren müssen	people-group-auf-ein-thema-aufmerksam-machen|firms-group-presse-erreichen|firms-company-presse-erreichen	test
+Medien auf uns aufmerksam machen	firms-group-presse-erreichen|firms-company-presse-erreichen	test
+Öffentlichkeit für Verein	firms-group-presse-erreichen	test
+Kann ich als gemeinnützige Organisation Steuern sparen?	firms-group-fachliche-hilfe	test
+Vereinsrecht für kleine Organisationen	firms-group-fachliche-hilfe	test
+Steuertipps für Vereine	firms-group-fachliche-hilfe	test
+Suche Leute in meiner Nähe für gemeinsame Aktivitäten	people-person-freunde-finden|people-person-partner-fuer-ein-hobby	test
+Freundeskreis für Eltern mit Kindern	people-person-freunde-finden	test
+Brieffreundschaften für Senioren	people-person-freunde-finden	test
+Suche jemanden der mit mir laufen gehen möchte	people-person-partner-fuer-ein-hobby	test
+Freunde mit Interessen suchen	people-person-freunde-finden|people-person-partner-fuer-ein-hobby	test
+Gemeinsam Sport machen wollen	people-person-partner-fuer-ein-hobby	test
+Suche nach Vereinen in meiner Nähe für Freizeitaktivitäten	people-person-gruppen-und-orte-finden	test
+Wo kann ich als Privatperson neue Leute treffen?	people-person-freunde-finden|people-person-gruppen-und-orte-finden	test
+Privatpersonen treffen Berlin	people-person-freunde-finden|people-person-gruppen-und-orte-finden	test
+Gemeinschaft für Singles	people-person-partner-fuers-leben-finden|people-person-gruppen-und-orte-finden|people-person-freunde-finden	test
+Ich suche nach einer Möglichkeit mich ehrenamtlich zu engagieren	people-person-ehrenamt-finden	test
+Freiwilligenarbeit mit Tieren, Kindern oder älteren Menschen in meiner Nähe	people-person-ehrenamt-finden	test
+Etwas für die Gemeinschaft tun und mich selbst auch noch ein bisschen	people-person-ehrenamt-finden	test
+Privatperson mit Helferinstinkt	people-person-ehrenamt-finden	test
+Freiwilligenarbeit für Tiere suchen	people-person-ehrenamt-finden	test
+Etwas Gutes tun wollen	people-person-ehrenamt-finden	test
+Neuanfang nach Trennung	people-person-partner-fuers-leben-finden	test
+Zimmer frei, Suche nach einer WG-Mitbewohner	people-person-mitbewohner-finden	test
+Wohnungsgemeinschaft suchen	people-person-mitbewohner-finden	test
+Ich suche jemanden der mein Haus mietet	people-person-nachmieter-finden	test
+Miete für Privatperson gesucht	people-person-nachmieter-finden|firms-person-wohnung-oder-haus-finden	test
+Babysitter gesucht, 2 Kinder, 1-3 Tage pro Woche	people-person-hilfe-suchen-oder-anbieten	test
+Privatperson sucht Nachhilfe für Kinder	firms-person-kurs-oder-schule-finden|people-person-hilfe-suchen-oder-anbieten	test
+Babysitter gesucht für Familie	people-person-hilfe-suchen-oder-anbieten	test
+Privatperson sucht Hilfe	people-person-hilfe-suchen-oder-anbieten	test
+Verkauf von Privatgegenständen	people-person-etwas-verkaufen-oder-suchen	test
+Ich bin ein Freelancer und habe Schwierigkeiten, neue Kunden zu finden.	firms-person-erste-kunden-finden	test
+Ich suche nach Menschen mit ähnlichen Interessen wie mir.	people-person-freunde-finden|people-person-partner-fuer-ein-hobby|people-person-gruppen-und-orte-finden|people-person-netzwerk-aufbauen	test
+Berufliche Vernetzung in der Branche	people-person-netzwerk-aufbauen	test
+Suche Partner für mein Projekt in Bereich Technologie und Vertrieb	people-person-mitgruender-finden|firms-company-partner-finden	test
+Wie kann ich mich als Privatperson online besser präsentieren?	people-person-fuer-ein-thema-bekannt-werden|people-person-von-arbeitgebern-gefunden-werden	test
+Ich habe ein Projekt und will es auf der ganzen Welt bekannt machen.	people-person-fuer-ein-thema-bekannt-werden|people-company-angebot-bekannt-machen	test
+Privatunterricht für Ausländer in Berlin suchen	firms-person-kurs-oder-schule-finden	test
+Menschen mit ähnlichen Interessen und Sprachniveau treffen	people-person-freunde-finden|people-person-lerngruppe-finden|people-person-partner-fuer-ein-hobby|people-person-gruppen-und-orte-finden	test
+Privatunterricht für Erwachsene gesucht	firms-person-kurs-oder-schule-finden	test
+Freiberufler suchen gemeinsame Projektarbeit	people-person-netzwerk-aufbauen|firms-person-erste-kunden-finden|people-person-mitgruender-finden|people-person-lerngruppe-finden	test
+Ich brauche Hilfe, wie ich einen Flohmarkt organisieren kann	people-person-zu-etwas-einladen|firms-group-helfer-mit-gewerbe|people-group-veranstaltung-bewerben	test
+Einladung zum Konzert	people-person-zu-etwas-einladen|people-group-veranstaltung-bewerben	test
+Unser neuer Podcast ist jetzt online, wer will ihn hören?	people-company-angebot-bekannt-machen	test
+Neues Produkt im Jahr	people-company-angebot-bekannt-machen	test
+Was muss ich tun, damit die Kunden immer wieder zu mir kommen?	people-company-stammkunden-halten	test
+Ich habe Probleme mit der Kundenbindung, hat jemand eine Idee?	people-company-stammkunden-halten	test
+Wie kann ich mich besser in der Öffentlichkeit präsentieren?	people-person-fuer-ein-thema-bekannt-werden|people-company-angebot-bekannt-machen|people-company-fuer-ein-thema-bekannt-werden|people-company-vor-ort-sichtbar-werden|firms-company-presse-erreichen	test
+Ich will, dass meine Firma bekannter wird und mehr Kunden gewinnt.	people-company-angebot-bekannt-machen|firms-company-kunden-gewinnen|people-company-vor-ort-sichtbar-werden	test
+Wie kann ich mein Unternehmen so machen, dass es sich gut macht?	firms-company-unternehmensberatung|people-company-angebot-bekannt-machen	test
+Kunden gewinnen durch persönliche Kontakte	firms-company-kunden-gewinnen|people-company-angebot-bekannt-machen	test
+Mitarbeiter für Firma gesucht	people-company-offene-stelle-bekannt-machen|firms-company-personal-ueber-partner-finden	test
+Warum kann ich keine passenden Bewerber finden? Die Suche ist so unpraktisch	people-company-offene-stelle-bekannt-machen|people-company-als-arbeitgeber-bekannt-werden|firms-company-personal-ueber-partner-finden	test
+Was ist die beste Möglichkeit, um sich online zu etablieren?	people-person-fuer-ein-thema-bekannt-werden|people-company-fuer-ein-thema-bekannt-werden|people-company-angebot-bekannt-machen	test
+Wie bekommt man mehr Aufmerksamkeit für seine Marke?	people-company-angebot-bekannt-machen|people-company-fuer-ein-thema-bekannt-werden	test
+Wie kann ich als Firma mein Image verbessern?	people-company-als-arbeitgeber-bekannt-werden|people-company-fuer-ein-thema-bekannt-werden|people-company-angebot-bekannt-machen|people-company-einblicke-in-den-betrieb	test
+Markenimage verbessern	people-company-fuer-ein-thema-bekannt-werden|people-company-angebot-bekannt-machen|people-company-als-arbeitgeber-bekannt-werden	test
+Meine Firma hat ein großes Event und ich weiß nicht wie ich es bekannt mache.	people-company-veranstaltung-bewerben	test
+Firma sucht Mitarbeiter für Veranstaltungen	people-company-offene-stelle-bekannt-machen|firms-company-personal-ueber-partner-finden	test
+Veranstaltungen in der Region suchen Unterstützung	people-group-helfer-finden|firms-group-sponsoren-finden|firms-group-helfer-mit-gewerbe	test
+Suche Partner für Events	firms-group-helfer-mit-gewerbe|firms-company-partner-finden|firms-group-sponsoren-finden	test
+Wie kann ich mehr Leute für unsere Vereinsaktivitäten interessieren?	people-group-mitglieder-gewinnen	test
+Warum ist es so schwer, junge Leute und Erwachsene zu unserem Verein zu bringen?	people-group-mitglieder-gewinnen	test
+Verein für Kinder suchen	people-person-gruppen-und-orte-finden	test
+Suche Menschen die mal helfen möchten für unsere Vereinsarbeit	people-group-helfer-finden	test
+Verein sucht neue Mitglieder	people-group-mitglieder-gewinnen	test
+Ich unterstütze eine gute Sache und brauche eure Unterstützung	people-group-spenden-sammeln|people-group-helfer-finden|people-group-unterschriften-sammeln	test
+Ein Notfall hat uns getroffen, bitte helfen Sie mit	people-group-spenden-sammeln|people-person-hilfe-suchen-oder-anbieten	test
+Verein für soziale Projekte	firms-group-andere-vereine-und-traeger|people-person-gruppen-und-orte-finden|people-person-ehrenamt-finden|firms-group-fachliche-hilfe	test
+Unterstützung nach dem Erdbeben	people-group-spenden-sammeln|people-group-hilfsangebot-bekannt-machen	test
+Wir müssen mehr Unterstützung für unsere Sache finden	people-group-unterschriften-sammeln|people-group-auf-ein-thema-aufmerksam-machen|people-group-helfer-finden|people-group-spenden-sammeln	test
+Unterzeichner für unsere Sache	people-group-unterschriften-sammeln	test
+Spenden und Hilfe	people-group-spenden-sammeln|firms-group-spenden-und-stiftungen	test
+Suche nach Möglichkeiten mein Konzert in der Stadt bekannt zu machen	people-group-veranstaltung-bewerben|people-person-zu-etwas-einladen	test
+Turnier für Jugendliche	people-group-veranstaltung-bewerben	test
+Spenden für Verein	people-group-spenden-sammeln|firms-group-sponsoren-finden|firms-group-spenden-und-stiftungen	test
+Wie kann man sich als Experten für Gesundheitsthemen anmelden?	people-person-fuer-ein-thema-bekannt-werden|people-company-fuer-ein-thema-bekannt-werden	test
+Informieren über neue Forschung	people-group-auf-ein-thema-aufmerksam-machen|people-group-teilnehmer-fuer-eine-studie	test

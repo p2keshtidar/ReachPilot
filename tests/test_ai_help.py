@@ -14,7 +14,7 @@ from reachpilot.llm.fake import FakeLLM
 from reachpilot.profile import TargetProfile, draft_profile, grounded, strip_kind
 from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Candidate
-from reachpilot.sources.osm import INDUSTRY_NAMES, osm_filters
+from reachpilot.sources.osm import INDUSTRY_NAMES, is_known_industry, osm_filters
 from reachpilot.writer import Letter
 from tests.test_pipeline import make_services
 
@@ -94,7 +94,8 @@ def test_model_failure_leaves_form_usable():
 
 @pytest.mark.parametrize("name", INDUSTRY_NAMES)
 def test_every_offered_industry_is_a_map_category(name):
-    assert not any('["name"~' in f and "soft" not in f for f in osm_filters([name], []))
+    unknown = osm_filters([f"X{name}x"], [])  # what a word without a category turns into
+    assert is_known_industry(name) and not set(osm_filters([name], [])) & set(unknown)
 
 
 def test_draft_removes_what_the_user_never_said():

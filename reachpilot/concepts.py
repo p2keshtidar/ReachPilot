@@ -1,6 +1,10 @@
-"""What people want to achieve. Each concept picks an engine (mode) and brings its own questions, places and wording.
+"""What people want to achieve. A base plan picks an engine (mode) and brings its own questions, places and wording.
 
-Two doors: "firms" reaches selected businesses one by one, "people" reaches many at once."""
+Two doors: "firms" reaches selected businesses one by one, "people" reaches many at once. The base plans below hold wording and
+rhythm; catalog.txt arranges them into a tree of areas, goals and micro goals for persons, companies and groups."""
+
+import re
+from pathlib import Path
 
 from pydantic import BaseModel, Field
 
@@ -20,6 +24,26 @@ class Concept(BaseModel):
     call: str = ""  # question at the end of a phone call
     kinds: list[str] = Field(default_factory=list)  # rhythm of a posting plan
     from_map: bool = False  # job applications to businesses from the map instead of the job board
+    single: bool = False  # one text instead of a plan over weeks
+    tip: Text = ("", "")
+    radius: int = 0
+    # set for entries of the tree
+    base: str = ""
+    who: str = ""  # person | company | group
+    area: Text = ("", "")
+    goal: Text = ("", "")
+    micro: Text = ("", "")
+    must: list[str] = Field(default_factory=list)
+    nice: list[str] = Field(default_factory=list)  # hints that somebody is a good match, looked for on their website
+    no: list[str] = Field(default_factory=list)  # words in a name that rule somebody out
+    employment: str = ""
+    platforms: list[str] = Field(default_factory=list)
+    words: list[str] = Field(default_factory=list)
+
+    @property
+    def plan(self) -> str:
+        """Name of the base plan, also for entries of the tree."""
+        return self.base or self.id
 
 
 ALL = [
@@ -183,8 +207,212 @@ ALL = [
         ask="Dürfen wir bei Ihnen einen Aushang machen oder Flyer auslegen?",
         call="Darf bei Ihnen ein Aushang hängen, und wen frage ich dafür?",
     ),
+    Concept(
+        id="advisor",
+        door="firms",
+        mode="inquiry",
+        title=("Beratung finden", "Find an adviser"),
+        hint=("Fachleute für Recht, Steuern und Geld", "Experts for law, tax and money"),
+        example="",
+        questions=["Worum geht es, in zwei Sätzen und ohne Namen?", "Gibt es eine Frist?", "Welche Unterlagen hast du schon?"],
+        ask="Übernehmen Sie so etwas, und was kostet ein erstes Gespräch?",
+        call="Übernehmen Sie so etwas, und wann wäre ein erster Termin möglich?",
+        tip=(
+            "Schreib hier keine Namen, Aktenzeichen oder Einzelheiten hinein. Die gehören erst ins persönliche Gespräch.",
+            "Do not write names, case numbers or details here. Keep them for the personal conversation.",
+        ),
+    ),
+    Concept(
+        id="appointment",
+        door="firms",
+        mode="inquiry",
+        title=("Termin oder Platz finden", "Find an appointment or place"),
+        hint=("Praxen, Kitas und Pflege", "Practices, nurseries and care"),
+        example="",
+        questions=["Ab wann brauchst du den Termin oder Platz?", "An welchen Tagen passt es?"],
+        ask="Haben Sie freie Termine oder Plätze, oder gibt es eine Warteliste?",
+        call="Haben Sie freie Termine oder Plätze, oder gibt es eine Warteliste?",
+        tip=(
+            "Schreib keine Diagnosen in die Nachricht. In dringenden Fällen hilft der ärztliche Dienst unter 116117, bei Lebensgefahr 112.",
+            "Do not put diagnoses into the message. In Germany call 116117 for urgent cases and 112 in an emergency.",
+        ),
+    ),
+    Concept(
+        id="housing",
+        door="firms",
+        mode="inquiry",
+        title=("Räume finden", "Find premises"),
+        hint=("Makler und Verwaltungen anfragen", "Ask agents and property managers"),
+        example="",
+        questions=["Ab wann, und wie lange?", "Was ist dir wichtig (Lage, Größe, Ausstattung)?", "Wie viel darf es im Monat kosten?"],
+        ask="Haben Sie etwas Passendes, oder darf ich mich vormerken lassen?",
+        call="Haben Sie gerade etwas Passendes?",
+    ),
+    Concept(
+        id="investors",
+        door="firms",
+        mode="inquiry",
+        title=("Investoren finden", "Find investors"),
+        hint=("Kapitalgeber und Förderer ansprechen", "Contact investors and funders"),
+        example="",
+        questions=["Was habt ihr schon erreicht?", "Wie viel Geld braucht ihr, und wofür?", "Was unterscheidet euch von anderen?"],
+        ask="Passt das zu Ihrem Schwerpunkt? Eine kurze Zusammenfassung schicke ich Ihnen gern.",
+        call="Wer schaut sich bei Ihnen neue Vorhaben an?",
+        radius=50,
+        tip=(
+            "Die Karte kennt nur wenige Investoren. Lade am besten zusätzlich eine eigene Liste als CSV hoch.",
+            "The map knows only a few investors. Best upload your own list as CSV as well.",
+        ),
+    ),
+    Concept(
+        id="suppliers",
+        door="firms",
+        mode="inquiry",
+        title=("Lieferanten finden", "Find suppliers"),
+        hint=("Hersteller, Großhändler und Erzeuger", "Manufacturers, wholesalers and producers"),
+        example="",
+        questions=["Welche Menge braucht ihr, und wie oft?", "Welche Qualität oder Siegel sind wichtig?", "Bis wann?"],
+        ask="Können Sie uns beliefern, und wie sehen Preise und Mindestmengen aus?",
+        call="Beliefern Sie Betriebe wie uns, und wer ist dafür zuständig?",
+        radius=40,
+    ),
+    Concept(
+        id="resellers",
+        door="firms",
+        mode="sales",
+        title=("Händler finden", "Find resellers"),
+        hint=("Läden und Großhändler, die dein Produkt anbieten", "Shops and wholesalers that carry your product"),
+        example="",
+        questions=["Was verdient der Händler daran?", "In welche Läden passt das Produkt?", "Gibt es Muster?"],
+        ask="Können Sie sich vorstellen, unser Produkt anzubieten? Ein Muster bringe ich gern vorbei.",
+        call="Wer entscheidet bei Ihnen über neue Produkte?",
+    ),
+    Concept(
+        id="places",
+        door="people",
+        mode="inquiry",
+        title=("Gruppen und Orte finden", "Find groups and places"),
+        hint=("Vereine und Treffpunkte in deiner Nähe", "Clubs and meeting places near you"),
+        example="",
+        questions=["Was machst du gern?", "An welchen Tagen hast du Zeit?"],
+        industries=["Sportverein", "Gemeindezentrum", "Bibliothek"],
+        ask="Darf ich einfach einmal vorbeikommen, und gibt es dafür einen festen Tag?",
+        call="Darf ich einfach einmal vorbeikommen, und wann passt es am besten?",
+    ),
+    Concept(
+        id="wanted",
+        door="people",
+        mode="audience",
+        title=("Gesuch schreiben", "Write a notice"),
+        hint=("Text für Aushang, Kleinanzeige oder Nachbarschaft", "Text for a notice board, classified ad or neighbourhood app"),
+        example="",
+        kinds=["Gesuch"],
+        platforms=["Aushang", "Kleinanzeige"],
+        single=True,
+        tip=(
+            "Nenne in öffentlichen Texten keine Adresse. Trefft euch beim ersten Mal an einem belebten Ort.",
+            "Do not give your address in public texts. Meet in a busy place the first time.",
+        ),
+    ),
+    Concept(
+        id="dating",
+        door="people",
+        mode="audience",
+        title=("Partner finden", "Find a partner"),
+        hint=("Ehrlicher Text über dich, für Erwachsene", "An honest text about you, for adults"),
+        example="",
+        kinds=["Profil"],
+        platforms=["Profiltext", "Kleinanzeige"],
+        single=True,
+        tip=(
+            "Nur für Erwachsene. Lass Nachnamen, Adresse und Arbeitgeber weg. Schick niemandem Geld, den du nicht getroffen hast.",
+            "For adults only. Leave out surname, address and employer, and never send money to somebody you have not met.",
+        ),
+    ),
+    Concept(
+        id="survey",
+        door="people",
+        mode="audience",
+        title=("Teilnehmer finden", "Find participants"),
+        hint=("Für Umfrage, Test oder Studie", "For a survey, test or study"),
+        example="",
+        kinds=["Aufruf", "Einblick", "Aufruf"],
+    ),
+    Concept(
+        id="donate",
+        door="people",
+        mode="audience",
+        title=("Unterstützung sammeln", "Collect support"),
+        hint=("Spenden oder Unterschriften", "Donations or signatures"),
+        example="",
+        kinds=["Aufruf", "Einblick", "Einblick", "Aufruf"],
+        tip=(
+            "Sag genau, wofür das Geld oder die Unterschrift ist und wer dahintersteht.",
+            "Say exactly what the money or signature is for and who is behind it.",
+        ),
+    ),
 ]
-BY_ID = {c.id: c for c in ALL}
+WHO: dict[str, Text] = {
+    "person": ("Als Privatperson", "As a private person"),
+    "company": ("Als Firma oder Selbstständiger", "As a company or self-employed"),
+    "group": ("Als Verein, Projekt oder Initiative", "As a club, project or initiative"),
+}
+
+
+def _slug(text: str) -> str:
+    text = text.lower().translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}))
+    return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+
+
+def _parts(line: str) -> tuple[Text, str, dict[str, str]]:
+    """'Deutsch | English > base | key=value; key=value'"""
+    german, english, *rest = (x.strip() for x in line.split("|"))
+    english, _, base = english.partition(">")
+    attributes = dict(x.strip().split("=", 1) for x in "|".join(rest).split(";") if "=" in x)
+    return (german, english.strip()), base.strip(), attributes
+
+
+def _with(concept: Concept, a: dict[str, str]) -> Concept:
+    lists = {"ind": "industries", "must": "must", "nice": "nice", "no": "no", "plat": "platforms"}
+    new: dict = {field: [x.strip() for x in a[key].split(",")] for key, field in lists.items() if key in a}
+    new["words"] = concept.words + [x.strip() for x in a.get("words", "").split(",") if x.strip()]
+    if "type" in a:
+        new["employment"] = a["type"]
+    if "ex" in a:
+        new["example"] = a["ex"]
+    return concept.model_copy(update=new)
+
+
+def load_tree(text: str) -> list[Concept]:
+    plans, out = {c.id: c for c in ALL}, []
+    door = who = ""
+    area: Text = ("", "")
+    goal = None
+    for number, line in enumerate(text.splitlines(), 1):
+        mark, body = line.strip()[:1], line.strip()[1:].strip()
+        if not body or mark == "#":
+            continue
+        try:
+            if mark == "@":
+                door, who = (x.strip() for x in body.split(","))
+            elif mark == "=":
+                area = _parts(body)[0]
+            elif mark == "-":
+                name, base, a = _parts(body)
+                place = {"id": f"{door}-{who}-{_slug(name[0])}", "base": base, "door": door, "who": who, "area": area, "goal": name, "title": name}
+                goal = _with(plans[base].model_copy(update=place), a)
+                out.append(goal)
+            elif mark == "*":
+                name, _, a = _parts(body)
+                place = {"id": f"{goal.id}--{_slug(name[0])}", "micro": name, "title": (f"{goal.goal[0]}: {name[0]}", f"{goal.goal[1]}: {name[1]}")}
+                out.append(_with(goal.model_copy(update=place), a))
+        except (KeyError, ValueError, AttributeError) as e:
+            raise ValueError(f"catalog.txt, Zeile {number}: {line.strip()!r} ({e})") from e
+    return out
+
+
+TREE = load_tree((Path(__file__).parent / "catalog.txt").read_text(encoding="utf-8"))
+BY_ID = {c.id: c for c in [*ALL, *TREE]}
 DEFAULT = {"job_application": "job", "sales": "customers", "inquiry": "offers", "audience": "offer"}
 
 

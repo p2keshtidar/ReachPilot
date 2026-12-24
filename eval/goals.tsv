@@ -1,0 +1,61 @@
+# what somebody types	acceptable goals (id without micro part, "|" = both are fine)	part
+Mein Chef hat mir gekündigt und ich will mich wehren	firms-person-anwalt-finden	dev
+Unser Wasserhahn tropft seit Tagen	firms-person-handwerker-finden	dev
+Ich fühle mich oft allein und möchte öfter unter Leute	people-person-freunde-finden|people-person-gruppen-und-orte-finden	dev
+Wir brauchen Geld, um unser Startup zu vergrößern	firms-company-investoren-finden|firms-company-bankkredit	dev
+Mein Kind braucht jemanden, der nachmittags aufpasst	people-person-hilfe-suchen-oder-anbieten|firms-person-betreuung-finden	dev
+Wir haben zu wenige Bestellungen und wollen mehr Restaurants beliefern	firms-company-kunden-gewinnen|firms-company-haendler-und-vertriebspartner	dev
+Ich möchte mich endlich wieder verlieben	people-person-partner-fuers-leben-finden	dev
+Der Kindergarten braucht Geld für ein Klettergerüst	people-group-spenden-sammeln|firms-group-sponsoren-finden|firms-group-spenden-und-stiftungen	dev
+Ich will meinen alten Kühlschrank loswerden	people-person-etwas-verkaufen-oder-suchen	dev
+Wir suchen einen Koch für unser Hotel	people-company-offene-stelle-bekannt-machen|firms-company-personal-ueber-partner-finden	dev
+Jemand muss unsere Webseite neu machen	firms-company-dienstleister-finden	dev
+Ich habe Rückenschmerzen und brauche Behandlungen	firms-person-praxis-finden	dev
+Unser Theaterstück hat noch freie Plätze	people-group-veranstaltung-bewerben|people-person-zu-etwas-einladen	dev
+Ich möchte nach dem Abitur etwas mit Holz lernen	firms-person-stelle-finden|firms-person-initiativ-bewerben|firms-person-schnuppern-und-lernen	dev
+Wir möchten, dass die Lokalzeitung über uns schreibt	firms-company-presse-erreichen|firms-group-presse-erreichen	dev
+Meine Firma soll jemand anderes weiterführen, ich gehe in Rente	firms-company-nachfolge-oder-verkauf	dev
+Ich brauche Leute für meine Masterarbeit, die Fragen beantworten	people-group-teilnehmer-fuer-eine-studie|people-company-meinungen-einholen	dev
+Unser Verein hat keinen Platz mehr zum Proben	firms-group-raum-finden	dev
+Ich will bei Personalern auffallen	people-person-von-arbeitgebern-gefunden-werden	dev
+Wir wollen, dass die Straße vor der Schule sicherer wird	people-group-unterschriften-sammeln|people-group-auf-ein-thema-aufmerksam-machen	dev
+Wo bekommen wir günstig Verpackungen in großen Mengen her	firms-company-lieferanten-finden	dev
+Ich spiele Schlagzeug und will nicht mehr alleine spielen	people-person-partner-fuer-ein-hobby	dev
+Mein Zimmer wird frei, wer will einziehen	people-person-mitbewohner-finden|people-person-nachmieter-finden	dev
+Wir machen nächsten Monat einen neuen Laden auf	people-company-angebot-bekannt-machen|people-company-vor-ort-sichtbar-werden	dev
+I need someone to help me with my tax return	firms-person-steuerberater-finden	dev
+We are looking for a lawyer for our contracts	firms-company-anwalt-finden	dev
+Ich will meine Bilder irgendwo ausstellen	firms-person-erste-kunden-finden|firms-person-verlag-oder-buehne-finden	dev
+Bei uns fehlen Leute, die beim Straßenfest mit anpacken	people-group-helfer-finden	dev
+Ich verstehe die Briefe vom Amt nicht	firms-person-uebersetzung-oder-hilfe-bei-aemtern|firms-person-anwalt-finden	dev
+Unsere Kunden kommen nur einmal und dann nie wieder	people-company-stammkunden-halten	dev
+Mein Nachbar parkt mich ständig zu, was kann ich rechtlich tun	firms-person-anwalt-finden	test
+Bei mir ist der Strom ausgefallen	firms-person-handwerker-finden	test
+Ich bin gerade nach Hamburg gezogen und kenne hier niemanden	people-person-freunde-finden|people-person-gruppen-und-orte-finden	test
+Unsere Erfindung ist fertig, aber für die Produktion fehlt uns das Kapital	firms-company-investoren-finden|firms-company-bankkredit	test
+Meine Mutter ist 84 und schafft es nicht mehr alleine zu Hause	firms-person-betreuung-finden|people-person-hilfe-suchen-oder-anbieten	test
+Ich verkaufe Kaffeemaschinen an Büros	firms-company-kunden-gewinnen	test
+Nach der Scheidung möchte ich jemanden kennenlernen	people-person-partner-fuers-leben-finden	test
+Unsere Jugendmannschaft braucht neue Trikots	firms-group-sponsoren-finden|firms-group-spenden-und-stiftungen|people-group-spenden-sammeln	test
+Ich möchte mein altes Sofa verschenken	people-person-etwas-verkaufen-oder-suchen	test
+In unserer Bäckerei fehlt ab Mai jemand für den Verkauf	people-company-offene-stelle-bekannt-machen|firms-company-personal-ueber-partner-finden	test
+Unser Lager muss jede Woche geputzt werden	firms-company-dienstleister-finden	test
+Mir tut ein Zahn weh	firms-person-praxis-finden	test
+Am 3. Mai spielt unser Orchester, es sollen viele kommen	people-group-veranstaltung-bewerben	test
+Ich suche einen Job neben dem Studium	firms-person-stelle-finden	test
+Das Radio soll über unser Projekt berichten	firms-group-presse-erreichen|firms-company-presse-erreichen	test
+Ich möchte wissen, was Leute von meiner Geschäftsidee halten	people-company-meinungen-einholen|people-group-teilnehmer-fuer-eine-studie	test
+Wo kann unsere Selbsthilfegruppe sich einmal im Monat treffen	firms-group-raum-finden	test
+Ich möchte mehr Aufträge als freie Grafikerin	firms-person-erste-kunden-finden|firms-company-kunden-gewinnen	test
+Unser Tierheim ist voll, niemand weiß davon	people-group-auf-ein-thema-aufmerksam-machen|people-group-hilfsangebot-bekannt-machen|people-group-helfer-finden	test
+Woher bekommt unser Restaurant frisches Gemüse vom Bauern	firms-company-lieferanten-finden	test
+Ich suche jemanden zum Schachspielen	people-person-partner-fuer-ein-hobby	test
+Unser Chor besteht nur noch aus zwölf Leuten, wir wollen wieder wachsen	people-group-mitglieder-gewinnen	test
+Ich will mit 60 Leuten meinen Geburtstag feiern, aber nicht zu Hause	firms-person-ort-fuer-eine-feier	test
+Wir heiraten und wollen schöne Bilder davon	firms-person-dienstleister-fuer-die-feier	test
+Ich brauche eine größere Wohnung für meine Familie	firms-person-wohnung-oder-haus-finden	test
+Die Stadt soll den Park nicht bebauen	people-group-unterschriften-sammeln|people-group-auf-ein-thema-aufmerksam-machen	test
+Ich habe eine Idee für eine App, kann aber nicht programmieren	people-person-mitgruender-finden	test
+Meine Haare müssen dringend geschnitten werden	firms-person-friseur-oder-kosmetik-finden	test
+We want more people to know our new product	people-company-angebot-bekannt-machen	test
+I am looking for a place to learn German	firms-person-kurs-oder-schule-finden	test

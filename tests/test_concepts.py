@@ -1,5 +1,7 @@
 """Every concept must work from the first click to a result, and the app must keep strangers out."""
 
+import json
+import re
 import sqlite3
 import threading
 import time
@@ -12,14 +14,14 @@ from sqlmodel import Session, select
 
 from reachpilot.agent.fit import FitCheck, _digest
 from reachpilot.app import create_app
-from reachpilot.concepts import ALL, BY_ID, DEFAULT, get
+from reachpilot.concepts import ALL, BY_ID, DEFAULT, TREE, WHO, get, load_tree
 from reachpilot.db import init_db
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.models import Campaign, Contact, Organisation
-from reachpilot.profile import TargetProfile, missing_fields
+from reachpilot.profile import TargetProfile, draft_profile, missing_fields
 from reachpilot.security import is_public
 from reachpilot.settings import Settings
-from reachpilot.social import FORMATS, Brief, facts_for, missing, slots
+from reachpilot.social import FORMATS, PLATFORMS, Brief, facts_for, missing, slots, suitable
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.osm import INDUSTRY_NAMES
 from reachpilot.web.fetcher import Fetcher
@@ -29,34 +31,63 @@ from tests.test_pipeline import ListSource, make_services
 SOON = (date.today() + timedelta(days=30)).isoformat()
 
 
-def test_concepts_are_complete():
-    assert len({c.id for c in ALL}) == len(ALL) and set(DEFAULT.values()) <= set(BY_ID)
-    for c in ALL:
-        assert set(c.industries) <= set(INDUSTRY_NAMES) and set(c.kinds) <= set(FORMATS)
+GOALS = [c.id for c in TREE if not c.micro[0]]
+
+
+def test_tree_is_complete():
+    assert len({c.id for c in TREE}) == len(TREE) >= 250 and set(DEFAULT.values()) <= set(BY_ID)
+    for door in ("firms", "people"):
+        for who in WHO:
+            assert len({c.area for c in TREE if c.door == door and c.who == who}) >= 3
+    for c in TREE:
+        assert set(c.industries) <= set(INDUSTRY_NAMES) and set(c.kinds) <= set(FORMATS) and set(c.platforms) <= set(PLATFORMS), c.id
+        assert c.example and all(c.area) and all(c.title) and BY_ID[c.plan] in ALL, c.id
         assert c.kinds if c.mode == "audience" else c.questions, c.id
-        assert c.mode in ("audience", "job_application") and not c.from_map or (c.ask and c.call), c.id
+        assert c.mode == "audience" or c.plan == "job" or (c.ask and c.call), c.id
 
 
-@pytest.mark.parametrize("concept", [c.id for c in ALL])
-def test_every_concept_leads_to_a_result(tmp_path, concept):
+def test_micro_goals_inherit_and_sharpen():
+    c = BY_ID["firms-person-anwalt-finden--mietrecht"]
+    assert c.plan == "advisor" and c.industries == ["Anwalt"] and c.must == ["Mietrecht"] and "Rechtsanwalt" in c.words
+    p = draft_profile("Ich brauche Hilfe in Bonn", "inquiry", FakeLLM(), c.id)
+    assert p.must_have == ["Mietrecht"] and p.industries == ["Anwalt"]
+    assert "Fachanwalt" in p.nice_to_have and "Fachanwalt" in BY_ID["firms-company-anwalt-finden--markenrecht"].nice
+    assert "Gericht" in draft_profile("Leute in Leipzig", "inquiry", FakeLLM(), "people-person-gruppen-und-orte-finden--offene-treffs").exclusions
+    assert draft_profile("Ich suche in Mainz", "job_application", FakeLLM(), "firms-person-stelle-finden--minijob").employment_type == "Minijob"
+
+
+def test_mistake_in_the_catalog_names_the_line():
+    with pytest.raises(ValueError, match="Zeile 3"):
+        load_tree("@ firms, person\n= A | A\n- Ziel | Goal > gibtesnicht")
+
+
+@pytest.mark.parametrize("concept", GOALS)
+def test_every_goal_leads_to_a_result(tmp_path, concept):
     c = BY_ID[concept]
     with TestClient(create_app(Settings(_env_file=None, db_url="sqlite://", demo=True, data_dir=str(tmp_path), fetch_delay_s=0))) as client:
-        start = client.get("/").text
-        assert c.title[0] in start and f'value="{concept}"' in start
         page = client.post("/campaigns", data={"concept": concept, "description": c.example})
-        assert c.title[0] in page.text and all(q in page.text for q in c.questions)
+        assert c.title[0] in page.text and c.area[0].split(",")[0] in page.text and all(q in page.text for q in c.questions)
+        assert not c.tip[0] or c.tip[0][:30] in page.text
         form = {"offer_summary": c.example, "job_titles": "Python", "industries": "Restaurant", "regions": "Frankfurt am Main"}
         if c.mode == "audience":
-            form = {
-                "goal": c.example,
-                "subject": "Kurse",
-                "audience": "Leute",
-                "platforms": "Facebook",
-                "facts": "Es gibt drei neue Räume.",
-                "event_date": SOON,
-            }
+            form = {"goal": c.example, "subject": "Kurse", "audience": "Leute", "platforms": (c.platforms or ["Facebook"])[0]}
+            form |= {"facts": "Es gibt drei neue Räume.", "event_date": SOON}
         result = client.post(f"{page.url}/start", data=form).text
     assert ("data-post=" if c.mode == "audience" else 'class="rank"') in result
+    assert not c.single or result.count("data-post=") == 1
+
+
+def test_start_page_holds_the_whole_tree(settings):
+    with TestClient(create_app(settings, services=make_services())) as client:
+        page = client.get("/").text
+        data = json.loads(re.search(r'id="tree">(.*?)</script>', page, re.S).group(1))
+        assert len(data["entries"]) == len(TREE) and page.count("<option value=") == len(TREE)
+        assert "Find a lawyer" in client.get("/?lang=en").text
+
+
+def test_personal_notices_come_with_personal_places():
+    assert list(suitable("people-person-freunde-finden"))[:2] == ["Aushang", "Kleinanzeige"]
+    assert "Profiltext" not in suitable("people-company-angebot-bekannt-machen")
 
 
 def test_each_concept_asks_its_own_question():
@@ -169,7 +200,8 @@ def test_database_of_an_earlier_version_still_opens(tmp_path):
     path = tmp_path / "old.db"
     init_db(f"sqlite:///{path}").dispose()
     with sqlite3.connect(path) as c:
-        c.execute("ALTER TABLE campaign DROP COLUMN concept")
+        for column in ("concept", "watch", "last_run", "seen"):
+            c.execute(f"ALTER TABLE campaign DROP COLUMN {column}")
         c.execute(
             "INSERT INTO campaign (created_at, mode, description, profile_json, status, progress, batch_approved, csv_text) "
             "VALUES ('2026-12-01 10:00:00', 'sales', 'alt', '', 'ready', '', 0, '')"

@@ -1,0 +1,151 @@
+"""What the pages and the API show about a search. Everything is read in a few queries, however many matches there are."""
+
+import json
+import math
+from collections import defaultdict
+
+from fastapi import HTTPException
+from sqlmodel import Session, func, select
+
+from reachpilot.models import Campaign, Contact, Feedback, FitResult, Message, Organisation, Post, Research, Score, Track
+
+TECHNICAL = (
+    "Inhaltlich ähnlich",
+    "In deiner Region",
+    "Kontaktadresse vorhanden",
+    "0%",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+)  # no help in a list
+
+
+def _by_org(session: Session, table: type, campaign_id: int) -> dict[int, list]:
+    rows = session.exec(
+        select(table).join(Organisation, Organisation.id == table.organisation_id).where(Organisation.campaign_id == campaign_id).order_by(table.id)
+    )
+    out: dict[int, list] = defaultdict(list)
+    for row in rows:
+        out[row.organisation_id].append(row)
+    return out
+
+
+def _elsewhere(session: Session, campaign_id: int, orgs: list[Organisation]) -> dict[int, dict]:
+    """The same organisation in another search, if the user already got in touch there."""
+    keys = {o.dedupe_key for o in orgs}
+    rows = session.exec(
+        select(Organisation, Track, Campaign)
+        .join(Track, Track.organisation_id == Organisation.id)
+        .join(Campaign, Campaign.id == Organisation.campaign_id)
+        .where(Organisation.campaign_id != campaign_id, Track.state != "open", Organisation.dedupe_key.in_(keys))
+    ).all()
+    seen = {org.dedupe_key: {"org": org.id, "campaign": camp.description, "state": t.state} for org, t, camp in rows}
+    return {o.id: seen[o.dedupe_key] for o in orgs if o.dedupe_key in seen}
+
+
+def _about(summary: str) -> str:
+    """One sentence on who they are. Small models sometimes return a heading instead: "Facts about Trattoria Sole:"."""
+    text = summary.strip()
+    return "" if text.endswith(":") or text.startswith("Facts about") or len(text.split()) < 4 else text
+
+
+def campaign_view(session: Session, campaign_id: int) -> dict:
+    camp = session.get(Campaign, campaign_id)
+    if camp is None:
+        raise HTTPException(404, "Kampagne nicht gefunden")
+    tables = {t: _by_org(session, t, campaign_id) for t in (Score, Research, Message, FitResult, Feedback, Contact, Track)}
+
+    def first(table: type, org_id: int):
+        return next(iter(tables[table].get(org_id, [])), None)
+
+    found = list(session.exec(select(Organisation).where(Organisation.campaign_id == campaign_id)))
+    other = _elsewhere(session, campaign_id, found)
+    orgs = []
+    for org in found:
+        score, res, msg, fit, track = (first(t, org.id) for t in (Score, Research, Message, FitResult, Track))
+        thumbs = tables[Feedback].get(org.id)
+        orgs.append(
+            {
+                "id": org.id,
+                "name": org.name,
+                "city": org.city,
+                "website": org.website,
+                "title": org.title,
+                "found": org.found,
+                "source": org.source,
+                "source_url": org.source_url,
+                "place": json.loads(org.raw_json).get("_place"),
+                "score": round(score.value, 4) if score else 0.0,
+                "reasons": (reasons := json.loads(score.reasons_json) if score else []),
+                "why": [r for r in reasons if not r.startswith(TECHNICAL)][:2],
+                "fit": json.loads(fit.data_json) if fit and fit.data_json else None,
+                "track": track.state if track else "open",
+                "due": track.due if track else "",
+                "elsewhere": other.get(org.id),
+                "research_status": res.status if res else None,
+                "research_reason": res.reason if res else "",
+                "facts": json.loads(res.facts_json) if res else {},
+                "research_sources": json.loads(res.sources_json) if res else [],
+                "contacts": [c.model_dump() for c in tables[Contact].get(org.id, [])],
+                "message": msg.model_dump(mode="json") if msg else None,
+                "feedback": thumbs[-1].label if thumbs else None,
+            }
+        )
+    for o in orgs:
+        o["about"] = _about(o["facts"].get("summary", "")) or (o["fit"] or {}).get("reason", "")
+    orgs.sort(key=lambda o: o["score"], reverse=True)
+    return {**camp.model_dump(mode="json", exclude={"csv_text"}), "profile": json.loads(camp.profile_json or "{}"), "organisations": orgs}
+
+
+def progress_of(session: Session, ids: list[int]) -> dict[int, dict[str, int]]:
+    """For the list of searches: how many matches, and how far the user got with them."""
+    out: dict[int, dict[str, int]] = {i: {} for i in ids}
+    of = Organisation.campaign_id
+    for campaign_id, n in session.exec(select(of, func.count()).where(of.in_(ids)).group_by(of)):
+        out[campaign_id]["matches"] = n
+    states = select(of, Track.state, func.count()).join(Track, Track.organisation_id == Organisation.id).where(of.in_(ids))
+    for campaign_id, state, n in session.exec(states.group_by(of, Track.state)):
+        out[campaign_id][state] = n
+    posts = select(Post.campaign_id, Post.status, func.count()).where(Post.campaign_id.in_(ids))
+    for campaign_id, status, n in session.exec(posts.group_by(Post.campaign_id, Post.status)):
+        out[campaign_id]["posts"] = out[campaign_id].get("posts", 0) + n
+        if status == "published":
+            out[campaign_id]["published"] = n
+    return out
+
+
+def radar(orgs: list[dict], size: int = 320) -> dict | None:
+    """Matches around the place searched for, drawn from distance and direction. No map service learns what the user looks for."""
+    placed = [o for o in orgs if o["place"] and o["place"].get("km") is not None]
+    if len(placed) < 3:
+        return None
+    centre = max({o["place"]["from"] for o in placed}, key=lambda name: sum(o["place"]["from"] == name for o in placed))
+    placed = [o for o in placed if o["place"]["from"] == centre]
+    far = max(o["place"]["km"] for o in placed) or 1
+    ring = next(x for x in (0.5, 1, 2, 5, 10, 25, 50, 100, 1000) if x * 3 >= far)
+    outer, middle = size / 2 - 22, size / 2
+    dots = []
+    for rank, o in enumerate(orgs, 1):
+        if o not in placed:
+            continue
+        r = outer * min(o["place"]["km"] / (ring * 3), 1)
+        angle = math.radians(o["place"]["deg"])
+        dots.append(
+            {
+                "id": o["id"],
+                "rank": rank,
+                "name": o["name"],
+                "km": o["place"]["km"],
+                "good": o["score"] >= 0.6,
+                "x": round(middle + r * math.sin(angle), 1),
+                "y": round(middle - r * math.cos(angle), 1),
+            }
+        )
+    rings = [{"r": round(outer * i / 3, 1), "km": f"{ring * i:g}".replace(".", ",")} for i in (1, 2, 3)]
+    return {"size": size, "middle": middle, "from": centre, "rings": rings, "dots": dots[::-1]}  # the best match is drawn last, on top

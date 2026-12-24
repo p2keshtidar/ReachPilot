@@ -2,6 +2,7 @@
 
 import hashlib
 import re
+import unicodedata
 from typing import Protocol
 
 import httpx
@@ -14,7 +15,9 @@ _TOKEN = re.compile(r"[a-z0-9+#]+")
 
 
 def fold(text: str) -> str:
-    return text.lower().translate(_FOLD)
+    """For comparing: 'Café' and 'cafe', 'Müller' and 'mueller' are the same."""
+    plain = text.lower().translate(_FOLD)
+    return plain if plain.isascii() else "".join(c for c in unicodedata.normalize("NFKD", plain) if not unicodedata.combining(c))
 
 
 def _normalise(m: np.ndarray) -> np.ndarray:

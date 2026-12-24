@@ -28,7 +28,10 @@ RELEVANCE = {"exact": 1.0, "related": 0.6, "different": 0.15}  # small models ju
 
 class FitCheck(BaseModel):
     main_task: str = Field(default="", description="German, up to 12 words: main work of the job, or main business of the organisation.")
-    reason: str = Field(description="One full German sentence of 8 to 25 words: why it fits or does not fit what the user looks for.")
+    reason: str = Field(
+        description="German, 8 to 25 words, about the organisation or job itself and what matters for the user, "
+        "e.g. 'Kanzlei in Bonn mit Schwerpunkt Mietrecht, berät auch abends.' Never start with 'Der Text' or 'Die Website'."
+    )
     match: Match = Field(description="How well main_task fits what the user looks for.")
     checks: list[Check] = Field(default_factory=list, json_schema_extra={"maxItems": 8}, description="One entry per numbered criterion.")
 
@@ -67,7 +70,7 @@ main_task is that organisation's own business. match: "exact" if it can provide 
 }
 
 
-def _norm(text: str) -> str:
+def norm(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9+#]+", fold(text)))
 
 
@@ -87,8 +90,8 @@ def _keyword_quote(criterion: str, body: str) -> str:
 FILLER = {"kein", "keine", "keinen", "keiner", "ohne", "nicht", "eigene", "eigenes", "eigener", "online", "vorhanden", "haben", "noch"}
 
 
-def _is_absence(criterion: str) -> bool:
-    return bool(re.match(r"(kein|keine|keinen|keiner|ohne|noch kein\w*|nicht)\b", _norm(criterion)))
+def is_absence(criterion: str) -> bool:
+    return bool(re.match(r"(kein|keine|keinen|keiner|ohne|noch kein\w*|nicht)\b", norm(criterion)))
 
 
 _PEOPLE = r"(?:personen|gaeste\w*|plaetze\w*|sitzplaetze\w*|leute)"
@@ -113,8 +116,8 @@ def _capacity(criterion: str, body: str) -> dict | None:
 
 def _online_quote(criterion: str, body: str) -> str:
     """For 'keine Online-X': a line that offers X online. Looked up directly, a small model overlooks it too often."""
-    stems = [w[:7] for w in _norm(criterion).split() if len(w) > 5 and w not in FILLER]
-    if "online" not in _norm(criterion) or not stems:
+    stems = [w[:7] for w in norm(criterion).split() if len(w) > 5 and w not in FILLER]
+    if "online" not in norm(criterion) or not stems:
         return ""
     for line in body.splitlines():
         for part in re.split(r"(?<=[.!?])\s+", line):
@@ -127,32 +130,51 @@ def _online_quote(criterion: str, body: str) -> str:
 def _mentions(criterion: str, quote: str) -> bool:
     """For one-word criteria only ('Nur Vollzeit' does contradict 'Teilzeit möglich'). The quote must
     talk about the criterion itself: asking for Java does not prove that Python is unwanted, nor does 'KI' prove Python."""
-    if len(_norm(criterion.split(":")[-1]).split()) > 1 and not _is_absence(criterion):
+    if len(norm(criterion.split(":")[-1]).split()) > 1 and not is_absence(criterion):
         return True
-    if "online" in _norm(criterion) and "online" not in quote:
+    if "online" in norm(criterion) and "online" not in quote:
         return False  # a phone reservation is no online booking
-    words = [w[:6] for w in _norm(criterion.split(":")[-1]).split() if (len(w) > 3 or w.isdigit()) and w not in FILLER] or _norm(criterion).split()
+    words = [w[:6] for w in norm(criterion.split(":")[-1]).split() if (len(w) > 3 or w.isdigit()) and w not in FILLER] or norm(criterion).split()
     return any(w in quote for w in words)
 
 
 def is_excluded(profile: TargetProfile, cand: Candidate) -> str:
     """Exclusion words count in the name and title only: 'kein Vertrieb' in a long text must not rule a job out."""
-    head = f" {_norm(cand.name + ' ' + (cand.title or ''))} "
-    return next((x for x in profile.exclusions if _norm(x) and re.search(rf"\b{re.escape(_norm(x))}", head)), "")
+    head = f" {norm(cand.name + ' ' + (cand.title or ''))} "
+    words = [(x, norm(x)) for x in profile.exclusions if norm(x)]
+    # long words also count inside a compound: "Vertrieb" rules out "Innenvertrieb"
+    return next((x for x, low in words if re.search(rf"\b{re.escape(low)}", head) or (len(low) >= 6 and low in head)), "")
 
 
 _NO_ANSWER = re.compile(r"\b(unknown|unbekannt|exact|related|different|the|text states|no text|not mentioned|n/a)\b", re.I)
 
 
-def _sentence(raw: FitCheck) -> str:
-    """Small models sometimes answer with a single word or in English; the main task then says more, or nothing is shown."""
-    reason, task = raw.reason.strip(), raw.main_task.strip()
-    if len(reason.split()) >= 5 and not _NO_ANSWER.search(reason):
+_TEXT = r"^(?:Der Text|Die Website|Die Webseite|Die Seite|Das Unternehmen|Die Stellenanzeige)"
+_CALLS_ITSELF = re.compile(rf"{_TEXT} (?:beschreibt|bezeichnet) (?:sich(?: selbst)?|(?:das|den|die) \w+) als (?=\S)", re.I)
+_ABOUT = re.compile(rf"{_TEXT} (?:beschreibt|enthält|zeigt|handelt von) (?=(?:eine[mnr]?|ein|die|den|das|der)\b)", re.I)
+
+
+def _direct(reason: str) -> str:
+    """'Der Text beschreibt einen Hof, der ...' becomes 'Ein Hof, der ...'."""
+    short = _CALLS_ITSELF.sub("", reason)
+    if short == reason:
+        short = _ABOUT.sub("", reason)
+        if short != reason:
+            short = re.sub(r"^einen ", "Ein ", re.sub(r"^den ", "Der ", short, flags=re.I), flags=re.I)
+    return short[:1].upper() + short[1:]
+
+
+def _sentence(raw: FitCheck, own: str = "") -> str:
+    """Small models sometimes answer with a single word, in English or by repeating the user; the main task then says more."""
+    reason, task = _direct(raw.reason.strip()), raw.main_task.strip()
+    words = set(norm(reason).split())
+    echo = len(words & set(norm(own).split())) > 0.7 * len(words)
+    if len(reason.split()) >= 5 and not _NO_ANSWER.search(reason) and not echo:
         return html.unescape(reason)
     return f"Schwerpunkt: {html.unescape(task)}" if len(task) >= 4 and not _NO_ANSWER.search(task) else ""
 
 
-def _by_code(criterion: str, body: str) -> dict | None:
+def by_code(criterion: str, body: str) -> dict | None:
     """Criteria that need no model: capacities, single words and things offered online."""
     seats = _capacity(criterion, body)
     if seats:
@@ -165,7 +187,7 @@ def _by_code(criterion: str, body: str) -> dict | None:
     direct = _keyword_quote(criterion, body)
     if direct:
         return {"verdict": "yes", "evidence": direct}
-    contrary = _online_quote(criterion, body) if _is_absence(criterion) else ""
+    contrary = _online_quote(criterion, body) if is_absence(criterion) else ""
     return {"verdict": "no", "evidence": contrary} if contrary else None
 
 
@@ -174,7 +196,7 @@ def _digest(body: str, wishes: list[str], limit: int = 5000) -> str:
     if len(body) <= limit:
         return body
     start = body[: limit // 2]
-    stems = {w[:6] for x in wishes for w in _norm(x).split() if len(w) > 4 and w not in FILLER}
+    stems = {w[:6] for x in wishes for w in norm(x).split() if len(w) > 4 and w not in FILLER}
     rest = [line for line in body[limit // 2 :].splitlines() if any(s in fold(line) for s in stems)]
     more = "\n".join(rest)[: limit // 2]
     return f"{start}\n[...]\n{more or body[limit // 2 : limit]}"
@@ -187,7 +209,7 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     criteria = profile.criteria()
     tags = "; ".join(f"{k}={v}" for k, v in cand.raw.items() if k in TAGS and isinstance(v, str) and v)
     body = f"{cand.title or ''}\n{cand.name}, {cand.city}\n{tags}\n{text}"
-    known = {c: _by_code(c, body) for c in criteria}
+    known = {c: by_code(c, body) for c in criteria}
     failed = next((c for c, found in known.items() if found and found["verdict"] == "no"), None)
     if failed:  # decided without the model, which saves its slowest step
         result = [{"text": c} | (known[c] or {"verdict": "unknown", "evidence": ""}) for c in criteria]
@@ -201,7 +223,7 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     )
     role = ROLE["initiative"] if profile.from_map else ROLE[profile.mode]
     raw = llm.complete(SYSTEM.replace("{role}", role), user, FitCheck)
-    corpus = _norm(body)
+    corpus = norm(body)
     by_number = {c.number: c for c in raw.checks}
     result = []
     for i, text_ in enumerate(criteria, 1):
@@ -209,9 +231,9 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
             result.append({"text": text_} | known[text_])
             continue
         c = by_number.get(i)
-        quote = _norm(c.evidence) if c else ""
+        quote = norm(c.evidence) if c else ""
         proven = c is not None and c.verdict != "unknown" and len(quote) >= MIN_QUOTE and quote in corpus and _mentions(text_, quote)
-        if not proven and _is_absence(text_):  # nobody writes "we have no online booking": finding nothing is the best evidence there is
+        if not proven and is_absence(text_):  # nobody writes "we have no online booking": finding nothing is the best evidence there is
             result.append({"text": text_, "verdict": "likely", "evidence": ""})
             continue
         result.append({"text": text_, "verdict": c.verdict if proven else "unknown", "evidence": c.evidence.strip() if proven else ""})
@@ -227,4 +249,4 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     else:
         value = relevance
     rejected = any(r["verdict"] == "no" for r in result)
-    return Fit(value=min(value, 0.25) if rejected else value, rejected=rejected, reason=_sentence(raw), criteria=result)
+    return Fit(value=min(value, 0.25) if rejected else value, rejected=rejected, reason=_sentence(raw, profile.offer_summary), criteria=result)

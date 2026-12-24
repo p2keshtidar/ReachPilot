@@ -7,10 +7,10 @@ import pytest
 import respx
 from fastapi.testclient import TestClient
 
-from reachpilot.agent.fit import Check, Fit, FitCheck, check_fit
+from reachpilot.agent.fit import Check, Fit, FitCheck, _sentence, check_fit
 from reachpilot.agent.research import OrgFacts, _topic_links, research
 from reachpilot.app import create_app
-from reachpilot.embed import HashEmbedder
+from reachpilot.embed import HashEmbedder, fold
 from reachpilot.llm.base import LLMError
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.pipeline import _blend, _contact_key
@@ -51,12 +51,22 @@ def test_failed_criterion_rejects():
     assert fit.rejected and fit.value <= 0.25
 
 
+def test_empty_phrases_and_echoes_are_no_reason():
+    said = "Wir betreiben drei Cafés in Regensburg und suchen Lieferanten"
+    assert _sentence(FitCheck(reason="Der Text beschreibt einen Hof, auf dem Spargel wächst.", match="exact")) == "Ein Hof, auf dem Spargel wächst."
+    calls = FitCheck(reason="Die Website beschreibt sich selbst als Labor und bietet Lesekreise.", match="exact")
+    assert _sentence(calls) == ""  # too short to say anything
+    assert _sentence(FitCheck(main_task="Hofladen mit Milch", reason=f"{said}.", match="exact"), said) == "Schwerpunkt: Hofladen mit Milch"
+
+
 def test_unproven_rejection_does_not_reject():
     assert not check_fit(JOB, POSTING, "Python", judge((3, "no", "nur Vollzeit"))).rejected
 
 
 def test_exclusion_counts_in_title_only():
     p = JOB.model_copy(update={"exclusions": ["Vertrieb"]})
+    inside = POSTING.model_copy(update={"title": "Werkstudent Innenvertrieb"})
+    assert check_fit(p, inside, "Python", judge()).rejected
     sales = POSTING.model_copy(update={"title": "Werkstudent Vertrieb"})
     assert check_fit(p, sales, "text", judge()).rejected
     assert not check_fit(p, POSTING, "Kein Vertrieb, versprochen.", judge()).rejected
@@ -281,3 +291,14 @@ def test_map_category_outweighs_a_wrong_judgement():
 def test_denied_skill_rejects_without_the_model():
     fit = check_fit(JOB, POSTING, "Wir arbeiten ausschließlich mit Java, kein Python.", judge())
     assert fit.rejected and "kein Python" in fit.criteria[1]["evidence"]
+
+
+def test_kind_and_place_are_no_criteria():
+    must = ["Café in Darmstadt", "Café mit Terrasse in Darmstadt"]
+    found = TargetProfile(offer_summary="x", industries=["Café"], regions=["Darmstadt"], must_have=must)
+    p = draft_profile("Wir suchen ein Café mit Terrasse in Darmstadt", "inquiry", FakeLLM({TargetProfile: lambda u: found}))
+    assert p.must_have == ["Café mit Terrasse in Darmstadt"]
+
+
+def test_accents_do_not_matter():
+    assert fold("Cafés") == "cafes" and fold("Müller & Søn") == "mueller & søn"

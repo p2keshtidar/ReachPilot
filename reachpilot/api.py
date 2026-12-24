@@ -1,20 +1,34 @@
 """JSON API (also used by the web pages)."""
 
-import json
 import logging
-from datetime import UTC, date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
 from reachpilot.agent.assist import Assist, assist
 from reachpilot.concepts import BY_ID
 from reachpilot.db import get_session
-from reachpilot.models import BlindRating, Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Post, Research, Score, Track
+from reachpilot.intent import find_goals, notice
+from reachpilot.models import (
+    BlindRating,
+    Campaign,
+    Contact,
+    Document,
+    Entry,
+    Feedback,
+    FitResult,
+    Message,
+    Organisation,
+    Post,
+    Research,
+    Score,
+    Track,
+)
 from reachpilot.pipeline import rescore_campaign, run_campaign, send_campaign, write_up
 from reachpilot.profile import TargetProfile, draft_profile
 from reachpilot.rag import add_document, extract_text
@@ -22,6 +36,7 @@ from reachpilot.send.channels import export_call_list
 from reachpilot.send.policy import decide_channel
 from reachpilot.social import PLATFORMS, Brief, draft_brief, run_plan, to_csv, to_ics
 from reachpilot.sources.ba_jobs import BAJobSource
+from reachpilot.views import campaign_view
 
 router = APIRouter(prefix="/api")
 log = logging.getLogger(__name__)
@@ -46,6 +61,17 @@ class ContactPatch(BaseModel):
 class MessagePatch(BaseModel):
     subject: str | None = None
     body: str | None = None
+
+
+class GoalIn(BaseModel):
+    text: str = Field(max_length=600)
+
+
+@router.post("/goals")
+def goals(data: GoalIn) -> dict:
+    """Which goals does this sentence mean? Answers in milliseconds, so the start page can ask while somebody is typing."""
+    special = notice(data.text)  # somebody in need gets a helpline and nothing else
+    return {"goals": [] if special else [h.model_dump() for h in find_goals(data.text)], "notice": special}
 
 
 def run_in_background(app, campaign_id: int) -> None:
@@ -74,45 +100,6 @@ def draft_in_background(app, campaign_id: int) -> None:
         camp.profile_json, camp.status = profile.model_dump_json(), "intake"
         s.add(camp)
         s.commit()
-
-
-def campaign_view(session: Session, campaign_id: int) -> dict:
-    camp = session.get(Campaign, campaign_id)
-    if camp is None:
-        raise HTTPException(404, "Kampagne nicht gefunden")
-    orgs = []
-    tracked = session.exec(select(Track).join(Organisation, Organisation.id == Track.organisation_id).where(Organisation.campaign_id == campaign_id))
-    tracks = {t.organisation_id: t.state for t in tracked}
-    for org in session.exec(select(Organisation).where(Organisation.campaign_id == campaign_id)):
-        score = session.exec(select(Score).where(Score.organisation_id == org.id)).first()
-        res = session.exec(select(Research).where(Research.organisation_id == org.id)).first()
-        msg = session.exec(select(Message).where(Message.organisation_id == org.id)).first()
-        fit = session.exec(select(FitResult).where(FitResult.organisation_id == org.id)).first()
-        fb = session.exec(select(Feedback).where(Feedback.organisation_id == org.id).order_by(Feedback.id.desc())).first()
-        orgs.append(
-            {
-                "id": org.id,
-                "name": org.name,
-                "city": org.city,
-                "website": org.website,
-                "title": org.title,
-                "source": org.source,
-                "source_url": org.source_url,
-                "score": round(score.value, 4) if score else 0.0,
-                "reasons": json.loads(score.reasons_json) if score else [],
-                "fit": json.loads(fit.data_json) if fit and fit.data_json else None,
-                "track": tracks.get(org.id, "open"),
-                "research_status": res.status if res else None,
-                "research_reason": res.reason if res else "",
-                "facts": json.loads(res.facts_json) if res else {},
-                "research_sources": json.loads(res.sources_json) if res else [],
-                "contacts": [c.model_dump() for c in session.exec(select(Contact).where(Contact.organisation_id == org.id))],
-                "message": msg.model_dump(mode="json") if msg else None,
-                "feedback": fb.label if fb else None,
-            }
-        )
-    orgs.sort(key=lambda o: o["score"], reverse=True)
-    return {**camp.model_dump(mode="json", exclude={"csv_text"}), "profile": json.loads(camp.profile_json or "{}"), "organisations": orgs}
 
 
 @router.post("/campaigns", status_code=201)
@@ -222,21 +209,6 @@ def posts_ics(campaign_id: int, session: Session = Depends(get_session)) -> Plai
     return PlainTextResponse(text, media_type="text/calendar; charset=utf-8", headers={"Content-Disposition": name})
 
 
-class TrackIn(BaseModel):
-    state: Literal["open", "contacted", "answered", "won", "lost"]
-
-
-@router.put("/orgs/{org_id}/track")
-def track(org_id: int, data: TrackIn, session: Session = Depends(get_session)) -> dict:
-    if session.get(Organisation, org_id) is None:
-        raise HTTPException(404)
-    row = session.exec(select(Track).where(Track.organisation_id == org_id)).first() or Track(organisation_id=org_id)
-    row.state, row.updated_at = data.state, datetime.now(UTC)
-    session.add(row)
-    session.commit()
-    return {"state": data.state}
-
-
 @router.delete("/campaigns/{campaign_id}")
 def delete_campaign(campaign_id: int, session: Session = Depends(get_session)) -> dict:
     """Removes a search with everything found, including all contact data."""
@@ -246,7 +218,7 @@ def delete_campaign(campaign_id: int, session: Session = Depends(get_session)) -
     if camp.status in ("running", "drafting"):
         raise HTTPException(409, "Die Suche läuft noch. Lösche sie, wenn sie fertig ist.")
     ids = list(session.exec(select(Organisation.id).where(Organisation.campaign_id == campaign_id)))
-    for table in (Contact, Research, Score, FitResult, Feedback, BlindRating, Message, Track):
+    for table in (Contact, Research, Score, FitResult, Feedback, BlindRating, Message, Track, Entry):
         for row in session.exec(select(table).where(table.organisation_id.in_(ids))):
             session.delete(row)
     for table in (Post, Organisation):

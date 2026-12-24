@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('notice_print') }} – ReachPilot</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/print.css">
+</head>
+<body>
+<nav class="tools"><a href="{{ back }}">← {{ t('back') }}</a><button type="button" data-print>{{ t('do_print') }}</button>
+  <label>{{ t('notice_title') }} <input type="text" data-into="#head" value="{{ head }}" maxlength="90"></label>
+  <label>{{ t('notice_text') }} <textarea data-into="#text" rows="5">{{ text }}</textarea></label>
+  <label>{{ t('notice_strips_text') }} <textarea data-into=".strip" rows="2">{{ [me.name, me.phone or me.email]|select|join('\n') or head }}</textarea></label>
+</nav>
+<article class="sheet poster">
+  <h1 id="head">{{ head }}</h1>
+  <p id="text" class="prewrap">{{ text }}</p>
+  <div class="strips" aria-label="{{ t('notice_strips') }}">{% for _ in range(9) %}<span class="strip">{{ [me.name, me.phone or me.email]|select|join('\n') or head }}</span>{% endfor %}</div>
+</article>
+<script src="/static/print.js" defer></script>
+</body>
+</html>

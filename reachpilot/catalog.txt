@@ -1,0 +1,318 @@
+# The tree of goals. Everybody can extend it without programming.
+# @ whom, by whom      firms | people ,  person | company | group
+# = area               German | English
+# - goal               German | English > base plan in concepts.py | attributes
+#   * micro goal       German | English | attributes (inherits everything from its goal)
+# attributes: ex=example; ind=kinds of businesses on the map; must=criteria; nice=wishes;
+#             no=words that rule somebody out; type=employment type; plat=platforms; words=other search words
+
+@ firms, person
+= Arbeit und Ausbildung | Work and training
+- Stelle finden | Find a job > job | words=Job, Arbeit, Bewerbung, Arbeitsplatz; ex=Ich bin Pflegefachkraft und suche eine Stelle in Mainz, ohne Nachtdienst.
+  * Vollzeit | Full time | type=Vollzeit
+  * Teilzeit | Part time | type=Teilzeit; words=halbtags, Stunden pro Woche
+  * Minijob | Mini job | type=Minijob; words=Nebenjob, Aushilfe, 538 Euro, geringfügig, Ferienjob, Wochenende
+  * Werkstudent | Student job | type=Werkstudent; words=Studentenjob, neben dem Studium
+  * Praktikum | Internship | type=Praktikum; words=Praktikant, Pflichtpraktikum, Praxissemester
+  * Ausbildung | Apprenticeship | type=Ausbildung; words=Lehre, Azubi, Ausbildungsplatz, Lehrstelle
+- Initiativ bewerben | Apply on your own initiative > initiative | nice=Karriere, wir suchen, Bewerbung; words=Initiativbewerbung; ex=Ich bin gelernte Tischlerin und möchte mich bei Schreinereien im Raum Kassel vorstellen.
+  * Im Handwerk | In the trades | ind=Handwerk; words=Tischlerei, Schreinerei, Werkstatt, Elektrobetrieb
+  * In der Pflege | In care | ind=Pflegeeinrichtung, Krankenhaus; words=Pflegeheim, Klinik, Krankenpfleger
+  * In der Gastronomie | In restaurants | ind=Restaurant, Cafe, Hotel; words=Koch, Kellner, Küche
+  * In Büro und IT | In offices and IT | ind=Software, Werbeagentur, Ingenieurbüro; words=Agentur, Softwarefirma, Programmierer, Architekturbüro
+  * Im Handel | In retail | ind=Einzelhandel; words=Verkäufer, Laden, Boutique
+- Schnuppern und lernen | Try out and learn > initiative | nice=Praktikum, Ausbildung; words=Schülerpraktikum, Probearbeiten; ex=Meine Tochter ist 15 und sucht im Mai für zwei Wochen einen Platz in Bamberg.
+  * Schülerpraktikum | School placement | words=Schulpraktikum, Betriebspraktikum, Schule
+  * Probetag | Trial day | words=Schnuppertag, Hospitation, ausprobieren
+- Kurs oder Schule finden | Find a course or school > offers | nice=Anfänger, Probestunde; words=Weiterbildung, Unterricht, lernen; ex=Ich suche in Freiburg einen Abendkurs für Anfänger, einmal pro Woche.
+  * Sprachkurs | Language course | ind=Sprachschule; words=Deutschkurs, Englisch, Spanisch, Französisch, Italienisch, Sprachschule, German
+  * Musikunterricht | Music lessons | ind=Musikschule; words=Klavier, Klavierunterricht, Gitarre, Geige, Schlagzeug, Gesang
+  * Fahrschule | Driving school | ind=Fahrschule; words=Führerschein, Fahrstunden, Theorieprüfung, driving
+  * Nachhilfe | Tutoring | ind=Nachhilfe; words=Mathe, Zeugnis, Hausaufgaben, Schulnote
+  * Tanzkurs | Dance class | ind=Tanzschule; words=Tanzen, Salsa, Walzer, Ballett
+= Recht und Geld | Law and money
+- Anwalt finden | Find a lawyer > advisor | nice=Fachanwalt, Erstberatung; ind=Anwalt; words=Rechtsanwalt, Jurist, Kanzlei; ex=Mein Vermieter in Bonn hat mir gekündigt und ich brauche Beratung, bevor die Frist abläuft.
+  * Arbeitsrecht | Employment law | must=Arbeitsrecht; words=Kündigung, Abmahnung
+  * Mietrecht | Tenancy law | must=Mietrecht; words=Vermieter, Miete
+  * Familienrecht | Family law | must=Familienrecht; words=Scheidung, Unterhalt
+  * Verkehrsrecht | Traffic law | must=Verkehrsrecht; words=Unfall, Bußgeld
+  * Aufenthaltsrecht | Immigration law | must=Ausländerrecht; words=Visum, Einbürgerung, Aufenthalt
+  * Erbrecht | Inheritance law | must=Erbrecht; words=Testament, Erbe
+  * Reise- und Kaufrecht | Travel and consumer law | must=Verbraucherrecht; words=Rückgabe, Verspätung, Garantie, Betrug
+  * Medizinrecht | Medical law | must=Medizinrecht; words=Behandlungsfehler
+  * Strafrecht | Criminal law | must=Strafrecht
+- Notar finden | Find a notary > advisor | ind=Notar; ex=Wir kaufen eine Wohnung in Erfurt und brauchen einen Termin für den Vertrag.
+- Steuerberater finden | Find a tax adviser > advisor | nice=neue Mandanten; ind=Steuerberater; words=Steuern, Steuererklärung; ex=Ich brauche in Bremen Hilfe bei der Steuererklärung für zwei Jahre.
+  * Für Angestellte | For employees | must=Einkommensteuer
+  * Für Selbstständige | For the self-employed | must=Buchhaltung; words=Freiberufler
+- Finanzierung und Versicherung | Loans and insurance > advisor | words=Kredit, Bank; ex=Wir möchten in Ulm ein Haus für 380.000 Euro kaufen und suchen eine Finanzierung.
+  * Baufinanzierung | Mortgage | ind=Bank; must=Baufinanzierung
+  * Versicherung vergleichen | Compare insurance | ind=Versicherung
+= Haus und Wohnen | Home and living
+- Handwerker finden | Find a tradesperson > offers | nice=Reparatur, Privatkunden; words=Reparatur, Renovierung; ex=In meinem Altbau in Koblenz müssen auf 80 Quadratmetern die Leitungen erneuert werden.
+  * Elektriker | Electrician | ind=Elektriker; words=Strom, Stromausfall, Steckdose, Sicherung, Lampe, Licht, Kabel, Leitungen, Wallbox
+  * Klempner | Plumber | ind=Klempner; words=Sanitär, Bad, Wasserhahn, Rohr, Rohrbruch, Abfluss, verstopft, Toilette, Dusche, Badewanne, tropft, Wasserschaden; nice=Notdienst, Reparatur
+  * Heizung | Heating | ind=Heizungsbau; words=Wärmepumpe, Heizkörper, Therme, Boiler, Warmwasser, warmes Wasser; nice=Notdienst, Wartung
+  * Maler | Painter | ind=Maler; words=streichen, tapezieren, Wandfarbe, Fassade
+  * Dachdecker | Roofer | ind=Dachdecker; words=Dach, Ziegel, Dachrinne
+  * Schreiner | Carpenter | ind=Schreiner; words=Tischler, Möbel, Schrank, Einbauschrank, Treppe, Holz, Küche, Parkett
+  * Garten | Garden | ind=Gärtner; words=Hecke, Rasen, Baum, Terrasse, Zaun
+  * Schlüsseldienst | Locksmith | ind=Schlüsseldienst; words=ausgesperrt, Schlüssel, Türschloss; nice=Notdienst, Festpreis
+- Auto oder Fahrrad reparieren | Repair a car or bike > offers | ind=Werkstatt; words=Werkstatt, Reifen, TÜV, Panne; ex=Mein Auto braucht in Paderborn neue Bremsen und ich möchte vorher einen Preis wissen.
+  * Auto | Car | ind=Werkstatt; words=Wagen, Motor, Bremsen, Bremse, Auspuff, Ölwechsel, Inspektion, Winterreifen
+  * Fahrrad | Bicycle | ind=Fahrradladen; words=Rad, Ebike, Platten, Kette, Gangschaltung, E-Bike, Schlauch
+- Wohnung oder Haus finden | Find a flat or house > housing | words=Miete, Umzug, WG; ex=Wir sind zu dritt und suchen in Potsdam vier Zimmer bis 1.600 Euro warm.
+  * Mieten | Rent | ind=Immobilienmakler, Hausverwaltung; words=Mietwohnung, Kaltmiete, Warmmiete, rent
+  * Kaufen | Buy | ind=Immobilienmakler; words=Eigentumswohnung, Hauskauf, Immobilie, buy
+- Übersetzung oder Hilfe bei Ämtern | Translation or help with offices > advisor | ind=Übersetzungsbüro; words=Übersetzer, Dolmetscher, Behörde, Formular, Amt; ex=Ich brauche in Dortmund eine beglaubigte Übersetzung meiner Geburtsurkunde.
+- Umziehen | Move house > offers | nice=Privatumzug, Festpreis; ind=Umzugsfirma; words=Umzug, Möbeltransport; ex=Wir ziehen im März von Trier nach Köln, drei Zimmer im zweiten Stock.
+- Haus planen | Plan a house > advisor | words=Bauen, Umbau; ex=Wir wollen in Gießen einen Dachboden ausbauen und wissen nicht, was erlaubt ist.
+  * Architekt | Architect | ind=Architekt; words=Anbau, Bauantrag, Baugenehmigung, Grundriss, Dachausbau, Neubau
+  * Energieberatung | Energy advice | ind=Energieberatung; words=Dämmung, Sanierung, Fördermittel, Energieausweis
+= Gesundheit und Familie | Health and family
+- Praxis finden | Find a practice > appointment | nice=neue Patienten; words=Arzt, Termin, Behandlung; ex=Ich bin neu in Halle und suche eine Praxis, die noch Patienten aufnimmt.
+  * Hausarzt | GP | ind=Arztpraxis; words=Fieber, Husten, Impfung, Kinderarzt, Krankschreibung
+  * Zahnarzt | Dentist | ind=Zahnarzt; words=Zahn, Zähne, Zahnschmerzen, Karies, Zahnspange
+  * Physiotherapie | Physiotherapy | ind=Physiotherapie; words=Rücken, Rückenschmerzen, Knie, Schulter, Nacken, Krankengymnastik
+  * Psychotherapie | Psychotherapy | ind=Psychotherapie; words=Therapeut, Therapieplatz, Depression, Angst, Burnout, Panik, Trauma
+  * Hebamme | Midwife | ind=Hebamme; words=Geburt, schwanger, Wochenbett
+  * Augenarzt oder Optiker | Eye doctor or optician | ind=Optiker; words=Brille, Augen, Kontaktlinsen, sehe schlecht
+  * Tierarzt | Vet | ind=Tierarzt; words=Hund, Katze, Kaninchen, Tier, Tierklinik, hinkt; nice=Notdienst, Kleintiere
+- Friseur oder Kosmetik finden | Find a hairdresser or beautician > appointment | nice=Termin online; words=Haare, Frisur, Nägel, Massage; ex=Ich suche in Göttingen für Samstag einen Termin zum Schneiden und Färben.
+  * Friseur | Hairdresser | ind=Friseur; words=Haarschnitt, Haare, Strähnen, Bart, färben
+  * Kosmetik | Beauty | ind=Kosmetikstudio; words=Nägel, Maniküre, Pediküre, Wimpern, Augenbrauen, Gesicht
+- Betreuung finden | Find care > appointment | words=Betreuungsplatz; ex=Wir suchen ab August einen Platz in Worms, möglichst mit Betreuung bis 16 Uhr.
+  * Kita-Platz | Nursery place | ind=Kita; words=Kindergarten, Krippe, Tagesmutter, Kinderbetreuung, Hort; nice=freie Plätze, Anmeldung
+  * Pflege für Angehörige | Care for relatives | ind=Pflegeeinrichtung; words=Eltern, Pflegeheim, Oma, Opa, Mutter, Vater, Demenz, Pflegedienst, Seniorenheim, pflegebedürftig; nice=Tagespflege, Beratung
+= Feiern und Freizeit | Parties and leisure
+- Ort für eine Feier | Place for a party > venue | nice=private Feiern, Nebenraum; words=Location, Raum, Saal; ex=Ich suche in Frankfurt einen Ort für meinen 50. Geburtstag mit 40 Personen.
+  * Hochzeit | Wedding | ind=Eventlocation, Restaurant, Hotel; must=Hochzeiten; words=heiraten, Hochzeitsfeier, Silberhochzeit, Verlobung
+  * Geburtstag | Birthday | ind=Restaurant, Cafe, Bar; words=Geburtstagsfeier, runder Geburtstag
+  * Kindergeburtstag | Children's party | ind=Cafe, Schwimmbad, Museum; words=Kinder feiern; nice=Kindergeburtstag
+  * Trauerfeier | Funeral reception | ind=Restaurant, Cafe; words=Beerdigung, Leichenschmaus
+- Dienstleister für die Feier | Services for the party > offers | words=Hochzeit, Fest; ex=Wir heiraten im Juni in Weimar und suchen jemanden für 60 Gäste.
+  * Catering | Catering | ind=Catering; words=Essen, Buffet, Partyservice, kocht; nice=Buffet, private Feiern
+  * Fotograf | Photographer | ind=Fotograf; words=Fotos, Bilder, Hochzeitsfotograf; nice=Hochzeitsfotografie
+  * Blumen | Flowers | ind=Blumenladen; words=Brautstrauß, Florist, Blumenschmuck
+- Reise planen | Plan a trip > venue | words=Urlaub; ex=Wir suchen im August für vier Personen eine Woche in Lindau.
+  * Unterkunft | Accommodation | ind=Hotel, Ferienwohnung, Jugendherberge; words=Hotel, Ferienwohnung, übernachten, Hostel
+  * Reisebüro | Travel agency | ind=Reisebüro; words=Pauschalreise, Kreuzfahrt, Rundreise
+= Eigenes Projekt | Own project
+- Selbstständig machen | Become self-employed > advisor | words=Gründung, gründen, Existenzgründung; ex=Ich möchte mich in Dresden mit einem Reparaturservice für Fahrräder selbstständig machen.
+  * Gründungsberatung | Start-up advice | ind=Unternehmensberatung; must=Gründung; words=Businessplan, Gründungszuschuss, Gewerbe anmelden
+  * Arbeitsplatz im Coworking | Coworking desk | ind=Coworking; words=Schreibtisch
+- Erste Kunden finden | Find first customers > customers | words=Freelancer, Auftrag, Aufträge; ex=Ich gestalte Websites und suche in Heidelberg meine ersten Kunden.
+  * Als Freelancer | As a freelancer | words=Freiberufler, freie, Grafikerin, Texter, Webdesigner, Programmierer
+  * Als Künstler | As an artist | ind=Galerie, Cafe, Hotel; words=Ausstellung, Musiker, Bilder, malen, Gemälde, ausstellen, Kunst, Keramik
+- Verlag oder Bühne finden | Find a publisher or stage > partners | words=Buch, Autor, Auftritt; ex=Ich habe einen Kriminalroman geschrieben, der in Lübeck spielt.
+  * Verlag | Publisher | ind=Verlag; words=Roman, Manuskript, Kinderbuch, veröffentlichen; nice=Manuskripte
+  * Lesung | Reading | ind=Buchhandlung, Bibliothek; words=vorlesen, Gedichte; nice=Lesungen, Veranstaltungen
+  * Auftritt | Performance | ind=Theater, Bar, Club; words=Band, Konzert, auftreten, Bühne, Kabarett, Zauberer; nice=Live-Musik, Konzerte
+
+@ firms, company
+= Kunden und Vertrieb | Customers and sales
+- Kunden gewinnen | Win customers > customers | words=Akquise, Kaltakquise, Leads, Vertrieb; ex=Wir verkaufen ein Online-Reservierungssystem für Restaurants in Frankfurt. Ideal sind Betriebe ohne eigene Online-Buchung.
+  * Gastronomie und Hotels | Restaurants and hotels | ind=Restaurant, Cafe, Hotel; words=Restaurant, Restaurants, Hotel, Hotels, Café, Cafés
+  * Handwerksbetriebe | Trades businesses | ind=Handwerk; words=Handwerker, Werkstätten
+  * Praxen | Medical practices | ind=Arztpraxis, Zahnarzt, Physiotherapie; words=Arztpraxen, Ärzte, Zahnärzte, Physiopraxen
+  * Kanzleien und Büros | Law firms and offices | ind=Anwalt, Steuerberater, Architekt; words=Anwälte, Steuerkanzleien, Kanzlei, Architekten, Büros
+  * Einzelhandel | Retail | ind=Einzelhandel; words=Läden, Geschäfte, Boutiquen, Einzelhändler
+  * Hersteller | Manufacturers | ind=Hersteller; words=Industrie, Produktion, Fabriken, Maschinenbau
+  * Vereine und Schulen | Clubs and schools | ind=Verein, Schule; words=Schulen, Kitas, Vereine
+- Händler und Vertriebspartner | Retailers and resellers > resellers | nice=regionale Produkte, Manufaktur; words=Wiederverkäufer, Vertriebspartner, Franchise; ex=Wir stellen Seife aus regionalen Zutaten her und suchen Läden in Franken, die sie verkaufen.
+  * Ladengeschäfte | Shops | ind=Einzelhandel; words=Läden, Boutiquen, Hofläden, Geschäfte
+  * Großhandel | Wholesale | ind=Großhandel; words=Großhändler
+- Öffentliche Auftraggeber | Public clients > customers | nice=Ausschreibungen, Vergabe; ind=Behörde; words=Kommune, Stadt; ex=Wir reinigen Büros und möchten in Karlsruhe für öffentliche Gebäude arbeiten.
+= Geld und Wachstum | Money and growth
+- Investoren finden | Find investors > investors | nice=Beteiligung, Portfolio, Startups; words=Kapital, Finanzierung, Startup, Venture Capital, Business Angel; ex=Wir entwickeln in Darmstadt eine Software für Pflegedienste und suchen 300.000 Euro für den Start.
+  * Risikokapital | Venture capital | ind=Investor; words=Wagniskapital, Seed, Finanzierungsrunde
+  * Beteiligungsgesellschaft | Private equity | ind=Investor; must=Beteiligung; words=Anteile, beteiligen
+  * Regionale Förderer | Regional funding | ind=Bank, Stiftung; words=Förderung, Fördermittel, Förderbank; nice=Förderung, Gründer
+- Bankkredit | Bank loan > advisor | nice=Firmenkunden, Finanzierung; ind=Bank; must=Firmenkunden; words=Kredit, Darlehen; ex=Unsere Schreinerei in Siegen braucht 80.000 Euro für eine neue Maschine.
+- Nachfolge oder Verkauf | Succession or sale > advisor | ind=Unternehmensberatung; must=Nachfolge; words=Übernahme, Unternehmensverkauf; ex=Ich gebe meinen Malerbetrieb in Aachen in zwei Jahren ab und suche eine Nachfolge.
+= Recht, Steuern, Beratung | Law, tax, advice
+- Anwalt finden | Find a lawyer > advisor | nice=Fachanwalt, Erstberatung; ind=Anwalt; words=Rechtsanwalt, Kanzlei; ex=Wir sind ein Onlineshop in Leipzig und brauchen neue Geschäftsbedingungen.
+  * Vertragsrecht | Contract law | must=Vertragsrecht; words=AGB, Vertrag
+  * Arbeitsrecht für Arbeitgeber | Employment law for employers | must=Arbeitsrecht
+  * Gesellschaftsrecht | Corporate law | must=Gesellschaftsrecht; words=GmbH, Gründung
+  * Markenrecht | Trademark law | must=Markenrecht; words=Marke, Patent
+  * Datenschutz | Data protection | must=Datenschutz; words=DSGVO
+  * Inkasso | Debt collection | must=Inkasso; words=Forderung, Rechnung
+- Steuerberater finden | Find a tax adviser > advisor | nice=neue Mandanten; ind=Steuerberater; words=Buchhaltung; ex=Unser Betrieb in Kiel hat zwölf Angestellte und sucht jemanden für die Buchhaltung.
+  * Laufende Buchhaltung | Bookkeeping | must=Buchhaltung
+  * Lohnabrechnung | Payroll | must=Lohnbuchhaltung
+  * Jahresabschluss | Annual accounts | must=Jahresabschluss
+- Unternehmensberatung | Business consulting > advisor | ind=Unternehmensberatung; ex=Unsere Druckerei in Jena verliert Kunden und braucht einen Blick von außen.
+= Einkauf und Dienstleister | Purchasing and services
+- Lieferanten finden | Find suppliers > suppliers | nice=Gastronomie, Wiederverkäufer, Lieferung; words=Zulieferer, Einkauf, Material; ex=Wir betreiben drei Cafés in Regensburg und suchen Lieferanten für Bio-Milch und Mehl.
+  * Großhändler | Wholesalers | ind=Großhandel; words=große Mengen, größere Mengen, Mengenrabatt
+  * Hersteller | Manufacturers | ind=Hersteller; words=produzieren, fertigen, Zulieferer
+  * Regionale Erzeuger | Local producers | ind=Hofladen; words=Bauernhof, Bio, Bauer, Bauern, Gemüse, Obst, Milch, Eier, Höfe
+- Dienstleister finden | Find a service provider > offers | nice=Referenzen, Geschäftskunden; words=Outsourcing, Agentur; ex=Unser Handwerksbetrieb in Hagen braucht eine neue Website mit Terminbuchung.
+  * Software und IT | Software and IT | ind=Software; words=App, Programmierer, Server, Netzwerk, programmieren, Computer, Software
+  * Website und Werbung | Website and advertising | ind=Werbeagentur; words=Marketing, Webdesign, Webseite, Homepage, Logo, Werbung, Social Media
+  * Druck | Printing | ind=Druckerei; words=Flyer, Visitenkarten, drucken, Broschüre, Plakate
+  * Reinigung | Cleaning | ind=Reinigung; words=putzen, geputzt, gereinigt, sauber, Reinigungsfirma
+  * Transport | Transport | ind=Spedition; words=Logistik, Spedition, Kurier, liefern, Versand, Lkw
+  * Fotos | Photos | ind=Fotograf; words=Produktfotos, Fotograf, Imagefilm
+- Räume finden | Find premises > housing | nice=Vermietung, frei; words=Büro, Laden, Halle, Gewerbe; ex=Wir sind acht Leute und suchen in Mannheim 150 Quadratmeter ab April.
+  * Büro | Office | ind=Coworking; words=Büroräume, Bürofläche, office
+  * Laden oder Lager | Shop or storage | ind=Immobilienmakler; must=Gewerbeimmobilien; words=Ladenfläche, Lagerhalle, Halle, Werkstatt
+= Zusammenarbeit | Cooperation
+- Partner finden | Find partners > partners | words=Kooperation; ex=Ich bin Hochzeitsfotografin in Trier und suche Floristen, mit denen ich mich gegenseitig empfehle.
+  * Gegenseitig empfehlen | Recommend each other | words=Empfehlungen, Kunden schicken
+  * Gemeinsames Angebot | Joint offer | words=Paket, gemeinsam anbieten
+  * Forschung und Hochschule | Research and universities | ind=Hochschule, Forschungsinstitut; words=forschen, Universität, Institut; nice=Forschungsprojekte, Kooperation
+- Personal über Partner finden | Staff through partners > partners | words=Personalvermittlung, Mitarbeiter; ex=Unsere Gärtnerei in Celle findet keine Auszubildenden und sucht Hilfe dabei.
+  * Personalvermittler | Recruiters | ind=Personalvermittlung; words=Zeitarbeit, Headhunter, Recruiter, Leiharbeiter; nice=Arbeitgeber, Vermittlung
+  * Schulen und Hochschulen | Schools and universities | ind=Schule, Hochschule; words=Azubi, Nachwuchs
+- Presse erreichen | Reach the press > press | nice=Redaktion, Lokales; words=Zeitung, Journalist, Radio, PR; ex=Wir eröffnen im Mai in Gießen eine Werkstatt, in der nur Frauen arbeiten.
+  * Zeitung | Newspaper | ind=Zeitung; words=Lokalzeitung, Artikel, Redaktion
+  * Radio | Radio | ind=Radio; words=Radiosender, Radiobeitrag
+- Ort für eine Veranstaltung | Place for an event > venue | nice=Firmenfeiern, Gruppen; words=Messe, Tagung, Seminar, Location; ex=Wir suchen in Kassel einen Ort für unsere Weihnachtsfeier mit 45 Personen.
+  * Weihnachtsfeier | Christmas party | ind=Restaurant, Eventlocation; words=Weihnachten, Betriebsfeier
+  * Seminar | Seminar | ind=Hotel, Coworking; must=Tagungsraum; words=Tagung, Workshop, Konferenz, Schulung, Tagungsraum; nice=Tagungen, Beamer
+  * Sommerfest | Summer party | ind=Eventlocation, Restaurant; words=Betriebsfest, Firmenjubiläum
+
+@ firms, group
+= Geld und Sachspenden | Money and donations in kind
+- Sponsoren finden | Find sponsors > sponsors | nice=Sponsoring, Engagement, Vereine; words=Unterstützer, Sponsoring; ex=Unser Fußballverein in Hanau sucht Unterstützung für neue Trikots der Jugendmannschaft.
+  * Für den Sport | For sports | ind=Sportgeschäft, Autohaus, Bank; words=Trikots, Fußball, Handball, Mannschaft, Turnier
+  * Für eine Veranstaltung | For an event | ind=Bank, Supermarkt, Versicherung; words=Festival, Stadtfest, Schulfest
+  * Für Kinder und Jugend | For children and youth | ind=Bank, Supermarkt, Buchhandlung; words=Kinder, Jugend, Kindergarten, Schule
+- Spenden und Stiftungen | Donations and foundations > sponsors | words=Fördergeld, Fördermittel; ex=Unsere Suppenküche in Essen braucht einen größeren Herd.
+  * Stiftungen | Foundations | ind=Stiftung; words=Stiftung, Förderantrag, Zuschuss; nice=Förderung, Antrag, Projekte
+  * Sachspenden | Donations in kind | ind=Supermarkt, Einzelhandel; words=Lebensmittel, Tombola; nice=Engagement, Spenden
+= Räume und Veranstaltungen | Rooms and events
+- Raum finden | Find a room > venue | nice=Vermietung, Gruppen; words=Saal, Halle; ex=Unsere Theatergruppe in Fulda sucht einen Raum für dienstags von 19 bis 21 Uhr.
+  * Regelmäßiges Treffen | Regular meeting | ind=Gemeindezentrum, Bibliothek, Kirche; words=treffen, wöchentlich, jede Woche, einmal im Monat, proben, Proberaum
+  * Fest oder Konzert | Party or concert | ind=Eventlocation, Kirche, Theater; words=Konzert, Vereinsfest, Aufführung
+  * Training | Training | ind=Schule, Sporthalle, Fitnessstudio; words=trainieren, Turnhalle, Sporthalle, Hallenzeit
+- Helfer mit Gewerbe | Businesses that help > offers | ex=Unser Sommerfest in Speyer hat 200 Gäste und wir brauchen Hilfe beim Essen.
+  * Verpflegung | Food | ind=Catering, Bäckerei; words=Essen, Getränke, Kuchen, Brötchen, Catering
+  * Technik und Druck | Equipment and printing | ind=Druckerei; words=Plakate, Tontechnik, Licht, Bühne
+= Öffentlichkeit und Partner | Publicity and partners
+- Presse erreichen | Reach the press > press | nice=Redaktion, Lokales; ind=Zeitung, Radio; words=Zeitung, Journalist; ex=Wir eröffnen im Mai in Gießen ein Reparaturcafé und möchten, dass darüber berichtet wird.
+- Andere Vereine und Träger | Other clubs and organisations > partners | nice=Projekte, Kooperation; words=Kooperation, Netzwerk; ex=Unser Chor in Bochum möchte mit einer anderen Gruppe ein gemeinsames Konzert geben.
+  * Vereine | Clubs | ind=Verein
+  * Schulen und Kitas | Schools and nurseries | ind=Schule, Kita
+  * Soziale Einrichtungen | Social services | ind=Gemeindezentrum, Pflegeeinrichtung
+- Fachliche Hilfe | Expert help > advisor | ex=Unser Verein in Rostock möchte gemeinnützig werden und braucht Rat.
+  * Vereinsrecht | Association law | ind=Anwalt; must=Vereinsrecht; words=Satzung, Verein gründen, Haftung
+  * Steuern im Verein | Tax for clubs | ind=Steuerberater; must=Vereine; words=Steuern, gemeinnützig, Spendenquittung
+
+@ people, person
+= Freunde und Gemeinschaft | Friends and community
+- Freunde finden | Find friends > wanted | words=Kumpel, Kumpels, Freundschaft, einsam, kennenlernen; ex=Ich bin neu in Offenbach, 34, koche gern und suche Leute für Kino und Spieleabende.
+  * Neu in der Stadt | New in town | words=Umzug, zugezogen, gezogen, hergezogen, neu, kenne niemanden
+  * Für Unternehmungen | For going out | words=Kino, Konzert, Ausflug
+  * Eltern mit Kindern | Parents with children | words=Spielplatz, Mama, Papa
+  * Ab 60 | Over 60 | words=Rentner, Senioren
+  * Brieffreundschaft | Pen friends | words=Brieffreund, schreiben
+  * Zum Sprachenlernen | To practise a language | words=Tandem, Sprachpartner
+- Partner für ein Hobby | Partner for a hobby > wanted | words=Mitspieler, Trainingspartner; ex=Ich laufe zweimal pro Woche am Main in Frankfurt und suche jemanden, der mitläuft.
+  * Laufen und Sport | Running and sports | words=Joggen, Fitness, Tennis, Laufpartner, Tennispartner, Trainingspartner, running, Laufen, Badminton, Klettern, Fitnessstudio, Schwimmen, Sport
+  * Musik machen | Making music | words=Band, Musiker, Chor, Schlagzeug, Gitarre, Gitarrist, singen, musizieren
+  * Brettspiele und Gaming | Board games and gaming | words=Zocken, Rollenspiel, Schach, Schachspielen, Skat, Poker, Spieleabend, Playstation
+  * Wandern und Radfahren | Hiking and cycling | words=Wanderung, Radtour, Rennrad, Fahrrad
+  * Fotografie und Kunst | Photography and art | words=fotografieren, malen, zeichnen
+- Gruppen und Orte finden | Find groups and places > places | nice=offen für alle, Treff; words=Treffpunkt, Verein, Stammtisch; ex=Ich bin neu in Leipzig und suche Orte, an denen man leicht Leute kennenlernt.
+  * Sportverein | Sports club | ind=Sportverein; nice=Anfänger, Probetraining
+  * Offene Treffs | Open meetings | ind=Gemeindezentrum, Bibliothek; nice=offener Treff, Veranstaltungen, Café, Gruppen; no=Institut, Hochschule, Universität, Gericht, Archiv, Labor
+  * Spieleläden | Game shops | ind=Spieleladen; nice=Spieleabend, Turniere
+  * Kreatives | Creative places | ind=Musikschule, Tanzschule
+  * Selbsthilfe | Support groups | ind=Gemeindezentrum, Krankenhaus; words=Selbsthilfegruppe, Trauer, Sucht; nice=Selbsthilfegruppe
+- Ehrenamt finden | Find voluntary work > places | ind=Gemeindezentrum, Verein, Stiftung; nice=Ehrenamt, Freiwillige, mitmachen; words=ehrenamtlich, helfen, freiwillig, Engagement; ex=Ich habe in Kassel mittwochs Zeit und möchte mich ehrenamtlich um Kinder oder Tiere kümmern.
+  * Mit Tieren | With animals | ind=Tierheim; words=Tierheim, Hunde, Katzen
+  * Mit Kindern und Jugendlichen | With children | ind=Gemeindezentrum, Schule; words=Lesepate, Hausaufgaben, Kinder
+  * Mit älteren Menschen | With older people | ind=Pflegeeinrichtung; words=Besuchsdienst, Senioren, Vorlesen
+  * Umwelt und Natur | Environment and nature | ind=Verein; words=Naturschutz, Müll sammeln, Garten
+= Liebe und Beziehung | Love and relationships
+- Partner fürs Leben finden | Find a partner > dating | words=Liebe, Beziehung, Dating, Partnerin, Freundin, Freund, Single; ex=Ich bin 41, lese viel, wandere gern und wünsche mir eine feste Beziehung.
+  * Profiltext schreiben | Write a profile | plat=Profiltext; words=Datingprofil, Tinder, Profil
+  * Kontaktanzeige | Personal ad | plat=Kleinanzeige, Aushang
+  * Neuanfang nach Trennung | New start after a separation | words=geschieden, verwitwet
+= Alltag und Hilfe | Everyday life and help
+- Mitbewohner finden | Find a flatmate > wanted | words=WG, Zimmer; ex=In unserer WG in Marburg wird im April ein Zimmer mit 16 Quadratmetern frei.
+  * Zimmer anbieten | Offer a room | words=Untermieter, Zimmer frei, untervermieten, Zwischenmiete
+  * WG gründen | Start a shared flat
+- Nachmieter finden | Find a new tenant > wanted | plat=Kleinanzeige, Aushang; words=Mieter, Wohnung vermieten, ausziehen; ex=Ich ziehe im Mai aus meiner Wohnung in Mannheim aus, zwei Zimmer für 720 Euro warm, und suche jemanden, der sie übernimmt.
+- Hilfe suchen oder anbieten | Look for or offer help > wanted | words=Nachbarschaft; ex=Ich suche in Oldenburg jemanden, der meinen Hund mittags ausführt.
+  * Babysitter | Babysitter | words=Kinderbetreuung, aufpassen, Kind, Kinder
+  * Nachhilfe | Tutoring | words=Lernen, Schule
+  * Haushalt und Garten | Home and garden | words=putzen, einkaufen, Rasen, Blumen gießen, Haushaltshilfe
+  * Tiere betreuen | Pet sitting | words=Hund, Gassi, Katze, Hundesitter, Tiersitter
+  * Mitfahrgelegenheit | Car sharing | words=Pendeln, Fahrgemeinschaft
+- Etwas verkaufen oder suchen | Sell or look for something > wanted | words=Flohmarkt, gebraucht, Kleinanzeige; ex=Ich verkaufe in Augsburg ein Kinderfahrrad, 20 Zoll, für 60 Euro.
+  * Verkaufen | Sell
+  * Verschenken | Give away | words=loswerden, abholen, abzugeben
+  * Suchen | Look for
+= Beruf und Projekt | Career and project
+- Von Arbeitgebern gefunden werden | Get found by employers > visible | words=Recruiter, Karriere; ex=Ich bin Mediengestalterin und möchte von Agenturen in Köln gesehen werden.
+- Netzwerk aufbauen | Build a network > topic | words=Kontakte, LinkedIn, Mentor; ex=Ich arbeite im Einkauf und suche den Austausch mit Leuten aus anderen Branchen.
+  * Mentor finden | Find a mentor
+  * Austausch im Fach | Exchange with peers | words=Branche, Kollegen
+  * Gäste für einen Podcast | Podcast guests | words=Interviewgast, Podcast
+- Mitgründer finden | Find a co-founder > wanted | plat=LinkedIn; words=Startup, Gründer, Team; ex=Ich habe eine App für Wochenmärkte entworfen und suche jemanden, der sie mit mir programmiert.
+  * Technik | Technology | words=Entwickler, CTO, programmieren, App, technisch
+  * Vertrieb und Marketing | Sales and marketing | words=verkaufen, Marketing
+- Für ein Thema bekannt werden | Become known for a topic > topic | words=Influencer, Experte, Blog, Follower; ex=Ich restauriere alte Möbel und möchte, dass man mich bei dem Thema kennt.
+- Lerngruppe finden | Find a study group > wanted | words=Studium, Prüfung; ex=Ich lerne in Würzburg für die Statistikprüfung im Februar und suche Mitstreiter.
+= Feiern und Einladen | Parties and invitations
+- Zu etwas einladen | Invite people > event | words=Party, Konzert, Lesung, Ausstellung; ex=Ich lese am 12. März in einer Buchhandlung in Göttingen aus meinem Roman.
+  * Konzert oder Lesung | Concert or reading | words=Lesung, Konzert, Vernissage
+  * Flohmarkt oder Hoffest | Flea market or yard party | words=Flohmarkt, Hoffest, Straßenfest
+  * Kurs oder Workshop | Course or workshop | words=Workshop, Kurs
+
+@ people, company
+= Kunden gewinnen | Win customers
+- Angebot bekannt machen | Promote an offer > offer | words=Werbung, Marketing, Reichweite; ex=Wir eröffnen im März ein kleines Café mit Kinderecke in Mainz.
+  * Neueröffnung | Opening | words=Eröffnung, eröffnen, neuer Laden, neues Café, aufmachen
+  * Neues Produkt | New product | words=Produkt, Neuheit, product
+  * Dienstleistung | Service
+  * Podcast, Blog oder Buch | Podcast, blog or book | words=Hörer, Leser, Veröffentlichung, Podcast, Blog, Buch
+  * Aktion oder Saison | Special offer or season | words=Rabatt, Weihnachten
+- Stammkunden halten | Keep regular customers > topic | plat=Newsletter; words=Kundenbindung; ex=Wir haben eine Weinhandlung in Speyer und möchten Kunden zeigen, was es Neues gibt.
+- Vor Ort sichtbar werden | Be visible locally > local | nice=Aushang, Flyer, Schwarzes Brett; words=Flyer, Aushang, Plakat; ex=Wir bieten kostenlose Fahrradchecks in Worms an und suchen Orte, die unseren Aushang zeigen.
+= Mitarbeiter finden | Find staff
+- Offene Stelle bekannt machen | Promote a vacancy > hire | words=Personal, Recruiting, Fachkräfte; ex=Unsere Bäckerei in Fulda sucht eine Verkäuferin in Teilzeit und eine Auszubildende.
+  * Fachkräfte | Skilled staff | words=Koch, Elektriker, Verkäufer, Pflegekraft, Verkauf
+  * Auszubildende | Apprentices | words=Azubi, Ausbildung, Auszubildende, Lehrling
+  * Aushilfen und Minijobs | Temporary staff | words=Aushilfe, Minijobber, Saison
+  * Werkstudenten und Praktikanten | Students and interns | words=Werkstudent, Praktikant
+- Als Arbeitgeber bekannt werden | Become known as an employer > topic | words=Employer Branding; ex=Wir sind eine Zimmerei in Passau mit 20 Leuten und möchten zeigen, wie wir arbeiten.
+= Vertrauen und Marke | Trust and brand
+- Für ein Thema bekannt werden | Become known for a topic > topic | words=Experte, Fachwissen; ex=Wir beraten Vermieter zu Nebenkosten und möchten bei dem Thema bekannt sein.
+- Einblicke in den Betrieb | A look inside the business > offer | words=Team, Handwerk; ex=Wir reparieren in Zwickau Uhren und möchten zeigen, was dabei passiert.
+- Meinungen einholen | Ask for opinions > survey | words=Umfrage, Marktforschung, Feedback; ex=Wir planen einen Lieferdienst für Mittagessen in Erlangen und möchten wissen, was sich Büros wünschen.
+  * Neue Idee testen | Test a new idea | words=Idee, Geschäftsidee
+  * Testpersonen finden | Find testers | words=Beta, Tester, Testkunden, Produkttest
+= Veranstaltungen | Events
+- Veranstaltung bewerben | Promote an event > event | words=Messe, Tag der offenen Tür; ex=Unsere Gärtnerei in Celle lädt im Mai zum Tag der offenen Tür ein.
+  * Tag der offenen Tür | Open day
+  * Workshop oder Webinar | Workshop or webinar | words=Webinar, Seminar, Workshop
+  * Messe | Trade fair | words=Messestand
+
+@ people, group
+= Mitmachen | Join in
+- Mitglieder gewinnen | Win members > members | words=Verein, beitreten; ex=Unser Sportverein in Offenbach sucht neue Mitglieder für die Volleyballgruppe.
+  * Kinder und Jugendliche | Children and teenagers | words=Kinder, Jugend, Nachwuchs
+  * Erwachsene | Adults
+  * Ältere Menschen | Older people | words=Senioren, Rentner
+- Helfer finden | Find helpers > members | words=Ehrenamt, Freiwillige; ex=Unser Tierheim in Bonn braucht Helfer, die am Wochenende mit Hunden spazieren gehen.
+  * Für einen Tag | For one day | words=Sommerfest, Straßenfest, Aufbau, Fest
+  * Regelmäßig | Regularly
+  * Für den Vorstand | For the board | words=Kassenwart, Vorstand, Schriftführer, Amt
+= Unterstützen | Support
+- Spenden sammeln | Raise donations > donate | words=Crowdfunding, Geld; ex=Unser Förderverein sammelt in Minden 5.000 Euro für einen neuen Spielplatz.
+  * Für ein Projekt | For a project | words=Spielplatz, Klettergerüst, Dach, Orgel
+  * Nach einem Notfall | After an emergency | words=Brand, Hochwasser, Erdbeben
+- Unterschriften sammeln | Collect signatures > donate | words=Petition, Bürgerinitiative; ex=Wir möchten in Tübingen einen Zebrastreifen vor der Grundschule erreichen.
+= Informieren | Inform
+- Veranstaltung bewerben | Promote an event > event | words=Konzert, Fest, Turnier; ex=Unser Chor gibt im Mai ein Konzert in der Stadtkirche Darmstadt.
+  * Konzert oder Theater | Concert or theatre | words=Konzert, Theaterstück, Aufführung, Orchester, Chor
+  * Fest oder Turnier | Party or tournament | words=Fest, Turnier, Weihnachtsmarkt
+  * Vortrag oder Treffen | Talk or meeting | words=Vortrag, Infoabend, Lesung
+- Auf ein Thema aufmerksam machen | Draw attention to an issue > topic | words=Umwelt, Politik, Kampagne; ex=Wir möchten in Münster zeigen, wie viel Essen im Müll landet.
+- Hilfsangebot bekannt machen | Promote free help > local | nice=Aushang, Beratung; words=Beratung, Tafel, Deutschkurs; ex=Wir bieten kostenlose Deutschkurse in Worms an und suchen Orte, die unseren Aushang zeigen.
+- Teilnehmer für eine Studie | Participants for a study > survey | words=Umfrage, Interview, Forschung, Bachelorarbeit; ex=Wir untersuchen an der Hochschule Kempten, wie Schichtarbeiter schlafen, und suchen Teilnehmer.

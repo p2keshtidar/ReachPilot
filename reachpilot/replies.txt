@@ -1,0 +1,130 @@
+# What a reply to a message means. replies.py learns from these examples, see textmodel.py for the format.
+
+[appointment]
++ Termin, Vorstellungsgespräch, Bewerbungsgespräch, Einladung, einladen, vorbeikommen, Besichtigung, Kennenlernen, Uhrzeit, Uhr, Treffen, Videocall, Teams-Link, Zoom, interview, meeting, appointment
+Wir möchten Sie gern kennenlernen und laden Sie am Dienstag um 10 Uhr ein
+Passt Ihnen Donnerstag, der 14. Januar, um 15 Uhr
+Kommen Sie doch am Montag um 9 Uhr bei uns vorbei
+Gerne können wir am 3. März telefonieren
+Wir laden Sie herzlich zu einem Vorstellungsgespräch ein
+Wann hätten Sie Zeit für ein kurzes Gespräch, zum Beispiel nächste Woche
+Sie können den Raum am Freitag ab 16 Uhr besichtigen
+Hätten Sie am 12.02. um 11:00 Uhr Zeit
+Ich schlage einen Termin am Mittwochvormittag vor
+Unser Sachverständiger kommt am Dienstag zwischen 8 und 10 Uhr zu Ihnen
+Der nächste freie Termin ist am 22. Februar um 8:30 Uhr
+Bitte bestätigen Sie uns kurz den Termin
+We would like to invite you to an interview on Monday
+Could we meet next Tuesday at 2 pm
+
+[question]
++ Rückfrage, Frage, welche, wie viele, wann genau, Unterlagen, Lebenslauf, Zeugnisse, Nachweis, Angaben, Details, fehlt noch, nachreichen, zusenden, question, documents, details
+Können Sie uns noch Ihre Zeugnisse schicken
+Wie viele Personen werden es ungefähr
+Ab wann könnten Sie bei uns anfangen
+Welche Größe hat das Zimmer denn
+Bitte senden Sie uns noch einen aktuellen Lebenslauf
+Bevor wir ein Angebot machen, brauchen wir ein paar Angaben
+Haben Sie Fotos von der Stelle, die repariert werden soll
+Um was für eine Veranstaltung handelt es sich
+Was genau stellen Sie sich vor
+Wie hoch ist Ihr Budget
+Haben Sie schon Erfahrung in diesem Bereich
+Können Sie uns sagen, um welche Mengen es geht
+Wer ist bei Ihnen der Ansprechpartner
+Uns fehlen noch Ihre Gehaltsvorstellung und der früheste Eintrittstermin
+Could you send us more details
+How many guests do you expect
+
+[offer]
++ Angebot, Preis, Kosten, Euro, brutto, netto, inklusive, Mehrwertsteuer, Pauschale, Stundensatz, Anzahlung, Kostenvoranschlag, Miete beträgt, Rabatt, quote, price, costs, VAT
+Gerne bieten wir Ihnen das für 1.200 Euro an
+Der Raum kostet 350 € pro Abend
+Anbei erhalten Sie unseren Kostenvoranschlag
+Unser Stundensatz liegt bei 95 Euro netto
+Das Menü kostet 42 Euro pro Person inklusive Getränke
+Die Erstberatung kostet 190 Euro zuzüglich Mehrwertsteuer
+Im Anhang finden Sie unser Angebot
+Für zwei Nächte zahlen Sie 240 Euro mit Frühstück
+Wir können Ihnen einen Preis von 18 Euro pro Kilo machen
+Die Kaltmiete beträgt 780 Euro
+Our price is 500 euros including VAT
+Please find our quote attached
+
+[interest]
++ Interesse, interessiert, interessant, gerne, spannend, klingt gut, freuen uns, dabei, Zusage, zusagen, einverstanden, machen mit, unterstützen, great, interested, happy to
+Das klingt interessant, erzählen Sie uns mehr
+Wir sind gerne dabei
+Vielen Dank, das passt gut zu uns
+Ja, wir haben Interesse
+Wir unterstützen Ihren Verein gern mit 200 Euro
+Sie können bei uns anfangen
+Wir freuen uns, Ihnen die Stelle anbieten zu können
+Gerne nehmen wir Ihren Aushang bei uns auf
+Ja, wir haben noch Plätze frei
+Ich mache mit
+Wir nehmen Sie als Patientin auf
+Die Idee gefällt uns, lassen Sie uns das machen
+Rufen Sie mich einfach an, dann besprechen wir alles
+Yes, we are interested
+Sounds great, count us in
+
+[decline]
++ leider, Absage, absagen, bedauern, ausgebucht, belegt, kein Bedarf, kein Interesse, anderweitig, abgelehnt, nicht berücksichtigen, unfortunately, regret, decline
+Leider müssen wir Ihnen absagen
+Wir haben uns für eine andere Bewerberin entschieden
+Vielen Dank, aber wir haben keinen Bedarf
+Leider sind wir an diesem Tag schon ausgebucht
+Wir nehmen zurzeit keine neuen Patienten auf
+Die Stelle ist bereits besetzt
+Das ist für uns nicht interessant
+Die Wohnung ist schon vergeben
+Wir können Ihre Anfrage leider nicht übernehmen
+Aus Kapazitätsgründen müssen wir ablehnen
+Leider passt Ihr Angebot nicht zu unserem Sortiment
+Wir haben bereits ein anderes System im Einsatz
+Für Ihren weiteren Weg wünschen wir Ihnen alles Gute
+Sponsoring ist in diesem Jahr nicht mehr möglich
+Unfortunately we cannot offer you the position
+We are fully booked
+
+[received]
++ Eingangsbestätigung, eingegangen, erhalten, bearbeiten, melden uns, Bearbeitung, Vorgangsnummer, Geduld, prüfen, automatisch erstellt, received, reference number, shortly
+Vielen Dank, Ihre Bewerbung ist bei uns eingegangen
+Wir haben Ihre Nachricht erhalten und melden uns so bald wie möglich
+Ihre Anfrage wird bearbeitet, bitte haben Sie etwas Geduld
+Wir prüfen Ihre Unterlagen und kommen auf Sie zu
+Dies ist eine automatisch erstellte Eingangsbestätigung
+Ihre Vorgangsnummer lautet
+Die Prüfung kann bis zu drei Wochen dauern
+Ich habe Ihre Mail an die Kollegin weitergeleitet
+Wir besprechen das im Team und melden uns
+Thank you, we have received your application
+We will get back to you shortly
+
+[away]
++ Abwesenheit, Abwesenheitsnotiz, abwesend, im Urlaub, nicht im Büro, nicht erreichbar, Betriebsferien, zurück ab, Vertretung, out of office, on holiday, back on
+Ich bin bis zum 6. Januar nicht im Büro
+Unser Betrieb ist über die Feiertage geschlossen
+In dringenden Fällen wenden Sie sich bitte an meine Vertretung
+Ich bin im Urlaub und lese keine E-Mails
+Ab dem 10. August bin ich wieder für Sie da
+Wir haben Betriebsferien vom 1. bis 21. August
+Ihre Nachricht wird nicht weitergeleitet
+Ich befinde mich in Elternzeit
+I am out of the office until Monday
+Our office is closed over the holidays
+
+[stop]
++ keine Werbung, unerwünscht, Unterlassung, widerspreche, Widerspruch, löschen Sie, abmelden, austragen, Verteiler, belästigen, unsubscribe, stop writing, remove me
+Bitte kontaktieren Sie uns nicht mehr
+Wir wünschen keine weitere Werbung
+Löschen Sie bitte unsere Daten
+Ich widerspreche der Nutzung meiner Adresse
+Nehmen Sie uns aus Ihrem Verteiler
+Schreiben Sie mir nie wieder
+Unterlassen Sie weitere Nachrichten
+Woher haben Sie meine Adresse, ich möchte keine Post von Ihnen
+Rufen Sie hier nicht mehr an
+Please do not contact us again
+Remove me from your list

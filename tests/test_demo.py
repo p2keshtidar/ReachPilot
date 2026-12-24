@@ -17,7 +17,7 @@ def test_demo_sales_campaign(tmp_path):
     assert data["status"] == "ready" and len(data["organisations"]) >= 5
     first = data["organisations"][0]
     assert first["message"]["status"] == "draft" and first["message"]["body"]
-    assert first["message"]["channel"] == "call"  # no consent -> phone, never cold email
+    assert first["message"]["channel"] == "letter"  # no consent: never a cold email
     assert any(c["kind"] == "email" for c in first["contacts"])
     assert "Trattoria Sole" in html
 
