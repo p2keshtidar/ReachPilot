@@ -87,7 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
       box.textContent += `${line}\n`;
       box.scrollTop = box.scrollHeight;
       bar.value += 1;
-      await new Promise((r) => setTimeout(r, line.startsWith("KI-") ? 900 : 200));
+      await new Promise((r) => setTimeout(r, /^(KI|AI)[- ]/.test(line) ? 900 : 200));
     }
     location.href = form.dataset.result;
   });

@@ -16,7 +16,7 @@
 <h2>{{ t('ai_status') }}</h2>
 <div class="panel narrow ai" data-ai="settings" data-ok="{{ t('ai_ok') }}" data-off="{{ t('ai_off') }}">
   <p class="first"><strong data-ai-line>{{ t('ai_checking') }}</strong></p><p class="muted last" data-ai-help></p>
-  <p class="muted small last">{{ t('cost_so_far') }}: {{ '%.4f'|format(usage.cost_eur)|replace('.', ',') }} € ({{ usage.input_tokens }} / {{ usage.output_tokens }} Tokens). {{ t('env_help') }}</p>
+  <p class="muted small last">{{ t('cost_so_far') }}: {{ '%.4f'|format(usage.cost_eur)|replace('.', t('decimal')) }} € ({{ usage.input_tokens }} / {{ usage.output_tokens }} Tokens). {{ t('env_help') }}</p>
 </div>
 
 <h2>{{ t('backup_title') }}</h2>

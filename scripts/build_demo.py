@@ -24,6 +24,7 @@ from reachpilot.demo import demo_services
 from reachpilot.intent import for_browser
 from reachpilot.llm import make_llm
 from reachpilot.llm.replay import RecordingLLM, ReplayLLM
+from reachpilot.said import speaker
 from reachpilot.settings import Settings
 from reachpilot.ui import templates
 
@@ -254,7 +255,7 @@ def write_site(client: TestClient, model: str) -> None:
         start = start.replace("</main>", f'<script type="application/json" id="demo-pages">{goals}</script></main>')
         pages = {"index.html": start, "today.html": page("/today"), "documents.html": page("/documents")}
         for s in SCENARIOS:
-            progress = json.dumps(s["result"]["progress"].splitlines(), ensure_ascii=False).replace("</", "<\\/")
+            progress = json.dumps(speaker(lang)(s["result"]["progress"]).splitlines(), ensure_ascii=False).replace("</", "<\\/")
             data = f'<script type="application/json" id="demo-progress">{progress}</script>'
             pages[f"form-{s['id']}.html"] = s["intake"][lang].replace("</main>", f"{data}</main>")
             pages[f"results-{s['id']}.html"] = page(f"/campaigns/{s['id']}")

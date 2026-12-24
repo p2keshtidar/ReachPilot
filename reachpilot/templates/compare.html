@@ -9,10 +9,10 @@
   <thead><tr><td></td>{% for o in orgs %}<th scope="col" data-col="{{ o.id }}"><a href="/orgs/{{ o.id }}">{{ o.name }}</a><span class="sub">{{ [o.title, o.city]|select|join(', ') }}</span></th>{% endfor %}</tr></thead>
   <tbody>
   <tr><th scope="row">{{ t('fit') }}</th>{% for o in orgs %}<td data-col="{{ o.id }}">{{ parts.signal(o.score) }}</td>{% endfor %}</tr>
-  {% for w in wanted %}<tr><th scope="row">{{ w }}</th>{% for o in orgs %}{% set k = checks[o.id].get(w) %}<td data-col="{{ o.id }}">{% if k %}<ul class="criteria"><li class="{{ k.verdict }}">{{ t(k.verdict) }}{% if k.evidence %}<br><span class="muted small">„{{ k.evidence }}“</span>{% endif %}</li></ul>{% endif %}</td>{% endfor %}</tr>{% endfor %}
-  {% if orgs|selectattr('place')|list %}<tr><th scope="row">{{ t('distance') }}</th>{% for o in orgs %}<td data-col="{{ o.id }}">{{ '%g'|format(o.place.km)|replace('.', ',') ~ ' km' if o.place and o.place.km is not none }}</td>{% endfor %}</tr>{% endif %}
+  {% for w in wanted %}<tr><th scope="row">{{ own(w) }}</th>{% for o in orgs %}{% set k = checks[o.id].get(w) %}<td data-col="{{ o.id }}">{% if k %}<ul class="criteria"><li class="{{ k.verdict }}">{{ t(k.verdict) }}{% if k.evidence %}<br><span class="muted small">„{{ own(k.evidence) }}“</span>{% endif %}</li></ul>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  {% if orgs|selectattr('place')|list %}<tr><th scope="row">{{ t('distance') }}</th>{% for o in orgs %}<td data-col="{{ o.id }}">{{ '%g'|format(o.place.km)|replace('.', t('decimal')) ~ ' km' if o.place and o.place.km is not none }}</td>{% endfor %}</tr>{% endif %}
   <tr><th scope="row">{{ t('contacts') }}</th>{% for o in orgs %}<td data-col="{{ o.id }}">{% for x in o.contacts if x.kind != 'form' %}{{ parts.contact(x.kind, x.value, t) }}<br>{% endfor %}</td>{% endfor %}</tr>
-  {% if orgs|selectattr('about')|list %}<tr><th scope="row">{{ t('facts') }}</th>{% for o in orgs %}<td data-col="{{ o.id }}">{{ o.about }}</td>{% endfor %}</tr>{% endif %}
+  {% if orgs|selectattr('about')|list %}<tr><th scope="row">{{ t('facts') }}</th>{% for o in orgs %}<td data-col="{{ o.id }}">{{ own(o.about) }}</td>{% endfor %}</tr>{% endif %}
   <tr><th scope="row">{{ t('track') }}</th>{% for o in orgs %}<td data-col="{{ o.id }}">{{ parts.track(o, tracks, t) }}</td>{% endfor %}</tr>
   </tbody>
 </table></div>

@@ -25,6 +25,7 @@ from reachpilot.me import load_me
 from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Organisation, Post
 from reachpilot.profile import TargetProfile, missing_fields
 from reachpilot.rag import add_document, extract_text
+from reachpilot.said import speaker
 from reachpilot.send.policy import advice
 from reachpilot.services import user_agent
 from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing, suitable
@@ -79,6 +80,7 @@ def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLRespons
     shared = {
         "lang": lang,
         "t": translator(lang),
+        "own": speaker(lang),
         "tracks": TRACK_STATES,
         "waiting": waiting,
         "lang_url": str(request.url.include_query_params(lang="de" if lang == "en" else "en").replace(scheme="", netloc="")),

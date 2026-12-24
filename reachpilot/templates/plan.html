@@ -10,7 +10,7 @@
 {% if c.status in ['running', 'drafting'] %}
 <section class="panel live"><h2>{{ t('drafting' if c.status == 'drafting' else 'running') }}</h2>
 <progress id="live-bar" aria-label="{{ t('running') }}"></progress>
-<div class="progress" data-poll="/api/campaigns/{{ c.id }}" data-seen="0" data-checked="1" aria-live="polite">{{ c.progress }}</div></section>
+<div class="progress" data-poll="/api/campaigns/{{ c.id }}" data-seen="0" data-checked="1" aria-live="polite">{{ own(c.progress) }}</div></section>
 {% else %}
 <div class="notice">{{ t('plan_help') }}</div>
 <div class="actions">
@@ -46,8 +46,8 @@
   {% endfor %}
   </div>
 </section>
-{% else %}<p class="muted">{{ c.progress.splitlines()[-1] if c.progress else t('empty_results') }}</p>{% endfor %}
-<details class="after"><summary class="muted">{{ t('log') }}</summary><div class="progress">{{ c.progress }}</div></details>
+{% else %}<p class="muted">{{ own(c.progress.splitlines()[-1]) if c.progress else t('empty_results') }}</p>{% endfor %}
+<details class="after"><summary class="muted">{{ t('log') }}</summary><div class="progress">{{ own(c.progress) }}</div></details>
 {% endif %}
 {% endblock %}
 {% block scripts %}<script type="module" src="/static/results.js?v={{ static_version }}"></script>{% endblock %}

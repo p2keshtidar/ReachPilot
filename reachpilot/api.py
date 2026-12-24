@@ -33,6 +33,7 @@ from reachpilot.models import (
 from reachpilot.pipeline import rescore_campaign, run_campaign, send_campaign, write_up
 from reachpilot.profile import TargetProfile, draft_profile
 from reachpilot.rag import add_document, extract_text
+from reachpilot.said import speaker
 from reachpilot.send.channels import export_call_list
 from reachpilot.send.policy import decide_channel
 from reachpilot.social import PLATFORMS, Brief, draft_brief, run_plan, to_csv, to_ics
@@ -177,8 +178,10 @@ def run(campaign_id: int, request: Request, tasks: BackgroundTasks, session: Ses
 
 
 @router.get("/campaigns/{campaign_id}")
-def get_campaign(campaign_id: int, session: Session = Depends(get_session)) -> dict:
-    return campaign_view(session, campaign_id)
+def get_campaign(campaign_id: int, request: Request, session: Session = Depends(get_session)) -> dict:
+    """progress is what the page reads, log is what it shows: the same lines in the language of the page."""
+    view = campaign_view(session, campaign_id)
+    return view | {"log": speaker(request.cookies.get("lang", "de"))(view["progress"])}
 
 
 class PostPatch(BaseModel):

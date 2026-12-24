@@ -21,8 +21,8 @@
     </form>
   </section>
   <section>
-    {% if o.fit and o.fit.criteria %}<h2 class="first">{{ t('criteria') }}</h2><div class="panel">{{ parts.criteria(o.fit.criteria, t, quotes=True) }}</div>{% endif %}
-    {% if o.about %}<h2>{{ t('facts') }}</h2><div class="panel"><p class="first last">{{ o.about }}</p></div>{% endif %}
+    {% if o.fit and o.fit.criteria %}<h2 class="first">{{ t('criteria') }}</h2><div class="panel">{{ parts.criteria(o.fit.criteria, t, own, quotes=True) }}</div>{% endif %}
+    {% if o.about %}<h2>{{ t('facts') }}</h2><div class="panel"><p class="first last">{{ own(o.about) }}</p></div>{% endif %}
     <p><a href="/orgs/{{ o.id }}">{{ t('today_look') }}</a></p>
   </section>
 </div>

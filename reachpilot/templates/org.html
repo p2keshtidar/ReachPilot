@@ -5,7 +5,7 @@
 {% block main %}
 <p class="muted small"><a href="/campaigns/{{ o.campaign_id }}#match-{{ o.id }}">← {{ t('results') }}</a></p>
 <h1 class="page">{{ o.name }}</h1>
-<p class="lead">{{ [o.title, o.city]|select|join(', ') }}{% if o.place and o.place.km is not none %}, {{ '%g'|format(o.place.km)|replace('.', ',') }} km{% endif %}{% if o.website %}, <a href="{{ o.website|safe_url }}" rel="noopener">{{ o.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a>{% endif %}</p>
+<p class="lead">{{ [o.title, o.city]|select|join(', ') }}{% if o.place and o.place.km is not none %}, {{ '%g'|format(o.place.km)|replace('.', t('decimal')) }} km{% endif %}{% if o.website %}, <a href="{{ o.website|safe_url }}" rel="noopener">{{ o.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a>{% endif %}</p>
 {% if o.elsewhere %}<div class="notice"><strong>{{ t('elsewhere') }}: {{ t('track_' ~ o.elsewhere.state) }}</strong><a href="/orgs/{{ o.elsewhere.org }}">{{ o.elsewhere.campaign|truncate(90, False, '…', 0) }}</a></div>{% endif %}
 
 <div class="two">
@@ -20,8 +20,8 @@
     {% if o.fit %}
     <h2>{{ t('criteria') }}</h2>
     <div class="panel">
-      {% if o.fit.reason %}<p class="first">{{ o.fit.reason }}</p>{% endif %}
-      {{ parts.criteria(o.fit.criteria, t, quotes=True) }}
+      {% if o.fit.reason %}<p class="first">{{ own(o.fit.reason) }}</p>{% endif %}
+      {{ parts.criteria(o.fit.criteria, t, own, quotes=True) }}
     </div>
     {% endif %}
 
@@ -45,7 +45,7 @@
     <h2>{{ t('facts') }}</h2>
     <div class="panel">
       {% if o.facts and o.about %}
-      {% if not o.fit or o.about != o.fit.reason %}<p class="first">{{ o.about }}</p>{% endif %}
+      {% if not o.fit or o.about != o.fit.reason %}<p class="first">{{ own(o.about) }}</p>{% endif %}
       <dl class="facts">
         {% if o.facts.products_or_services %}<dt>{{ t('fact_offer') }}</dt><dd>{{ o.facts.products_or_services|join(', ') }}</dd>{% endif %}
         {% if o.facts.open_roles %}<dt>{{ t('fact_roles') }}</dt><dd>{{ o.facts.open_roles|join(', ') }}</dd>{% endif %}
@@ -53,7 +53,7 @@
         {% if o.facts.hiring is not none %}<dt>{{ t('fact_hiring') }}</dt><dd>{{ t('say_yes' if o.facts.hiring else 'say_no') }}</dd>{% endif %}
       </dl>
       {% for q in o.facts.relevant_quotes %}<blockquote class="muted">„{{ q }}“</blockquote>{% endfor %}
-      {% else %}<p class="muted first last">{{ o.research_reason or t('no_facts') }}</p>{% endif %}
+      {% else %}<p class="muted first last">{{ own(o.research_reason) or t('no_facts') }}</p>{% endif %}
       {% if o.research_sources %}
       <p class="small muted">{{ t('sources') }}: {% for s in o.research_sources %}<a href="{{ s|safe_url }}" rel="noopener">{{ loop.index }}</a> {% endfor %}, <a href="{{ o.source_url|safe_url }}" rel="noopener">{{ o.source }}</a></p>
       {% endif %}
@@ -68,7 +68,7 @@
   <section>
     <h2 class="first">{{ t('message') }} {% if m %}<span class="tag {{ m.status }}">{{ t(m.status) }}</span>{% endif %}</h2>
     {% if m %}
-    {% if m.block_reason %}<p class="blocked-reason">{{ m.block_reason }}</p>{% endif %}
+    {% if m.block_reason %}<p class="blocked-reason">{{ own(m.block_reason) }}</p>{% endif %}
     <div class="tabs" role="tablist">
       {% for key in tabs %}
       <button type="button" role="tab" id="t-{{ key }}" aria-controls="tab-{{ key }}" aria-selected="{{ 'true' if key == m.channel else 'false' }}">{{ t(key) }}{% if key == m.channel %} ✓{% endif %}</button>
@@ -148,7 +148,7 @@
     </form>
     <ol class="timeline">
       {% for e in entries %}<li class="{{ e.kind }}"><time datetime="{{ e.created_at.isoformat() }}">{{ e.created_at|local }}</time>
-        {% if e.kind == 'reply' %}<details><summary>{{ t('track_answered') }}</summary><p class="prewrap">{{ e.text }}</p></details>{% else %}<span class="prewrap">{{ t('track') ~ ': ' if e.kind == 'state' }}{{ e.text }}</span>{% endif %}
+        {% if e.kind == 'reply' %}<details><summary>{{ t('track_answered') }}</summary><p class="prewrap">{{ e.text }}</p></details>{% else %}<span class="prewrap">{{ t('track') ~ ': ' if e.kind == 'state' }}{{ own(e.text) }}</span>{% endif %}
         {% if e.kind in ['note', 'reply'] %}<button class="quiet" data-api="/api/entries/{{ e.id }}" data-method="DELETE" data-confirm="{{ t('delete_ask') }}">{{ t('delete') }}</button>{% endif %}</li>
       {% else %}<li class="muted">{{ t('history_none') }}</li>{% endfor %}
     </ol>

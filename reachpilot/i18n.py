@@ -417,6 +417,7 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Dein Laptop läuft auf Akku. Mit Netzteil arbeitet die lokale KI deutlich schneller.",
         "Your laptop runs on battery. Plugged in, the local AI is much faster.",
     ),
+    "decimal": (",", "."),
     "time_left": ("Noch etwa", "About"),
     "minutes": ("Minuten", "minutes left"),
     "seconds": ("Sekunden", "seconds left"),

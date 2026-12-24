@@ -54,10 +54,10 @@ if (poll) {
     left.textContent = `${left.dataset.text} ${n} ${unit}`;
   };
   const draw = (c) => {
-    poll.textContent = c.progress;
+    poll.textContent = c.log;
     poll.scrollTop = poll.scrollHeight;
     const lines = c.progress.trim().split("\n");
-    if (line) line.textContent = lines.at(-1);
+    if (line) line.textContent = c.log.trim().split("\n").at(-1);
     const planned = Number(c.progress.match(/(\d+) neue Organisationen/)?.[1]) || Number(poll.dataset.total) || 0;
     const checked = lines.filter((x) => /^[✓✗]/.test(x)).length;
     const toWrite = Number(c.progress.match(/Nachrichten \((\d+)\)/)?.[1]) || 0;

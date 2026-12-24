@@ -1,10 +1,12 @@
 import threading
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exception_handlers import http_exception_handler
 
 from reachpilot import __version__, intent, replies, watch
 from reachpilot.db import init_db
+from reachpilot.said import speaker
 from reachpilot.security import LocalOnly
 from reachpilot.services import Services, make_services
 from reachpilot.settings import Settings, get_settings
@@ -57,6 +59,13 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     app.include_router(ui_desk_router)
     app.include_router(ui_router)
     app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
+
+    @app.exception_handler(HTTPException)
+    async def refuse(request: Request, error: HTTPException) -> Response:
+        """Error messages appear on the page, so they speak its language."""
+        if isinstance(error.detail, str):
+            error.detail = speaker(request.cookies.get("lang", "de"))(error.detail)
+        return await http_exception_handler(request, error)
 
     @app.get("/health")
     def health() -> dict:
