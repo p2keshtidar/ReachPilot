@@ -6,12 +6,22 @@
 {% for x in rows %}<tr><th scope="row">{{ t(prefix ~ x.key) }}</th><td>{{ x.contacted }}</td>
   <td><span class="share" aria-hidden="true"><i style="width:{{ (x.share * 100)|round|int }}%"></i></span> {{ t('numbers_of')|format(x.answered, x.contacted) }}</td><td>{{ x.won }}</td><td>{{ x.usual_days if x.usual_days is not none else '–' }}</td></tr>{% endfor %}
 </tbody></table></div>{% endmacro %}
+{% macro stream(n) %}{% set a, b, c = n.total.contacted, n.total.answered, n.total.won %}{% set hb, hc = (b / a * 150)|round(1), (c / a * 150)|round(1) %}
+<svg class="stream" viewBox="0 0 720 190" role="img" aria-label="{{ t('numbers_contacted') }}: {{ a }}, {{ t('numbers_answered') }}: {{ b }}, {{ t('numbers_won') }}: {{ c }}">
+  <path class="s1" d="M0 20H200C290 20 270 {{ 95 - hb / 2 }} 360 {{ 95 - hb / 2 }}V{{ 95 + hb / 2 }}C270 {{ 95 + hb / 2 }} 290 170 200 170H0Z"/>
+  <path class="s2" d="M360 {{ 95 - hb / 2 }}H440C530 {{ 95 - hb / 2 }} 510 {{ 95 - hc / 2 }} 600 {{ 95 - hc / 2 }}V{{ 95 + hc / 2 }}C510 {{ 95 + hc / 2 }} 530 {{ 95 + hb / 2 }} 440 {{ 95 + hb / 2 }}H360Z"/>
+  <path class="s3" d="M600 {{ 95 - hc / 2 }}H720V{{ 95 + hc / 2 }}H600Z"/>
+</svg>
+<ol class="stream-words"><li><b>{{ a }}</b> {{ t('numbers_contacted') }}</li><li><b>{{ b }}</b> {{ t('numbers_answered') }}</li><li><b>{{ c }}</b> {{ t('numbers_won') }}</li></ol>{% endmacro %}
+{% block hero %}{% import "_parts.html" as parts %}<div class="hero">{{ parts.scene(static_version, None, t('numbers_title'), 'Wohnung', '', '', '', n.total.share) }}</div>{% endblock %}
 {% block main %}
 <h1 class="page">{{ t('numbers_title') }}</h1>
 {% if not n.total.contacted %}
 <div class="panel calm"><strong>{{ t('numbers_none') }}</strong><p>{{ t('numbers_none_help') }}</p><a class="button go" href="/today">{{ t('nav_today') }}</a></div>
 {% else %}
 <p class="lead">{% if n.best %}{{ t('numbers_best')|format(t('way_' ~ n.best)) }}{% else %}{{ t('numbers_early')|format(n.total.contacted) }}{% endif %}</p>
+<h2>{{ t('numbers_flow') }}</h2>
+<div class="panel stream-panel">{{ stream(n) }}{% if n.total.contacted > n.total.answered %}<p class="last">{{ t('numbers_quiet')|format(n.total.contacted - n.total.answered) }} <a href="/today">{{ t('numbers_quiet_go') }}</a></p>{% endif %}</div>
 <h2>{{ t('numbers_ways') }}</h2>{{ table(n.ways, 'way_', t('numbers_way')) }}
 {% if n.steps %}<h2>{{ t('numbers_steps') }}</h2>
 <dl class="funnel">{% set most = n.steps|map(attribute=1)|max %}{% for key, times in n.steps %}<div><dt>{{ t('path_' ~ key) }}</dt><dd><span style="width:{{ (times / (most or 1) * 100)|round(1) }}%"></span>{{ times }}</dd></div>{% endfor %}<div><dt>{{ t('numbers_consents') }}</dt><dd><span style="width:{{ (n.consents / (most or 1) * 100)|round(1) }}%"></span>{{ n.consents }}</dd></div></dl>{% endif %}

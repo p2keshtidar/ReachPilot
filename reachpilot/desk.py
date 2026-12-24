@@ -9,27 +9,19 @@ from datetime import UTC, date, datetime, timedelta
 from sqlmodel import Session, select
 
 from reachpilot.concepts import get
+from reachpilot.hours import holidays
 from reachpilot.models import Blocked, Campaign, Contact, Entry, Message, Organisation, Post, Track
 
 WAIT = {"job_application": 10, "sales": 7, "inquiry": 5}  # days until it is polite to ask again
 STATE_NAMES = {"open": "offen", "contacted": "kontaktiert", "answered": "Antwort da", "won": "Zusage", "lost": "Absage"}
+DID = ("sent", "call", "step", "reply", "consent", "state")  # entries that mean the user has done something
+PLANNED = "LinkedIn: eingeplant"
 MONTHS = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
-
-
-def easter(year: int) -> date:
-    """Gauss, for the holidays that move with it."""
-    a, b, c = year % 19, year // 100, year % 100
-    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
-    k = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
-    m = (a + 11 * h + 22 * k) // 451
-    month, day = divmod(h + k - 7 * m + 114, 31)
-    return date(year, month, day + 1)
 
 
 def is_workday(day: date) -> bool:
     """No weekend and none of the holidays all of Germany has: nobody wants a business message at Christmas."""
-    moving = {easter(day.year) + timedelta(days=n) for n in (-2, 1, 39, 50)}
-    return day.weekday() < 5 and (day.month, day.day) not in {(1, 1), (5, 1), (10, 3), (12, 25), (12, 26)} and day not in moving
+    return day.weekday() < 5 and day not in holidays(day.year)
 
 
 def track_of(session: Session, org_id: int) -> Track:
@@ -154,6 +146,18 @@ class Desk:
     counts: dict[str, int] = field(default_factory=dict)
     fresh: list[tuple[Campaign, int]] = field(default_factory=list)  # standing searches with new matches
 
+    done: int = 0  # organisations the user dealt with today
+
+    def week(self, today: date) -> list[dict]:
+        """The next seven days, each with what waits there."""
+        out = []
+        for i in range(1, 8):
+            day = today + timedelta(days=i)
+            people = [x for x in self.soon if x.track.due == day.isoformat()]
+            posts = [(p, c) for p, c in self.later_posts if p.day == day.isoformat()]
+            out.append({"day": day, "people": people, "posts": posts, "many": len(people) + len(posts), "free": not is_workday(day)})
+        return out
+
     @property
     def open(self) -> int:
         return len(self.due) + len(self.posts) + len(self.fresh)
@@ -182,6 +186,9 @@ def desk(session: Session, today: date | None = None) -> Desk:
                 out.due.append(item)
             elif days >= -7:
                 out.soon.append(item)
+    midnight = datetime.combine(today, datetime.min.time()).astimezone(UTC)
+    did = select(Entry.organisation_id).where(Entry.kind.in_(DID), Entry.created_at >= midnight, Entry.text != PLANNED)
+    out.done = len(set(session.exec(did)))
     planned = select(Post, Campaign).join(Campaign, Campaign.id == Post.campaign_id).where(Post.status == "draft").order_by(Post.day, Post.id)
     for post, camp in session.exec(planned).all():
         days = (today - date.fromisoformat(post.day)).days

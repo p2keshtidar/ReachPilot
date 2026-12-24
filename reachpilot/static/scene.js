@@ -125,6 +125,7 @@ class Scene {
     this.svg = root.querySelector("svg");
     const d = root.dataset;
     this.set({ door: d.door, words: d.words, place: d.place, km: +d.km || 0, banner: d.banner }, true);
+    if (d.lit !== undefined) { root.classList.add("lamps"); this.light(+d.lit); } // on "Today": one more window for everything that is done
   }
 
   set(next, first = false) {
@@ -167,10 +168,13 @@ class Scene {
 
   search(found, read, fits, words) { // the plane looks around, and a window lights up for every website that has been read
     this.root.classList.add("searching");
-    const share = found ? read / found : 0;
-    this.svg.querySelectorAll(".towns > g:not(.gone) .mine .win").forEach((w, i) => w.classList.toggle("lamp", (((i * 37) % 101) + 1) / 101 <= share));
+    this.light(found ? read / found : 0);
     const banner = fits ? `${fits} ${words.fits}` : read ? `${read} ${words.read}` : found ? `${found} ${words.found}` : "";
     if (banner) this.set({ banner });
+  }
+
+  light(share) {
+    this.svg.querySelectorAll(".towns > g:not(.gone) .mine .win").forEach((w, i) => w.classList.toggle("lamp", (((i * 37) % 101) + 1) / 101 <= share));
   }
 
   fly(banner) { // off to the right with the old banner, back from the left with the new one

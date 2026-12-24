@@ -18,7 +18,7 @@ from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, contact
 from reachpilot.agent.skim import skim
 from reachpilot.agent.triage import sort_titles, suggest_terms
 from reachpilot.concepts import get
-from reachpilot.dedupe import SHARED_DOMAINS, all_keys, dedupe_key, merge_candidates, name_key, registrable_domain
+from reachpilot.dedupe import SHARED_DOMAINS, all_keys, call_title, dedupe_key, merge_candidates, name_key, registrable_domain
 from reachpilot.desk import blocked_keys, note, set_due, set_state, track_of
 from reachpilot.embed import Embedder
 from reachpilot.firm import Firm, sender_of
@@ -109,11 +109,19 @@ def _first_contacts(reading: Reading, camp: Campaign) -> OrgFacts:
     return OrgFacts(summary="", emails=found.emails, phones=found.phones, contact_form_url=found.form)
 
 
-def _own_emails(emails: list[str], website: str | None) -> list[str]:
-    """An imprint often names the web agency too. If the organisation has an address at its own domain, only that one counts."""
-    home = registrable_domain(website) if website else ""
-    own = [e for e in emails if home and registrable_domain(e.split("@")[-1]) == home]
-    return own or emails
+# Every imprint has to name them, but nobody there buys, hires or answers an enquiry.
+_NOT_FOR_US = re.compile(
+    r"^(datenschutz|dsb|privacy|poststelle|(verbraucher)?schlichtung\w*|ombuds\w*|abuse|noreply|no-reply)([.@-]|$)|@bafin\.de$", re.I
+)
+
+
+def _own_emails(emails: list[str], *websites: str | None) -> list[str]:
+    """An imprint often names the web agency too. If the organisation has an address at its own domain, only that one counts.
+
+    websites: the known address and the one it led to, because companies get new names."""
+    homes = {registrable_domain(w) for w in websites if w} - SHARED_DOMAINS
+    useful = [e for e in emails if not _NOT_FOR_US.search(e)] or [e for e in emails if registrable_domain(e.split("@")[-1]) in homes]
+    return [e for e in useful if registrable_domain(e.split("@")[-1]) in homes] or useful
 
 
 def _contacts_for(
@@ -152,7 +160,7 @@ def _contacts_for(
             add("form", occasion.get("documents") or occasion["link"], occasion["link"], "none")
     if facts:
         site = sources[0] if sources else cand.source_url
-        for e in _own_emails(facts.emails, cand.website):
+        for e in _own_emails(facts.emails, cand.website, *sources[:1]):
             add("email", e, site, basis or "none")
         for p in facts.phones:
             add("phone", p, site, "none")
@@ -280,11 +288,17 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         sources = {name: places for name in services.sources}
     else:
         readings = zip(new, _read_all(new, profile, services), strict=True)
+    homes: dict[str, str] = {}  # start page -> who came first
     for cand, reading in readings:
         try:
             read = reading.result()
             if cand.raw.get("occasion") and dedupe_key(cand) in existing:  # known only since its website was found
                 continue
+            if read.pages and not call_title(cand):  # two banks have merged, and both old addresses lead to the same website
+                first = homes.setdefault(read.pages[0].url.rstrip("/"), cand.name)
+                if first != cand.name:
+                    _log(session, camp, f"{cand.name}: gleiche Website wie {first}", progress)
+                    continue
             item = _check(session, camp, profile, cand, read, services, sources, fast, matcher)
             _show(session, camp, cand, board)
             if item:

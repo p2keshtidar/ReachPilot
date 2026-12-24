@@ -28,10 +28,14 @@
   {% endif %}
 </li>
 {% endmacro %}
-{% block hero %}<div class="hero">{{ parts.scene(static_version, None, t('today_title')) }}</div>{% endblock %}
+{% block hero %}{% set banner = t('today_banner')|format(d.done, d.open) if d.done and d.open else t('today_banner_done')|format(d.done) if d.done else t('today_title') %}<div class="hero">{{ parts.scene(static_version, None, banner, 'Wohnung', '', '', '', d.done / (d.done + d.open) if d.done + d.open else 1) }}</div>{% endblock %}
 {% block main %}
 <h1 class="page">{{ t('today_title') }}</h1>
-<p class="lead">{{ day|day }}</p>
+<p class="lead">{{ day|day }}{% if d.done %}. {{ t('today_did')|format(d.done) if d.done > 1 else t('today_did_one') }}{% endif %}</p>
+{% if d.open or d.soon or d.later_posts %}<ol class="week-strip" aria-label="{{ t('week_strip') }}">
+  <li class="now"><a href="#main"><b>{{ t('due_today') }}</b><span class="n">{{ d.open }}</span></a></li>
+  {% for w in week %}<li class="{{ 'free' if w.free }}">{% if w.many %}<a href="#day-{{ w.day }}">{% else %}<span class="cell">{% endif %}<b>{{ (w.day|day).split(',')[0] }}</b><small>{{ w.day.day }}.{{ w.day.month }}.</small><span class="n">{{ w.many or '–' }}</span>{% if w.many %}</a>{% else %}</span>{% endif %}</li>{% endfor %}
+</ol>{% endif %}
 {% if not d.open %}<div class="panel calm"><strong>{{ t('today_none') }}</strong><p>{{ t('today_none_help') }}</p><a class="button go" href="/">{{ t('nav_new') }}</a></div>{% endif %}
 
 {% if d.fresh %}<h2>{{ t('fresh_title') }}</h2>
@@ -49,8 +53,11 @@
 {% endfor %}</div>{% endif %}
 
 {% if d.soon or d.later_posts %}<h2>{{ t('soon_title') }}</h2>
-<ul class="plain">{% for x in d.soon %}{{ due_item(x, False) }}{% endfor %}
-{% for p, camp in d.later_posts[:8] %}<li class="panel due" data-door="people"><div class="org"><a href="/campaigns/{{ camp.id }}">{{ p.platform }}: {{ p.topic }}</a><span class="sub">{{ camp.description|truncate(90, False, '…', 0) }}</span></div><span class="tag">{{ p.day|day }}</span></li>{% endfor %}</ul>{% endif %}
+<div class="next-days">{% for w in week if w.many %}
+<section id="day-{{ w.day }}"><h3>{{ w.day|day }}</h3>
+<ul class="history">{% for x in w.people %}<li><span><a href="/orgs/{{ x.org.id }}">{{ x.org.name }}</a> <span class="muted small">{{ x.campaign.description|truncate(60, False, '…', 0) }}</span></span></li>{% endfor %}
+{% for p, camp in w.posts %}<li data-door="people"><span><a href="/campaigns/{{ camp.id }}">{{ p.platform }}{{ ': ' ~ p.topic if p.topic }}</a> <span class="muted small">{{ camp.description|truncate(60, False, '…', 0) }}</span></span></li>{% endfor %}</ul></section>
+{% endfor %}</div>{% endif %}
 
 {% if d.waiting %}<h2>{{ t('waiting_title') }}</h2>
 <ul class="history">{% for camp, what, n in d.waiting %}<li><span><a href="/campaigns/{{ camp.id }}">{{ camp.description|truncate(90, False, '…', 0) }}</a></span><span class="muted small">{{ t('waiting_drafts')|format(n) if n else t('waiting_intake') }}</span></li>{% endfor %}</ul>{% endif %}

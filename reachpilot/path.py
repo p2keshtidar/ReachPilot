@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from sqlmodel import Session, select
 
 from reachpilot.concepts import Concept, get
-from reachpilot.desk import is_workday, note, set_due, set_state, track_of
+from reachpilot.desk import PLANNED, is_workday, note, set_due, set_state, track_of
 from reachpilot.firm import Firm
 from reachpilot.me import Me
 from reachpilot.models import Campaign, Contact, Entry, Message, Organisation
@@ -29,7 +29,6 @@ DONE = {  # what the history says once a step is done
     "ask": "LinkedIn: um Erlaubnis gebeten",
     "offer": "LinkedIn: Angebot geschickt",
 }
-PLANNED = "LinkedIn: eingeplant"
 WAIT = {"find": 0, "notice": 3, "connect": 5, "thanks": 4, "ask": 4, "offer": 7}  # days until the next step makes sense
 LIGHT = {"find": "go", "notice": "go", "connect": "care", "thanks": "care", "ask": "care", "offer": "stop"}
 

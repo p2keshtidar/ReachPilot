@@ -92,7 +92,10 @@ if (box) {
       chip.addEventListener("click", () => {
         const input = form.elements[s.field];
         input.value = [...list(s.field), s.value].join(", ");
+        input.dispatchEvent(new Event("input", { bubbles: true })); // the route above shows the new answer
+        const near = chip.nextElementSibling || (chip.previousElementSibling?.matches("button") ? chip.previousElementSibling : again); // the keyboard stays where it is
         chip.remove();
+        near.focus();
       });
       groups[s.field].append(chip);
     }

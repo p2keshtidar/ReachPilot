@@ -189,3 +189,25 @@ def test_failed_source_recorded(settings):
 def test_invalid_mode_rejected(settings):
     with TestClient(create_app(settings, services=make_services())) as client:
         assert client.post("/api/campaigns", json={"mode": "spam", "description": "x"}).status_code == 422
+
+
+@respx.mock
+def test_two_names_with_one_website_are_asked_once(settings):
+    """Two banks have merged. Both are still on the map, and both old addresses lead to the new one."""
+    respx.get(url__regex=r".*/robots.txt").mock(return_value=httpx.Response(404))
+    respx.get("https://alte-bank.example/").mock(return_value=httpx.Response(301, headers={"location": "https://neue-bank.example/"}))
+    page = "<p>Neue Bank</p><p>info@neue-bank.example schlichtung@verband.example poststelle@amt.example</p>"
+    respx.get("https://neue-bank.example/").mock(return_value=httpx.Response(200, html=page))
+    services = make_services()
+    services.fetcher = Fetcher(httpx.Client(follow_redirects=True), user_agent="t", delay_s=0, sleep=lambda s: None)
+    banks = [
+        Candidate(name=n, city="Erfurt", website=f"https://{n.lower().replace(' ', '-')}.example", source="openstreetmap", source_url=n)
+        for n in ("Neue Bank", "Alte Bank")
+    ]
+    services.sources = {"openstreetmap": ListSource("openstreetmap", banks)}
+    with TestClient(create_app(settings, services=services)) as client:
+        cid = client.post("/api/campaigns", json={"mode": "sales", "description": "Software für Banken"}).json()["id"]
+        client.post(f"/api/campaigns/{cid}/run")
+        data = client.get(f"/api/campaigns/{cid}").json()
+    assert len(data["organisations"]) == 1 and "gleiche Website wie" in data["progress"]
+    assert [c["value"] for c in data["organisations"][0]["contacts"] if c["kind"] == "email"] == ["info@neue-bank.example"]

@@ -26,12 +26,14 @@ if (parts.length > 1) {
     button.addEventListener("click", () => go(i, true));
     li.append(button);
     route.append(li);
+    part.setAttribute("role", "group"); // read aloud as soon as the focus moves into it: which question this is about
+    part.setAttribute("aria-label", part.dataset.ask || part.dataset.title);
     return button;
   });
   const next = Object.assign(document.createElement("button"), { type: "button", className: "secondary" });
   const actions = form.querySelector(":scope > .actions");
   let at = 0;
-  const tell = () => stops.forEach((s, i) => { s.lastChild.textContent = ANSWERS[parts[i].dataset.part]?.() || "…"; });
+  const tell = () => stops.forEach((s, i) => { s.lastChild.textContent = ANSWERS[parts[i].dataset.part]?.() || "…"; s.setAttribute("aria-label", `${i + 1}/${parts.length} ${s.firstChild.textContent}: ${s.lastChild.textContent}`); });
   const go = (to, focus = false) => {
     at = Math.max(0, Math.min(to, parts.length - 1));
     parts.forEach((p, i) => { p.hidden = i !== at; });
@@ -51,6 +53,9 @@ if (parts.length > 1) {
   if (help) parts[0].append(help); // the suggestions belong to the words they are about
   form.querySelectorAll("[data-part] details.extra").forEach((d) => { d.open = true; d.classList.add("plain-extra"); });
   form.addEventListener("input", tell);
+  form.addEventListener("keydown", (e) => { // Enter leads to the next question; the search starts from the last one, or with the button
+    if (e.key === "Enter" && e.target.matches("input:not([type=checkbox])") && at < parts.length - 1) { e.preventDefault(); go(at + 1, true); }
+  });
   form.addEventListener("invalid", (e) => { const i = parts.findIndex((p) => p.contains(e.target)); if (i >= 0 && i !== at) go(i); }, true);
   const wrong = parts.findIndex((p) => p.querySelector(".error, .need"));
   go(Math.max(wrong, 0));

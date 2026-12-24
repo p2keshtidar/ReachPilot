@@ -37,7 +37,9 @@ def today(request: Request, session: Session = Depends(get_session)):
         elif x.track.state == "contacted":
             texts[x.org.id] = follow_up(session, x.org, "\n".join(me.signature))
     later = (date.today() + timedelta(days=3)).isoformat()
-    return render(request, "today.html", page="today", d=d, texts=texts, on_the_way=on_the_way, day=date.today(), later=later)
+    return render(
+        request, "today.html", page="today", d=d, week=d.week(date.today()), texts=texts, on_the_way=on_the_way, day=date.today(), later=later
+    )
 
 
 @router.get("/numbers", response_class=HTMLResponse)

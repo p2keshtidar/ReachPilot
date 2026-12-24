@@ -333,3 +333,30 @@ def test_the_list_of_searches_shows_how_far_you_are(app):
     app.put(f"/api/orgs/{first}/track", json={"state": "contacted"})
     page = app.get("/").text
     assert "3 Treffer" in page and "1 kontaktiert" in page
+
+
+def test_the_week_and_what_was_done_today(app):
+    camp, ids = seed(app, n=4)
+    app.put(f"/api/orgs/{ids[0]}/track", json={"due": TODAY.isoformat()})
+    for i in ids[1:3]:
+        app.put(f"/api/orgs/{i}/track", json={"due": (TODAY + timedelta(days=2)).isoformat()})
+    page = app.get("/today").text
+    day = (TODAY + timedelta(days=2)).isoformat()
+    assert f'href="#day-{day}"' in page and f'id="day-{day}"' in page and page.count('class="week-strip"') == 1
+    assert "hast du dich heute schon gekümmert" not in page and 'data-lit="0.0"' in page  # a reminder alone is no contact
+    app.post(f"/api/orgs/{ids[3]}/call", json={"outcome": "interested"})
+    page = app.get("/today").text
+    assert "Um einen Kontakt hast du dich heute schon gekümmert." in page and "1 erledigt, 1 offen" in page and 'data-lit="0.5"' in page
+    with Session(app.app.state.engine) as s:
+        week = desk(s).week(TODAY)  # whoever is interested hears from the user tomorrow
+        assert len(week) == 7 and [w["many"] for w in week][:3] == [1, 2, 0] and desk(s, TODAY + timedelta(days=1)).done == 0
+
+
+def test_the_stream_from_contact_to_yes(app):
+    _, ids = seed(app, n=4)
+    for i in ids:
+        app.put(f"/api/orgs/{i}/track", json={"state": "contacted", "via": "letter"})
+    app.put(f"/api/orgs/{ids[0]}/track", json={"state": "answered"})
+    app.put(f"/api/orgs/{ids[0]}/track", json={"state": "won"})
+    page = app.get("/numbers").text
+    assert "Kontaktiert: 4, Haben geantwortet: 1, Zusagen: 1" in page and "3 haben noch nicht geantwortet." in page

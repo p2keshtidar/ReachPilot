@@ -13,8 +13,9 @@ from sqlmodel import Session, select
 from reachpilot.agent.comment import Comment, comment_on, suggestions, wrong_with
 from reachpilot.app import create_app
 from reachpilot.concepts import BY_ID, get
-from reachpilot.desk import easter, is_workday
+from reachpilot.desk import is_workday
 from reachpilot.firm import Firm, Offer, firms, goal_for, in_a_sentence, read_firm
+from reachpilot.hours import holidays
 from reachpilot.i18n import translator
 from reachpilot.llm.base import LLMError
 from reachpilot.llm.fake import FakeLLM
@@ -284,7 +285,7 @@ def test_two_people_a_day_on_working_days(app):
 
 
 def test_nobody_is_written_to_at_christmas(session):
-    assert [easter(y).isoformat() for y in (2026, 2027)] == ["2026-04-05", "2027-03-28"]
+    assert {date(2026, 4, 6), date(2027, 3, 29)} <= holidays(2026) | holidays(2027)  # Easter Monday
     assert not is_workday(date(2026, 12, 25)) and not is_workday(date(2027, 3, 26)) and is_workday(date(2026, 12, 28))
     for i in range(3):
         session.add(Organisation(id=i + 1, campaign_id=1, name=str(i), dedupe_key=str(i)))

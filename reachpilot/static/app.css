@@ -91,7 +91,7 @@ main#main:has(> .hero) { padding-top: 0; }
 @media (min-width: 56rem) { .start-hero .scene { margin-top: -8.4rem; } .start-hero .lead { max-width: 42ch; } .scene .flight { transform: translate(1066px, 78px); } .start-hero .flight { transform: translate(1066px, 70px); } .scene .flight.off { transform: translate(1900px, 30px); } }
 .scene .spot { fill: var(--lamp); opacity: 0; transition: opacity .8s; }
 .scene.searching .spot { opacity: .28; }
-.scene.searching .mine .win { fill: var(--deep); } .scene.searching .mine .win.lamp { fill: var(--lamp); }
+.scene:is(.searching, .lamps) .mine .win { fill: var(--deep); } .scene:is(.searching, .lamps) .mine .win.lamp { fill: var(--lamp); }
 @media (prefers-reduced-motion: no-preference) { .scene.searching .flight { animation: patrol 6.5s ease-in-out infinite alternate; } }
 @keyframes patrol { from { transform: translate(470px, 80px); } to { transform: translate(1010px, 80px); } }
 .spot-of { display: grid; align-content: start; gap: .35rem; }
@@ -581,3 +581,23 @@ a.concept { color: var(--ink); text-decoration: none; }
 @keyframes way-drawn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .tour-map .way-line { animation: none; } }
 @media (max-width: 760px) { .tour-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stops li { grid-template-columns: 2.9rem 2rem minmax(0, 1fr); gap: .2rem .7rem; } .stops li:not(:last-child)::before { left: calc(2.9rem + .7rem + 1rem - 1px); } .stops li > .quiet { grid-column: 3; justify-self: start; } }
+
+/* Today: the week at a glance, days without work in grey */
+.week-strip { list-style: none; padding: 0; margin: 0 0 1.8rem; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .5rem; }
+.week-strip :is(a, .cell) { display: grid; justify-items: center; align-content: space-between; height: 100%; min-height: 5.6rem; padding: .6rem .3rem; border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.week-strip small { color: var(--muted); }
+.week-strip .n { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
+.week-strip .cell { background: none; border: 1.5px solid var(--rule); } .week-strip .cell .n { color: var(--muted); font-weight: 400; }
+.week-strip .now a { background: var(--accent); color: var(--on-accent); } .week-strip .now .n { color: inherit; }
+.week-strip a:hover { outline: 2px solid var(--accent); }
+.next-days { display: grid; gap: .4rem 1.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }
+.next-days h3 { margin: .8rem 0 .5rem; font-size: 1rem; }
+.next-days section { scroll-margin-top: 1rem; } .next-days section:target h3 { color: var(--accent); }
+.next-days a + .muted { display: block; }
+
+/* Numbers: how many contacts became answers, how many answers a yes */
+.stream { display: block; width: 100%; height: auto; } .stream-panel { max-width: 46rem; }
+.stream .s1 { fill: var(--accent-soft); } .stream .s2 { fill: color-mix(in oklab, var(--accent) 60%, var(--accent-soft)); } .stream .s3 { fill: var(--ok); }
+.stream-words { list-style: none; display: grid; grid-template-columns: 50% 33% 17%; padding: 0; margin: .6rem 0 1rem; }
+.stream-words b { display: block; font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .week-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } .stream-words { font-size: .88rem; grid-template-columns: 40% 34% 26%; } }
