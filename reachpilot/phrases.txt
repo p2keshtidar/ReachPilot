@@ -366,6 +366,9 @@ Gaststätte für die Konfirmation
 Ich möchte zu meinem Jubiläum 50 Gäste einladen und brauche Platz
 Venue for a wedding
 Room for a birthday party
+Ich suche ein Restaurant für unsere Hochzeit
+Restaurant mit Terrasse für eine Hochzeit mit 60 Gästen und veganem Essen
+Gasthof für die Taufe mit Mittagessen
 
 [firms-person-dienstleister-fuer-die-feier]
 + Verpflegung für Gäste, Partyverpflegung, Blumen für die Hochzeit, Fotograf für den Geburtstag, Fotograf für die Hochzeit, Catering für den Geburtstag, Unterhaltung für Gäste, Dekoration für die Feier

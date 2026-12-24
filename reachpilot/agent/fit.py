@@ -94,7 +94,8 @@ def _keyword_quote(criterion: str, body: str) -> str:
     if len(word.split()) != 1 or len(word) < 2:
         return ""
     # "Terrasse" is also proven by "Sonnenterrasse", but "Java" not by "JavaScript"
-    pattern = rf"\w*{re.escape(word)}[ns]?" if len(word) >= 7 else re.escape(word)
+    stem = word[:-2] if len(word) >= 9 and word.endswith("en") else word  # "Hochzeiten" is also proven by "Ihre Hochzeit"
+    pattern = rf"\w*{re.escape(stem)}(?:en|[ns])?" if len(word) >= 7 else re.escape(word)
     m = re.search(rf"(?<!\w)(?<!kein )(?<!keine )(?<!keinen )(?<!ohne ){pattern}(?!\w)", body, re.I)
     if not m and word != criterion.split(":")[-1].strip():  # "vegan" from "veganes Essen": any ending
         m = re.search(rf"(?<!\w)(?<!kein )(?<!keine )(?<!ohne ){re.escape(word)}(?:e[srnm]?)?(?!\w)", body, re.I)
@@ -349,12 +350,19 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     if failed:  # decided without the model, which saves its slowest step
         result = [{"text": c} | (known[c] or {"verdict": "unknown", "evidence": ""}) for c in criteria]
         return Fit(value=0.1, rejected=True, reason=f"Nicht erfüllt: {failed}", criteria=result)
-    listing = "\n".join(f"{i}. {c}" for i, c in enumerate(criteria, 1)) or "(none)"
+    # writing is what costs a local model time: it is asked only for what code has not found already
+    listing = "\n".join(f"{i}. {c}" for i, c in enumerate(criteria, 1) if not known[c]) or "(none, leave checks empty)"
+    if profile.mode == "job_application" and not profile.from_map:
+        quote_known = quoted_task(text, " ".join([*profile.job_titles, *profile.keywords, *profile.must_have]))
+    else:  # what the website says about the user's wishes tells more than "a law firm that offers legal advice"
+        wish_words = " ".join([*profile.must_have, *profile.nice_to_have])
+        quote_known = quoted_site(text, profile.offer_summary, wish_words, " ".join([*profile.industries, *profile.regions, cand.name]))
+    no_reason = '\n\nThe reason is known already: answer reason with "".' if quote_known else ""
     wishes = ", ".join(profile.nice_to_have) or "-"
     user = (
         f"The user looks for: {profile.offer_summary}\nJob titles: {', '.join(profile.job_titles) or '-'}\n"
         f"Industries: {', '.join(profile.industries) or '-'}\nWishes: {wishes}\nFurther details: {profile.details or '-'}\n\n"
-        f"Criteria:\n{listing}\n\nText:\n{_digest(body, [*criteria, *profile.nice_to_have])}"
+        f"Criteria:\n{listing}\n\nText:\n{_digest(body, [*criteria, *profile.nice_to_have])}{no_reason}"
     )
     role = ROLE["initiative"] if profile.from_map else ROLE[profile.mode]
     raw = llm.complete(SYSTEM.replace("{role}", role), user, FitCheck)
@@ -386,12 +394,8 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     rejected = any(r["verdict"] == "no" for r in result)
     wanted = " ".join([profile.offer_summary, *profile.job_titles])
     seen = " ".join([cand.name, cand.title or "", cand.city, *profile.regions, *profile.industries, "das die ein in"])
-    said = _sentence(raw, wanted, seen)
-    if profile.mode == "job_application" and not profile.from_map:
-        said = said or quoted_task(text, " ".join([*profile.job_titles, *profile.keywords, *profile.must_have]))
-    else:  # what the website says about the user's wishes tells more than "a law firm that offers legal advice"
-        wishes = " ".join([*profile.must_have, *profile.nice_to_have])
-        said = quoted_site(text, profile.offer_summary, wishes, " ".join([*profile.industries, *profile.regions, cand.name])) or said
+    said = quote_known or _sentence(raw, wanted, seen)
+    if profile.mode != "job_application" or profile.from_map:
         if profile.nice_to_have and not rejected:  # wishes decide between matches that are otherwise equal
             met = sum(bool(_keyword_quote(w, body)) for w in profile.nice_to_have)
             value *= 0.8 + 0.2 * min(met / min(len(profile.nice_to_have), 2), 1.0)

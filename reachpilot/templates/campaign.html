@@ -7,7 +7,7 @@
 <h1 class="page">{{ c.description }}</h1>
 {% if c.profile %}
 <div class="profile">
-  {% for x in (c.profile.keywords or [])[:6] %}<span class="tag">{{ x }}</span>{% endfor %}
+  {% for x in (c.profile.keywords or [])[:6] if x not in (c.profile.regions or []) %}<span class="tag">{{ x }}</span>{% endfor %}
   {% for r in (c.profile.regions or [])[:3] %}<span class="tag">{{ r }}</span>{% endfor %}
 </div>
 {% endif %}
@@ -17,6 +17,8 @@
   <h2>{{ t('drafting' if c.status == 'drafting' else 'running') }}</h2>
   <progress id="live-bar" max="100" aria-label="{{ t('running') }}"></progress>
   <p id="live-line" class="muted" aria-live="polite"></p>
+  <p id="live-left" class="muted small" data-text="{{ t('time_left') }}" data-minutes="{{ t('minutes') }}" data-seconds="{{ t('seconds') }}" data-drafts="{{ c.profile.max_drafts or 0 }}"></p>
+  <p id="live-power" class="notice"{% if 'läuft auf Akku' not in c.progress %} hidden{% endif %}>{{ t('on_battery') }}</p>
   <details><summary class="muted">{{ t('log') }}</summary>
   <div class="progress" data-poll="/api/campaigns/{{ c.id }}" data-total="{{ c.profile.max_results or 0 }}" data-seen="{{ c.organisations|selectattr('message')|list|length }}" data-checked="{{ 1 if 'Prüfung fertig' in c.progress else 0 }}">{{ c.progress }}</div></details>
   {% if 'Prüfung fertig' in c.progress %}<p class="muted">{{ t('writing') }}</p>{% endif %}

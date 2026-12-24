@@ -112,6 +112,12 @@ def draft_in_background(app, campaign_id: int) -> None:
         camp.profile_json, camp.status = profile.model_dump_json(), "intake"
         s.add(camp)
         s.commit()
+    source = app.state.services.sources.get("openstreetmap")
+    if mode != "audience" and (mode != "job_application" or profile.from_map) and profile.industries and hasattr(source, "warm"):
+        try:  # the map is the slowest part of many searches: be ready when the user presses the button
+            source.warm(profile)
+        except Exception as e:
+            log.info("map not loaded in advance: %s", e)
 
 
 @router.post("/campaigns", status_code=201)

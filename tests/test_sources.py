@@ -88,3 +88,16 @@ def test_shared_ats_domain_not_used_for_dedupe():
     a = c(name="Firma Eins", city="Köln", website="https://jobs.smartrecruiters.com/FirmaEins/1")
     b = c(name="Firma Zwei", city="Köln", website="https://jobs.smartrecruiters.com/FirmaZwei/2")
     assert dedupe_key(a) != dedupe_key(b)
+
+
+@respx.mock
+def test_the_map_is_asked_once(tmp_path):
+    respx.get(OSMSource.NOMINATIM).mock(return_value=httpx.Response(200, json=[{"lat": "50", "lon": "8"}]))
+    shop = {"type": "node", "id": 1, "lat": 50.0, "lon": 8.0, "tags": {"name": "Sole"}}
+    asked = respx.post(OSMSource.OVERPASS).mock(return_value=httpx.Response(200, json={"elements": [shop]}))
+    p = TargetProfile(offer_summary="x", industries=["Restaurant"], regions=["X"])
+    source = OSMSource(httpx.Client(), "t", tmp_path / "map")
+    source.warm(p)
+    assert [c.name for c in source.search(p, 5)] == ["Sole"]
+    assert [c.name for c in OSMSource(httpx.Client(), "t", tmp_path / "map").search(p, 5)] == ["Sole"]
+    assert asked.call_count == 1

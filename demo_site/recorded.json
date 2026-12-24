@@ -5,14 +5,14 @@
    "schema": "TargetProfile",
    "answer": {
     "mode": "job_application",
-    "offer_summary": "",
+    "offer_summary": "Werkstudentenstelle in KI, Daten oder Backend",
     "keywords": [
      "KI",
      "Daten",
      "Backend"
     ],
     "industries": [
-     "IT"
+     "Informatik"
     ],
     "regions": [
      "Frankfurt"
@@ -20,32 +20,26 @@
     "radius_km": 0,
     "company_size": "",
     "signals": [
-     "Werkstudentenstelle",
-     "Python erforderlich"
+     "Python",
+     "kein Vertrieb"
     ],
     "roles_to_address": [
-     "KI",
-     "Daten",
-     "Backend"
+     "Werkstudentenstelle"
     ],
-    "job_titles": [
-     "Werkstudent Informatik",
-     "KI-Entwickler",
-     "Backend-Entwickler"
-    ],
+    "job_titles": [],
     "exclusions": [
      "Vertrieb"
     ],
-    "employment_type": "werkstudentenstelle",
+    "employment_type": "Werkstudentenstelle",
     "remote_ok": false,
     "must_have": [
      "Python"
     ],
     "nice_to_have": [],
-    "details": "Ich bin ein Student der Informatik und suche eine Werkstudentenstelle in Frankfurt.",
+    "details": "Ich studiere Informatik und suche eine Werkstudentenstelle in KI, Daten oder Backend im Raum Frankfurt. Python ist Pflicht, kein Vertrieb.",
     "max_results": 10,
-    "max_drafts": 0,
-    "concept": "job_application",
+    "max_drafts": 1,
+    "concept": "Werkstudentenstelle",
     "use_documents": false
    }
   },
@@ -53,7 +47,7 @@
    "schema": "SearchTerms",
    "answer": {
     "terms": [
-     "KI-Anwendungsentwickler",
+     "KI-Entwickler",
      "Datenwissenschaftler",
      "Backend-Programmierer",
      "Python-Entwickler",
@@ -72,12 +66,12 @@
      "PostgreSQL-Abfragen",
      "KI-Assistent mit RAG für Vorlesungsunterlagen, geschrieben in Python",
      "Scikit-learn",
-     "Java",
-     "SQL"
+     "Flutter für Android und iOS",
+     "Git"
     ]
    }
   },
-  "48cb3a99e9ff04add168b49a": {
+  "89dff22c7280a77a27662c51": {
    "schema": "Triage",
    "answer": {
     "items": [
@@ -103,99 +97,67 @@
      },
      {
       "number": 5,
+      "field": "Büroarbeit",
+      "match": "different"
+     },
+     {
+      "number": 6,
       "field": "Backend-Entwicklung",
       "match": "exact"
      },
      {
-      "number": 6,
-      "field": "IT-Support",
-      "match": "different"
-     },
-     {
       "number": 7,
-      "field": "Büroarbeit",
+      "field": "Datenanalyse",
       "match": "related"
      },
      {
       "number": 8,
-      "field": "KI & Datenanalyse",
+      "field": "KI",
       "match": "exact"
      },
      {
       "number": 9,
-      "field": "Datenanalyse",
-      "match": "exact"
+      "field": "IT-Support",
+      "match": "different"
      }
     ]
    }
   },
-  "73e55bdcb8feef79d476efae": {
+  "f07f3611ca121efd166d49fb": {
+   "schema": "SearchTerms",
+   "answer": {
+    "terms": [
+     "KI",
+     "Datenanalyse",
+     "Backend-Entwicklung"
+    ]
+   }
+  },
+  "355d3f20ef80574ded44fd98": {
    "schema": "SearchTerms",
    "answer": {
     "terms": [
      "KI",
      "Daten",
-     "Backend"
+     "Backend",
+     "Python"
     ]
    }
   },
-  "0b9992b85285958fd686234f": {
-   "schema": "SearchTerms",
-   "answer": {
-    "terms": [
-     "Werkstudent Python Backend (m/w/d)",
-     "Werkstudent KI & Automatisierung (m/w/d)",
-     "Werkstudent Java Spring Boot (m/w/d)",
-     "Werkstudent Machine Learning Bildverarbeitung (m/w/d)",
-     "Werkstudent Data Engineering (m/w/d)"
-    ]
-   }
-  },
-  "666c8fbe8176ecd0d27083f4": {
+  "db02f9758fa7ca75f034edf1": {
    "schema": "FitCheck",
    "answer": {
-    "main_task": "Backend-Entwicklung",
-    "reason": "Das Jobtitel ist Backend-Entwicklung",
+    "main_task": "",
+    "reason": "",
     "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "",
-      "verdict": "yes"
-     },
-     {
-      "number": 2,
-      "evidence": "Python",
-      "verdict": "yes"
-     }
-    ]
+    "checks": []
    }
   },
-  "42cf149cf60f77a0bef3b09b": {
+  "b3597aa357bda8d5f1c8b95a": {
    "schema": "FitCheck",
    "answer": {
     "main_task": "KI-Agenten entwickeln",
-    "reason": "Deine Aufgaben - Du entwickelst KI-Agenten in Python, die Schadensmeldungen vorsortieren.",
-    "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "Werkstudent",
-      "verdict": "yes"
-     },
-     {
-      "number": 2,
-      "evidence": "Du entwickelst KI-Agenten in Python",
-      "verdict": "yes"
-     }
-    ]
-   }
-  },
-  "bc1477c09179bfa0a742ce89": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "Machine Learning Bildverarbeitung",
-    "reason": "exact",
+    "reason": "",
     "match": "exact",
     "checks": [
      {
@@ -205,66 +167,116 @@
      },
      {
       "number": 2,
-      "evidence": "Du trainierst Modelle mit Python und Scikit-learn",
-      "verdict": "yes"
-     }
-    ]
-   }
-  },
-  "798098a9301e3bec08428a01": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "KI, Datenanalyse, Backend-Entwicklung",
-    "reason": "exact",
-    "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "",
-      "verdict": "yes"
-     },
-     {
-      "number": 2,
-      "evidence": "Python",
-      "verdict": "yes"
-     }
-    ]
-   }
-  },
-  "f1454d57c858cf3b45e6234b": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "Inside Sales Software",
-    "reason": "exact",
-    "match": "different",
-    "checks": [
-     {
-      "number": 1,
       "evidence": "",
       "verdict": "no"
      },
      {
-      "number": 2,
-      "evidence": "Python ist nicht erwähnt.",
+      "number": 3,
+      "evidence": "",
       "verdict": "unknown"
      }
     ]
    }
   },
-  "a03f2e533e45ee4110ce3e1e": {
+  "83e132fe6ba0341df2544e77": {
    "schema": "FitCheck",
    "answer": {
-    "main_task": "Büro- und Hausverwaltung",
-    "reason": "different field (IT)",
-    "match": "different",
+    "main_task": "Machine Learning Bildverarbeitung",
+    "reason": "",
+    "match": "exact",
     "checks": [
      {
       "number": 1,
       "evidence": "",
-      "verdict": "no"
+      "verdict": "yes"
      },
      {
       "number": 2,
+      "evidence": "",
+      "verdict": "no"
+     },
+     {
+      "number": 3,
+      "evidence": "",
+      "verdict": "unknown"
+     },
+     {
+      "number": 4,
+      "evidence": "",
+      "verdict": "no"
+     },
+     {
+      "number": 5,
+      "evidence": "",
+      "verdict": "yes"
+     },
+     {
+      "number": 6,
+      "evidence": "",
+      "verdict": "yes"
+     },
+     {
+      "number": 7,
+      "evidence": "",
+      "verdict": "unknown"
+     }
+    ]
+   }
+  },
+  "90480d32f74b66bd6bad855b": {
+   "schema": "FitCheck",
+   "answer": {
+    "main_task": "Vertrieb unserer SaaS-Lösung an Händler.",
+    "reason": "Python ist kein Pflichtfach für diese Stelle.",
+    "match": "different",
+    "checks": [
+     {
+      "number": 2,
+      "evidence": "",
+      "verdict": "no"
+     }
+    ]
+   }
+  },
+  "c7a3b117564b3fe5d9b99de3": {
+   "schema": "FitCheck",
+   "answer": {
+    "main_task": "Werkstudent Data Engineering",
+    "reason": "",
+    "match": "exact",
+    "checks": [
+     {
+      "number": 1,
+      "evidence": "",
+      "verdict": "yes"
+     },
+     {
+      "number": 2,
+      "evidence": "",
+      "verdict": "no"
+     },
+     {
+      "number": 3,
+      "evidence": "",
+      "verdict": "unknown"
+     },
+     {
+      "number": 4,
+      "evidence": "",
+      "verdict": "yes"
+     },
+     {
+      "number": 5,
+      "evidence": "",
+      "verdict": "yes"
+     },
+     {
+      "number": 6,
+      "evidence": "",
+      "verdict": "yes"
+     },
+     {
+      "number": 7,
       "evidence": "",
       "verdict": "no"
      }
@@ -296,29 +308,29 @@
   "626237b89f2e05b0a65db39c": {
    "schema": "Letter",
    "answer": {
-    "subject": "",
-    "body": "Ich bringe Erfahrung in der Backend-Entwicklung mit Python und FastAPI sowie Kenntnisse in PostgreSQL und Git. Als Werkstudent habe ich bereits erste Projekte mit Python und Git umgesetzt und kann auf ein Jahr Erfahrung zurückblicken. Ich bin überzeugt, dass meine Fähigkeiten für die Entwicklung von Logistik-Software geeignet sind.",
-    "claims_used": [
-     "Erfahrung: Ein Jahr Werkstudent in der Backend-Entwicklung",
-     "Kenntnisse: Python, Java, SQL, Git, Docker, Scikit-learn, Deutsch C1, Englisch B2."
-    ]
-   }
-  },
-  "a6ae808b70406adf12192600": {
-   "schema": "Letter",
-   "answer": {
-    "subject": "Mein Antrag auf die Stelle als Werkstudent Python Backend bei Nordlicht Software GmbH",
-    "body": "Ich habe Erfahrung in der Backend-Entwicklung mit Python und FastAPI, wobei ich auch PostgreSQL-Abfragen beschleunigt habe. Meine Kenntnisse umfassen Python, Java, SQL, Git, Docker und Scikit-learn. Ich bin sicher, dass meine Fähigkeiten für die Entwicklung von Logistik-Software geeignet sind.",
+    "subject": "Antrag auf Werkstudenten-Stelle bei Nordlicht Software GmbH",
+    "body": "Ich bin als erfahrener Backend-Entwickler mit einem Jahr Erfahrung in der Entwicklung von REST-Schnittstellen mit Python und FastAPI sowie PostgreSQL-Abfragen geeignet für die Stelle. Meine Kenntnisse in Python, Java, SQL, Git, Docker und Scikit-learn machen mich zu einer guten Ergänzung für Ihr Team.",
     "claims_used": [
      "Erfahrung: Ein Jahr Werkstudent in der Backend-Entwicklung",
      "Kenntnisse: Python, Java, SQL, Git, Docker, Scikit-learn"
     ]
    }
   },
+  "99adae1c13fd718f174301d9": {
+   "schema": "Letter",
+   "answer": {
+    "subject": "Jobantrag auf Werkstudenten-Stelle bei Nordlicht Software GmbH",
+    "body": "Ich habe Erfahrung: Ein Jahr Werkstudent in der Backend-Entwicklung, dabei REST-Schnittstellen mit Python und FastAPI gebaut und PostgreSQL-Abfragen beschleunigt. Ich kenne auch Python, Java, SQL, Git, Docker, Scikit-learn, Deutsch C1, Englisch B2.",
+    "claims_used": [
+     "Erfahrung: Ein Jahr Werkstudent in der Backend-Entwicklung",
+     "Kenntnisse: Python, Java, SQL, Git, Docker, Scikit-learn, Deutsch C1, Englisch B2."
+    ]
+   }
+  },
   "9b930fc1fb6e676c9b878f33": {
    "schema": "OrgFacts",
    "answer": {
-    "summary": "MainData Labs GmbH (Eschborn)",
+    "summary": "MainData Labs GmbH",
     "products_or_services": [],
     "hiring": true,
     "open_roles": [
@@ -340,18 +352,17 @@
    "schema": "Letter",
    "answer": {
     "subject": "",
-    "body": "Ich habe bereits Erfahrung mit der Entwicklung von KI-Agenten in Python gesammelt, indem ich einen Assistenten für Vorlesungsunterlagen erstellt habe. In diesem Projekt habe ich eine eigene Messung zur Bewertung der Antwortqualität implementiert. Durch meine Kenntnisse und Fähigkeiten bin ich überzeugt, dass ich mich gut in die Rolle eines KI-Agenten einbringen kann.",
+    "body": "Ich habe bereits Erfahrung mit der Entwicklung von KI-Agenten in Python gesammelt, indem ich einen KI-Assistenten für Vorlesungsunterlagen erstellt habe. In diesem Projekt habe ich eine eigene Messung der Antwortqualität implementiert. Durch meine Kenntnisse in KI und Automatisierung kann ich mich gut einbringen, um Schadensmeldungen zu vorsortieren.",
     "claims_used": [
-     "Erfahrung mit der Entwicklung von KI-Agenten in Python",
-     "KI-Assistent für Vorlesungsunterlagen erstellt"
+     "Erfahrung mit der Entwicklung von KI-Agenten in Python gesammelt"
     ]
    }
   },
-  "c625703368d0a8b9680b5c92": {
+  "9c8f61644073b9e79d246aed": {
    "schema": "Letter",
    "answer": {
     "subject": "",
-    "body": "Ich habe im Rahmen meines Studiums einen KI-Assistenten mit RAG für Vorlesungsunterlagen entwickelt, der in Python geschrieben ist und eine eigene Messung der Antwortqualität enthält. Durch diese Erfahrung habe ich gelernt, wie man KI-Agenten effektiv in Python erstellen kann, um Schadensmeldungen zu vorsortieren. Ich bin daher überzeugt, dass meine Fähigkeiten für die Rolle eines KI-Agenten bei MainData Labs GmbH geeignet sind.",
+    "body": "Ich bin Student und habe im Rahmen meines Studiums einen KI-Assistenten mit RAG für Vorlesungsunterlagen entwickelt, der in Python geschrieben ist und eine eigene Messung der Antwortqualität enthält. Durch diese Erfahrung habe ich gelernt, wie man effizient KI-Modelle erstellen kann. Ich bin daher überzeugt, dass ich mich gut einbringen kann, um bei MainData Labs GmbH als Werkstudent KI & Automatisierung zu arbeiten.",
     "claims_used": [
      "Projekt im Studium: KI-Assistent mit RAG für Vorlesungsunterlagen, geschrieben in Python, mit eigener Messung der Antwortqualität."
     ]
@@ -364,7 +375,7 @@
     "products_or_services": [],
     "hiring": true,
     "open_roles": [
-     "Werkstudentenstelle"
+     "Werkstudent (KI, Daten oder Backend)"
     ],
     "size_hint": null,
     "emails": [
@@ -382,20 +393,26 @@
    "schema": "Letter",
    "answer": {
     "subject": "",
-    "body": "Ich habe Erfahrung mit der Entwicklung von Machine Learning Modellen und der Vorbereitung von Bilddaten. Meine Kenntnisse in Python und Scikit-learn ermöglichen es mir, komplexe Algorithmen zu implementieren und effizient zu trainieren. Durch meine Arbeit mit Git und Docker bin ich vertraut mit der Zusammenarbeit in einem Team und der Verwaltung von Datenbanken.",
+    "body": "Ich habe Erfahrung mit der Entwicklung von Machine Learning-Modellen und der Vorbereitung von Bilddaten. Durch meine Kenntnisse in Python und Scikit-learn bin ich in der Lage, effiziente Modelle zu trainieren. Meine Fähigkeiten in Git und Docker ermöglichen es mir, meine Projekte organisiert und skalierbar zu halten.",
     "claims_used": [
-     "Kenntnisse: Python",
-     "Kenntnisse: Scikit-learn"
+     "Kenntnisse: Python, Java, SQL, Git, Docker, Scikit-learn, Deutsch C1, Englisch B2."
     ]
    }
   },
-  "b3e8760ae2072b7f04eee96d": {
+  "42fcc1ba35f11873ec3bc8f7": {
    "schema": "Letter",
    "answer": {
     "subject": "",
-    "body": "Ich bin ein motivierter und engagierter Student mit starken mathematischen Fähigkeiten und einer guten Kenntnis von Programmiersprachen wie Python, Java und SQL. Ich habe Erfahrung im Umgang mit Versionierungssystemen wie Git und Containerisierung mit Docker. Meine Sprachkenntnisse in Deutsch (C1) und Englisch (B2) ermöglichen mir eine effektive Kommunikation in einem internationalen Umfeld.",
+    "body": "Ich habe Kenntnisse in Python, Java, SQL, Git, Docker und Deutsch C1. Meine Erfahrung mit Scikit-learn ist begrenzt, aber ich bin bereit, mich weiterzubilden. Ich bin auch fließend Englisch B2.",
     "claims_used": [
-     "Kenntnisse: Python, Java, SQL, Git, Docker, Scikit-learn, Deutsch C1, Englisch B2."
+     "Kenntnisse: Python",
+     "Kenntnisse: Java",
+     "Kenntnisse: SQL",
+     "Kenntnisse: Git",
+     "Kenntnisse: Docker",
+     "Kenntnisse: Scikit-learn",
+     "Deutsch C1",
+     "Englisch B2"
     ]
    }
   },
@@ -403,9 +420,7 @@
    "schema": "OrgFacts",
    "answer": {
     "summary": "Kernwerk Analytics AG",
-    "products_or_services": [
-     "Datenplattformen"
-    ],
+    "products_or_services": [],
     "hiring": true,
     "open_roles": [
      "Werkstudentenstelle"
@@ -414,33 +429,32 @@
     "emails": [
      "jobs@kernwerk-analytics.example"
     ],
-    "phones": [
-     ""
-    ],
-    "contact_form_url": "https://jobs.example/kernwerk",
+    "phones": [],
+    "contact_form_url": null,
     "relevant_quotes": [
      "Ich studiere Informatik und suche eine Werkstudentenstelle in KI, Daten oder Backend im Raum Frankfurt.",
      "Python ist Pflicht, kein Vertrieb."
     ]
    }
   },
-  "5bc5c3aa1edf45120a8865c0": {
+  "3e230f32a82109b7f496d7f9": {
    "schema": "Letter",
    "answer": {
-    "subject": "Antrag auf Werkstudentenstelle Data Engineering bei Kernwerk Analytics AG",
-    "body": "Ich bin als erfahrener Programmierer mit Kenntnissen in Python und Java sowie Erfahrung mit Datenbank-Management-Systemen wie SQL angesehen. Durch meine Arbeit mit Scikit-learn habe ich bereits erste Erfahrungen im Bereich der maschinellen Lernmodelle gesammelt.",
+    "subject": "",
+    "body": "Ich bin als Werkstudent für die Kernwerk Analytics AG geeignet, da ich bereits Kenntnisse in Python und SQL besitze. Durch meine Erfahrung mit Java und Git kann ich mich schnell an das Projekt einbringen. Meine Sprachkenntnisse in Deutsch (C1) und Englisch (B2) ermöglichen eine effektive Kommunikation mit dem Team.",
     "claims_used": [
      "Kenntnisse: Python, Java, SQL, Git, Docker, Scikit-learn, Deutsch C1, Englisch B2."
     ]
    }
   },
-  "52d91169c28afdc13b291642": {
+  "f4baecae263be52b1fb49603": {
    "schema": "Letter",
    "answer": {
-    "subject": "Jobantrag für Werkstudent Data Engineering",
-    "body": "Ich habe Kenntnisse in Python, Java, SQL, Git, Docker und Scikit-learn. Ich bin auch in Deutsch C1 und Englisch B2 geschätzt.",
+    "subject": "",
+    "body": "Ich habe mich entschieden, mich bei der Kernwerk Analytics AG um die Stelle des Werkstudent Data Engineering zu bewerben, weil ich eine Herausforderung suchen und meine Fähigkeiten in Datenanalyse und -modellierung anwenden möchte. Meine Kenntnisse in Python, Java, SQL, Git, Docker und Scikit-learn machen mich für diese Rolle geeignet. Ich bin auch in der Lage, auf Englisch und Deutsch zu kommunizieren.",
     "claims_used": [
-     "Kenntnisse: Python, Java, SQL, Git, Docker, Scikit-learn, Deutsch C1, Englisch B2."
+     "Ich habe mich entschieden",
+     "Ich bin auch in der Lage"
     ]
    }
   },
@@ -461,27 +475,26 @@
     "radius_km": 0,
     "company_size": "keine Angabe",
     "signals": [
-     "kein eigener Online-Buchung"
+     "keine eigene Online-Buchung"
     ],
     "roles_to_address": [
      "Inhaber",
-     "Besitzer",
-     "Verantwortlicher"
+     "Geschäftsführer",
+     "Küchenleiter",
+     "Servicechef"
     ],
     "job_titles": [],
-    "exclusions": [
-     "Restaurant mit eigener Online-Buchung"
-    ],
-    "employment_type": "keine Angabe",
+    "exclusions": [],
+    "employment_type": "",
     "remote_ok": false,
     "must_have": [
-     "kein eigener Online-Buchung"
+     "keine eigene Online-Buchung"
     ],
     "nice_to_have": [],
     "details": "Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt. Ideal sind Betriebe ohne eigene Online-Buchung.",
     "max_results": 10,
-    "max_drafts": 5,
-    "concept": "Verkauf eines Online-Reservierungssystems",
+    "max_drafts": 0,
+    "concept": "Verkauf",
     "use_documents": false
    }
   },
@@ -495,32 +508,32 @@
     ]
    }
   },
-  "5cd6664ea4e465235d6dcc98": {
+  "e6fa92ec4cb8818dbe772c03": {
    "schema": "FitCheck",
    "answer": {
     "main_task": "Italienisches Restaurant",
-    "reason": "exact",
-    "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "Reservierungen bisher nur telefonisch.",
-      "verdict": "no"
-     }
-    ]
-   }
-  },
-  "4755f4a1b6d0c424023154d7": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "Japanisches Ramen-Restaurant",
-    "reason": "unknown",
+    "reason": "",
     "match": "different",
     "checks": [
      {
       "number": 1,
       "evidence": "",
-      "verdict": "yes"
+      "verdict": "no"
+     }
+    ]
+   }
+  },
+  "27368532d7aa423d732cf8ef": {
+   "schema": "FitCheck",
+   "answer": {
+    "main_task": "Japanisches Ramen-Restaurant",
+    "reason": "keine Reservierungen angenommen werden",
+    "match": "different",
+    "checks": [
+     {
+      "number": 1,
+      "evidence": "",
+      "verdict": "no"
      }
     ]
    }
@@ -540,16 +553,16 @@
     ]
    }
   },
-  "9c5234ced97678ff6acfb5c4": {
+  "a3bee8ec53319ec6c29a9eb3": {
    "schema": "FitCheck",
    "answer": {
     "main_task": "Burger-Restaurant nahe der Uni, Bestellung auch online über Lieferdienste.",
-    "reason": "unknown",
+    "reason": "",
     "match": "different",
     "checks": [
      {
       "number": 1,
-      "evidence": "Bestellung auch online über Lieferdienste.",
+      "evidence": "",
       "verdict": "no"
      }
     ]
@@ -558,9 +571,9 @@
   "1684975c8c90a412f7528697": {
    "schema": "FitCheck",
    "answer": {
-    "main_task": "Bistro mit Mittagstisch und Raumvermietung für Firmenfeiern",
-    "reason": "exact",
-    "match": "related",
+    "main_task": "Bistro",
+    "reason": "Mittagstisch für Büros in der Innenstadt, Catering für Firmenfeiern.",
+    "match": "different",
     "checks": [
      {
       "number": 1,
@@ -570,17 +583,17 @@
     ]
    }
   },
-  "6f72832154a5c8448286c743": {
+  "3b6d5caa3b7c26e56d803e79": {
    "schema": "FitCheck",
    "answer": {
     "main_task": "Reservierung telefonisch",
-    "reason": "Reservierung telefonisch.",
+    "reason": "",
     "match": "different",
     "checks": [
      {
       "number": 1,
-      "evidence": "",
-      "verdict": "unknown"
+      "evidence": "keine Online-Reservierung vorhanden",
+      "verdict": "no"
      }
     ]
    }
@@ -611,7 +624,7 @@
     ],
     "hiring": null,
     "open_roles": [],
-    "size_hint": "60 seats",
+    "size_hint": null,
     "emails": [
      "kontakt@trattoria-sole.example"
     ],
@@ -624,67 +637,24 @@
     ]
    }
   },
-  "12f5cc57661cfd0b80b4e9bb": {
+  "63e3f71a4001d5a70e60edf3": {
    "schema": "Letter",
    "answer": {
     "subject": "Mein Angebot für Trattoria Sole",
-    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants wie Trattoria Sole ermöglicht, ihre Tische online zu buchen. Gäste können rund um die Uhr selbst einen freien Tisch reservieren und werden per SMS erinnert, wenn ihr Tisch bereit ist. Das System zeigt auch an, wann sich Wartezeiten ergeben. Ich denke, dass dies für Trattoria Sole von Vorteil sein könnte, da sie so mehr Gäste ansprechen und ihre Kapazität besser nutzen können.",
+    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants wie Trattoria Sole in Frankfurt unterstützt. Mit meinem System können Gäste rund um die Uhr selbst einen Tisch buchen und werden per SMS erinnert, wenn ihr Tisch bereit ist. Dies hilft Ihnen, Wartezeiten zu reduzieren und freie Plätze besser auszunutzen.",
     "claims_used": [
      "Ich habe ein Online-Reservierungssystem entwickelt"
     ]
    }
   },
-  "07909c117661bb4e336e5339": {
+  "4e9053cb069e1ef1e36d21b2": {
    "schema": "Letter",
    "answer": {
     "subject": "Verkauf von Online-Reservierungssystem",
-    "body": "Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt. Ich habe bereits eine Einrichtungsmöglichkeit in einem Tag und das System ist monatlich kündbar. Für 29 Euro pro Monat können Gäste ihre Tische rund um die Uhr selbst buchen, das System erinnert sie per SMS und zeigt freie Plätze bei Wartezeiten an.",
+    "body": "Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt. Mein Angebot ist ideal für Betriebe ohne eigene Online-Buchung, da es ihnen ermöglicht, ihre Gäste rund um die Uhr selbst zu buchen und automatisch per SMS zu erinnern. Das System zeigt auch freie Plätze bei Wartezeiten an.",
     "claims_used": [
      "Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt",
-     "Ich habe bereits eine Einrichtungsmöglichkeit in einem Tag"
-    ]
-   }
-  },
-  "cf7e85b000920faede23ecc6": {
-   "schema": "OrgFacts",
-   "answer": {
-    "summary": "Bistro Zeil 12",
-    "products_or_services": [
-     "Mittagstisch",
-     "Catering"
-    ],
-    "hiring": null,
-    "open_roles": [],
-    "size_hint": null,
-    "emails": [
-     "kontakt@bistro-zeil12.example"
-    ],
-    "phones": [
-     "+49 69 90009 005"
-    ],
-    "contact_form_url": "https://www.bistro-zeil12.example/kontakt",
-    "relevant_quotes": [
-     "Ideal sind Betriebe ohne eigene Online-Buchung."
-    ]
-   }
-  },
-  "ce9e67af231fd30cd5595159": {
-   "schema": "Letter",
-   "answer": {
-    "subject": "Mein Angebot für Ihr Bistro",
-    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants wie Ihr Bistro ermöglicht, Tische online zu buchen. Mit meinem System können Gäste rund um die Uhr selbst einen freien Tisch reservieren und erhalten eine Erinnerung per SMS. Dies spart Zeit und reduziert Wartezeiten.",
-    "claims_used": [
-     "Ich habe ein Online-Reservierungssystem entwickelt"
-    ]
-   }
-  },
-  "4b747b685dcf2af27bc8336e": {
-   "schema": "Letter",
-   "answer": {
-    "subject": "Mein Angebot für Ihr Restaurant",
-    "body": "Ich verkaufe ein Online-Reservierungssystem, das Gäste rund um die Uhr selbst ihre Tischbuchung vornehmen lassen kann. Das System erinnert sie per SMS und zeigt freie Plätze bei Wartezeiten an. Ich denke, es könnte für Ihr Bistro geeignet sein.",
-    "claims_used": [
-     "Ich verkaufe ein Online-Reservierungssystem"
+     "ideal für Betriebe ohne eigene Online-Buchung"
     ]
    }
   },
@@ -692,9 +662,7 @@
    "schema": "OrgFacts",
    "answer": {
     "summary": "Ramen Ichiban",
-    "products_or_services": [
-     "Japanisches Ramen-Restaurant"
-    ],
+    "products_or_services": [],
     "hiring": null,
     "open_roles": [],
     "size_hint": null,
@@ -705,29 +673,26 @@
      "+49 69 90009 004"
     ],
     "contact_form_url": "https://www.ramen-ichiban.example/kontakt",
-    "relevant_quotes": [
-     "Wir nehmen keine Reservierungen an, wer zuerst kommt, sitzt zuerst."
-    ]
+    "relevant_quotes": []
    }
   },
-  "6534eb86d53195453cd49b43": {
+  "1b50c2b139ae0ed6a68431e8": {
    "schema": "Letter",
    "answer": {
-    "subject": "Ein Online-Reservierungssystem für Ihr Restaurant",
-    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants wie Ramen Ichiban helfen kann, Tische schneller zu besetzen und Wartezeiten zu reduzieren. Mit meinem System können Gäste rund um die Uhr selbst einen Tisch buchen, erhalten eine Erinnerung per SMS und sehen freie Plätze bei Wartezeiten an. Dies könnte Ihre Kunden zufriedener machen und Ihren Service verbessern.",
+    "subject": "",
+    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants in Frankfurt ermöglicht, ihre Gästebuchungen effizient zu verwalten. Mit meinem System können Kunden rund um die Uhr Tische reservieren und erhalten eine Erinnerung per SMS. Dies spart Zeit für Ihre Bediensteten und verbessert gleichzeitig den Service für Ihre Kunden. Ich bin bereit, mein System in Ihrem Restaurant einzurichten.",
     "claims_used": [
      "Ich habe ein Online-Reservierungssystem entwickelt"
     ]
    }
   },
-  "1ad02ba3c7300ee559412bdb": {
+  "d5e1f7ee9bc45a6be58f79fd": {
    "schema": "Letter",
    "answer": {
-    "subject": "Vorteile eines Online-Reservierungssystems für Ramen Ichiban",
-    "body": "Ich habe ein Online-Reservierungssystem, das Restaurants wie Ramen Ichiban ermöglicht, Tische rund um die Uhr selbst zu buchen. Das System erinnert Gäste per SMS und zeigt freie Plätze bei Wartezeiten an.",
+    "subject": "",
+    "body": "Ich bin Alex Demo und ich möchte Ihnen mein Online-Reservierungssystem vorstellen, das Restaurants wie Ramen Ichiban in Frankfurt am Main unterstützen kann. Mein System ermöglicht es Gästen, rund um die Uhr selbst einen Tisch zu buchen, was den Service für Ihre Kunden verbessert. Durch die automatisierte Buchung können Sie Ihre Bediensteten entlasten und mehr Zeit für andere Aufgaben haben.",
     "claims_used": [
-     "ein Online-Reservierungssystem",
-     "Ramen Ichiban"
+     "Ich bin Alex Demo"
     ]
    }
   },
@@ -761,20 +726,21 @@
   "338c191948bb9be532874346": {
    "schema": "Letter",
    "answer": {
-    "subject": "Mein Angebot für Ihr Restaurant",
-    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants wie der Grünen Soße Stube helfen kann, Tische schneller zu besetzen und die Gästezufriedenheit zu steigern. Mit meinem System können Ihre Kunden rund um die Uhr selbst einen Tisch buchen, erhalten eine Erinnerung per SMS und sehen freie Plätze bei Wartezeiten an. Ich bin bereit, mein System in Ihrem Restaurant einzurichten und Ihnen dabei zu helfen, mehr Umsatz zu generieren.",
+    "subject": "Ein effizientes Online-Reservierungssystem für Ihre Grüne Soße Stube",
+    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants wie die Ihrige unterstützt. Mit meinem System können Gäste rund um die Uhr selbst einen Tisch buchen und erhalten eine Erinnerung per SMS, wenn sie an der Reihe sind. Dies spart Zeit für Ihre Servicekräfte und sorgt dafür, dass freie Plätze schnell wieder besetzt werden.",
     "claims_used": [
      "Ich habe ein Online-Reservierungssystem entwickelt"
     ]
    }
   },
-  "83617940bfecf5d45353f408": {
+  "50b40f6ec8d32b115a4d04ee": {
    "schema": "Letter",
    "answer": {
-    "subject": "Mein Angebot für Ihr Restaurant",
-    "body": "Ich verkaufe ein Online-Reservierungssystem, das Restaurants wie die Grüne Soße Stube ermöglicht, Tische rund um die Uhr selbst zu buchen. Das System erinnert Gäste per SMS und zeigt freie Plätze bei Wartezeiten an. Ich denke, es könnte Ihren Kunden helfen, schneller einen Tisch zu finden.",
+    "subject": "Verkauf von Online-Reservierungssystem",
+    "body": "Ich verkaufe ein Online-Reservierungssystem, das Restaurants ermöglicht, Tische rund um die Uhr selbst zu buchen. Das System erinnert Gäste per SMS und zeigt freie Plätze bei Wartezeiten an. Ich denke, dass mein Angebot für Ihre Grüne Soße Stube geeignet ist, da Sie traditionelle Frankfurter Küche servieren und keine eigene Online-Buchung haben.",
     "claims_used": [
-     "Ich verkaufe ein Online-Reservierungssystem"
+     "Ich verkaufe ein Online-Reservierungssystem",
+     "Runden um die Uhr selbst buchen"
     ]
    }
   },
@@ -787,9 +753,7 @@
      "Lieferdienste"
     ],
     "hiring": null,
-    "open_roles": [
-     "Inhaber"
-    ],
+    "open_roles": [],
     "size_hint": "28 Plätze",
     "emails": [
      "kontakt@burgerwerk.example"
@@ -800,19 +764,71 @@
     "contact_form_url": "/kontakt",
     "relevant_quotes": [
      "Ideal sind Betriebe ohne eigene Online-Buchung.",
-     "Schreiben Sie uns über unser Kontaktformular.",
-     "Burger-Restaurant nahe der Uni, Bestellung auch online über Lieferdienste."
+     "Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt."
     ]
    }
   },
-  "80b813dba92a8d2f776c49e9": {
+  "8901a62b9218ba88d3698df0": {
    "schema": "Letter",
    "answer": {
     "subject": "Verkauf von Online-Reservierungssystem",
-    "body": "Ich habe ein Online-Reservierungssystem für Restaurants entwickelt, das es Betrieben ermöglicht, schnell und einfach ihre Kapazität zu verwalten. Mein System ist ideal für Unternehmen ohne eigene Online-Buchung, da es eine einfache Lösung bietet, um die Reservierungen online zu verwalten. Ich denke, dass mein System auch für Burger Werk Bockenheim geeignet wäre, da Sie bereits Bestellungen über Lieferdienste annehmen und ein Restaurant nahe der Uni sind.",
+    "body": "Ich habe ein Online-Reservierungssystem für Restaurants entwickelt, das in einem Tag eingerichtet werden kann. Es bietet eine einfache und kostengünstige Lösung für die Buchungsverwaltung. Mit meinem System können Ihre Kunden online reservieren, ohne dass Sie eigene Online-Buchungsmöglichkeiten einrichten müssen.",
     "claims_used": [
      "Ich habe ein Online-Reservierungssystem für Restaurants entwickelt",
-     "Mein System ist ideal für Unternehmen ohne eigene Online-Buchung"
+     "Es bietet eine einfache und kostengünstige Lösung für die Buchungsverwaltung"
+    ]
+   }
+  },
+  "db6f62ec1937758293672463": {
+   "schema": "Letter",
+   "answer": {
+    "subject": "Verkauf von Online-Reservierungssystem",
+    "body": "Ich habe ein Online-Reservierungssystem, das Restaurants wie Burger Werk Bockenheim ermöglicht, schnell und einfach Reservierungen online zu verwalten. Ich denke, dass mein System ideal für Ihre Betriebe ist, da Sie bereits Lieferdienste anbieten und eine Online-Buchung fehlt. Mein System kann in einem Tag eingerichtet werden und kostet 29 Euro pro Monat, wobei die Kündigung monatlich möglich ist.",
+    "claims_used": [
+     "Ich denke",
+     "mein System"
+    ]
+   }
+  },
+  "cf7e85b000920faede23ecc6": {
+   "schema": "OrgFacts",
+   "answer": {
+    "summary": "Bistro Zeil 12",
+    "products_or_services": [
+     "Mittagstisch für Büros",
+     "Catering für Firmenfeiern"
+    ],
+    "hiring": null,
+    "open_roles": [],
+    "size_hint": "45 Plätze",
+    "emails": [
+     "kontakt@bistro-zeil12.example"
+    ],
+    "phones": [
+     "+49 69 90009 005"
+    ],
+    "contact_form_url": "https://www.bistro-zeil12.example/kontakt",
+    "relevant_quotes": []
+   }
+  },
+  "3d4649341e8323389295eff1": {
+   "schema": "Letter",
+   "answer": {
+    "subject": "Mein Angebot für Ihr Bistro",
+    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants wie Ihr Bistro ermöglicht, Tische online zu buchen. Gäste können rund um die Uhr selbst einen freien Tisch reservieren und werden per SMS erinnert, wenn ihr Tisch bereit ist. Das System zeigt auch an, wann sich ein Wartebereich bildet.",
+    "claims_used": [
+     "Ich habe ein Online-Reservierungssystem entwickelt"
+    ]
+   }
+  },
+  "21ea5d98f9e374829982fa27": {
+   "schema": "Letter",
+   "answer": {
+    "subject": "Mein Angebot für Ihr Restaurant",
+    "body": "Ich verkaufe ein Online-Reservierungssystem, das Gäste rund um die Uhr selbst ihre Tischbuchung vornehmen lassen kann. Das System erinnert sie per SMS und zeigt freie Plätze bei Wartezeiten an. Ich denke, es könnte für Ihr Bistro interessant sein, da Sie keine eigene Online-Buchung haben.",
+    "claims_used": [
+     "Ich verkaufe ein Online-Reservierungssystem",
+     "Sie haben keine eigene Online-Buchung"
     ]
    }
   },
@@ -821,10 +837,14 @@
    "answer": {
     "summary": "Taverna Olympia",
     "products_or_services": [
-     "Griechisches Familienrestaurant"
+     "Griechisches Familienrestaurant",
+     "Saal für bis zu 80 Personen",
+     "eigener Tanzfläche"
     ],
     "hiring": null,
-    "open_roles": [],
+    "open_roles": [
+     "Inhaber: Max Beispiel"
+    ],
     "size_hint": "bis zu 80 Personen",
     "emails": [
      "kontakt@taverna-olympia.example"
@@ -832,30 +852,30 @@
     "phones": [
      "+49 69 90009 008"
     ],
-    "contact_form_url": "https://www.taverna-olympia.example/kontakt",
+    "contact_form_url": null,
     "relevant_quotes": [
      "Ideal sind Betriebe ohne eigene Online-Buchung."
     ]
    }
   },
-  "1a2d72f936c3477db305b589": {
+  "ecb280f16d658f6179177394": {
    "schema": "Letter",
    "answer": {
-    "subject": "Verkauf von Online-Reservierungssystem für Ihr Restaurant",
-    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants wie die Taverna Olympia in Hanau helfen kann, ihre Kapazität besser auszunutzen und Kunden eine bessere Erfahrung zu bieten. Mit meinem System können Gäste rund um die Uhr selbst einen Tisch buchen, was bedeutet, dass Sie nicht mehr ständig am Telefon stehen müssen. Außerdem erinnert das System die Gäste per SMS an ihre Buchung und zeigt ihnen freie Plätze bei Wartezeiten an.",
+    "subject": "Mein Angebot für Ihr Restaurant",
+    "body": "Ich habe ein Online-Reservierungssystem entwickelt, das Restaurants wie die Taverna Olympia helfen kann, ihre Kapazität besser auszunutzen und Kunden eine bessere Erfahrung zu bieten. Mein System ermöglicht es Gästen, rund um die Uhr selbst einen Tisch zu buchen, was bedeutet, dass Ihre Bediensteten nicht mehr ständig mit Reservierungen beschäftigt sind. Außerdem erinnert das System die Gäste per SMS an ihre Buchung und zeigt ihnen freie Plätze bei Wartezeiten an.",
     "claims_used": [
      "Ich habe ein Online-Reservierungssystem entwickelt"
     ]
    }
   },
-  "52a068b84478b7c1a773676b": {
+  "d8c3c161e67e1c5e5f3a4769": {
    "schema": "Letter",
    "answer": {
-    "subject": "Verkauf von Online-Reservierungssystem",
-    "body": "Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt, das ideal für Betriebe ohne eigene Online-Buchung geeignet ist. Mein System ermöglicht es Gästen, ihren Tisch rund um die Uhr selbst zu buchen und bietet eine Erinnerung per SMS sowie eine Anzeige von freien Plätzen bei Wartezeiten.",
+    "subject": "Verkauf eines Online-Reservierungssystems für Ihre Restaurant",
+    "body": "Ich verkaufe ein Online-Reservierungssystem, das Restaurants wie die Ihrige helfen kann, ihre Kapazität besser auszunutzen und Kunden eine bessere Erfahrung zu bieten. Ich habe ein solches System bereits in anderen Restaurants eingerichtet und es funktioniert gut. Das System ermöglicht es Gästen, ihren Tisch rund um die Uhr selbst zu buchen, das System erinnert sie per SMS und zeigt freie Plätze bei Wartezeiten an.",
     "claims_used": [
-     "Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt",
-     "ideal für Betriebe ohne eigene Online-Buchung geeignet ist"
+     "Ich verkaufe ein Online-Reservierungssystem",
+     "Ich habe ein solches System bereits in anderen Restaurants eingerichtet"
     ]
    }
   },
@@ -878,7 +898,8 @@
     ],
     "contact_form_url": "https://www.cafe-mainblick.example/kontakt",
     "relevant_quotes": [
-     "Ideal sind Betriebe ohne eigene Online-Buchung."
+     "Ideal sind Betriebe ohne eigene Online-Buchung.",
+     "Ich verkaufe ein Online-Reservierungssystem für Restaurants in Frankfurt."
     ]
    }
   },
@@ -886,7 +907,7 @@
    "schema": "Letter",
    "answer": {
     "subject": "Mein Angebot für Ihr Café",
-    "body": "Ich habe ein Online-Reservierungssystem entwickelt, mit dem Gäste ihren Tisch rund um die Uhr selbst buchen können. Das System erinnert sie per SMS und zeigt freie Plätze bei Wartezeiten an. Ich denke, es könnte Ihren Kunden helfen, einen Tisch zu reservieren, ohne sich vorher anmelden zu müssen.",
+    "body": "Ich habe ein Online-Reservierungssystem entwickelt, mit dem Gäste ihren Tisch rund um die Uhr selbst buchen können. Das System erinnert sie per SMS und zeigt freie Plätze bei Wartezeiten an. Ich denke, dass mein Produkt ideal für Ihr Café ist, da Sie bisher keine eigene Online-Buchung haben.",
     "claims_used": [
      "Ich habe ein Online-Reservierungssystem entwickelt"
     ]
@@ -895,11 +916,10 @@
   "55d59e030a53af5ebb5ee684": {
    "schema": "Letter",
    "answer": {
-    "subject": "Verkauf von Online-Reservierungssystem für Ihr Café",
-    "body": "Ich verkaufe ein Online-Reservierungssystem, das Restaurants ermöglicht, Tische rund um die Uhr selbstständig zu buchen. Das System erinnert Gäste per SMS und zeigt freie Plätze bei Wartezeiten an. Ich denke, es könnte für Ihr Café in Offenbach am Main interessant sein, da Sie bisher keine eigene Online-Buchung haben.",
+    "subject": "Verkauf von Online-Reservierungssystem",
+    "body": "Ich verkaufe ein Online-Reservierungssystem, das Restaurants ermöglicht, Tische rund um die Uhr selbst zu buchen. Das System erinnert Gäste per SMS und zeigt freie Plätze bei Wartezeiten an. Ich denke, es könnte für Sie in Offenbach am Main interessant sein.",
     "claims_used": [
-     "Ich verkaufe ein Online-Reservierungssystem",
-     "Sie haben bisher keine eigene Online-Buchung"
+     "Ich verkaufe ein Online-Reservierungssystem"
     ]
    }
   },
@@ -930,11 +950,11 @@
     "remote_ok": false,
     "must_have": [],
     "nice_to_have": [],
-    "details": "Wir suchen ein Restaurant in Frankfurt für unsere Weihnachtsfeier mit 40 Personen.",
+    "details": "Restaurant für Weihnachtsfeier",
     "max_results": 1,
-    "max_drafts": 10,
-    "concept": "Restaurant",
-    "use_documents": false
+    "max_drafts": 0,
+    "concept": "restaurant",
+    "use_documents": true
    }
   },
   "a4c5b9d4603f614395fdbaa4": {
@@ -947,129 +967,98 @@
     ]
    }
   },
-  "f38efd88c41f26996621cc3f": {
+  "467b1fe4507e20f42eb83229": {
    "schema": "FitCheck",
    "answer": {
-    "main_task": "Italienisches Restaurant in Bornheim mit 60 Plätzen.",
-    "reason": "exact",
-    "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "60 Plätze",
-      "verdict": "yes"
-     },
-     {
-      "number": 2,
-      "evidence": "",
-      "verdict": "unknown"
-     }
-    ]
-   }
-  },
-  "dffb66d98cfadeef0db7eecb": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "Japanisches Ramen-Restaurant",
-    "reason": "exact",
-    "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "",
-      "verdict": "unknown"
-     }
-    ]
-   }
-  },
-  "ddb01dbfacfb726f8c70d11a": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "Traditionelle Frankfurter Küche in Sachsenhausen",
-    "reason": "exact",
-    "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "Für Gruppen ab 12 Personen halten wir unseren Hof frei.",
-      "verdict": "yes"
-     },
-     {
-      "number": 2,
-      "evidence": "",
-      "verdict": "unknown"
-     }
-    ]
-   }
-  },
-  "de522f249840efa96931948b": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "Büros in der Innenstadt mit Mittagstisch anbieten, Catering für Firmenfeiern",
-    "reason": "exact",
-    "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "45 Plätze",
-      "verdict": "yes"
-     },
-     {
-      "number": 2,
-      "evidence": "",
-      "verdict": "unknown"
-     }
-    ]
-   }
-  },
-  "35b9562727d6dfc88be21466": {
-   "schema": "FitCheck",
-   "answer": {
-    "main_task": "Griechisches Familienrestaurant seit 1985",
+    "main_task": "Trattoria Sole, Frankfurt am Main",
     "reason": "unknown",
+    "match": "exact",
+    "checks": []
+   }
+  },
+  "647b600d50231d422c6b0aa6": {
+   "schema": "FitCheck",
+   "answer": {
+    "main_task": "Restaurant",
+    "reason": "exact",
+    "match": "exact",
+    "checks": []
+   }
+  },
+  "05b4612676a2850703c4aadc": {
+   "schema": "FitCheck",
+   "answer": {
+    "main_task": "Traditionelle Frankfurter Küche in Sachsenhausen. Wir suchen Servicekräfte.",
+    "reason": "",
+    "match": "different",
+    "checks": []
+   }
+  },
+  "5304d1e65220510c839459f7": {
+   "schema": "FitCheck",
+   "answer": {
+    "main_task": "Büros in der Innenstadt mit Mittagstisch anbieten",
+    "reason": "Mittagstisch für Büros in der Innenstadt",
+    "match": "related",
+    "checks": []
+   }
+  },
+  "04748ae19ed0a34d64424f25": {
+   "schema": "FitCheck",
+   "answer": {
+    "main_task": "Taverna Olympia, Hanau",
+    "reason": "",
     "match": "different",
     "checks": [
      {
       "number": 1,
+      "evidence": "",
+      "verdict": "unknown"
+     },
+     {
+      "number": 2,
+      "evidence": "",
+      "verdict": "no"
+     },
+     {
+      "number": 3,
+      "evidence": "",
+      "verdict": "no"
+     },
+     {
+      "number": 4,
+      "evidence": "",
+      "verdict": "unknown"
+     },
+     {
+      "number": 5,
+      "evidence": "",
+      "verdict": "no"
+     },
+     {
+      "number": 6,
       "evidence": "",
       "verdict": "no"
      }
     ]
    }
   },
-  "7d99e946f3a2851faff6d0f0": {
+  "9a729a9fad506a24331f2149": {
    "schema": "FitCheck",
    "answer": {
-    "main_task": "Weinstube mit regionalen Weinen, Gruppen ab 10 Personen nur nach Anmeldung.",
-    "reason": "exact",
-    "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "Gruppen ab 10 Personen nur nach Anmeldung.",
-      "verdict": "yes"
-     },
-     {
-      "number": 2,
-      "evidence": "Zu 60 offenen Weinen reichen wir kalte Platten.",
-      "verdict": "unknown"
-     }
-    ]
+    "main_task": "",
+    "reason": "",
+    "match": "different",
+    "checks": []
    }
   },
-  "f57c03e3290fc9c47d38b454": {
+  "345be495c0e9b755b54d9cb1": {
    "schema": "FitCheck",
    "answer": {
     "main_task": "Café mit Frühstück und Kuchen direkt am Mainufer.",
-    "reason": "exact",
-    "match": "exact",
-    "checks": [
-     {
-      "number": 1,
-      "evidence": "",
-      "verdict": "unknown"
-     }
-    ]
+    "reason": "unknown",
+    "match": "different",
+    "checks": []
    }
   },
   "fdc27e5b96b7596ba9211e20": {
@@ -1077,15 +1066,12 @@
    "answer": {
     "summary": "Trattoria Sole",
     "products_or_services": [
-     "Italian restaurant",
      "Pasta",
      "Pizza"
     ],
     "hiring": null,
-    "open_roles": [
-     "Owner: Max Beispiel"
-    ],
-    "size_hint": "60 seats",
+    "open_roles": [],
+    "size_hint": "60 Plätze",
     "emails": [
      "kontakt@trattoria-sole.example"
     ],
@@ -1106,12 +1092,11 @@
     "summary": "Bistro Zeil 12",
     "products_or_services": [
      "Mittagstisch",
-     "Catering",
-     "Raumvermietung"
+     "Catering"
     ],
     "hiring": null,
     "open_roles": [],
-    "size_hint": null,
+    "size_hint": "45 Plätze",
     "emails": [
      "kontakt@bistro-zeil12.example"
     ],
@@ -1121,7 +1106,8 @@
     "contact_form_url": "https://www.bistro-zeil12.example/kontakt",
     "relevant_quotes": [
      "Wir vermieten den Raum mit 45 Plätzen für Firmenfeiern, mit eigenem Catering.",
-     "Werktags von 11 bis 15 Uhr wechselnder Mittagstisch."
+     "Werktags von 11 bis 15 Uhr wechselnder Mittagstisch.",
+     "Mittagstisch für Büros in der Innenstadt,"
     ]
    }
   },
@@ -1133,7 +1119,9 @@
      "Griechisches Familienrestaurant"
     ],
     "hiring": null,
-    "open_roles": [],
+    "open_roles": [
+     "Inhaber"
+    ],
     "size_hint": "bis zu 80 Personen",
     "emails": [
      "kontakt@taverna-olympia.example"
@@ -1152,7 +1140,7 @@
   "a60adb5d641043c56a9a7a04": {
    "schema": "OrgFacts",
    "answer": {
-    "summary": "Ramen Ichiban",
+    "summary": "Ramen Ichiban (Frankfurt am Main)",
     "products_or_services": [
      "Japanisches Ramen-Restaurant"
     ],
@@ -1194,9 +1182,10 @@
     "phones": [
      "+49 69 90009 002"
     ],
-    "contact_form_url": "https://www.gruene-sosse-stube.example/kontakt",
+    "contact_form_url": "/kontakt",
     "relevant_quotes": [
      "Wir suchen Servicekräfte.",
+     "Für Gruppen ab 12 Personen halten wir unseren Hof frei.",
      "Tischwünsche nehmen wir gern am Telefon auf."
     ]
    }
@@ -1220,39 +1209,15 @@
     ],
     "contact_form_url": "https://www.weinstube-roemerberg.example/impressum",
     "relevant_quotes": [
-     "Weihnachtsfeier mit 40 Personen."
-    ]
-   }
-  },
-  "dfd8e4cf951de3afe07115d0": {
-   "schema": "OrgFacts",
-   "answer": {
-    "summary": "Café Mainblick",
-    "products_or_services": [
-     "Frühstück",
-     "Kuchen"
-    ],
-    "hiring": null,
-    "open_roles": [],
-    "size_hint": null,
-    "emails": [
-     "kontakt@cafe-mainblick.example"
-    ],
-    "phones": [
-     "+49 69 90009 003"
-    ],
-    "contact_form_url": "https://www.cafe-mainblick.example/kontakt",
-    "relevant_quotes": [
-     "Wir servieren täglich bis 15 Uhr.",
-     "Anfragen für Tische beantworten wir per E-Mail, meist am nächsten Tag.",
-     "Schreiben Sie uns über unser Kontaktformular."
+     "Weinstube mit regionalen Weinen",
+     "Zu 60 offenen Weinen reichen wir kalte Platten"
     ]
    }
   },
   "a31e3b5784829b92181f150d": {
    "schema": "BriefDraft",
    "answer": {
-    "audience": "Eltern mit kleinen Kindern in der Region Mainz",
+    "audience": "Eltern",
     "platforms": [
      "Facebook",
      "Instagram"
@@ -1262,55 +1227,48 @@
   "d20275cacc9c90bbe450b2cb": {
    "schema": "Subject",
    "answer": {
-    "subject": "Kleines Cafe in Mainz"
+    "subject": "Kleines Cafe"
    }
   },
   "f091ba6fc395fb92e6b2316b": {
    "schema": "PostText",
    "answer": {
-    "text": "Wir freuen uns darauf, bald unsere Türen für dich zu öffnen! Wir backen alle Kuchen selbst in unserem kleinen Café in Mainz. Wenn du mit deinem Kleinen unterwegs bist, kannst du gerne vorbeischauen und ein Stück genießen. Unsere Spielecke und der Wickeltisch laden zum Verweilen ein - geöffnet sind wir Dienstag bis Sonntag.",
+    "text": "Wir freuen uns darauf, bald unsere Türen für dich zu öffnen! Wir backen alle Kuchen selbst im kleinen Café in Mainz, das wir im März eröffnen werden. Hier kannst du mit deinem Kind spielen und es wird auch ein Wickeltisch für die Kleinen geben. Wir sind geöffnet von Dienstag bis Sonntag.",
     "hashtags": []
    }
   },
   "6999b4b07d11f55ec025c0ba": {
    "schema": "PostText",
    "answer": {
-    "text": "Hallo du! Wir eröffnen im März ein kleines Café mit Kinderecke in Mainz. Hier kannst du deinen Kleinen währenddessen unterhalten lassen, während wir dir selbstgebackenen Kuchen servieren. Unsere Spielecke und der Wickeltisch bieten genügend Platz für alle. Wir sind geöffnet von Dienstag bis Sonntag. Wie gefällt dir die Idee? Was würdest du gerne in unserem Café sehen?",
+    "text": "Hallo du! Wir eröffnen im März ein kleines Café mit Kinderecke in Mainz. Hier kannst du deinen Kleinen währenddessen unterhalten lassen, während wir selbst Kuchen backen und servieren. Es gibt eine Spielecke und einen Wickeltisch für alle kleinen Helfer. Geöffnet sind wir Dienstag bis Sonntag. Wir freuen uns auf dich!",
     "hashtags": []
    }
   },
   "380ac5e4caff4e1a0aa168cf": {
    "schema": "PostText",
    "answer": {
-    "text": "Wir eröffnen im März ein kleines Café in Mainz mit einer Kinderecke. Wir backen unsere Kuchen selbst und bieten eine Spielecke sowie einen Wickeltisch an. Geöffnet sind wir Dienstag bis Sonntag.",
+    "text": "Wir eröffnen im März ein kleines Café in Mainz mit Kinderecke. Wir backen unsere Kuchen selbst und bieten eine Spielecke sowie einen Wickeltisch an. Geöffnet sind wir Dienstag bis Sonntag.",
     "hashtags": []
    }
   },
   "15a485c9363fe96acdb9e536": {
    "schema": "PostText",
    "answer": {
-    "text": "Wir eröffnen im März ein kleines Café mit Kinderecke in Mainz, wo du dich mit deinem Kleinen wohlfühlen kannst. Wir backen selbst unsere Kuchen und bieten eine Spielecke sowie einen Wickeltisch an. Geöffnet sind wir Dienstag bis Sonntag.",
+    "text": "Wir freuen uns darauf, bald ein kleines Café mit Kinderecke in Mainz zu eröffnen! Hier kannst du dich mit deinem Kleinen unterhalten, während wir selbst gebackenen Kuchen servieren. Unsere Spielecke und der Wickeltisch bieten genügend Platz für Spiel und Spaß. Wir sind ab Dienstag bis Sonntag geöffnet.",
     "hashtags": []
    }
   },
   "a983d76759027d4920e515f0": {
    "schema": "PostText",
    "answer": {
-    "text": "Hallo du! Wir eröffnen im März ein kleines Café mit Kinderecke in Mainz. Hier kannst du dich mit deinem Kleinen unterhalten, während wir dir Kuchen backen und dein Baby auf dem Wickeltisch sicher verwöhnt wird. Die Spielecke bietet genügend Abwechslung für deine Kleine. Wir sind geöffnet von Dienstag bis Sonntag. Wir freuen uns darauf, dich bald zu begrüßen!",
-    "hashtags": []
-   }
-  },
-  "800ed378f2b8daf3f10b8283": {
-   "schema": "PostText",
-   "answer": {
-    "text": "Wir eröffnen im März ein kleines Café mit Kinderecke in Mainz. Wir backen selbst unsere Kuchen und bieten eine Spielecke sowie einen Wickeltisch an. Geöffnet sind wir Dienstag bis Sonntag.",
+    "text": "Wir eröffnen im März ein kleines Café mit Kinderecke in Mainz. Wir backen unsere Kuchen selbst und bieten eine Spielecke sowie einen Wickeltisch an. Geöffnet sind wir von Dienstag bis Sonntag. Du bist herzlich eingeladen, uns zu besuchen, wenn du Zeit hast.",
     "hashtags": []
    }
   },
   "28bc90bd58381bf3a0403770": {
    "schema": "PostText",
    "answer": {
-    "text": "Hey du! Wir eröffnen bald ein kleines Café mit Kinderecke in Mainz, wo du dich mit deinem kleinen Schatz wohlfühlen kannst. Hier findest du eine Spielecke und einen Wickeltisch, damit du entspannt Kaffee trinken kannst. Geöffnet sind wir Dienstag bis Sonntag.",
+    "text": "Hey du! Wir eröffnen bald ein kleines Café mit Kinderecke in Mainz, wo du dich mit deinem Kleinen wohlfühlen kannst. Hier findest du eine Spielecke und einen Wickeltisch, damit du mal entspannt sein kannst. Geöffnet sind wir Dienstag bis Sonntag. Wir backen selbst unsere Kuchen.",
     "hashtags": []
    }
   },
@@ -1324,7 +1282,7 @@
   "cf5274081c2dae31a9b59ff0": {
    "schema": "PostText",
    "answer": {
-    "text": "Hallo du! Wir eröffnen im März ein kleines Café mit Kinderecke in Mainz. Du kannst hier Kuchen genießen, während deine Kleinen auf der Spielecke spielen oder sich auf dem Wickeltisch entspannen lassen. Wir sind von Dienstag bis Sonntag geöffnet. Wie gefällt dir die Idee? Was würdest du gerne sehen?",
+    "text": "Hallo du! Wir eröffnen bald ein kleines Café mit Kinderecke in Mainz, wo du dich mit deinem Kleinen wohlfühlen kannst. Wir backen selbst unsere Kuchen und bieten eine Spielecke sowie einen Wickeltisch an. Geöffnet sind wir Dienstag bis Sonntag. Wie gefällt dir die Idee? Hast du Fragen oder Vorschläge?",
     "hashtags": []
    }
   },

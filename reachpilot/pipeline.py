@@ -13,7 +13,7 @@ from sqlmodel import Session, select
 
 from reachpilot.addresses import find_address, from_tags
 from reachpilot.agent.fit import Fit, check_fit, is_excluded
-from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, extract_facts, read_pages
+from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, contacts_in, extract_facts, read_pages
 from reachpilot.agent.skim import skim
 from reachpilot.agent.triage import sort_titles, suggest_terms
 from reachpilot.concepts import get
@@ -21,6 +21,7 @@ from reachpilot.dedupe import SHARED_DOMAINS, all_keys, dedupe_key, merge_candid
 from reachpilot.desk import blocked_keys, note, set_state
 from reachpilot.me import load_me
 from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score
+from reachpilot.power import HINT, on_battery
 from reachpilot.profile import TargetProfile, build_profile
 from reachpilot.rag import retrieve
 from reachpilot.ranking import Ranker, features, org_text, prefilter_score
@@ -85,6 +86,12 @@ def _address(cand: Candidate, text: str, sources: dict) -> tuple[str, str]:
     return found, cand.source_url if found == on_map else cand.website or cand.source_url
 
 
+def _first_contacts(reading: Reading, camp: Campaign) -> OrgFacts:
+    """Every match gets its contacts at once, also those nobody writes to yet."""
+    found = contacts_in(reading, camp.mode == "job_application")
+    return OrgFacts(summary="", emails=found.emails, phones=found.phones, contact_form_url=found.form)
+
+
 def _own_emails(emails: list[str], website: str | None) -> list[str]:
     """An imprint often names the web agency too. If the organisation has an address at its own domain, only that one counts."""
     home = registrable_domain(website) if website else ""
@@ -134,6 +141,8 @@ def run_campaign(
     camp = session.get(Campaign, campaign_id)
     camp.status, camp.last_run = "running", datetime.now(UTC).replace(tzinfo=None).isoformat()
     _log(session, camp, "Start", progress)
+    if getattr(services.llm, "free", False) and on_battery():
+        _log(session, camp, HINT, progress)
     try:
         _run(session, camp, services, limit, progress)
         camp.status = "ready"
@@ -286,7 +295,11 @@ def _check(
     sources = json.dumps([p.url for p in reading.pages])
     status = "ok" if reading.pages else "partial"
     session.add(Research(organisation_id=org.id, status=status, reason=reading.reason, facts_json="{}", sources_json=sources))
-    session.add_all(_contacts_for(org.id, cand, None, _basis(camp), [], _address(cand, reading.text, services.sources)))
+    session.add_all(
+        _contacts_for(
+            org.id, cand, _first_contacts(reading, camp), _basis(camp), [p.url for p in reading.pages], _address(cand, reading.text, services.sources)
+        )
+    )
     _save_features(session, org, profile, cand, None, services)
     session.commit()
     if fit and (fit.rejected or fit.value < WORTH_WRITING):
@@ -421,6 +434,7 @@ def rescore_campaign(session: Session, campaign_id: int) -> bool:
     X = {org.id: np.array(json.loads(score.features_json), dtype=np.float32) for org, score in rows}
     fb = session.exec(select(Feedback).where(Feedback.organisation_id.in_(list(X)))).all()
     labels = {f.organisation_id: f.label for f in fb}  # last feedback wins
+    applying = session.get(Campaign, campaign_id).mode == "job_application"
     ranker = Ranker()
     fitted = False
     if labels:
@@ -428,6 +442,8 @@ def rescore_campaign(session: Session, campaign_id: int) -> bool:
         fitted = ranker.fit(np.array([X[i] for i in ids]), np.array([labels[i] for i in ids]))
     for org, score in rows:
         value, reasons = ranker.score(X[org.id])
+        if not applying:  # that a restaurant looks for staff matters to applicants only
+            reasons = [r for r in reasons if r != "Sucht aktuell Personal"]
         fit = session.exec(select(FitResult).where(FitResult.organisation_id == org.id)).first()
         value, reasons = _blend(value, reasons, fit.data_json if fit else None)
         score.value, score.reasons_json = value, json.dumps(reasons, ensure_ascii=False)

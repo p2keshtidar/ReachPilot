@@ -4,7 +4,8 @@ There are 200 lawyers around Bonn, and the ones nearby are not the ones for tena
 first; whoever shows what the user does not want goes last. No model is involved, so this takes seconds instead of minutes."""
 
 import re
-from concurrent.futures import ThreadPoolExecutor, wait
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from reachpilot.agent.fit import FILLER, by_code, is_absence, norm
 from reachpilot.profile import TargetProfile
@@ -14,7 +15,8 @@ from reachpilot.web.fetcher import Fetcher, start_url
 MOST = 90
 WORKERS = 24
 FAR = 0.5  # what a match at the edge of the area loses; a need counts 1, a wish 0.3
-SECONDS = 40.0  # slow websites are not waited for
+SECONDS = 25.0  # slow websites are not waited for
+ENOUGH = 0.85  # once this share has answered, the rest gets three more seconds
 
 
 def _names(criterion: str, body: str) -> bool:
@@ -49,7 +51,13 @@ def skim(cands: list[Candidate], profile: TargetProfile, fetcher: Fetcher, secon
     head, rest = cands[:MOST], cands[MOST:]
     pool = ThreadPoolExecutor(max_workers=WORKERS)
     jobs = {pool.submit(fetcher.get, url): i for i, c in enumerate(head) if (url := start_url(c.website))}
-    done, _ = wait(jobs, timeout=seconds)
+    until = time.monotonic() + seconds
+    open_, late = set(jobs), False
+    while open_ and (left := until - time.monotonic()) > 0:
+        _, open_ = wait(open_, timeout=min(left, 0.5), return_when=FIRST_COMPLETED)
+        if not late and len(open_) <= (1 - ENOUGH) * len(jobs):
+            until, late = min(until, time.monotonic() + 3), True
+    done = [j for j in jobs if j.done() and not j.cancelled()]
     pool.shutdown(wait=False, cancel_futures=True)
     value = dict.fromkeys(range(len(head)), 0.0)
     read = 0

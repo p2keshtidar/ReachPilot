@@ -413,6 +413,13 @@ STRINGS: dict[str, tuple[str, str]] = {
     "compare_count": ("%s Treffer ausgewählt", "%s matches picked"),
     "compare_help": ("Wähle zwei bis vier Treffer aus.", "Pick two to four matches."),
     "distance": ("Entfernung", "Distance"),
+    "on_battery": (
+        "Dein Laptop läuft auf Akku. Mit Netzteil arbeitet die lokale KI deutlich schneller.",
+        "Your laptop runs on battery. Plugged in, the local AI is much faster.",
+    ),
+    "time_left": ("Noch etwa", "About"),
+    "minutes": ("Minuten", "minutes left"),
+    "seconds": ("Sekunden", "seconds left"),
     "posting": ("Ausschreibung", "Posting"),
     "posting_open": ("Zur Ausschreibung", "Open the posting"),
     "around": ("Rund um", "Around"),

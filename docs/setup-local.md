@@ -28,7 +28,7 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Erwartet: `574 passed`. Die Tests brauchen kein Internet.
+Erwartet: `579 passed`. Die Tests brauchen kein Internet.
 
 ## 4. Demo starten
 
@@ -111,5 +111,7 @@ Das Ergebnis steht in `docs/eval-real.md`, nur Zahlen, keine Firmennamen.
 |---|---|
 | `arbeitsagentur: Fehler (HTTPStatusError…)` | Die Jobbörsen-API hat sich geändert (zuletzt von `v4` auf `v6`). Die Adresse steht in `reachpilot/sources/ba_jobs.py`. |
 | `openstreetmap: Fehler (ReadTimeout)` | Overpass ist überlastet. Später erneut auf „Weitere suchen“ klicken. |
+| Die Suche dauert mehrere Minuten | Läuft der Laptop auf Akku, sind Prozessor und Grafikkarte stark gedrosselt. Netzteil anschließen. |
+| Neue Läden fehlen in der Karte | Antworten der Karte bleiben sieben Tage in `data/user/map`. Ordner löschen, dann wird neu gefragt. |
 | `Invalid model output` | Kleines lokales Modell: anderes Modell probieren (`ollama pull qwen2.5:7b`, `REACHPILOT_OLLAMA_MODEL=qwen2.5:7b`). |
 | „Das Sprachmodell antwortet nicht“ auf der Startseite | Ollama starten: `ollama serve`. Suchen geht auch ohne, nur Prüfung und Texte fehlen dann. |

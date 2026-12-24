@@ -1,15 +1,22 @@
 """Organisations from OpenStreetMap (Nominatim for the city, Overpass for the places)."""
 
+import hashlib
+import json
+import logging
 import math
 import re
 import threading
 import time
+from collections.abc import Callable
+from pathlib import Path
 
 import httpx
 
 from reachpilot.embed import fold
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
+
+log = logging.getLogger(__name__)
 
 # folded keyword -> Overpass tag filters
 INDUSTRY_TAGS: dict[str, list[str]] = {
@@ -304,14 +311,51 @@ class OSMSource:
     gap_s = 1.1  # the public server allows one request per second
     pauses = (5, 15, 30)  # seconds between attempts
 
-    def __init__(self, client: httpx.Client, user_agent: str) -> None:
-        self.client, self.headers = client, {"User-Agent": user_agent}
+    KEEP_DAYS, KEEP_FILES = 7, 60  # shops do not move every week, and the public map server is often slow
+
+    def __init__(self, client: httpx.Client, user_agent: str, cache: Path | None = None) -> None:
+        """cache: folder for answers of the map server. A repeated search then starts at once and spares the server."""
+        self.client, self.headers, self.cache = client, {"User-Agent": user_agent}, cache
         self._turn, self._next = threading.Lock(), 0.0
+        self._busy: dict[str, threading.Lock] = {}
+
+    def _kept(self, question: str, ask: Callable[[], list]) -> list:
+        """The answer from the folder, or a new one. Two threads with the same question share one request."""
+        if self.cache is None:
+            return ask()
+        name = hashlib.sha256(question.encode()).hexdigest()[:24]
+        file = self.cache / f"{name}.json"
+        with self._busy.setdefault(name, threading.Lock()):
+            try:
+                if time.time() - file.stat().st_mtime < self.KEEP_DAYS * 86400:
+                    return json.loads(file.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                pass
+            answer = ask()
+            if answer:  # nothing found can also mean a hiccup of the server
+                try:
+                    self.cache.mkdir(parents=True, exist_ok=True)
+                    part = file.with_suffix(".part")
+                    part.write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
+                    part.replace(file)
+                    for old in sorted(self.cache.glob("*.json"), key=lambda f: -f.stat().st_mtime)[self.KEEP_FILES :]:
+                        old.unlink(missing_ok=True)
+                except OSError as e:
+                    log.warning("map cache not written: %s", e)
+            return answer
+
+    def warm(self, profile: TargetProfile) -> None:
+        """Asks the map while the user still checks the form. Only the place and the kind of business are sent, as in the search itself."""
+        for region in profile.regions[:3]:
+            self._elements(region, profile)
 
     def _geocode(self, place: str) -> tuple[float, float]:
-        r = self.client.get(self.NOMINATIM, params={"q": place, "format": "json", "limit": "1"}, headers=self.headers, timeout=30)
-        r.raise_for_status()
-        hits = r.json()
+        def ask() -> list:
+            r = self.client.get(self.NOMINATIM, params={"q": place, "format": "json", "limit": "1"}, headers=self.headers, timeout=30)
+            r.raise_for_status()
+            return r.json()
+
+        hits = self._kept(f"place {place}", ask)
         if not hits:
             raise ValueError(f"Ort nicht gefunden: {place}")
         return float(hits[0]["lat"]), float(hits[0]["lon"])
@@ -360,15 +404,18 @@ class OSMSource:
         r.raise_for_status()
         return r
 
-    def _search_place(self, region: str, profile: TargetProfile) -> list[Candidate]:
+    def _elements(self, region: str, profile: TargetProfile) -> tuple[float, float, list[dict]]:
         lat, lon = self._geocode(region)
         radius_m = min(profile.radius_km, 50) * 1000
         body = "".join(f"nwr{f}(around:{radius_m},{lat},{lon});" for f in osm_filters(profile.industries, profile.keywords))
         query = f"[out:json][timeout:60];({body});out center tags;"
-        r = self._overpass(query)
+        return lat, lon, self._kept(query, lambda: self._overpass(query).json().get("elements", []))
+
+    def _search_place(self, region: str, profile: TargetProfile) -> list[Candidate]:
+        lat, lon, elements = self._elements(region, profile)
         certain = any(is_known_industry(i) for i in profile.industries)
         out: list[Candidate] = []
-        for el in r.json().get("elements", []):
+        for el in elements:
             tags = el.get("tags", {})
             if not tags.get("name"):
                 continue

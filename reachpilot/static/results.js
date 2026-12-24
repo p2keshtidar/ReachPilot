@@ -43,6 +43,16 @@ const poll = document.querySelector("[data-poll]");
 if (poll) {
   const bar = document.getElementById("live-bar");
   const line = document.getElementById("live-line");
+  const left = document.getElementById("live-left");
+  let since = null; // when this page saw the first finished step, to estimate the rest from the real speed
+  const estimate = (done, all) => {
+    if (!left) return;
+    if (!since) { since = { at: Date.now(), done }; return; }
+    if (done - since.done < 2 || all <= done) { if (all <= done) left.textContent = ""; return; }
+    const rest = ((Date.now() - since.at) / 1000 / (done - since.done)) * (all - done);
+    const [n, unit] = rest > 90 ? [Math.round(rest / 60), left.dataset.minutes] : [Math.max(10, Math.round(rest / 10) * 10), left.dataset.seconds];
+    left.textContent = `${left.dataset.text} ${n} ${unit}`;
+  };
   const draw = (c) => {
     poll.textContent = c.progress;
     poll.scrollTop = poll.scrollHeight;
@@ -52,6 +62,10 @@ if (poll) {
     const checked = lines.filter((x) => /^[✓✗]/.test(x)).length;
     const toWrite = Number(c.progress.match(/Nachrichten \((\d+)\)/)?.[1]) || 0;
     const written = lines.filter((x) => x.startsWith("✉")).length;
+    const power = document.getElementById("live-power");
+    if (power) power.hidden = !c.progress.includes("läuft auf Akku");
+    const drafts = toWrite || Math.min(Number(left?.dataset.drafts) || 0, planned);
+    if (c.status === "running" && checked) estimate(checked + 1.7 * written, planned + 1.7 * drafts); // writing takes about 1.7 times as long as checking
     if (bar && c.status === "running" && planned) bar.value = Math.min(99, toWrite ? 60 + (40 * written) / toWrite : 5 + (55 * checked) / planned);
   };
   const tick = async () => {

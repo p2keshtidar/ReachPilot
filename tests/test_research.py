@@ -1,11 +1,11 @@
 import httpx
 import respx
 
-from reachpilot.agent.research import LinkChoice, OrgFacts, _verify, research
+from reachpilot.agent.research import LinkChoice, OrgFacts, Reading, _verify, contacts_in, research
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
-from reachpilot.web.fetcher import Fetcher
+from reachpilot.web.fetcher import Fetcher, PageResult
 
 SITE = "https://www.trattoria-sole.de"
 HOME = """<html><head><title>Trattoria Sole</title><script>var x=1;</script></head><body>
@@ -64,7 +64,7 @@ def test_llm_invented_email_dropped():
     mock_site()
     llm = FakeLLM({OrgFacts: facts_builder(["chef@trattoria-sole.de", "info@trattoria-sole.de"])})
     res = research(CAND, PROFILE, fetcher(), llm)
-    assert res.facts.emails == ["info@trattoria-sole.de"]
+    assert "info@trattoria-sole.de" in res.facts.emails and "chef@trattoria-sole.de" not in res.facts.emails
 
 
 @respx.mock
@@ -132,3 +132,14 @@ def test_facts_about_the_reader_are_no_facts_about_the_organisation():
     only_name = _verify(facts.model_copy(update={"summary": "MarOle's Hofladen"}), corpus, set(), offer, "MarOle's Hofladen")
     assert only_name.summary == "Im Angebot: Eier, Kartoffeln."
     assert v.products_or_services == ["Eier", "Kartoffeln"] and v.relevant_quotes == ["Wir verkaufen Eier und Kartoffeln"]
+
+
+def test_contacts_are_copied_by_code():
+    text = "Praxis Sole\nTelefon: 069 / 12 34 56-0\nFax: 069 12345699\nTel. +49 (0)69 1234560\n"
+    text += "info@sole.example\ndatenschutz@sole.example\njobs@sole.example"
+    reading = Reading([PageResult("https://sole.example/", ok=True, text=text)], {"https://sole.example/kontakt", "https://sole.example/team"})
+    found = contacts_in(reading)
+    assert found.emails == ["info@sole.example", "jobs@sole.example"] and found.form == "https://sole.example/kontakt"
+    assert found.phones == ["+49 (0)69 1234560"] or found.phones == ["069 / 12 34 56-0"]
+    assert contacts_in(reading, applying=True).emails[0] == "jobs@sole.example"
+    assert "emails" not in OrgFacts.model_json_schema()["properties"]

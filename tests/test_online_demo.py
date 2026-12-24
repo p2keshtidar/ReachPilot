@@ -68,7 +68,7 @@ def test_the_start_page_finds_goals_without_a_server(site):
 
 def test_everything_after_the_search_is_there(site):
     today = (site / "today.html").read_text(encoding="utf-8")
-    assert "Nachfassen und antworten (1)" in today and "Trattoria" in today
+    assert "Nachfassen und antworten (1)" in today and re.search(r'href="match-\d+\.html"', today)
     assert (site / "compare-2.html").read_text(encoding="utf-8").count('<th scope="col"') >= 6
     assert 'class="sheet"' in (site / "letters-2.html").read_text(encoding="utf-8")
     replies = {mode: json.loads((site / f"reply-{mode}.json").read_text(encoding="utf-8")) for mode in ("job_application", "sales", "inquiry")}

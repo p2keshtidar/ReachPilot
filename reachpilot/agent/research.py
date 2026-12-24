@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field
+from pydantic.json_schema import SkipJsonSchema
 
 from reachpilot.dedupe import registrable_domain
 from reachpilot.embed import fold
@@ -31,9 +32,10 @@ class OrgFacts(BaseModel):
     hiring: bool | None = None
     open_roles: list[str] = Field(default_factory=list)
     size_hint: str | None = None
-    emails: list[str] = Field(default_factory=list, description="Only addresses written on the pages.")
-    phones: list[str] = Field(default_factory=list)
-    contact_form_url: str | None = None
+    # found by contacts_in(), so the model is not asked: code copies an address without a slip and at once
+    emails: SkipJsonSchema[list[str]] = Field(default_factory=list)
+    phones: SkipJsonSchema[list[str]] = Field(default_factory=list)
+    contact_form_url: SkipJsonSchema[str | None] = None
     relevant_quotes: list[str] = Field(default_factory=list, description="Short quotes relevant to the user's offer.")
 
 
@@ -180,6 +182,30 @@ def read_pages(cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: L
     return Reading(pages, allowed, "; ".join(notes))
 
 
+_NOT_FOR_US = re.compile(r"^(datenschutz|dsgvo|dsb|privacy|webmaster|no-?reply|abuse|hostmaster|postmaster|rechnung\w*|invoice)", re.I)
+_PHONE = re.compile(r"(?:tel(?:efon)?|fon|phone|mobil|ruf(?:nummer)?|anruf\w*|zentrale)\b[^\d+\n]{0,15}\n?\s*(\+?[(\d][\d ()/\-–.]{6,22}\d)", re.I)
+_JOBS = re.compile(r"^(jobs?|bewerb\w*|karriere|career|personal|recruit\w*|hr|ausbildung)\b", re.I)
+
+
+@dataclass
+class Contacts:
+    emails: list[str] = field(default_factory=list)
+    phones: list[str] = field(default_factory=list)
+    form: str | None = None
+
+
+def contacts_in(reading: Reading, applying: bool = False) -> Contacts:
+    """Addresses and numbers exactly as they stand on the pages. applying: the address for applications goes first, otherwise last."""
+    text = "\n".join(p.text for p in reading.pages)  # not reading.text, which is cut: the imprint is the last page
+    emails = [m.group(0).rstrip(".") for m in EMAIL.finditer(text)]
+    unique = {e.lower(): e for e in emails}.values()
+    emails = [e for e in unique if not _NOT_FOR_US.search(e) and not e.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"))]
+    emails.sort(key=lambda e: bool(_JOBS.search(e)) != applying)
+    phones = {_digits(m.group(1)).removeprefix("00").removeprefix("49").lstrip("0"): " ".join(m.group(1).split()) for m in _PHONE.finditer(text)}
+    form = next((u for u in sorted(reading.links) if re.search(r"/(kontakt|contact)(formular|-form)?(\.\w+)?/?$", u, re.I)), None)
+    return Contacts(emails[:3], [p for d, p in phones.items() if 6 <= len(d) <= 13][:2], form)
+
+
 def extract_facts(cand: Candidate, profile: TargetProfile, reading: Reading, llm: LLMProvider) -> ResearchResult:
     if not reading.pages:
         return ResearchResult("partial", reason=reading.reason)
@@ -192,9 +218,12 @@ def extract_facts(cand: Candidate, profile: TargetProfile, reading: Reading, llm
         facts = llm.complete(FACTS_SYSTEM, user, OrgFacts)
     except LLMError as e:
         return ResearchResult("partial", sources=urls, reason=f"Auswertung fehlgeschlagen: {e}")
-    return ResearchResult(
-        "ok", facts=_verify(facts, corpus, set(urls) | reading.links, profile.offer_summary, cand.name), sources=urls, reason=reading.reason
-    )
+    facts = _verify(facts, corpus, set(urls) | reading.links, profile.offer_summary, cand.name)
+    found = contacts_in(reading, profile.mode == "job_application")
+    facts.emails = list(dict.fromkeys([*found.emails, *facts.emails]))
+    facts.phones = found.phones + [p for p in facts.phones if all(_digits(p)[-6:] != _digits(x)[-6:] for x in found.phones)]
+    facts.contact_form_url = facts.contact_form_url or found.form
+    return ResearchResult("ok", facts=facts, sources=urls, reason=reading.reason)
 
 
 def research(cand: Candidate, profile: TargetProfile, fetcher: Fetcher, llm: LLMProvider, max_pages: int = 4) -> ResearchResult:

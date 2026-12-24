@@ -445,6 +445,7 @@ def test_reason_quotes_the_website():
         ("Terrasse", "Genießen Sie unsere Sonnenterrasse.", "yes"),
         ("Terrasse", "Leider haben wir keine Terrasse.", "no"),
         ("Java", "Erfahrung mit JavaScript", None),
+        ("Hochzeiten", "Feiern Sie Ihre Hochzeit bei uns.", "yes"),
     ],
 )
 def test_words_are_looked_up_the_way_people_write_them(criterion, text, verdict):
@@ -467,3 +468,13 @@ def test_either_or_is_one_demand():
     assert either_or(["WG-Zimmer", "kleine Wohnung", "Balkon"], low) == ["WG-Zimmer oder kleine Wohnung", "Balkon"]
     assert by_code("Terrasse oder Garten", "Unser Garten hat 60 Plätze.")["verdict"] == "yes"
     assert by_code("Terrasse oder Garten", "Feiern im Saal") is None
+
+
+def test_the_model_writes_only_what_code_has_not_found():
+    llm = judge()
+    p = TargetProfile(mode="inquiry", offer_summary="Restaurant", industries=["Restaurant"], must_have=["Terrasse", "ruhige Lage am See"])
+    cand = Candidate(name="Adler", source="openstreetmap", source_url="u", match="exact")
+    fit = check_fit(p, cand, "Genießen Sie den Abend auf unserer großen Terrasse.", llm)
+    asked = llm.calls[0][1]
+    assert "1. Terrasse" not in asked and "2. ruhige Lage am See" in asked and "reason is known" in asked
+    assert [c["verdict"] for c in fit.criteria] == ["yes", "unknown"]
