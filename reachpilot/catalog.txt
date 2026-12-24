@@ -97,7 +97,7 @@
   * Pflege für Angehörige | Care for relatives | ind=Pflegeeinrichtung; words=Eltern, Pflegeheim, Oma, Opa, Mutter, Vater, Demenz, Pflegedienst, Seniorenheim, pflegebedürftig; nice=Tagespflege, Beratung
 = Feiern und Freizeit | Parties and leisure
 - Ort für eine Feier | Place for a party > venue | nice=private Feiern, Nebenraum; words=Location, Raum, Saal; ex=Ich suche in Frankfurt einen Ort für meinen 50. Geburtstag mit 40 Personen.
-  * Hochzeit | Wedding | ind=Eventlocation, Restaurant, Hotel; must=Hochzeiten; words=heiraten, Hochzeitsfeier, Silberhochzeit, Verlobung
+  * Hochzeit | Wedding | ind=Eventlocation, Restaurant, Hotel; must=Hochzeiten; no=Friedhof, Feierhalle, Trauer; words=heiraten, Hochzeitsfeier, Silberhochzeit, Verlobung
   * Geburtstag | Birthday | ind=Restaurant, Cafe, Bar; words=Geburtstagsfeier, runder Geburtstag
   * Kindergeburtstag | Children's party | ind=Cafe, Schwimmbad, Museum; words=Kinder feiern; nice=Kindergeburtstag
   * Trauerfeier | Funeral reception | ind=Restaurant, Cafe; words=Beerdigung, Leichenschmaus

@@ -24,6 +24,10 @@ data about public contracts and research projects.*
 | **Compare what came back.** Several restaurants have answered? Prices per person are multiplied by your group, with the sum shown, the cheapest first. What is not certain is not added up. | ![Replies compared](docs/screenshot-answers.png) |
 | **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. A page with numbers shows which way brings answers. | ![Today](docs/screenshot-today.png) |
 
+**Big undertakings.** "We are getting married in Potsdam" starts five searches at once: venue, catering, photos, flowers, hair. Place, date and
+number of guests are entered once, and one page shows what is found and what is done. Weddings, moving house, starting a company, renovating,
+parties and a new baby are built in, and a text file (`projects.txt`) takes more.
+
 For reaching many people it plans posts for social media, notices with tear-off strips, classified ads and profile texts: with a
 calendar, ideas for pictures, and buttons to make a text shorter, friendlier or more formal.
 
@@ -167,6 +171,7 @@ flowchart LR
 | `static/scene.js`, `static/route.js` | The town that changes with the search, drawn as SVG without a library, and the form as four stops. |
 | `social.py`, `frames.py` | Posting plans, claim checks, hand-written question posts, picture ideas. |
 | `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
+| `projects.txt`, `projects.py` | Undertakings with several searches. |
 | `quotes.py` | Prices from replies side by side, for the whole group. |
 | `desk.py`, `replies.py`, `letters.py`, `watch.py` | Reminders and history, reading replies, letters for a window envelope, standing searches. |
 | `send/` | Which channel is allowed, and sending email. |
@@ -176,7 +181,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 728 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 765 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_replies.py

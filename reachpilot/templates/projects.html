@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% block title %}{{ t('projects_title') }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, None, t('projects_title')) }}</div>{% endblock %}
+{% block main %}
+<h1 class="page">{{ t('projects_title') }}</h1>
+<p class="lead">{{ t('projects_lead') }}</p>
+<div class="concept-list">{% for k in kinds %}<a class="concept" href="/projects/new?kind={{ k.id }}"><strong>{{ k.title[i] }}</strong><span>{% for x in k.parts %}{{ x.title[i] }}{{ ', ' if not loop.last }}{% endfor %}</span></a>{% endfor %}</div>
+{% endblock %}

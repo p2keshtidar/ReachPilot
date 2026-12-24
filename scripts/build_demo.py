@@ -320,7 +320,8 @@ def write_site(client: TestClient, model: str) -> None:
             return r.text if r.status_code == 200 else ""
 
         examples = templates.env.get_template("examples.html").render(lang=lang, scenarios=shown, model=model)
-        start = re.sub(r'<section class="for-firm">.*?</section>', "", page("/"), flags=re.S)
+        start = re.sub(r'<p class="big-things">.*?</p>', "", page("/"), flags=re.S)
+        start = re.sub(r'<section class="for-firm">.*?</section>', "", start, flags=re.S)
         start = re.sub(r'<section id="previous">.*?</section>', lambda m, x=examples: x, start, flags=re.S)
         start = start.replace("</main>", f'<script type="application/json" id="demo-pages">{goals}</script></main>')
         pages = {"index.html": start, "today.html": page("/today"), "documents.html": page("/documents")}

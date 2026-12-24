@@ -29,6 +29,17 @@ class Campaign(SQLModel, table=True):
     last_run: str = ""  # ISO time in UTC
     seen: str = ""  # when the user last looked at the results
     sender_id: int = 0  # the company the user writes for, 0 for themselves
+    project_id: int = 0  # the undertaking this search is a part of, see projects.py
+
+
+class Project(SQLModel, table=True):
+    """A wedding, a move: several searches that belong together."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: datetime = Field(default_factory=_now)
+    kind: str  # see projects.txt
+    title: str
+    place: str = ""
 
 
 class Sender(SQLModel, table=True):

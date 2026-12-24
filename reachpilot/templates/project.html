@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "_parts.html" as ui %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% block title %}{{ p.title }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ ui.scene(static_version, None, (kind.title[i] if kind else p.title) ~ ' ' ~ p.place, parts|map(attribute='words')|join(' '), p.place) }}</div>{% endblock %}
+{% block main %}
+<h1 class="page">{{ kind.title[i] if kind else p.title }}, {{ p.place }}</h1>
+<p class="lead" aria-live="polite">{{ t('project_running') if running else t('project_state')|format(done, parts|length) }}</p>
+<progress class="project-bar" max="{{ parts|length }}" value="{{ done }}" aria-label="{{ t('project_state')|format(done, parts|length) }}"></progress>
+<ul class="project-parts"{% if running %} data-project="/api/projects/{{ p.id }}"{% endif %}>
+{% for x in parts %}
+<li class="panel part-card {{ 'done' if x.done }}" data-status="{{ x.status }}">
+  <span class="scene lot" data-lot="" data-usual="{{ x.words }}" aria-hidden="true"></span>
+  <div><h2><a href="/campaigns/{{ x.id }}">{{ x.title[i] }}</a></h2>
+  {% if x.status in ['new', 'running'] %}<p class="muted">{{ t('project_wait') }}</p>
+  {% elif x.matches %}<p>{{ x.matches }} {{ t('n_matches' if x.matches > 1 else 'one_match') }}{% if x.contacted %}, {{ x.contacted }} {{ t('track_contacted') }}{% endif %}{% if x.replies %}, <a href="/campaigns/{{ x.id }}/answers">{{ t('answers_count')|format(x.replies) if x.replies > 1 else t('answers_one') }}</a>{% endif %}</p>
+  <ol class="best-three">{% for o in x.best %}<li><a href="/orgs/{{ o.id }}">{{ o.name }}</a></li>{% endfor %}</ol>
+  {% else %}<p class="muted">{{ t('project_empty') }}</p>{% endif %}</div>
+  {% if x.done %}<span class="tag sent">{{ t('project_done') }}</span>{% endif %}
+</li>
+{% endfor %}
+</ul>
+<p class="hint">{{ t('project_hint') }}</p>
+{% if not running %}<button class="quiet" data-api="/api/projects/{{ p.id }}" data-method="DELETE" data-confirm="{{ t('project_delete_ask') }}" data-go="/">{{ t('project_delete') }}</button>{% endif %}
+{% endblock %}

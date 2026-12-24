@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% block title %}{{ k.title[i] }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, None, k.title[i], k.parts|map(attribute='request')|join(' '), place, 25) }}</div>{% endblock %}
+{% block main %}
+<h1 class="page">{{ k.title[i] }}: {{ t('project_ask') }}</h1>
+<p class="lead">{{ t('project_lead')|format(k.parts|length) }}</p>
+<form method="post" action="/projects" class="project-form" data-project-form>
+  <input type="hidden" name="kind" value="{{ k.id }}">
+  {% if missing %}<p class="error" role="alert">{{ t('project_missing') }}</p>{% endif %}
+  <div class="pair"><div><label class="field first" for="place">{{ t('project_place') }}</label><input type="text" id="place" name="place" required maxlength="80" value="{{ place }}" {% if not place %}autofocus{% endif %}></div>
+    <div><label class="field first" for="km">{{ t('f_radius') }}</label><input type="number" id="km" name="km" min="1" max="200" value="25"></div></div>
+  <div class="pair even"><div><label class="field" for="when">{{ t('project_when') }}</label><input type="text" id="when" name="when" maxlength="60" placeholder="{{ t('project_when_example') }}"></div>
+    {% if '{fuer}' in k.parts|map(attribute='request')|join(' ') %}<div><label class="field" for="people">{{ t('answers_people') }}</label><input type="number" id="people" name="people" min="1" max="5000" value="{{ people }}"></div>{% endif %}</div>
+  <fieldset class="where"><legend class="field">{{ t('project_parts') }}</legend>
+    {% for x in k.parts %}<label><input type="checkbox" name="part" value="{{ loop.index0 }}" checked><span><strong>{{ x.title[i] }}</strong>{{ x.request|replace('{in} ', '')|replace(' {in}', '')|replace(' {fuer}', '')|replace(' {am}', '') }}</span></label>{% endfor %}
+  </fieldset>
+  <div class="actions"><button class="go">{{ t('project_go') }}</button></div>
+</form>
+{% endblock %}

@@ -54,6 +54,8 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     from reachpilot.ui_desk import router as ui_desk_router
     from reachpilot.ui_firm import api as firm_api
     from reachpilot.ui_firm import router as firm_router
+    from reachpilot.ui_projects import api as projects_api
+    from reachpilot.ui_projects import router as projects_router
 
     app.add_middleware(LocalOnly, hosts={h.strip() for h in settings.allowed_hosts.split(",") if h.strip()})
     app.include_router(api_router)
@@ -61,6 +63,8 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     app.include_router(ui_desk_router)
     app.include_router(firm_api)
     app.include_router(firm_router)
+    app.include_router(projects_api)
+    app.include_router(projects_router)
     app.include_router(ui_router)
     app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
 

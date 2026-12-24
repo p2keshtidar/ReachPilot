@@ -12,6 +12,7 @@
     <input type="search" id="find" autocomplete="off" maxlength="600" placeholder="{{ t('find_example') }}" aria-controls="found" aria-describedby="find-state">
     <p class="sr" id="find-state" role="status"></p>
     <div id="find-notice" class="notice" role="alert" hidden></div>
+    <a id="found-project" class="found-project" hidden><strong></strong><span></span></a>
     <ul id="found" class="found"></ul>
     <p id="find-think" class="muted small" hidden>{{ t('find_think') }}</p>
     <p class="tries">{{ t('find_try') }} {% for x in t('find_tries').split('|') %}<button type="button" class="chip" data-try>{{ x }}</button>{% endfor %}</p>
@@ -54,10 +55,12 @@
   <script type="application/json" id="tree">{{ {'entries': entries, 'chosen': form.concept, 'text': {
     'door': {'firms': t('door_firms'), 'people': t('door_people')}, 'who': {'person': who.person[i], 'company': who.company[i], 'group': who.group[i]},
     'ask_who': t('ask_who'), 'ask_area': t('ask_area'), 'ask_goal': t('ask_goal'), 'ask_micro': t('ask_micro'), 'any': t('any_micro'),
-    'any_hint': t('any_micro_hint'), 'start': t('way_start'), 'none': t('find_none'), 'found': t('find_count'), 'best': t('find_best')}}|tojson }}</script>
+    'any_hint': t('any_micro_hint'), 'start': t('way_start'), 'none': t('find_none'), 'found': t('find_count'), 'best': t('find_best'), 'together': t('projects_together')}}|tojson }}</script>
 </form>
 
 {% if waiting %}<a class="strip-today" href="/today">{{ t('today_strip')|format(waiting) if waiting > 1 else t('today_strip_one') }} <strong>{{ t('today_look') }}</strong></a>{% endif %}
+<p class="big-things">{{ t('projects_line') }} <a href="/projects/new">{{ t('projects_link') }}</a></p>
+{% if projects %}<section class="your-projects"><h2>{{ t('projects_yours') }}</h2><div class="concept-list">{% for x in projects %}<a class="concept" href="/projects/{{ x.id }}"><strong>{{ x.title }}</strong><span>{{ x.place }}, {{ x.created_at|local }}</span></a>{% endfor %}</div></section>{% endif %}
 <section id="previous">{% if campaigns %}
 <h2>{{ t('previous') }}</h2>
 <ul class="history">

@@ -24,7 +24,7 @@ from reachpilot.frames import picture_idea
 from reachpilot.i18n import translator
 from reachpilot.intent import micro_goal
 from reachpilot.me import load_me
-from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Entry, Organisation, Post
+from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Entry, Organisation, Post, Project
 from reachpilot.occasions import money
 from reachpilot.path import consent_of, plan
 from reachpilot.pipeline import PLACES
@@ -126,7 +126,7 @@ def _entries(request: Request) -> list[dict]:
 
 
 def _index(request: Request, session: Session, status: int = 200, error: str = "", form: dict | None = None):
-    campaigns = session.exec(select(Campaign).order_by(Campaign.id.desc()).limit(20)).all()
+    campaigns = session.exec(select(Campaign).where(Campaign.project_id == 0).order_by(Campaign.id.desc()).limit(20)).all()
     form = form or {"concept": request.query_params.get("concept", ""), "description": ""}
     door = BY_ID[form["concept"]].door if form["concept"] in BY_ID else ""
     how_far = progress_of(session, [c.id for c in campaigns])
@@ -137,6 +137,7 @@ def _index(request: Request, session: Session, status: int = 200, error: str = "
         status,
         page="start",
         campaigns=listed,
+        projects=session.exec(select(Project).order_by(Project.id.desc()).limit(6)).all(),
         tree=TREE,
         who=WHO,
         entries=_entries(request),

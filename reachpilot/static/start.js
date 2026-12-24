@@ -110,7 +110,17 @@ const list = (hits, sure = false, special = false) => {
     return node("li", {}, b);
   }));
   if (hits.length) picture({ words: `${hits[0].words} ${typed}`, door: hits[0].door });
-  if (typed.length > 2 && !hits.length && !special) found.append(node("li", { className: "muted", textContent: text.none }));
+  if (typed.length > 2 && !hits.length && !special && big.hidden) found.append(node("li", { className: "muted", textContent: text.none }));
+};
+const big = document.getElementById("found-project");
+const offer = (project, typed) => { // "Wir heiraten in Potsdam": several searches at once
+  big.hidden = !project;
+  if (!project) return;
+  const i = document.documentElement.lang === "en" ? 1 : 0;
+  big.href = `/projects/new?kind=${project.id}&text=${encodeURIComponent(typed)}`;
+  big.querySelector("strong").textContent = project.title[i];
+  picture({ words: project.parts.map((p) => p[0]).join(" ") + " Restaurant Musik", door: "firms" });
+  big.querySelector("span").textContent = `${text.together}: ${project.parts.map((p) => p[i]).join(", ")}`;
 };
 let asked = 0;
 let timer;
@@ -139,6 +149,7 @@ const search = () => {
   picture(typed ? { banner: typed.length > 29 ? `…${typed.slice(-28)}` : typed } : { banner: hello, words: "", door: "firms" });
   clearTimeout(timer);
   hint.hidden = thinking.hidden = true;
+  if (typed.length < 2) offer();
   if (typed.length < 2) { list([]); return; }
   if (words.length) list(words.slice(0, 6));
   timer = setTimeout(async () => {
@@ -151,6 +162,7 @@ const search = () => {
       const below = precise(best[0]);
       best.splice(below[0]?.fit ? 0 : 1, 0, ...below.slice(0, 5).map((x) => x.e));
     }
+    offer(answer.project, typed);
     list(answer.goals ? best.slice(0, 6) : words.slice(0, 6), sure, Boolean(answer.notice));
     hint.hidden = !answer.notice;
     if (answer.notice) hint.innerHTML = document.querySelector(`template[data-notice="${answer.notice}"]`).innerHTML;

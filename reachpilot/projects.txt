@@ -1,0 +1,47 @@
+# Big undertakings that need several searches at once. Read by projects.py, new ones need no programming.
+# = name | German | English | words that point to it, separated by commas; every word of a phrase has to be there
+# goal (without "firms-") | what for, German | English | the request. {in} becomes "in Potsdam", {fuer} "für 60 Personen", {am} "am 12. Juni"
+
+= hochzeit | Hochzeit | Wedding | wir heiraten, hochzeit planen, hochzeit feiern, unsere hochzeit, heirat planen, getting married, plan wedding
+person-ort-fuer-eine-feier--hochzeit | Ort | Venue | Wir suchen {in} einen Ort für unsere Hochzeit {fuer} {am}.
+person-dienstleister-fuer-die-feier--catering | Essen | Catering | Wir suchen {in} ein Catering für unsere Hochzeit {fuer} {am}.
+person-dienstleister-fuer-die-feier--fotograf | Fotos | Photos | Wir suchen {in} einen Fotografen für unsere Hochzeit {am}.
+person-dienstleister-fuer-die-feier--blumen | Blumen | Flowers | Wir suchen {in} jemanden, der den Blumenschmuck für unsere Hochzeit macht {am}.
+person-friseur-oder-kosmetik-finden--friseur | Frisur | Hair | Wir suchen {in} einen Friseur für den Tag unserer Hochzeit {am}.
+
+= umzug | Umzug | Moving | umzug planen, wir ziehen um, ich ziehe um, ziehe nach, ziehen nach, umzug nach, moving to
+person-umziehen | Umzugsfirma | Movers | Ich ziehe um und suche {in} eine Umzugsfirma {am}.
+person-handwerker-finden--maler | Maler | Painter | Ich suche {in} einen Malerbetrieb, der die alte oder die neue Wohnung streicht {am}.
+person-praxis-finden--hausarzt | Hausarzt | Family doctor | Ich ziehe um und suche {in} eine Hausarztpraxis, die neue Patienten aufnimmt.
+person-praxis-finden--zahnarzt | Zahnarzt | Dentist | Ich ziehe um und suche {in} eine Zahnarztpraxis, die neue Patienten aufnimmt.
+person-betreuung-finden--kita-platz | Kita | Day care | Wir ziehen um und suchen {in} einen Platz in einer Kita {am}.
+
+= gruendung | Firma gründen | Starting a business | firma gründen, unternehmen gründen, selbstständig machen, selbständig machen, laden eröffnen, café eröffnen, restaurant eröffnen, start a business, open a shop
+company-steuerberater-finden | Steuerberatung | Tax adviser | Ich gründe eine Firma und suche {in} eine Steuerberatung.
+company-bankkredit | Bank | Bank | Ich gründe eine Firma und suche {in} eine Bank für ein Geschäftskonto und einen Kredit.
+company-raeume-finden--laden-oder-lager | Räume | Premises | Ich gründe eine Firma und suche {in} passende Räume zur Miete.
+company-dienstleister-finden--website-und-werbung | Website | Website | Ich gründe eine Firma und suche {in} jemanden für Website und Werbung.
+company-anwalt-finden--gesellschaftsrecht | Vertrag | Contracts | Ich gründe eine Firma und suche {in} eine Kanzlei für den Gesellschaftsvertrag.
+
+= renovierung | Haus oder Wohnung renovieren | Renovating | haus renovieren, wohnung renovieren, haus sanieren, bad renovieren, altbau sanieren, renovate house, renovate flat
+person-handwerker-finden--maler | Maler | Painter | Wir renovieren und suchen {in} einen Malerbetrieb {am}.
+person-handwerker-finden--elektriker | Elektrik | Electrician | Wir renovieren und suchen {in} einen Elektriker {am}.
+person-handwerker-finden--klempner | Sanitär | Plumber | Wir renovieren und suchen {in} einen Sanitärbetrieb {am}.
+person-handwerker-finden--bodenleger | Boden | Floors | Wir renovieren und suchen {in} einen Betrieb, der neue Böden verlegt {am}.
+person-haus-planen--energieberatung | Energieberatung | Energy advice | Wir renovieren und suchen {in} eine Energieberatung.
+
+= vereinsfest | Vereinsfest | Club party | vereinsfest, vereinsfest planen, sommerfest verein, jubiläum verein, dorffest, straßenfest, club party
+group-raum-finden--fest-oder-konzert | Ort | Venue | Wir planen ein Fest und suchen {in} einen Ort {fuer} {am}.
+group-helfer-mit-gewerbe--verpflegung | Essen | Food | Wir planen ein Fest {in} und suchen jemanden, der {fuer} kocht {am}.
+group-sponsoren-finden--fuer-eine-veranstaltung | Sponsoren | Sponsors | Wir planen ein Fest {in} und suchen Betriebe, die es unterstützen {am}.
+group-presse-erreichen | Presse | Press | Wir planen {in} ein Fest und möchten, dass die Zeitung darüber berichtet {am}.
+
+= firmenfeier | Firmenfeier | Company party | firmenfeier planen, betriebsfeier, firmenjubiläum, weihnachtsfeier planen, sommerfest firma, company party
+company-ort-fuer-eine-veranstaltung | Ort | Venue | Wir planen eine Firmenfeier und suchen {in} einen Ort {fuer} {am}.
+person-dienstleister-fuer-die-feier--catering | Essen | Catering | Wir planen eine Firmenfeier und suchen {in} ein Catering {fuer} {am}.
+company-dienstleister-finden--fotos | Fotos | Photos | Wir planen eine Firmenfeier und suchen {in} jemanden für Fotos {am}.
+
+= baby | Ein Kind kommt | A baby is coming | wir bekommen ein kind, wir bekommen ein baby, ich bin schwanger, wir erwarten ein kind, having a baby
+person-praxis-finden--hebamme | Hebamme | Midwife | Wir erwarten ein Kind und suchen {in} eine Hebamme.
+person-praxis-finden--facharzt | Kinderarzt | Paediatrician | Wir erwarten ein Kind und suchen {in} eine Kinderarztpraxis, die neue Patienten aufnimmt.
+person-betreuung-finden--kita-platz | Kita | Day care | Wir erwarten ein Kind und suchen {in} einen Platz in einer Kita.

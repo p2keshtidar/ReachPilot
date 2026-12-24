@@ -34,6 +34,7 @@ from reachpilot.models import (
 )
 from reachpilot.pipeline import PLACES, look_again, polish, rescore_campaign, run_campaign, send_campaign, write_up
 from reachpilot.profile import TargetProfile, draft_profile, early_guess
+from reachpilot.projects import recognise
 from reachpilot.quick import prepare
 from reachpilot.rag import add_document, extract_text
 from reachpilot.said import speaker
@@ -76,7 +77,9 @@ class GoalIn(BaseModel):
 def goals(data: GoalIn) -> dict:
     """Which goals does this sentence mean? Answers in milliseconds, so the start page can ask while somebody is typing."""
     special = notice(data.text)  # somebody in need gets a helpline and nothing else
-    return {"goals": [] if special else [h.model_dump() for h in find_goals(data.text)], "notice": special}
+    big = None if special else recognise(data.text)
+    found = {"goals": [] if special else [h.model_dump() for h in find_goals(data.text)], "notice": special}
+    return found | ({"project": {"id": big.id, "title": big.title, "parts": [p.title for p in big.parts]}} if big else {})
 
 
 @router.post("/goals/think")

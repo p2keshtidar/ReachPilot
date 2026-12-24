@@ -281,3 +281,15 @@ document.addEventListener("keydown", (e) => {
   const field = document.querySelector('input[type="search"]');
   if (field) { e.preventDefault(); field.focus(); }
 });
+
+// An undertaking with several searches: the page renews itself whenever a part is finished.
+const undertaking = document.querySelector("[data-project]");
+if (undertaking) {
+  const before = [...undertaking.querySelectorAll("[data-status]")].map((x) => x.dataset.status).join();
+  const look = setInterval(async () => {
+    try {
+      const now = await api("GET", undertaking.dataset.project);
+      if (now.parts.map((x) => x.status).join() !== before) { clearInterval(look); location.reload(); }
+    } catch { /* the next look will tell */ }
+  }, 1500);
+}
