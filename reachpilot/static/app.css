@@ -832,3 +832,16 @@ body:has(#city) { overflow: hidden; height: 100svh; display: flex; flex-directio
 @media (prefers-reduced-motion: no-preference) { .tag.counting { animation: count .9s infinite alternate; } @keyframes count { to { opacity: .45; } } }
 .aud-channels .chip { display: inline-flex; gap: .35rem; align-items: center; margin: .2rem .3rem .2rem 0; } .aud-all { display: flex; flex-wrap: wrap; gap: .4rem; }
 @media (max-width: 760px) { .aud-ask { grid-template-columns: 1fr; } }
+
+.city-street { position: absolute; left: 0; top: 0; color: #fff; font: 600 .8rem/1 var(--font); white-space: nowrap; text-shadow: 0 0 3px #0a1430, 0 0 3px #0a1430, 0 1px 6px #0a1430; pointer-events: none; }
+.flat-map { font-size: .9rem !important; font-weight: 800; } .city.level .flat-map { background: #ffd35c !important; color: #10223d !important; }
+
+/* results: quick filters, one tap to reach somebody, and the places not read yet */
+.quick { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0 0 1rem; } .quick .chip { margin: 0; padding: .38rem .85rem; } .quick .chip b { color: var(--accent); margin-left: .15rem; } .quick .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); } .quick .chip[aria-pressed="true"] b { color: inherit; } .quick .keys { margin-left: auto; }
+.reach-row { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; } .reach-row:empty { display: none; }
+.reach-by { display: inline-flex; align-items: center; gap: .35rem; padding: .32rem .75rem; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: .9rem; font-weight: 600; text-decoration: none; transition: background .2s, color .2s; } .reach-by:hover { background: var(--accent); color: var(--on-accent); }
+.reach-by svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+.more-hits { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .8rem; padding: 1rem 1.3rem; border-radius: 20px; background: var(--accent-soft); } .more-hits p { margin: 0; font: 600 1.05rem/1.35 var(--display); } .more-hits button { white-space: nowrap; }
+@media (hover: none), (max-width: 760px) { .quick .keys { display: none; } .more-hits { flex-direction: column; align-items: stretch; } }
+.city.part { box-shadow: 0 18px 50px -22px rgba(8, 18, 44, .55); }
+@media (prefers-reduced-motion: no-preference) { .matches .match { transition: box-shadow .2s, background .3s, translate .25s cubic-bezier(.2, .8, .2, 1); } .matches .match:hover { translate: 0 -2px; } button.go:not(:disabled), .button.go { transition: translate .15s, filter .2s; } :is(button.go, .button.go):hover { filter: brightness(1.08); } :is(button.go, .button.go):active { translate: 0 1px; } }

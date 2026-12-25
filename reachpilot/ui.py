@@ -220,11 +220,18 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
             )
         ),
         "around": radar(hits),
+        "more": _unread(camp.progress) if camp.status != "running" else 0,
         "town": (town(request, hits) or {}) | {"part": True} if camp.status != "running" else None,
         "phones": len(has["phone"]) if camp.mode != "job_application" else 0,
         "letters": sum(1 for o in has["address"] if o["message"] and o["message"]["body"] and o["message"]["channel"] == "letter"),
     }
     return render(request, "campaign.html", c=view, page="campaign", step=2, **extra, **_look(camp))
+
+
+def _unread(progress: str) -> int:
+    """How many places the last run found but did not read any more."""
+    found = re.findall(r"Vorauswahl: die (\d+) besten von (\d+)", progress)
+    return int(found[-1][1]) - int(found[-1][0]) if found else 0
 
 
 def town(request: Request, hits: list[dict], order: list[int] = (), most: int = 24) -> dict | None:
@@ -247,7 +254,7 @@ def town(request: Request, hits: list[dict], order: list[int] = (), most: int = 
     return {
         "start": centre_of(placed[0][1]["place"]) or placed[0][2],
         "matches": matches,
-        "url": "/api/city/{x}/{y}",
+        "url": "/api/city/{x}/{y}?d=4",
         "v": templates.env.globals["static_version"],
         "only": only,
     }
@@ -416,7 +423,7 @@ async def start(campaign_id: int, request: Request, session: Session = Depends(g
             "use_documents": "use_documents" in form,
             "thorough": "thorough" in form,
             "radius_km": _number(form.get("radius_km", ""), 1, 200, old.radius_km),
-            "max_results": _number(form.get("max_results", ""), 1, 50, old.max_results),
+            "max_results": _number(form.get("max_results", ""), 1, 120, old.max_results),
             "max_drafts": _number(form.get("max_drafts", ""), 0, 50, old.max_drafts),
             "details": "\n".join(details),
         }

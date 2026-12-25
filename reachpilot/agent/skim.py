@@ -13,7 +13,7 @@ from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 from reachpilot.web.fetcher import Fetcher, start_url
 
-MOST = 90
+MOST = 160
 WORKERS = 24
 FAR = 0.5  # what a match at the edge of the area loses; a need counts 1, a wish 0.3
 SECONDS = 25.0  # slow websites are not waited for

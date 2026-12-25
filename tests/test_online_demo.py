@@ -29,7 +29,7 @@ def pages(site: Path):
 def test_every_link_leads_somewhere(site):
     for page, html in pages(site).items():
         for url in re.findall(r'(?:href|src|action|data-assist|data-places|data-result)="([^"#]+)"', html):
-            known = url.startswith(("https://github.com/p2keshtidar", "tel:", "https://www.openstreetmap.org/copyright", "https://open"))
+            known = url.startswith(("https://github.com/p2keshtidar", "tel:", "https://www.openstreetmap.org/", "https://open"))
             assert known or (page.parent / url).exists(), f"{page.name}: {url}"
 
 

@@ -66,7 +66,7 @@ def _posts(text: str, who: Audience, facts: str, platforms: list[str], step: str
 def _search(text: str, concept: str, kinds: list[str], place: str, name: str) -> Campaign:
     c = get(concept)
     summary = text[:1].upper() + text[1:]
-    profile = TargetProfile(mode=c.mode, concept=c.id, offer_summary=summary, industries=kinds, regions=[place], radius_km=10, max_results=12)
+    profile = TargetProfile(mode=c.mode, concept=c.id, offer_summary=summary, industries=kinds, regions=[place], radius_km=10, max_results=40)
     return Campaign(mode=c.mode, concept=c.id, description=f"{name}: {summary}", profile_json=profile.model_dump_json(), status="running")
 
 

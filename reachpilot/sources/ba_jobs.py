@@ -49,7 +49,7 @@ class BAJobSource:
         words = words or profile.keywords[:1] or [profile.offer_summary]
         skills = [m.split(":")[-1].strip() for m in profile.must_have]
         skills = [s for s in skills if len(s) > 1 and len(s.split()) == 1][:MAX_SKILLS] if titles else []
-        common = {"page": "1", "size": "50"}
+        common = {"page": "1", "size": "100"}
         if kind in WORKING_TIME:
             common["arbeitszeit"] = WORKING_TIME[kind]
         if any(AGENCY_WISH.search(fold(x)) for x in profile.exclusions):
@@ -81,6 +81,14 @@ class BAJobSource:
         return out
 
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
+        """The chosen distance first. If that brings only a handful, twice as far: nearer postings still come first."""
+        found = self._search(profile)
+        if len(found) < 20 and profile.regions and profile.radius_km < 100:
+            wide = self._search(profile.model_copy(update={"radius_km": max(50, 2 * profile.radius_km)}))
+            found |= {k: c for k, c in wide.items() if k not in found}
+        return list(found.values())[:limit]
+
+    def _search(self, profile: TargetProfile) -> dict[str, Candidate]:
         found: dict[str, Candidate] = {}
         for params in self._queries(profile):
             names = params.pop("_names")
@@ -114,7 +122,7 @@ class BAJobSource:
                         "names": names,  # the posting was found by this must-have, so its text most likely contains it
                     },
                 )
-        return list(found.values())[:limit]
+        return found
 
     def count(self, profile: TargetProfile, term: str) -> int:
         """How many postings a search word would bring, with the user's place and employment type."""

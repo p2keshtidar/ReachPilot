@@ -38,7 +38,7 @@ class TargetProfile(BaseModel):
     )
     nice_to_have: list[str] = Field(default_factory=list, description="Wishes that are not strictly required.")
     details: str = Field(default="", description="Leave empty.")
-    max_results: int = Field(default=30, description="Leave at 30.")
+    max_results: int = Field(default=40, description="Leave at 40.")
     max_drafts: int = Field(default=30, description="Leave at 30.")
     concept: str = Field(default="", description="Leave empty.")
     use_documents: bool = Field(default=True, description="Leave true.")
@@ -311,7 +311,7 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
             "use_documents": mode == "job_application",  # for anything else they may belong to another project
             "industries": places,
             "keywords": topics_in(description) if plan.sources else profile.keywords,
-            "max_results": 15,
+            "max_results": 40,
             "max_drafts": 5,
         }
         | from_goal(get(concept, mode))

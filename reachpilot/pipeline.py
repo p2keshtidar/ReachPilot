@@ -63,7 +63,7 @@ PLACES = {"map": "openstreetmap", "awards": "vergabe", "research": "cordis", "ca
 
 def _sources_for(camp: Campaign, profile: TargetProfile, services: Services) -> list:
     if camp.mode == "job_application" and not profile.from_map:
-        names = ["arbeitsagentur"]
+        names = ["arbeitsagentur", "arbeitnow"]
     else:
         names = [PLACES[x] for x in profile.sources if x in PLACES] or ["openstreetmap"]
         if not profile.regions and camp.csv_text:

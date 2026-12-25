@@ -69,7 +69,7 @@ def begin(session: Session, kind: Kind, chosen: list[int], place: str, km: int, 
             continue
         if part.title[1] != "Venue":  # only a room has to be big enough
             profile.must_have = [x for x in profile.must_have if not x.startswith("Platz für")]
-        profile = profile.model_copy(update={"regions": [place], "radius_km": km, "max_results": 10, "use_documents": documents})
+        profile = profile.model_copy(update={"regions": [place], "radius_km": km, "max_results": 25, "use_documents": documents})
         camp = Campaign(mode=mode, concept=part.concept, description=said, profile_json=profile.model_dump_json(), status="running")
         camp.project_id = project.id
         session.add(camp)

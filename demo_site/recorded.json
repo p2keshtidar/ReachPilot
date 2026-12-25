@@ -1,5 +1,5 @@
 {
- "model": "llama3.1",
+ "model": "gemma4:e4b",
  "answers": {
   "3ca01734e80f8972fba7e871": {
    "schema": "TargetProfile",

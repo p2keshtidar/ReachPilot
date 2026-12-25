@@ -33,7 +33,7 @@ local language model is asked only when both are unsure, and everything said abo
 **Your matches in the real town.** The list and the town belong together: rest on a match and the camera flies there. Name a town on the start page and the real one rises behind your sentence. Drag the sun down and the whole app turns to night. Or fly over the actual streets in 3D: houses, rivers and heights from OpenStreetMap, drawn with WebGL and without a
 library. The houses of your matches glow, and a planned round of visits can be flown from the air.
 
-![The real town in 3D of Frankfurt at dusk, with invented matches](docs/screenshot-city.png)
+![The real Frankfurt in 3D, with invented matches](docs/screenshot-city.png)
 
 **Where is a café missing?** Choose a trade and a town, and the real town is coloured by where it suits and where there is still room. A small
 model has learned from 16 German towns what such businesses lie next to; on five towns it had never seen it tells real sites from any other house
@@ -223,7 +223,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 1047 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 1052 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_models.py gemma4:e4b     # which local language model suits this computer
@@ -268,6 +268,7 @@ This is not legal advice. Check the rules that apply to you before contacting pe
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Businesses near a place | ODbL, © OpenStreetMap contributors |
 | [Bekanntmachungsservice](https://oeffentlichevergabe.de) of the federal government | Public contracts awarded, open calls | CC0 |
 | [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) | Houses and streets for the 3D town | ODbL, © OpenStreetMap contributors |
+| [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api) | A second job board, searched on your computer | Free public interface, every match links back |
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | The typeface of the headlines | SIL Open Font License 1.1 |
 | [CORDIS](https://cordis.europa.eu) of the European Union | EU research projects and who works in them | CC BY 4.0, © European Union |
 | [GeoNames](https://www.geonames.org) | Positions of postal codes in `reachpilot/postcodes.txt.gz` | CC BY 4.0 |

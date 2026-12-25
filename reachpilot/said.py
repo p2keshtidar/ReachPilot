@@ -155,6 +155,7 @@ _RULES = [
     (r"Abgebrochen: (.*)", r"Stopped: \1"),
     (r"Zielprofil: (.*)", r"Goal: \1"),
     (r"arbeitsagentur: (\d+) Treffer", r"Job board: \1 hits"),
+    (r"arbeitnow: (\d+) Treffer", r"Arbeitnow: \1 hits"),
     (r"openstreetmap: (\d+) Treffer", r"OpenStreetMap: \1 hits"),
     (r"([\w-]+): (\d+) Treffer", r"\1: \2 hits"),
     (r"([\w-]+): Fehler \((.*)\)", r"\1: error (\2)"),

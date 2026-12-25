@@ -83,6 +83,10 @@
   <select data-sort aria-label="{{ t('sort') }}">{% for x in ['score', 'km', 'name'] if x != 'km' or around %}<option value="{{ x }}">{{ t('sort_' ~ x) }}</option>{% endfor %}</select>
   {% if hits|selectattr('hours')|list|length > 2 %}<label class="chip only-open"><input type="checkbox" data-open-only> {{ t('open_only') }} <span data-open-count></span></label>{% endif %}
 </div>
+<div class="quick" role="group" aria-label="{{ t('quick_title') }}">{% set best = hits|selectattr('score', 'ge', 0.7)|list|length %}
+  {% if best and best < hits|length %}<button type="button" class="chip" data-quick="best" aria-pressed="false">{{ t('quick_best') }} <b>{{ best }}</b></button>{% endif %}
+  {% for key in ['phone', 'email', 'site', 'fresh'] %}{% set n = {'phone': phones, 'email': hits|map(attribute='contacts')|map('selectattr', 'kind', 'equalto', 'email')|map('list')|select|list|length, 'site': hits|selectattr('website')|list|length, 'fresh': hits|selectattr('track', 'equalto', 'open')|list|length}[key] %}{% if n and n < hits|length %}<button type="button" class="chip" data-quick="{{ key }}" aria-pressed="false">{{ t('quick_' ~ key) }} <b>{{ n }}</b></button>{% endif %}{% endfor %}
+  <span class="muted small keys">{{ t('quick_keys') }}</span></div>
 <p id="far-state" class="far-state" role="status" hidden data-text="{{ t('far_state') }}"><span></span> <button type="button" class="quiet">{{ t('far_all') }}</button></p>
 <dialog class="deck" id="deck" aria-label="{{ t('deck_start') }}" data-left="{{ t('deck_left') }}" data-done="{{ t('deck_done') }}">
   <header><p class="muted" data-count aria-live="polite"></p><button type="button" class="quiet" data-close>{{ t('deck_close') }}</button></header>
@@ -94,7 +98,7 @@
 <ol class="matches">
   {% for o in hits %}
   {% set km = o.place.km if o.place else none %}
-  <li class="match" id="match-{{ o.id }}" data-state="{{ o.track }}" data-score="{{ o.score }}" data-km="{{ km if km is not none else 9999 }}" data-near="{{ o.near }}" data-must="{{ o.must }}" data-wish="{{ o.wish }}" data-name="{{ o.name|lower }}">
+  <li class="match" id="match-{{ o.id }}" data-state="{{ o.track }}" data-score="{{ o.score }}" data-km="{{ km if km is not none else 9999 }}" data-near="{{ o.near }}" data-must="{{ o.must }}" data-wish="{{ o.wish }}" data-name="{{ o.name|lower }}" data-has="{{ o.contacts|map(attribute='kind')|unique|join(' ') }}{% if o.website %} site{% endif %}">
     <span class="spot-of"><span class="rank">{{ loop.index }}</span><span class="scene lot" data-lot="{{ o.name }} {{ o.title or '' }}" data-usual="{{ (c.profile.industries if c.profile and c.profile.industries else k.industries)|join(' ') }}{% if o.occasion and o.occasion.kind == 'research' %} Forschung{% endif %}" aria-hidden="true"></span></span>
     <div class="org">
       <a href="/orgs/{{ o.id }}">{{ o.name }}</a>
@@ -107,6 +111,10 @@
       {% if o.why %}<ul class="reasons">{% for r in o.why %}<li>{{ own(r) }}</li>{% endfor %}</ul>{% endif %}
     </div>
     <div class="fit">{{ parts.signal(o.score) }}</div>
+    {% set by = {} %}{% for ct in o.contacts|reverse %}{% set _ = by.update({ct.kind: ct.value}) %}{% endfor %}
+    <div class="reach-row">{% if by.phone %}<a class="reach-by" href="tel:{{ by.phone|tel }}" title="{{ by.phone }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.6 4.4-2.2 1.7a13 13 0 0 0 5.9 5.9l1.7-2.2 4.4 1.6v3A2.6 2.6 0 0 1 18.200 20 15.200 15.200 0 0 1 4 5.800 2.600 2.600 0 0 1 6.600 3Z"/></svg>{{ t('reach_call') }}</a>{% endif %}
+      {% if o.website %}<a class="reach-by" href="{{ o.website|safe_url }}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c3 3 3 15 0 18-3-3-3-15 0-18ZM3.500 9h17M3.500 15h17"/></svg>{{ t('reach_site') }}</a>{% endif %}
+      {% if o.place and o.place.lat %}<a class="reach-by" href="https://www.openstreetmap.org/directions?to={{ o.place.lat }}%2C{{ o.place.lon }}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.600 7-11.500a7 7 0 0 0-14 0C5 14.400 12 21 12 21Zm0-9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z"/></svg>{{ t('reach_way') }}</a>{% endif %}</div>
     <div class="next">
       {% if o.message %}<span class="tag {{ o.message.status }}">{{ t(o.message.channel) }}: {{ t(o.message.status) }}</span>{% endif %}
       {% if o.research_status == 'partial' %}<span class="tag partial" title="{{ own(o.research_reason) }}">{{ t('partial') }}</span>{% endif %}
@@ -120,6 +128,7 @@
   </li>
   {% endfor %}
 </ol>
+{% if more and c.status == 'ready' %}<div class="more-hits"><p>{{ t('more_left')|format(more) }}</p><button type="button" class="go" data-api="/api/campaigns/{{ c.id }}/run">{{ t('more_read')|format([more, c.profile.max_results or 40]|min) }}</button></div>{% endif %}
 <div class="dock" id="dock" data-help="{{ t('compare_help') }}" data-count="{{ t('compare_count') }}" hidden><span></span><button class="go" type="submit">{{ t('compare') }}</button></div>
 </form>
 {% else %}<p class="muted">{{ t('empty_results') }}</p>{% endif %}

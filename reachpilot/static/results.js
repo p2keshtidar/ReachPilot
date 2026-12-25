@@ -9,15 +9,33 @@ if (matches) {
   const dot = (row) => document.querySelector(`[data-dot="${row.id.slice(6)}"]`);
   let asked = null; // the matches the assistant talks about
   document.addEventListener("talk-only", (e) => { asked = e.detail && new Set(e.detail.map(String)); apply(); });
+  let quick = ""; // one of the chips above the list
   let reach = Infinity; // how far the circle on the radar has been pulled, in km
   const apply = () => (rows.forEach((row) => {
     row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || Boolean(state.value && row.dataset.state !== state.value)
       || Boolean(onlyOpen?.checked && row.querySelector("[data-week]")?.dataset.now !== "open")
+      || (quick === "best" ? row.dataset.score < 0.7 : quick === "fresh" ? row.dataset.state !== "open" : Boolean(quick) && !row.dataset.has.split(" ").includes(quick))
       || Number(row.dataset.km) > reach || Boolean(asked && !asked.has(row.id.slice(6)));
     dot(row)?.toggleAttribute("hidden", row.hidden);
   }), window.city?.only(new Set(rows.filter((r) => !r.hidden).map((r) => r.id.slice(6)))));
   filter.addEventListener("input", apply);
   state.addEventListener("change", apply);
+  const chips = [...document.querySelectorAll("[data-quick]")];
+  chips.forEach((b) => b.addEventListener("click", () => {
+    quick = quick === b.dataset.quick ? "" : b.dataset.quick;
+    chips.forEach((x) => x.setAttribute("aria-pressed", x.dataset.quick === quick));
+    apply();
+  }));
+  // J and K walk through the list, Enter opens: whoever checks forty matches does not want to aim at each one
+  addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]") || !["j", "k"].includes(e.key)) return;
+    const seen = [...matches.children].filter((r) => !r.hidden), at = seen.findIndex((r) => r.contains(document.activeElement));
+    const next = seen[Math.max(0, Math.min(seen.length - 1, at + (e.key === "j" ? 1 : at < 0 ? 1 : -1)))];
+    if (!next) return;
+    e.preventDefault();
+    next.querySelector(".org > a").focus({ preventScroll: true });
+    next.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
   onlyOpen?.addEventListener("change", apply);
   document.addEventListener("clock", apply);
   const around = document.querySelector(".radar svg[data-far]"), said = document.getElementById("far-state");

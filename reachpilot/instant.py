@@ -130,7 +130,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         radius_km=int(km[1]) if km else plan.radius or DEFAULT_RADIUS.get(mode, 25),
         remote_ok=bool(re.search(r"homeoffice|home office|remote|von zu hause", low)) and job,
         use_documents=mode == "job_application",
-        max_results=15,
+        max_results=40,
         max_drafts=5,
         **from_goal(plan),
     )

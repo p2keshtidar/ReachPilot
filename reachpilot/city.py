@@ -20,6 +20,7 @@ from reachpilot.geo import Point
 ZOOM = 14  # the level at which the houses are complete
 SOURCE = "https://tiles.openfreemap.org/planet"
 KEEP_DAYS, MOST_FILES = 60, 900
+UNKNOWN = (5.0, 6.0)  # heights that stand for "nobody has measured it"
 WIDTH = {"motorway": 16, "trunk": 14, "primary": 12, "secondary": 10, "tertiary": 8, "minor": 6, "service": 4, "track": 3, "path": 2, "rail": 3}
 GREEN = {"wood": 2, "grass": 1, "park": 1, "farmland": 3, "cemetery": 1, "pitch": 1, "stadium": 1, "sand": 3}
 
@@ -153,6 +154,32 @@ def _polygons(rings: list[list[int]]) -> list[list[list[int]]]:
     return out
 
 
+def _belongs(ring: list[int]) -> bool:
+    """A house on the edge lies in two squares. The one with its middle draws it. If it is cut off at the margin, both do: neither has it whole."""
+    x, y = ring[::2], ring[1::2]
+    if min(x) < -60 or min(y) < -60 or max(x) > 4156 or max(y) > 4156:
+        return True
+    return 0 <= (min(x) + max(x)) / 2 < 4096 and 0 <= (min(y) + max(y)) / 2 < 4096
+
+
+def _raise(houses: list) -> None:
+    """The map does not know every height; the tiles say 5 metres then. A guess from the houses around it and the size is closer to the truth."""
+    known: dict[tuple[int, int], list[float]] = {}
+    cell = lambda ring: (ring[0] // 256, ring[1] // 256)  # noqa: E731  about 100 metres
+    for tall, low, rings in houses:
+        if low == 0 and tall not in UNKNOWN and tall > 5:
+            known.setdefault(cell(rings[0]), []).append(tall)
+    for house in houses:
+        tall, low, rings = house
+        if low or tall not in UNKNOWN:
+            continue
+        size = abs(_area(rings[0])) * 0.36  # square metres, near 50 degrees north
+        cx, cy = cell(rings[0])
+        near = sorted(h for dx in (-1, 0, 1) for dy in (-1, 0, 1) for h in known.get((cx + dx, cy + dy), []))
+        usual = near[len(near) // 2] if len(near) >= 3 else 9.0
+        house[0] = 3.2 if size < 45 else 5.0 if size < 90 else round(min(usual, 16.0 if size < 900 else 11.0), 1)
+
+
 def drawing(data: bytes) -> dict:
     """Only what the page draws, in the coordinates of the square (0 to 4096, y to the south). A house is [height, floor above ground, rings]."""
     found = layers(data)
@@ -160,7 +187,8 @@ def drawing(data: bytes) -> dict:
     for kind, p, rings in found.get("building", []):
         if kind == 3 and not p.get("hide_3d"):
             tall, low = float(p.get("render_height") or 6), float(p.get("render_min_height") or 0)
-            houses += [[round(min(tall, 400), 1), round(low, 1), rings_] for rings_ in _polygons(rings) if all(0 <= v <= 4096 for v in rings_[0][:2])]
+            houses += [[round(min(tall, 400), 1), round(low, 1), rings_] for rings_ in _polygons(rings) if _belongs(rings_[0])]
+    _raise(houses)
     for kind, p, lines in found.get("transportation", []):
         wide = WIDTH.get(str(p.get("class")))
         if kind == 2 and wide and p.get("brunnel") != "tunnel":
@@ -173,7 +201,14 @@ def drawing(data: bytes) -> dict:
             sort = GREEN.get(str(p.get("class")), 1 if name == "park" else 0)
             if kind == 3 and sort:
                 green += [[sort, rings_] for rings_ in _polygons(rings)]
-    return {"houses": houses, "streets": streets, "water": water, "green": green}
+    names = []
+    for _, p, lines in found.get("transportation_name", []):
+        for line in lines if p.get("name") and p.get("class") not in ("rail", "transit", "path", "ferry") else []:
+            i = len(line) // 4 * 2  # the middle of the line, and the direction it runs in there
+            i = min(i, len(line) - 4) if len(line) >= 4 else 0
+            if len(line) >= 4 and 0 <= line[i] < 4096 and 0 <= line[i + 1] < 4096:
+                names.append([str(p["name"]), *line[i : i + 2], WIDTH.get(str(p.get("class")), 6)])
+    return {"houses": houses, "streets": streets, "water": water, "green": green, "names": names}
 
 
 def facts(data: bytes, wanted: frozenset[str]) -> dict:
@@ -246,7 +281,7 @@ class City:
 
     def square(self, x: int, y: int) -> bytes:
         """The drawing of one square as JSON."""
-        return self._made(f"{ZOOM}-{x}-{y}.json", x, y, drawing)
+        return self._made(f"town4-{x}-{y}.json", x, y, drawing)
 
     def facts(self, squares: list[tuple[int, int]]) -> Iterator[tuple[int, int, dict]]:
         """Houses, streets and places of several squares, loaded side by side."""

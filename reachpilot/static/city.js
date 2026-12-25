@@ -44,10 +44,14 @@ export const openCity = (stage, data) => {
   void main(){ vPos = vec3(aPos.xy + uMove, aPos.z * uGrow); vWall = aWall; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} in vec3 vPos; in vec4 vWall; uniform float uPick; out vec4 o;
   void main(){
     vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos))); if (dot(n, uEye - vPos) < 0.) n = -n;
-    float seed = vWall.z, roof = step(vWall.y, -.5); bool match = vWall.w > -.5;
+    float seed = vWall.z, roof = step(vWall.y, -.5), tiled = step(vWall.y, -1.5); bool match = vWall.w > -.5;
     vec3 wall = mix(mix(vec3(.93,.89,.82), vec3(.86,.78,.68), fract(seed * 7.)), mix(vec3(.80,.84,.90), vec3(.95,.93,.90), fract(seed * 13.)), step(.55, seed));
-    vec3 top = mix(vec3(.68,.36,.27), mix(vec3(.45,.47,.52), vec3(.55,.33,.27), fract(seed * 17.)), step(.45, fract(seed * 5.)));
-    top = mix(top, vec3(.93,.95,.99), uSnow * (.78 + .16 * fract(seed * 23.)));
+    vec3 top = mix(vec3(.50,.28,.21), mix(vec3(.42,.44,.47), vec3(.46,.29,.24), fract(seed * 17.)), step(.45, fract(seed * 5.)));
+    if (tiled > .5) { // clay tiles in rows, every roof with its own shade
+      top = mix(mix(vec3(.47,.21,.14), vec3(.60,.33,.22), fract(seed * 31.)), mix(vec3(.29,.26,.27), vec3(.39,.25,.20), fract(seed * 41.)), step(.7, fract(seed * 5.)));
+      float near = 1. - smoothstep(60., 260., length(vPos - uEye)); top *= 1. - near * .16 * smoothstep(.55, .95, fract(vPos.z * 3.4));
+    }
+    top = mix(top, vec3(.93,.95,.99), uSnow * (tiled > .5 ? .22 + .25 * fract(seed * 23.) : .36 + .2 * fract(seed * 23.)));
     vec3 c = mix(wall, top, roof);
     if (match) c = mix(vec3(.16,.36,.86), vec3(.35,.55,1.), roof);
     float sun = max(dot(n, uSun), 0.);
@@ -71,10 +75,10 @@ export const openCity = (stage, data) => {
   const FLAT = program(`layout(location=0) in vec3 aPos; uniform mat4 uView; uniform vec2 uMove; out vec3 vPos; flat out float vKind; void main(){ vPos = vec3(aPos.xy + uMove, 0.); vKind = aPos.z; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} in vec3 vPos; flat in float vKind; out vec4 o;
   void main(){
     vec3 c = vec3(.78,.80,.80);
-    if (vKind < -.5) c = vec3(.80,.81,.80); else if (vKind < .5) c = vec3(.56,.72,.48); else if (vKind < 1.5) c = vec3(.38,.56,.38); else if (vKind < 2.5) c = vec3(.80,.78,.60);
-    else if (vKind < 3.5) c = vec3(.36,.58,.80); else if (vKind < 4.5) c = vec3(.50,.53,.60); else if (vKind < 5.5) c = vec3(.72,.70,.66); else c = vec3(.42,.38,.38);
+    if (vKind < -.5) c = vec3(.70,.72,.64); else if (vKind < .5) c = vec3(.56,.72,.48); else if (vKind < 1.5) c = vec3(.38,.56,.38); else if (vKind < 2.5) c = vec3(.80,.78,.60);
+    else if (vKind < 3.5) c = vec3(.36,.58,.80); else if (vKind < 4.5) c = vec3(.50,.53,.60); else if (vKind < 5.5) c = vec3(.74,.70,.62); else if (vKind < 6.5) c = vec3(.42,.38,.38); else if (vKind < 7.5) c = vec3(.80,.79,.76); else c = vec3(.95,.95,.92);
     bool water = vKind > 2.5 && vKind < 3.5;
-    if (!water) c = mix(c, vec3(.90,.93,.98), uSnow * (vKind > 3.5 && vKind < 4.5 ? .12 : vKind > 1.5 ? .7 : vKind < -.5 ? .82 : .55)) * mix(1., .66, uNight);
+    if (!water) c = mix(c, vec3(.90,.93,.98), uSnow * (vKind > 7.5 ? 0. : vKind > 3.5 && vKind < 4.5 ? .03 : vKind > 1.5 ? .22 : vKind < -.5 ? .26 : .24)) * mix(1., .66, uNight);
     c *= uSky + uSunColour * max(uSun.z, 0.);
     if (water) {
       float wave = sin(vPos.x * .21 + uTime * 1.1) * sin(vPos.y * .17 - uTime * .8) + .5 * sin((vPos.x + vPos.y) * .43 + uTime * 1.9);
@@ -164,6 +168,7 @@ export const openCity = (stage, data) => {
     s.flat = shape([[d.flat, 12, [[0, 3, 0]]]], d.fi);
     s.tree = shape([[crownBuffer, 16, [[0, 4, 0]]], [d.trees, 16, [[1, 4, 0]], true]]);
     s.trees = d.trees.length / 4;
+    s.names = d.names || [];
     s.born = performance.now();
     s.cars = d.roads.flatMap(([wide, long, line], r) => Array.from({ length: Math.min(5, Math.ceil(long / (wide > 8 ? 130 : 330))) }, (_, i) => ({ line, long, way: (i + r) % 2 ? 1 : -1, s: Math.random() * long, v: 7 + Math.random() * 7, wide })));
     for (const [id, tall] of d.found) stops[id].tall = tall;
@@ -191,6 +196,7 @@ export const openCity = (stage, data) => {
 
   // --- the camera -----------------------------------------------------------------------------------------------------------------------------------
   const eye = { x: stops[0]?.at[0] || 0, y: stops[0]?.at[1] || 0, far: 1500, yaw: 0.6, pitch: 0.5 }, goal = { ...eye, far: 460 };
+  let level = false; // seen from straight above, north at the top, like a map on paper
   let flight = null, pick = -1, touched = performance.now(), touring = false, wait = 0;
   const plane = { on: false, x: 0, y: 0, z: 90, a: 0, roll: 0 };
   const short = (a) => ((((a + Math.PI) % 6.28319) + 6.28319) % 6.28319) - Math.PI;
@@ -242,12 +248,12 @@ export const openCity = (stage, data) => {
       const s = flight.t < 0.5 ? 4 * flight.t ** 3 : 1 - (-2 * flight.t + 2) ** 3 / 2, up = Math.sin(s * Math.PI);
       eye.x = mix(flight.from.x, flight.to.x, s); eye.y = mix(flight.from.y, flight.to.y, s);
       eye.far = mix(flight.from.far, flight.to.far, s) + up * flight.high;
-      eye.yaw = mix(flight.from.yaw, flight.yaw, Math.min(1, s * 1.6)); eye.pitch = mix(flight.from.pitch, 0.5, s) + up * 0.12;
+      eye.yaw = mix(flight.from.yaw, level ? flight.from.yaw + short(Math.PI / 2 - flight.from.yaw) : flight.yaw, Math.min(1, s * 1.6)); eye.pitch = level ? mix(flight.from.pitch, 1.5, s) : mix(flight.from.pitch, 0.5, s) + up * 0.12;
       if (flight.t === 1) { const { after } = flight; Object.assign(goal, eye); flight = null; plane.on = false; touched = t; after?.(); }
     } else {
       const k = 1 - Math.exp(-dt * 7);
       for (const key of ["x", "y", "far", "yaw", "pitch"]) eye[key] = mix(eye[key], goal[key], k);
-      if (!calm() && t - touched > 1500) goal.yaw += dt * 0.07; // rests, but never stands still
+      if (!calm() && !level && t - touched > 1500) goal.yaw += dt * 0.07; // rests, but never stands still
       if (touring && wait && t > wait) { wait = 0; const next = pick + 1; if (next < stops.length) show(next); else endTour(); }
     }
 
@@ -342,6 +348,7 @@ export const openCity = (stage, data) => {
     for (const [list, kind, round] of [[sheets, gl.TRIANGLES, 0], [points, gl.POINTS, 1]]) if (list.length) { gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.STREAM_DRAW); gl.uniform1f(GLOW.u.uRound, round); gl.drawArrays(kind, 0, list.length / 8); }
     gl.depthMask(true);
     label();
+    streets(t);
   };
 
   // --- signs above the matches ------------------------------------------------------------------------------------------------------------------------
@@ -369,6 +376,35 @@ export const openCity = (stage, data) => {
       m.sign.style.zIndex = m.i === pick ? 9999 : Math.round(9000 - q);
       if (!tight) taken.push([sx, sy]);
     }
+  };
+
+  // --- names of the streets, close to the ground and only near enough to be read ----------------------------------------------------------------------
+  const plates = Array.from({ length: 14 }, () => { const n = Object.assign(document.createElement("span"), { className: "city-street" }); n.hidden = true; signs.prepend(n); return n; });
+  let named = 0;
+  const streets = (t) => {
+    if (t - named < 33) return;
+    named = t;
+    const list = [], known = new Set(), taken = [];
+    if (eye.far < 950) for (const s of squares.values()) for (const [name, x, y, wide] of s.names || []) {
+      const X = x + s.move[0], Y = y + s.move[1], d = Math.hypot(X - eye.x, Y - eye.y);
+      if (d < 620) list.push([d - wide * 9, name, X, Y]);
+    }
+    list.sort((a, b) => a[0] - b[0]);
+    let used = 0;
+    for (const [, name, x, y] of list) {
+      if (used >= plates.length) break;
+      if (known.has(name)) continue;
+      const v = view, q = v[3] * x + v[7] * y + v[11] * 1.5 + v[15];
+      if (q < 30) continue;
+      const sx = ((v[0] * x + v[4] * y + v[8] * 1.5 + v[12]) / q * 0.5 + 0.5) * W, sy = (0.5 - ((v[1] * x + v[5] * y + v[9] * 1.5 + v[13]) / q) * 0.5) * H;
+      if (sx < 40 || sx > W - 40 || sy < 60 || sy > H - 20 || taken.some(([a, b]) => Math.abs(a - sx) < 130 && Math.abs(b - sy) < 24)) continue;
+      known.add(name); taken.push([sx, sy]);
+      const n = plates[used++];
+      n.hidden = false;
+      if (n.textContent !== name) n.textContent = name;
+      n.style.transform = `translate(-50%, -50%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+    }
+    for (; used < plates.length; used++) plates[used].hidden = true;
   };
 
   // --- hands and keys ----------------------------------------------------------------------------------------------------------------------------------
@@ -428,6 +464,7 @@ export const openCity = (stage, data) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "next" || act === "back") { touring = false; stage.classList.remove("touring"); show((pick + (act === "next" ? 1 : stops.length - 1)) % stops.length); }
     if (act === "tour") { touring = !touring; stage.classList.toggle("touring", touring); if (touring) show(0); else wait = 0; }
+    if (act === "level") flat();
     if (act === "all") { touring = false; stage.classList.remove("touring"); overview(); }
   });
   stage.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => show(+b.dataset.show)));
@@ -462,7 +499,15 @@ export const openCity = (stage, data) => {
   const find = (id) => stops.findIndex((x) => String(x.id) === String(id));
   const stop = () => { over = true; watch.disconnect(); workers.forEach((w) => w.terminate()); gl.getExtension("WEBGL_lose_context")?.loseContext(); };
   const nearer = (by) => { mine(); goal.far = Math.max(90, Math.min(3600, goal.far * by)); };
-  const city = { show, overview, only, rank, find, stop, nearer, look: (to) => { mine(); Object.assign(goal, to); }, tour: (on) => { if (on !== touring) stage.querySelector('[data-act="tour"]').click(); }, stops, get pick() { return pick; }, get state() { return { squares: squares.size, ready: [...squares.values()].filter((s) => s.born).length, density, slow, touring, eye }; } };
+  const flat = (on = !level) => {
+    level = on;
+    stage.classList.toggle("level", level);
+    mine();
+    Object.assign(goal, level ? { yaw: eye.yaw + short(Math.PI / 2 - eye.yaw), pitch: 1.5, far: Math.max(goal.far, 520) } : { pitch: 0.5 });
+    if (calm()) Object.assign(eye, goal);
+    return level;
+  };
+  const city = { show, overview, flat, only, rank, find, stop, nearer, look: (to) => { mine(); Object.assign(goal, to); }, tour: (on) => { if (on !== touring) stage.querySelector('[data-act="tour"]').click(); }, stops, get pick() { return pick; }, get state() { return { squares: squares.size, ready: [...squares.values()].filter((s) => s.born).length, density, slow, touring, eye }; } };
   const asked = new URLSearchParams(location.search).get("at");
   if (data.far) { eye.x = eye.y = goal.x = goal.y = 0; goal.far = data.far; } else show(Math.max(0, find(asked)), "still");
   requestAnimationFrame(draw);

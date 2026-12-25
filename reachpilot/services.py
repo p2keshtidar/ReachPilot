@@ -14,6 +14,7 @@ from reachpilot.meaning import Meaning, make_meaning
 from reachpilot.opendata import OpenData
 from reachpilot.send.channels import EmailChannel
 from reachpilot.settings import Settings
+from reachpilot.sources.arbeitnow import ArbeitnowSource
 from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Source
 from reachpilot.sources.open_data import AwardSource, CallSource, ResearchSource
@@ -63,7 +64,7 @@ def make_services(settings: Settings) -> Services:
     return Services(
         llm=make_llm(settings),
         embedder=make_embedder(settings),
-        sources={"arbeitsagentur": BAJobSource(client), "openstreetmap": osm, **public},
+        sources={"arbeitsagentur": BAJobSource(client), "arbeitnow": ArbeitnowSource(client), "openstreetmap": osm, **public},
         fetcher=Fetcher(client, ua, settings.fetch_delay_s, check_address=True),
         email_channel=EmailChannel.from_settings(settings),
         sender_name=settings.sender_name,

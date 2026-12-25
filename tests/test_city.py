@@ -78,7 +78,7 @@ def test_a_square_is_asked_for_only_once(tmp_path):
     city = City(httpx.Client(), tmp_path / "city")
     first = city.square(5, 6)
     assert json.loads(first)["houses"] and city.square(5, 6) == first and asked.call_count == 1
-    assert json.loads(city.square(0, 0)) == {"houses": [], "streets": [], "water": [], "green": []}
+    assert json.loads(city.square(0, 0)) == {"houses": [], "streets": [], "water": [], "green": [], "names": []}
 
 
 @pytest.fixture

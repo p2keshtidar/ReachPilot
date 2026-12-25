@@ -186,6 +186,57 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
 }
 
 
+# The same kind of place is often mapped in a second way. Without these every third dentist or guest house stays unseen.
+ALSO: dict[str, list[str]] = {
+    "hotel": ['["tourism"~"guest_house|motel"]'],
+    "cafe": ['["shop"~"coffee|pastry"]["name"~"caf",i]'],
+    "baecker": ['["shop"~"pastry|confectionery"]'],
+    "arztprax": ['["healthcare"~"doctor|clinic|centre"]'],
+    "zahnarzt": ['["healthcare"="dentist"]'],
+    "apothek": ['["healthcare"="pharmacy"]'],
+    "physio": ['["healthcare"~"physio",i]', '["healthcare"]["name"~"physio",i]', '["office"]["name"~"physio",i]'],
+    "psychotherap": ['["healthcare"~"psycho",i]', '["healthcare"]["name"~"psychother",i]'],
+    "hebamme": ['["healthcare"]["name"~"hebamme",i]'],
+    "tierarzt": ['["healthcare"="veterinary"]'],
+    "krankenh": ['["healthcare"="hospital"]', '["amenity"="clinic"]'],
+    "pflege": ['["amenity"="nursing_home"]', '["healthcare"~"nurse|home_care"]', '["office"]["name"~"pflegedienst",i]'],
+    "fitness": ['["leisure"="sports_centre"]["sport"~"fitness",i]'],
+    "yogast": ['["leisure"~"fitness_centre|sports_centre"]["name"~"yoga",i]', '["shop"]["name"~"yoga",i]'],
+    "kosmetik": ['["shop"~"cosmetics|massage"]', '["leisure"="spa"]'],
+    "software": ['["office"~"software|telecommunication"]', '["office"]["name"~"software|informatik|digital",i]'],
+    "werbeagentur": ['["office"~"graphic_design|marketing|web_design"]', '["office"]["name"~"werbe|agentur|design",i]'],
+    "elektri": ['["shop"~"electrical|electronics"]["name"~"elektro",i]', '["office"="company"]["name"~"elektro",i]'],
+    "klempner": ['["craft"~"hvac|heating_engineer"]["name"~"sanit|bad",i]', '["shop"~"bathroom_furnishing|plumbing"]'],
+    "heizungsb": ['["craft"~"heating_engineer|plumber"]', '["office"="company"]["name"~"heizung",i]'],
+    "maler": ['["craft"~"plasterer|paperhanger"]', '["shop"="paint"]'],
+    "dachdeck": ['["office"="company"]["name"~"dach|bedachung",i]'],
+    "schreiner": ['["shop"~"furniture|kitchen"]["name"~"schreiner|tischler",i]'],
+    "bauuntern": ['["office"="company"]["name"~"bau",i]', '["craft"~"bricklayer|concrete"]'],
+    "gaertner": ['["craft"~"landscap|tree",i]', '["office"="company"]["name"~"garten",i]'],
+    "architekt": ['["office"="company"]["name"~"architekt",i]'],
+    "anwalt": ['["office"]["name"~"rechtsanw",i]'],
+    "steuer": ['["office"~"accountant|tax",i]', '["office"]["name"~"steuerber",i]'],
+    "unternehmensb": ['["office"]["name"~"consult|unternehmensberat",i]'],
+    "immobil": ['["office"]["name"~"immobil",i]'],
+    "eventlocation": ['["amenity"~"conference_centre|exhibition_centre"]', '["building"]["name"~"festsaal|eventhalle",i]'],
+    "catering": ['["shop"]["name"~"catering|partyservice",i]', '["office"]["name"~"catering",i]'],
+    "kita": ['["amenity"="childcare"]'],
+    "musikschul": ['["amenity"~"school|prep_school"]["name"~"musikschul",i]'],
+    "tanzschul": ['["leisure"]["name"~"tanzschul|tanzstudio",i]'],
+    "hersteller": ['["industrial"="factory"]', '["office"="company"]["name"~"fabrik|werk|maschinen|technik",i]'],
+    "fotograf": ['["shop"~"photo",i]["name"~"foto|photo",i]', '["office"="photographer"]'],
+    "reinigung": ['["office"="company"]["name"~"reinigung|cleaning",i]'],
+    "umzugsfirm": ['["office"="company"]["name"~"umz[uü]g",i]', '["shop"="storage_rental"]'],
+    "hausverwalt": ['["office"]["name"~"hausverwalt",i]'],
+    "druckerei": ['["craft"="print_shop"]', '["shop"~"copyshop|printer",i]'],
+    "sportverein": ['["club"]["sport"]', '["leisure"="sports_centre"]["name"~"verein|e.v|sv |tv |tsv",i]'],
+    "werkstatt": ['["shop"~"tyres|car_parts"]["name"~"werkstatt|service",i]'],
+    "fahrradl": ['["craft"="bicycle_repair"]', '["service:bicycle:repair"="yes"]["name"]'],
+}
+for _kind, _more in ALSO.items():
+    INDUSTRY_TAGS[_kind] = [*INDUSTRY_TAGS[_kind], *(x for x in _more if x not in INDUSTRY_TAGS[_kind])]
+
+
 # Names offered in the form. Each one leads to real map categories (checked by a test).
 INDUSTRY_NAMES = (
     "Restaurant",
