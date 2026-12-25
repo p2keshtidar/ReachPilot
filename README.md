@@ -48,6 +48,10 @@ it happened, with fillers, share of speech and words per minute.
 
 ![A practice call with a face that listens](docs/screenshot-train.png)
 
+**Whom can you reach with it?** Describe an offer or a concern in one sentence. The app names the audiences that fit out of 51, people as well as businesses, and says why, where they are (with a count from the map), when they listen, what convinces them and what puts them off. One click makes a campaign: a text of its own for every audience and channel, dated back from the day of your event, and a search for the places where your notice can hang.
+
+![Audiences for a new café](docs/screenshot-audience.png)
+
 **49 ways to get through to somebody.** A letter is only one of them. Drop in for two minutes, enclose a reply card, send a one-minute video, get introduced, or congratulate on a contract just won. For every match the app picks the ways that fit what it knows, fills in the text, marks what is left for you and says what German law allows. Whatever you tried shows up in the history and in the numbers. The ideas stand in a plain text file.
 
 ![Ways that fit one match, with the text filled in](docs/screenshot-ways.png)
@@ -200,6 +204,9 @@ flowchart LR
 | `static/play.js`, `static/deck.js` | What can be touched: houses that stand for matches, the plane, the sun, the distance on the radar, and the matches as a pile of cards. |
 | `city.py`, `static/city.js`, `static/city-worker.js` | Reads vector tiles without a library; triangles, shaders, camera and flight over the real town. |
 | `talk.py`, `orders.txt`, `ui_talk.py`, `voice.py`, `static/talk.js` | The assistant: what a sentence means, the conversation, hearing and speaking on this computer. |
+| `meaning.py`, `goals.npz`, `scripts/train_goals.py` | The goal of a sentence by its meaning: learned weights on top of a small embedding model. |
+| `audience.py`, `audiences.txt`, `campaign.py`, `ui_audience.py` | Who an offer fits, and a campaign with one text per audience and channel. |
+| `ways.py`, `ways.txt` | 49 ways to approach somebody, chosen by what is known about a match. |
 | `spots.py`, `spots.json`, `scripts/train_spots.py` | Where a trade is missing: features from the map, learned weights, the Huff model, reasons. |
 | `train.py`, `static/train.js`, `static/voice.js` | Practising a conversation, the review by rules, hearing and speaking. |
 | `static/route.js` | The form as four stops. |
@@ -216,9 +223,10 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 1027 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 1047 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
+python scripts/evaluate_models.py llama3.1     # which local language model suits this computer
 python scripts/evaluate_replies.py
 python scripts/evaluate_titles.py
 python scripts/evaluate_homepages.py

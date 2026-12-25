@@ -62,7 +62,7 @@
 {% macro ways(list, t, i, org=none, gone=(), first=3) %}
 <div class="ways">
 {% for w in list %}{% if loop.index0 == first and list|length > first + 1 %}<details class="more-ways"><summary>{{ t('ways_more')|format(list|length - first) }}</summary>{% endif %}
-<details class="way"{% if w.id in gone %} data-gone{% endif %}><summary><strong>{{ w.title[i] }}</strong> <span class="muted small">{{ t('ways_minutes')|format(w.minutes) if w.minutes < 90 else t('ways_hours')|format((w.minutes / 60)|round|int) }}</span>{% if w.id in gone %} <span class="tag sent">{{ t('ways_gone') }}</span>{% endif %}
+<details class="idea-way"{% if w.id in gone %} data-gone{% endif %}><summary><strong>{{ w.title[i] }}</strong> <span class="muted small">{{ t('ways_minutes')|format(w.minutes) if w.minutes < 90 else t('ways_hours')|format((w.minutes / 60)|round|int) }}</span>{% if w.id in gone %} <span class="tag sent">{{ t('ways_gone') }}</span>{% endif %}
   <span class="why">{{ w.why[i] }}</span></summary>
   {% if w.law[i] %}<p class="advice"><span class="light {{ w.light }}">{{ t('ways_' ~ w.light) }}</span> {{ w.law[i] }}</p>{% endif %}
   <p class="prewrap way-text" id="way-{{ org.id ~ '-' if org }}{{ w.id }}" lang="de">{{ w.text|gaps }}</p>

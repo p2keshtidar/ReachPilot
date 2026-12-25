@@ -157,3 +157,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const chosen = new URLSearchParams(location.search).getAll("id");
   if (chosen.length) document.querySelectorAll("[data-col]").forEach((cell) => (cell.hidden = !chosen.includes(cell.dataset.col)));
 });
+document.addEventListener("submit", (e) => { // the audience finder compares meanings on the server, the demo shows one example
+  if (!e.target.matches(".aud-ask")) return;
+  e.preventDefault();
+  say(en ? "The online demo shows this one example. The app on your computer answers any sentence." : "Die Online-Demo zeigt nur dieses Beispiel. Die App auf deinem Computer beantwortet jeden Satz.");
+}, true);

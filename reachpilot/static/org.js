@@ -57,5 +57,5 @@ callForm?.addEventListener("submit", async (e) => {
 const wanted = location.hash.startsWith("#way-") && document.getElementById(location.hash.slice(1));
 if (wanted) {
   for (let d = wanted.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
-  wanted.closest(".way").scrollIntoView({ block: "center" });
+  wanted.closest(".idea-way").scrollIntoView({ block: "center" });
 }

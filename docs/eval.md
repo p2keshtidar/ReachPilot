@@ -45,6 +45,27 @@ words of the goal on purpose ("Mein Vater kommt nicht mehr über den Wannenrand"
 `phrases.txt`, written with these misses in mind, it is 82 % and 93 %, so that set is no longer an unseen one. The older sets moved by three points at
 most: 93 / 97, 89 / 98, 66 / 84 (never used for tuning), 84 / 98 and 94 / 100. In two old sentences a new goal was added as a right answer.
 
+### By meaning, not by letters
+
+Since 25 December 2026 a second small model helps: EmbeddingGemma turns the sentence into a vector, and one line of learned weights per goal
+(`reachpilot/goals.npz`, 221 KB) turns that into points, which are added to those of the word model. It takes about 0.1 seconds.
+
+| Sentences | Word model alone | With meaning |
+|---|---|---|
+| 186 by Llama 3.1, labels checked (`goals_unseen.tsv`) | 65 % / 80 % | **84 % / 90 %** |
+| 940 new ones by Llama 3.1 for all 157 goals, labels not checked | 31 % / 42 % | **42 % / 50 %** |
+| 44 of my own that avoid the words of the goal (`goals_reach.tsv`) | 80 % / 91 % | 98 % / 98 % |
+
+The first set was used to choose the threshold from which an answer counts as sure, so it is not untouched. The second one is: many of its
+sentences fit several goals or none ("Vereinsmitglieder gesucht"), so its low numbers say little on their own, but the gain is real. The app
+calls itself sure for two sentences out of three. The second opinion of Llama 3.1, which used to help, adds nothing any more (41 % / 50 %
+alone, 41 % / 49 % with it, 250 sentences) and is only asked when the meaning model is missing. That saves up to 2.5 seconds of waiting.
+
+### Which audience fits an offer?
+
+44 offers with the audiences that make sense, written before the first run (`eval/audiences.tsv`): the first suggestion was right for 80 %, one
+of the first three for 95 %. Without the embedding model it is 66 % and 84 %. The sentences and the catalogue have the same author.
+
 ## What does a reply mean?
 
 The reply reader (`reachpilot/replies.py`) is the same kind of small model plus rules, without a language model. 46 replies written by

@@ -4,7 +4,7 @@
 {% block title %}{{ p.title }} – ReachPilot{% endblock %}
 {% block hero %}<div class="hero">{{ ui.scene(static_version, None, (kind.title[i] if kind else p.title) ~ ' ' ~ p.place, parts|map(attribute='words')|join(' '), p.place) }}</div>{% endblock %}
 {% block main %}
-<h1 class="page">{{ kind.title[i] if kind else p.title }}{% if p.place %}, {{ p.place }}{% endif %}</h1>
+<h1 class="page">{{ kind.title[i] if kind else p.title }}{% if p.place and p.place not in p.title %}, {{ p.place }}{% endif %}</h1>
 <p class="lead" aria-live="polite">{{ t('project_running') if running else t('project_state')|format(done, parts|length) }}</p>
 <progress class="project-bar" max="{{ parts|length }}" value="{{ done }}" aria-label="{{ t('project_state')|format(done, parts|length) }}"></progress>
 <ul class="project-parts"{% if running %} data-project="/api/projects/{{ p.id }}"{% endif %}>

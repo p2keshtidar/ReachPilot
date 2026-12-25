@@ -174,6 +174,9 @@ def run(session: Session, campaign_id: int, llm: LLMProvider, wait: Callable[[],
             session.add(post)
             session.commit()
             made.append((post.id, channel, phase, post.text))
+    if getattr(llm, "weak_writer", False):
+        note(f"{len(made)} Texte stehen, aus deinen eigenen Sätzen. Dieses Sprachmodell würde sie nicht besser machen\nFertig", "ready")
+        return
     note(f"{len(made)} Texte stehen. Die KI schreibt jetzt ihre Fassung", "ready")
     better = 0
     for post_id, channel, phase, before in made:

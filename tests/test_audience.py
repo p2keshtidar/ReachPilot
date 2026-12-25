@@ -16,6 +16,7 @@ from reachpilot.campaign import run as run_campaign
 from reachpilot.concepts import BY_ID
 from reachpilot.llm.base import LLMError
 from reachpilot.llm.fake import FakeLLM
+from reachpilot.llm.ollama import OllamaLLM
 from reachpilot.models import Campaign, Post
 from reachpilot.social import PLATFORMS, Brief, bad_sentences
 from reachpilot.sources.osm import INDUSTRY_NAMES
@@ -136,3 +137,13 @@ def test_from_a_sentence_to_a_campaign(app):
 def test_places_are_counted_on_the_map(app):
     assert app.get("/api/audience/near", params={"kind": "Kita", "place": "Mainz"}).json()["many"] >= 0
     assert app.get("/api/audience/near", params={"kind": "Ufo", "place": "Mainz"}).status_code == 404
+
+
+def test_a_model_with_weak_german_only_reads_and_chooses(app):
+    llm = OllamaLLM("http://127.0.0.1:1", "llama3.1:latest")  # would fail if it were asked
+    assert llm.weak_writer and not OllamaLLM("http://x", "ministral-3:8b").weak_writer
+    with Session(app.app.state.engine) as s:
+        s.add(Campaign(id=7, mode="audience", concept=PARENTS.goal, description="x", status="running", profile_json=CAFE.model_dump_json()))
+        s.commit()
+        run_campaign(s, 7, llm)
+        assert s.get(Campaign, 7).status == "ready" and len(s.exec(select(Post)).all()) == 6

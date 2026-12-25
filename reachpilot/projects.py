@@ -99,7 +99,7 @@ def _plan(session: Session, camp: Campaign) -> dict:
         "posts": len(posts),
         "platforms": list(dict.fromkeys(p.platform for p in posts)),
         "matches": len(posts),
-        "best": [{"id": p.id, "name": f"{p.day[8:]}.{p.day[5:7]}. {p.platform}: {p.topic}"} for p in posts[:3]],
+        "best": [{"id": x.id, "name": f"{x.day[8:]}.{x.day[5:7]}. {x.topic}"} for x in {p.day: p for p in reversed(posts)}.values()][::-1][:3],
         "contacted": 0,
         "replies": 0,
         "done": bool(posts) and all(p.status == "published" for p in posts),

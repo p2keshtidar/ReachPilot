@@ -11,6 +11,11 @@ def all_required(schema: dict) -> dict:
     return out
 
 
+# Models whose free German texts were worse than the user's own sentences put in order: "Lust, einem anderen Hunden helfen zu gehen?"
+# They still choose, read and check. Compared with scripts/evaluate_models.py.
+WEAK_WRITERS = ("llama3.1", "llama3.2", "qwen2.5-coder")
+
+
 class OllamaLLM(BaseJSONProvider):
     """Local open-source models via Ollama. Free; structured output via the `format` field."""
 
@@ -20,6 +25,7 @@ class OllamaLLM(BaseJSONProvider):
         super().__init__()
         self.url, self.model = url.rstrip("/"), model
         self.client = client or httpx.Client(timeout=300)
+        self.weak_writer = model.lower().split(":")[0] in WEAK_WRITERS
 
     def _raw(self, system: str, user: str, json_schema: dict) -> str:
         r = self.client.post(

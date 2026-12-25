@@ -222,6 +222,7 @@ PAGES = [  # address on the server -> file in the demo
     (r"/campaigns/(\d+)/form", r"form-\1.html"),
     (r"/campaigns/(\d+)/answers", r"answers-\1.html"),
     (r"/campaigns/(\d+)/start", r"results-\1.html"),
+    (r"/audience", "audience.html"),
     (r"/ways", "ways.html"),
     (r"/spot", "spot-cafe.html"),
     (r"/campaigns/(\d+)/tour", r"tour-\1.html"),
@@ -347,6 +348,7 @@ def write_site(client: TestClient, model: str) -> None:
         start = re.sub(r'<section id="previous">.*?</section>', lambda m, x=examples: x, start, flags=re.S)
         start = start.replace("</main>", f'<script type="application/json" id="demo-pages">{goals}</script></main>')
         pages = {"index.html": start, "today.html": page("/today"), "documents.html": page("/documents")}
+        pages["audience.html"] = page("/audience?text=Wir+er%C3%B6ffnen+in+Frankfurt+ein+Caf%C3%A9+mit+Spielecke&place=Frankfurt+am+Main")
         pages |= {"ways.html": page("/ways"), "numbers.html": page("/numbers"), "firm.html": page("/firm/1")}
         for trade in TRADES:
             pages[f"spot-{trade}.html"] = page(f"/spot?trade={trade}&place=Frankfurt+am+Main")
