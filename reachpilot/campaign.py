@@ -15,7 +15,7 @@ from reachpilot.audience import Audience, audiences
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import Campaign, Post
-from reachpilot.social import PLATFORMS, Brief, assemble, bad_sentences, clumsy_sentences, find_date, in_the_users_words, told
+from reachpilot.social import _SENTENCE, PLATFORMS, Brief, assemble, bad_sentences, clumsy_sentences, find_date, in_the_users_words, told
 
 log = logging.getLogger(__name__)
 PHASES = (  # kind of post, days before the date, what it has to do
@@ -36,7 +36,7 @@ FORM = {
 }
 SYSTEM = """Du schreibst Texte für echte Menschen, kein Werbedeutsch. Schreibe EINEN Text auf Deutsch.
 
-Leser: {who}. Das zählt für sie: {moves}. Das mögen sie nicht: {avoid}.
+Leser: {who}. Das ist ihnen im Allgemeinen wichtig (Hintergrund für dich, kein Versprechen): {moves}. Das mögen sie nicht: {avoid}.
 Kanal: {channel}. Form: {form}
 Aufgabe: {task}
 Der Text spricht aus der Sicht von "{voice}" und redet die Leser mit "{address}" an, durchgehend.
@@ -44,6 +44,8 @@ Der Text spricht aus der Sicht von "{voice}" und redet die Leser mit "{address}"
 Regeln:
 - Über das Angebot darf NUR stehen, was in den Fakten steht. Keine neuen Leistungen, Zahlen, Preise, Zeiten, Orte oder Versprechen.
 - Keine Superlative, keine Floskeln wie "herzlich willkommen", "Entdecke" oder "in gemütlicher Atmosphäre".
+- Zahlen, Tage und Uhrzeiten genau so schreiben wie in den Fakten, als Ziffern.
+- Sag klar, was es ist, und bei einem Ort auch wo.
 - Einfache, kurze Sätze. Konkrete Dinge statt großer Worte.
 - Keine Hashtags, keine Links, keine Klammern zum Ausfüllen."""
 
@@ -108,10 +110,35 @@ def _tidy(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]{2,}", " ", text)).strip()
 
 
+_COUNTED = {
+    "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12, "zwanzig": 20,
+    "dreißig": 30, "vierzig": 40, "fünfzig": 50, "hundert": 100, "tausend": 1000,
+}  # fmt: skip
+
+
+def _miscounted(text: str, known: str) -> list[str]:
+    """'Etwa eine halbe Stunde' for 40 minutes: a number written as a word is checked like one in figures."""
+    out, digits = [], set(re.findall(r"\d+", known))
+    for sentence in _SENTENCE.split(text):
+        low = sentence.lower()
+        words = [w for w, n in _COUNTED.items() if re.search(rf"\b{w}\b", low) and str(n) not in digits and w not in known.lower()]
+        half = re.search(r"\b(?:halbe|viertel|dreiviertel)\s?stunde", low)
+        if words or (half and half[0] not in known.lower()):
+            out.append(sentence.strip())
+    return out
+
+
+def _promised(text: str, who: Audience, known: str) -> list[str]:
+    """What counts for these people is no fact about the offer: 'ein Festpreis' must not be promised because owners like one."""
+    stems = {fold(w)[:7] for w in re.findall(r"\b[A-ZÄÖÜ][\wäöüß-]{5,}", f"{who.moves[0]}")} - {fold(w)[:7] for w in re.findall(r"\w{6,}", known)}
+    usual = {"beispie", "menschen"[:7], "gruppe"[:7]}
+    return [x.strip() for x in _SENTENCE.split(text) if any(re.search(rf"\b{re.escape(w)}", fold(x)) for w in stems - usual)]
+
+
 def rejected(text: str, brief: Brief, who: Audience, channel: str) -> list[str]:
     """What speaks against a text of the language model. Its first line, the hook, is a question or a picture and claims nothing."""
     known = f"{brief.goal}\n{brief.facts}\n{brief.next_step}\n" + "\n".join(who.hooks)
-    wrong = bad_sentences(text, known) + clumsy_sentences(text, who.you)
+    wrong = bad_sentences(text, known) + clumsy_sentences(text, who.you) + _miscounted(text, known) + _promised(text, who, known)
     if len(text) > PLATFORMS[channel].limit or len(text.split()) < 6:
         wrong.append("(falsche Länge)")
     wrong += [f"({x})" for x in ("herzlich willkommen", "entdecke", "gemütliche", "lassen Sie sich", "lass dich") if fold(x) in fold(text)]

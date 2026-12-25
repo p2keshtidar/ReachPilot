@@ -2,6 +2,24 @@
 
 Everything here can be repeated with the scripts in `scripts/`. Numbers that turned out worse than hoped are left in on purpose.
 
+## Which local language model?
+
+Five models on the same laptop (RTX 4070 with 8 GB, on mains power but charging), 25 December 2026, `scripts/evaluate_models.py`. Choosing: 47
+sentences, pick the goal out of 157. Reading: 30 short texts of invented businesses, does the criterion hold, yes, no or unknown
+(`eval/reading.tsv`). Titles: 127 real job titles, does it fit the search (`eval/titles.tsv`).
+
+| Model | Size | Goal first / among three | Reading right | Quotes word for word | Titles, ROC-AUC | Time per post | Tokens per second |
+|---|---|---|---|---|---|---|---|
+| Llama 3.1 8B (until now) | 4.9 GB | 53 % / 72 % | 67 % | 73 % | 0.88 | 3.3 s | 29 |
+| Ministral 3 8B | 6.0 GB | 55 % / 77 % | 70 % | 72 % | | 2.9 s | 40 |
+| Qwen 3.5 4B | 3.3 GB | 70 % / 89 % | 87 % | 95 % | | 1.4 s | 60 |
+| Qwen 3.5 9B | 6.6 GB | 72 % / 87 % | **90 %** | **100 %** | | 2.7 s | 36 |
+| **Gemma 4 E4B** | 6.6 GB | **81 % / 94 %** | 80 % | 95 % | **0.97** | **1.0 s** | **78** |
+
+Gemma 4 E4B is the new default: the most natural German, more than twice as fast as Llama 3.1, and best at choosing. Qwen 3.5 9B reads a little
+more carefully, but 30 texts are too few to be sure of that difference. Gemma's weakness was numbers: "about half an hour" for 40 minutes.
+Since then numbers written as words are checked like figures. Models with thinking are asked to answer without it.
+
 ## Which goal does a sentence mean?
 
 The start page has to know that "Unser Wasserhahn tropft" means *Find a tradesperson: plumber*. There were 78 goals. Compared are plain

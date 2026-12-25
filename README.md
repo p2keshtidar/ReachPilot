@@ -155,7 +155,7 @@ or with Docker (optionally with a local Ollama model):
 ```bash
 cp .env.example .env
 docker compose --profile ollama up --build
-docker compose exec ollama ollama pull llama3.1
+docker compose exec ollama ollama pull gemma4:e4b
 docker compose exec ollama ollama pull embeddinggemma
 ```
 
@@ -226,7 +226,7 @@ flowchart LR
 pytest -q        # 1047 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
-python scripts/evaluate_models.py llama3.1     # which local language model suits this computer
+python scripts/evaluate_models.py gemma4:e4b     # which local language model suits this computer
 python scripts/evaluate_replies.py
 python scripts/evaluate_titles.py
 python scripts/evaluate_homepages.py

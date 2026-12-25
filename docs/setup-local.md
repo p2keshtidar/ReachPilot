@@ -47,7 +47,7 @@ Beenden mit `Strg+C`.
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
-ollama pull llama3.1
+ollama pull gemma4:e4b
 ollama pull embeddinggemma   # klein (600 MB), macht die Suche schnell
 ollama pull nomic-embed-text
 ```

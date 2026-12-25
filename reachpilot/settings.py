@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
     openai_embed_model: str = "text-embedding-3-small"
     ollama_url: str = "http://localhost:11434"
-    ollama_model: str = "llama3.1"
+    ollama_model: str = "gemma4:e4b"  # the best and fastest of five on a laptop with 8 GB of graphics memory, see docs/eval.md
     ollama_embed_model: str = "nomic-embed-text"
     ollama_match_model: str = "embeddinggemma"  # small and fast, for the quick search; ollama pull embeddinggemma
     quick: bool = True  # results in seconds, the language model improves the texts afterwards
