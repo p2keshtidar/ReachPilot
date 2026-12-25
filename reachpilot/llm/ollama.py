@@ -29,6 +29,7 @@ class OllamaLLM(BaseJSONProvider):
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                 "format": all_required(json_schema),
                 "stream": False,
+                "think": False,  # an answer in a fixed form needs no essay before it, and somebody is waiting
                 "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": 1500},  # a small default context would cut off long pages
             },
         )

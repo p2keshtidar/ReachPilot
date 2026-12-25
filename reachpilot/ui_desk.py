@@ -22,6 +22,8 @@ from reachpilot.tour import WAYS, Stop, Tour, centre_of, gpx, point_of
 from reachpilot.tour import plan as round_trip
 from reachpilot.ui import render
 from reachpilot.views import campaign_view
+from reachpilot.ways import done as ways_gone
+from reachpilot.ways import for_match
 
 router = APIRouter()
 
@@ -29,16 +31,27 @@ router = APIRouter()
 @router.get("/today", response_class=HTMLResponse)
 def today(request: Request, session: Session = Depends(get_session)):
     d = desk(session)
-    texts, on_the_way = {}, {}
+    texts, on_the_way, other = {}, {}, {}
     for x in d.due:
         me = sender(request, session, x.campaign)
         if step := next((s for s in plan(session, x.org, x.campaign, me) if s.state == "now"), None) if next_step(session, x.org.id) else None:
             on_the_way[x.org.id] = step
         elif x.track.state == "contacted":
             texts[x.org.id] = follow_up(session, x.org, "\n".join(me.signature))
+            gone = ways_gone(session, x.org.id)
+            other[x.org.id] = [w for w in for_match(session, x.org, x.campaign, me) if w.id not in gone][:3]
     later = (date.today() + timedelta(days=3)).isoformat()
     return render(
-        request, "today.html", page="today", d=d, week=d.week(date.today()), texts=texts, on_the_way=on_the_way, day=date.today(), later=later
+        request,
+        "today.html",
+        page="today",
+        d=d,
+        week=d.week(date.today()),
+        texts=texts,
+        on_the_way=on_the_way,
+        other=other,
+        day=date.today(),
+        later=later,
     )
 
 

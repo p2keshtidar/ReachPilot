@@ -13,6 +13,7 @@ from sqlmodel import Session, select
 
 from reachpilot.concepts import Concept, get
 from reachpilot.desk import note, set_due, set_state, track_of, workday
+from reachpilot.hours import read
 from reachpilot.me import Me
 from reachpilot.models import Campaign, Contact, Entry, Organisation
 from reachpilot.occasions import greeting
@@ -127,7 +128,7 @@ def _facts(session: Session, org: Organisation) -> tuple[set[str], str, dict | N
     contacts = list(session.exec(select(Contact).where(Contact.organisation_id == org.id).order_by(Contact.id)))
     people = sorted((c for c in contacts if c.kind == "person"), key=lambda c: c.source_url != "selbst eingetragen")
     known = {c.kind for c in contacts} | ({"occasion"} if raw.get("occasion") else set()) | ({"website"} if org.website else set())
-    if raw.get("hours") or raw.get("opening_hours"):
+    if read(raw.get("opening_hours") or ""):
         known.add("hours")
     if is_legal_person(org.name):
         known.add("legal")
@@ -140,12 +141,11 @@ def done(session: Session, org_id: int) -> set[str]:
     return {names[x] for x in said if x in names}
 
 
-def for_match(session: Session, org: Organisation, camp: Campaign, me: Me, hours: bool = False) -> list[Way]:
+def for_match(session: Session, org: Organisation, camp: Campaign, me: Me) -> list[Way]:
     """The ways that fit this match, best first, with everything filled in that is known. Those already gone come last."""
     concept, profile = get(camp.concept, camp.mode), json.loads(camp.profile_json or "{}")
     group = group_of(concept)
     known, person, occasion = _facts(session, org)
-    known |= {"hours"} if hours else set()
     public = bool(_PUBLIC.search(org.name)) or bool({"Behörde", "Schule", "Hochschule", "Kita", "Krankenhaus"} & set(concept.industries))
     offer = for_recipient(profile.get("offer_summary", ""), camp.mode)
     offer = offer if camp.mode == "job_application" else " ".join(re.split(r"(?<=[.!?])\s+", offer)[:2])

@@ -1,0 +1,31 @@
+# reading a website: criterion	text	yes | no | unknown. Written by hand for scripts/evaluate_models.py, all businesses are invented
+Barrierefreier Zugang	Unsere Praxis liegt im zweiten Stock. Einen Aufzug gibt es leider nicht, die Treppe hat 34 Stufen. Wir machen auch Hausbesuche.	no
+Barrierefreier Zugang	Sie erreichen uns ebenerdig vom Hof aus. Türen und Bad sind breit genug für Rollstühle.	yes
+Barrierefreier Zugang	Seit 1987 behandeln wir in Fulda Patienten aller Kassen. Parkplätze finden Sie hinter dem Haus.	unknown
+Platz für mindestens 40 Personen	Unser Gewölbekeller fasst 28 Gäste, im Sommer kommen 12 Plätze auf der Terrasse dazu, die wir getrennt vergeben.	no
+Platz für mindestens 40 Personen	Für Feiern öffnen wir den Saal. An langen Tafeln sitzen dort bis zu siebzig Gäste.	yes
+Platz für mindestens 40 Personen	Wir kochen, was der Markt hergibt. Dienstag ist Ruhetag. Reservierung nur telefonisch.	unknown
+Hunde erlaubt	Bitte haben Sie Verständnis, dass Vierbeiner bei uns draußen bleiben müssen.	no
+Hunde erlaubt	Ihr Vierbeiner bekommt bei uns zuerst einen Napf Wasser, dann bestellen Sie.	yes
+Hunde erlaubt	Kinder bekommen bei uns Malstifte und eine eigene Karte.	unknown
+Notdienst am Wochenende	Rohrbruch am Sonntag? Wir kommen rund um die Uhr, an 365 Tagen im Jahr.	yes
+Notdienst am Wochenende	Wir sind montags bis freitags von 7 bis 16 Uhr für Sie da. Außerhalb dieser Zeiten rufen Sie bitte den Bereitschaftsdienst der Innung.	no
+Notdienst am Wochenende	Wir installieren Bäder und warten Heizungen im ganzen Landkreis.	unknown
+Nimmt neue Patienten auf	Aufgrund der hohen Nachfrage können wir zurzeit nur Bestandspatienten behandeln.	no
+Nimmt neue Patienten auf	Neu in der Stadt? Herzlich willkommen! Bringen Sie zum ersten Termin bitte Ihre Versichertenkarte mit.	yes
+Nimmt neue Patienten auf	Unser Team besteht aus zwei Zahnärztinnen und vier Assistentinnen.	unknown
+Bildet aus	Ab August suchen wir wieder zwei Azubis zum Elektroniker für Betriebstechnik.	yes
+Bildet aus	Wir sind ein Zweimannbetrieb und stellen niemanden ein, auch keine Lehrlinge.	no
+Bildet aus	Unsere Leistungen: Photovoltaik, Wallboxen, Smart Home.	unknown
+Vegane Gerichte	Auf unserer Karte: Rinderrouladen, Schweinebraten, Forelle. Vegetarier fragen bitte nach dem Käsespätzle-Teller mit Rahmsoße.	no
+Vegane Gerichte	Mittwochs kocht Selma ausschließlich mit Pflanzen: Linsen-Dal, Kichererbsen-Curry, Kuchen ohne Ei und Milch.	yes
+Vegane Gerichte	Wir haben von 11 bis 22 Uhr durchgehend warme Küche.	unknown
+Kostenlose Erstberatung	Das erste Gespräch von 30 Minuten berechnen wir nicht. Danach entscheiden Sie in Ruhe.	yes
+Kostenlose Erstberatung	Eine Erstberatung kostet bei uns pauschal 190 Euro zuzüglich Mehrwertsteuer.	no
+Kostenlose Erstberatung	Wir vertreten Mieter und Vermieter vor allen Gerichten in Hessen.	unknown
+Arbeitet mit regionalen Lieferanten	Das Fleisch kommt vom Hof Brenner, sechs Kilometer von hier, das Gemüse aus der eigenen Gärtnerei.	yes
+Arbeitet mit regionalen Lieferanten	Unsere Ware beziehen wir zentral über das Lager der Kette in Rotterdam.	no
+Arbeitet mit regionalen Lieferanten	Feiern Sie Ihren Geburtstag bei uns, wir dekorieren den Raum nach Ihren Wünschen.	unknown
+Unterricht auf Englisch möglich	All lessons are available in English or German. Our teachers come from Leeds, Lagos and Leipzig.	yes
+Unterricht auf Englisch möglich	Der Unterricht findet ausschließlich in deutscher Sprache statt.	no
+Unterricht auf Englisch möglich	Wir unterrichten Klavier, Cello und Gesang ab sechs Jahren.	unknown

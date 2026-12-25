@@ -9,10 +9,11 @@ from pathlib import Path
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
+from reachpilot.audience import audiences
 from reachpilot.concepts import get
 from reachpilot.embed import fold
 from reachpilot.instant import instant_profile
-from reachpilot.models import Campaign, Entry, FitResult, Organisation, Project, Score, Track
+from reachpilot.models import Campaign, Entry, FitResult, Organisation, Post, Project, Score, Track
 
 
 class Part(BaseModel):
@@ -76,11 +77,43 @@ def begin(session: Session, kind: Kind, chosen: list[int], place: str, km: int, 
     return project
 
 
+def _headed(project: Project, camp: Campaign) -> tuple[str, str]:
+    """In a campaign every part names its audience, elsewhere its goal."""
+    if project.kind != "campaign":
+        return get(camp.concept, camp.mode).title
+    german = camp.description.split(": ", 1)[0]
+    if german == "Orte für den Aushang":
+        return german, "Places for the notice"
+    return next((a.name for a in audiences() if a.name[0] == german), (german, german))
+
+
+def _plan(session: Session, camp: Campaign) -> dict:
+    """A posting plan as a part of a campaign: how many texts, for which places, and the next ones."""
+    posts = list(session.exec(select(Post).where(Post.campaign_id == camp.id).order_by(Post.day, Post.id)))
+    title = next((a.name for a in audiences() if camp.description.startswith(f"{a.name[0]}: ")), get(camp.concept, camp.mode).title)
+    return {
+        "id": camp.id,
+        "title": title,
+        "status": "running" if camp.status in ("running", "drafting") else camp.status,
+        "words": "Zeitung Werbeagentur",
+        "posts": len(posts),
+        "platforms": list(dict.fromkeys(p.platform for p in posts)),
+        "matches": len(posts),
+        "best": [{"id": p.id, "name": f"{p.day[8:]}.{p.day[5:7]}. {p.platform}: {p.topic}"} for p in posts[:3]],
+        "contacted": 0,
+        "replies": 0,
+        "done": bool(posts) and all(p.status == "published" for p in posts),
+    }
+
+
 def overview(session: Session, project: Project) -> dict:
     """Every part with its state, how many matches, and the best three."""
     names = {p.concept: p.title for p in kinds()[project.kind].parts} if project.kind in kinds() else {}
     parts = []
     for camp in session.exec(select(Campaign).where(Campaign.project_id == project.id).order_by(Campaign.id)):
+        if camp.mode == "audience":
+            parts.append(_plan(session, camp))
+            continue
         rows = session.exec(
             select(Organisation, Score, FitResult)
             .join(Score, Score.organisation_id == Organisation.id)
@@ -95,7 +128,7 @@ def overview(session: Session, project: Project) -> dict:
         parts.append(
             {
                 "id": camp.id,
-                "title": names.get(camp.concept, get(camp.concept, camp.mode).title),
+                "title": names.get(camp.concept) or _headed(project, camp),
                 "status": camp.status,
                 "words": " ".join(get(camp.concept, camp.mode).industries),
                 "matches": len(hits),

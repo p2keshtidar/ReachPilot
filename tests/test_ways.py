@@ -45,9 +45,9 @@ def match(app, mode="sales", concept="firms-company-kunden-gewinnen", name="Trat
         return camp.id, org.id
 
 
-def shown(app, cid, oid, **kw):
+def shown(app, cid, oid):
     with Session(app.app.state.engine) as s:
-        return for_match(s, s.get(Organisation, oid), s.get(Campaign, cid), Me(name="Alex Demo"), **kw)
+        return for_match(s, s.get(Organisation, oid), s.get(Campaign, cid), Me(name="Alex Demo"))
 
 
 def test_the_catalogue_is_complete():
@@ -69,15 +69,16 @@ def test_only_what_is_known_is_offered(app):
     cid, oid = match(app, contacts=())
     few = {w.id for w in shown(app, cid, oid)}
     assert "postkarte" not in few and "besuch" not in few and "gratulation" not in few and "vorstellung" in few
-    cid, oid = match(app, name="Haus Zwei", raw='{"occasion": {"kind": "award", "title": "Neubau einer Turnhalle"}}')
-    many = shown(app, cid, oid, hours=True)
+    raw = '{"occasion": {"kind": "award", "title": "Neubau einer Turnhalle"}, "opening_hours": "Mo-Fr 08:00-17:00"}'
+    cid, oid = match(app, name="Haus Zwei", raw=raw)
+    many = shown(app, cid, oid)
     assert many[0].id == "gratulation" and "Neubau einer Turnhalle" in many[0].text and "besuch" in {w.id for w in many}
     assert "paeckchen" not in {w.id for w in many}  # maybe one person alone, not a company
 
 
 def test_offices_get_no_presents(app):
     cid, oid = match(app, name="Stadt Mainz", concept="firms-company-oeffentliche-auftraggeber")
-    assert not {"muster", "paeckchen", "besuch", "fruehstueck"} & {w.id for w in shown(app, cid, oid, hours=True)}
+    assert not {"muster", "paeckchen", "besuch", "fruehstueck"} & {w.id for w in shown(app, cid, oid)}
 
 
 def test_the_text_uses_what_is_known_and_leaves_gaps_for_the_rest(app):
@@ -88,7 +89,7 @@ def test_the_text_uses_what_is_known_and_leaves_gaps_for_the_rest(app):
         and "[Telefon oder E-Mail]" in text
         and text.endswith("Viele Grüße\nAlex Demo")
     )
-    assert "{" not in "".join(w.text for w in shown(app, cid, oid, hours=True))
+    assert "{" not in "".join(w.text for w in shown(app, cid, oid))
     assert filled("{hallo}\n{anlass}\n{angebot}", {"hallo": "Guten Tag,", "angebot": "Wir bauen Tische."}) == "Guten Tag,\n\nwir bauen Tische."
 
 
@@ -118,3 +119,25 @@ def test_ideas_beside_a_plan_and_the_overview(app):
     assert all(f'id="to-{key}"' in page for key in GROUPS) and 'href="/ways"' in app.get("/").text
     ids = re.findall(r'id="(way-[^"]+)"', page)
     assert len(ids) == len(set(ids)) and "ways to reach somebody" in app.get("/ways?lang=en").text
+
+
+def ask(app, cid, text, org=0):
+    return app.post("/api/talk", json={"text": text, "page": cid, "org": org, "lang": "de"}).json()
+
+
+@pytest.mark.parametrize("text", ["Wie komme ich sonst an die ran?", "Der hat nicht geantwortet", "Hast du andere Ideen?", "Die melden sich nicht"])
+def test_the_assistant_knows_other_ways(app, text):
+    cid, oid = match(app)
+    a = ask(app, cid, text, oid)
+    assert len(a["options"]) == 3 and "würde ich das versuchen" in a["say"]
+    then = ask(app, cid, a["options"][0]["text"], oid)
+    assert then["go"].startswith(f"/orgs/{oid}#way-{oid}-") and f'id="{then["go"].split("#")[1]}"' in app.get(f"/orgs/{oid}").text
+    assert app.get(f"/orgs/{oid}").text.count("Antwort da</span>") == 0  # "nicht geantwortet" is no answer
+
+
+def test_today_suggests_another_way_when_nobody_answered(app):
+    _, oid = match(app)
+    app.post(f"/api/orgs/{oid}/way", json={"way": "postkarte"})
+    app.put(f"/api/orgs/{oid}/track", json={"due": date.today().isoformat()})
+    page = app.get("/today").text
+    assert "Oder ganz anders:" in page and f"#way-{oid}-" in page and f"#way-{oid}-postkarte" not in page

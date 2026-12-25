@@ -19,13 +19,16 @@ HEADERS = {
 
 
 class LocalOnly(BaseHTTPMiddleware):
-    """A page open in another tab can send requests to localhost. It must not start searches, send mails or read results."""
+    """A page open in another tab can send requests to localhost. It must not start searches, send mails or read results. Other computers
+    get no answer at all, even if the server listens on every network interface: a Host header is easily forged, a sender address is not."""
 
-    def __init__(self, app, hosts: set[str]) -> None:
+    def __init__(self, app, hosts: set[str], network: bool = False) -> None:
         super().__init__(app)
-        self.hosts = hosts
+        self.hosts, self.network = hosts, network
 
     async def dispatch(self, request: Request, call_next) -> Response:
+        if not self.network and request.client and not from_here(request.client.host):
+            return PlainTextResponse("ReachPilot antwortet nur auf diesem Computer.", 403)
         host = request.headers.get("host", "")
         name = urlsplit(f"//{host}").hostname or ""
         if name not in self.hosts:  # also stops DNS rebinding
@@ -42,6 +45,15 @@ class LocalOnly(BaseHTTPMiddleware):
             response.headers.setdefault(key, value)
         response.headers.setdefault("Cache-Control", "no-cache")  # after an update the browser must not keep the old scripts
         return response
+
+
+def from_here(client: str) -> bool:
+    """Whether a request comes from this computer. What is no address at all comes from a test or a local socket."""
+    try:
+        address = ipaddress.ip_address(client.split("%")[0])
+    except ValueError:
+        return True
+    return address.is_loopback or bool(getattr(address, "ipv4_mapped", None) and address.ipv4_mapped.is_loopback)
 
 
 def is_public(url: str) -> bool:

@@ -1,19 +1,20 @@
 services:
   app:
     build: .
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000"]  # only this computer: the app has no login
     env_file: [.env]
     environment:
       REACHPILOT_OLLAMA_URL: http://ollama:11434
       REACHPILOT_DB_URL: sqlite:////app/data/reachpilot.db
       REACHPILOT_DATA_DIR: /app/data/user
+      REACHPILOT_ALLOW_NETWORK: "1"  # inside the container every request comes from Docker's own network; the port above keeps others out
     volumes: ["./data:/app/data"]
 
   # optional local model: docker compose --profile ollama up
   ollama:
     image: ollama/ollama
     profiles: ["ollama"]
-    ports: ["11434:11434"]
+    ports: ["127.0.0.1:11434:11434"]  # Ollama has no login either
     volumes: ["ollama:/root/.ollama"]
 
 volumes:

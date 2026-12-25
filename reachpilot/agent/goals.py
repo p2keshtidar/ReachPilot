@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from reachpilot.intent import GOALS, MICRO, Hit, find_goals, micro_goal
 from reachpilot.llm.base import LLMError, LLMProvider
+from reachpilot.meaning import Meaning
 
 SIDES = {"person": "Privatperson", "company": "Firma", "group": "Verein"}
 NAMES = {f"{SIDES[c.who]}: {c.goal[0]}": goal for goal, c in GOALS.items()}
@@ -41,12 +42,14 @@ def together(small: list[str], large: list[str]) -> list[str]:
 
 
 class SecondOpinion:
-    def __init__(self, llm: LLMProvider) -> None:
+    def __init__(self, llm: LLMProvider, meaning: Meaning | None = None) -> None:
+        self.meaning = meaning
         self.ask = lru_cache(maxsize=200)(lambda text: tuple(ask(text, llm)))
 
     def goals(self, text: str) -> list[Hit]:
-        first = find_goals(text)
-        if not first or first[0].sure:
+        first = find_goals(text, meaning=self.meaning)
+        # with the meaning model the large one adds nothing any more, see docs/eval.md, and nobody has to wait for it
+        if not first or first[0].sure or (self.meaning and self.meaning.values(text)):
             return first
         small = {h.id.split("--")[0]: h.id for h in first}
         order = together(list(small), list(self.ask(text)))[:4]

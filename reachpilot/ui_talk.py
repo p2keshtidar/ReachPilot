@@ -13,6 +13,7 @@ from reachpilot.api_desk import CallIn, TrackIn, call, track
 from reachpilot.concepts import BY_ID, get
 from reachpilot.db import get_session
 from reachpilot.desk import desk, set_due, workday
+from reachpilot.firm import sender_of
 from reachpilot.geo import at_postcode, is_known_place
 from reachpilot.i18n import translator
 from reachpilot.instant import demands, places_in
@@ -26,6 +27,8 @@ from reachpilot.said import speaker
 from reachpilot.spots import TRADES
 from reachpilot.ui_projects import _run as run_project
 from reachpilot.views import campaign_view
+from reachpilot.ways import done as ways_gone
+from reachpilot.ways import for_match, ways
 
 router = APIRouter(prefix="/api")
 
@@ -77,6 +80,7 @@ class _Talk:
     def __init__(self, app, session: Session, tasks: BackgroundTasks, turn: Turn, say) -> None:
         self.app, self.session, self.tasks, self.turn, self.L = app, session, tasks, turn, say
         self.text = " ".join(turn.text.split())
+        self.meaning = self.app.state.services.meaning
         self.own = speaker("en" if turn.lang == "en" else "de")
         self.hits: list[dict] = []
         camp = session.get(Campaign, turn.page) if turn.page else None
@@ -109,7 +113,7 @@ class _Talk:
         if order.order == "help" and not turn.asking:
             return self.hello()
         if order.order == "new":
-            if goals := find_goals(rest := talk.after_new(text)):  # "Vergiss das, ich brauche einen Zahnarzt"
+            if goals := find_goals(rest := talk.after_new(text), meaning=self.meaning):  # "Vergiss das, ich brauche einen Zahnarzt"
                 return self.goal(rest, goals[0].id)
             return Answer(say=L("Gern. Was brauchst du?", "Sure. What do you need?"), go="/")
         if order.order == "today" and not turn.asking:
@@ -122,6 +126,10 @@ class _Talk:
             chosen = next((c for c in BY_ID.values() if text in (self._name(c.id), c.id)), None)
             if chosen:
                 return self.goal(turn.wish, chosen.id)
+        if self.hits and turn.org in ids and (way := next((w for w in ways() if text in w.title), None)):
+            return Answer(
+                say=L(f"{way.title[0]}: {way.why[0]}", f"{way.title[1]}: {way.why[1]}"), go=f"/orgs/{turn.org}#way-{turn.org}-{way.id}", org=turn.org
+            )
         if self.hits:
             if order.order != "none":
                 return self.work(order)
@@ -131,13 +139,13 @@ class _Talk:
 
     def unusual(self, text: str) -> Answer | None:
         """An order no rule knows: first the small model, then the language model. None: it is a new wish."""
-        goals = find_goals(text)
+        goals = find_goals(text, meaning=self.meaning)
         if talk.is_wish(text) and goals and goals[0].sure:
             return None
         names = [o["name"] for o in self.hits]
         order, sure = talk.guess(text, names)
         if sure and order.order == "new":
-            return self.goal(rest, found[0].id) if (found := find_goals(rest := talk.after_new(text))) else None
+            return self.goal(rest, found[0].id) if (found := find_goals(rest := talk.after_new(text), meaning=self.meaning)) else None
         if sure:
             order.place = next(iter(places_in(text)), "")
             return self.work(order)
@@ -545,6 +553,23 @@ class _Talk:
         )
         say += L(" Lies ihn durch, verschickt wird erst, wenn du es tust.", " Read it, nothing is sent until you do it.")
         return Answer(say=say, go=f"/orgs/{first['id']}", org=first["id"], queue=rest, options=_choices(L("Weiter", "Next")) if rest else [])
+
+    def _ways(self, order) -> Answer:
+        """Nobody answers, or a letter is not enough: up to three other ways that fit this match."""
+        L, o, i = self.L, self._of(order)[0], int(self.turn.lang == "en")
+        gone = ways_gone(self.session, o["id"])
+        me = sender_of(self.session, self.camp, self.app.state.services.sender_name)
+        fits = [w for w in for_match(self.session, self.session.get(Organisation, o["id"]), self.camp, me) if w.id not in gone][:3]
+        if not fits:
+            return Answer(say=L("Dafür fällt mir gerade kein anderer Weg ein.", "I cannot think of another way right now."), go="/ways")
+        return Answer(
+            say=L(
+                f"Bei {o['name']} würde ich das versuchen: {fits[0].title[0]}. {fits[0].why[0]}",
+                f"With {o['name']} I would try this: {fits[0].title[1]}. {fits[0].why[1]}",
+            ),
+            options=_choices(*(w.title[i] for w in fits)),
+            org=o["id"],
+        )
 
     def _call(self, order) -> Answer:
         L = self.L

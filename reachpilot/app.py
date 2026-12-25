@@ -51,6 +51,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     from reachpilot.api import router as api_router
     from reachpilot.api_desk import router as desk_router
     from reachpilot.ui import router as ui_router
+    from reachpilot.ui_audience import router as audience_router
     from reachpilot.ui_city import router as city_router
     from reachpilot.ui_desk import router as ui_desk_router
     from reachpilot.ui_firm import api as firm_api
@@ -61,13 +62,15 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     from reachpilot.ui_talk import router as talk_router
     from reachpilot.ui_train import router as train_router
 
-    app.add_middleware(LocalOnly, hosts={h.strip() for h in settings.allowed_hosts.split(",") if h.strip()})
+    hosts = {h.strip() for h in settings.allowed_hosts.split(",") if h.strip()}
+    app.add_middleware(LocalOnly, hosts=hosts, network=settings.allow_network)
     app.include_router(api_router)
     app.include_router(desk_router)
     app.include_router(ui_desk_router)
     app.include_router(city_router)
     app.include_router(talk_router)
     app.include_router(spots_router)
+    app.include_router(audience_router)
     app.include_router(train_router)
     app.include_router(firm_api)
     app.include_router(firm_router)

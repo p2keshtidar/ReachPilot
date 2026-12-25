@@ -19,6 +19,7 @@
     {% if x.contacts.phone %}<a href="tel:{{ x.contacts.phone|tel }}">{{ x.contacts.phone }}</a>{% endif %}</p>
   {% if texts.get(x.org.id) %}<details><summary>{{ t('follow_up') }}</summary><p class="prewrap" id="f-{{ x.org.id }}">{{ texts[x.org.id] }}</p>
     <button class="secondary" data-copy="#f-{{ x.org.id }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button></details>{% endif %}
+  {% if other.get(x.org.id) %}<p class="other-ways"><span class="muted">{{ t('ways_instead') }}</span> {% for w in other[x.org.id] %}<a class="chip" href="/orgs/{{ x.org.id }}#way-{{ x.org.id }}-{{ w.id }}" title="{{ w.why[1 if lang == 'en' else 0] }}">{{ w.title[1 if lang == 'en' else 0] }}</a> {% endfor %}</p>{% endif %}
   <div class="actions last">
     <a class="button go" href="/orgs/{{ x.org.id }}">{{ t('today_look') }}</a>
     <button class="secondary" data-api="/api/orgs/{{ x.org.id }}/track" data-method="PUT" data-body='{"due":"{{ later }}"}'>{{ t('remind_later') }}</button>

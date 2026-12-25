@@ -6,12 +6,16 @@ import subprocess
 import time
 from pathlib import Path
 
+import httpx
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
 from reachpilot.agent.goals import NAMES, Pick, together
 from reachpilot.app import create_app
+from reachpilot.embed import OllamaEmbedder
 from reachpilot.intent import GOALS, clean, find_goals, for_browser, model, notice
+from reachpilot.meaning import Meaning, make_meaning, weights
 from reachpilot.textmodel import read_examples
 from tests.test_pipeline import make_services
 
@@ -116,3 +120,45 @@ def test_the_language_model_helps_only_when_the_small_one_is_unsure(settings):
 def test_agreement_comes_first():
     assert together(["a", "b", "c"], ["x", "c", "y"]) == ["c", "x", "a", "b", "y"]
     assert together(["a", "b"], []) == ["a", "b"]
+
+
+class Pointer:
+    """An embedding model that puts every sentence next to the sentences of one goal."""
+
+    model = "embeddinggemma:latest"
+
+    def __init__(self, goal: str, fail: bool = False):
+        self.goal, self.fail, self.asked = goal, fail, 0
+
+    def embed(self, texts, timeout=None):
+        self.asked += 1
+        if self.fail:
+            raise httpx.ReadTimeout("slow")
+        line = weights()[2][weights()[1].index(self.goal)]
+        return np.array([line / np.linalg.norm(line)] * len(texts))
+
+
+def test_the_weights_belong_to_the_goals_of_the_catalogue():
+    name, goals, lines, bias = weights()
+    assert name == "embeddinggemma" and set(goals) == set(GOALS) and lines.shape == (len(goals), 768)  # else run scripts/train_goals.py
+
+
+def test_the_meaning_helps_where_no_word_does():
+    goal, text = "firms-person-wohnung-barrierefrei-machen", "Mein Vater kommt nicht mehr über den Wannenrand"
+    assert find_goals(text)[0].id.split("--")[0] != goal
+    pointer = Pointer(goal)
+    meaning = Meaning(pointer)
+    assert [find_goals(text, meaning=meaning)[0].id.split("--")[0] for _ in range(2)] == [goal, goal] and pointer.asked == 1
+
+
+def test_a_slow_model_keeps_nobody_waiting():
+    meaning = Meaning(slow := Pointer("firms-person-notar-finden", fail=True))
+    text = "Unser Wasserhahn tropft"
+    assert find_goals(text, meaning=meaning) == find_goals(text)
+    meaning.loading.join()
+    assert slow.asked == 2  # the sentence, and once more to wake it up
+
+
+def test_the_weights_are_used_with_their_own_model_only():
+    assert make_meaning(OllamaEmbedder("http://x", "embeddinggemma:latest")) and make_meaning(OllamaEmbedder("http://x", "nomic-embed-text")) is None
+    assert make_meaning(None) is None

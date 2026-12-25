@@ -133,6 +133,8 @@ def _entries(request: Request) -> list[dict]:
 
 
 def _index(request: Request, session: Session, status: int = 200, error: str = "", form: dict | None = None):
+    if request.app.state.services.meaning:
+        request.app.state.services.meaning.wake()  # the first sentence comes in a few seconds
     campaigns = session.exec(select(Campaign).where(Campaign.project_id == 0).order_by(Campaign.id.desc()).limit(20)).all()
     form = form or {"concept": request.query_params.get("concept", ""), "description": ""}
     door = BY_ID[form["concept"]].door if form["concept"] in BY_ID else ""
@@ -508,7 +510,7 @@ def org(org_id: int, request: Request, session: Session = Depends(get_session)):
         "maybe_alone": camp.mode == "sales" and not is_legal_person(o.name),
         "open_tab": "linkedin" if any(s.state == "done" for s in path) else data["message"]["channel"] if data["message"] else "linkedin",
         "tabs": tabs,
-        "ways": for_match(session, o, camp, me, hours=bool(data["hours"])),
+        "ways": for_match(session, o, camp, me),
         "gone": done_ways(session, org_id),
         "hints": {key: advice(camp.mode, concept.who, key) for key in tabs},
         "place": first.get("address", ""),

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% set i = 1 if lang == 'en' else 0 %}
+{% block title %}{{ t('aud_title') }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, None, found[0].audience.name[i] if found else t('aud_title'), (found|map(attribute='audience')|map(attribute='places')|sum(start=[]))[:5]|join(' '), place) }}</div>{% endblock %}
+{% block main %}
+<h1 class="page">{{ t('aud_title') }}</h1>
+<p class="lead">{{ t('aud_lead') }}</p>
+<form action="/audience" method="get" class="aud-ask">
+  <label class="sr" for="aud-text">{{ t('aud_what') }}</label>
+  <textarea id="aud-text" name="text" required maxlength="600" rows="2" placeholder="{{ t('aud_example') }}">{{ text }}</textarea>
+  <label class="sr" for="aud-place">{{ t('aud_place') }}</label>
+  <input type="text" id="aud-place" name="place" value="{{ place }}" maxlength="80" placeholder="{{ t('aud_place') }}">
+  <button class="{{ 'secondary' if found else 'go' }}">{{ t('aud_again' if found else 'aud_find') }}</button>
+</form>
+{% if missing %}<p class="notice" role="alert">{{ t('aud_missing') }}</p>{% endif %}
+{% if found %}
+<form action="/audience/start" method="post" id="aud-start">
+<input type="hidden" name="text" value="{{ text }}"><input type="hidden" name="place" value="{{ place }}">
+<ol class="aud-list">
+{% for f in found %}{% set a = f.audience %}
+<li class="aud" data-side="{{ a.side }}" data-door="{{ 'firms' if a.side == 'firms' else 'people' }}" style="--fit:{{ f.fit }}">
+  <label class="aud-head"><input type="checkbox" name="who" value="{{ a.id }}"{% if loop.first or (loop.index == 2 and f.fit > 0.7) %} checked{% endif %}>
+    <span><strong>{{ a.name[i] }}</strong><span class="muted">{{ t('aud_firms' if a.side == 'firms' else 'aud_people') }}</span></span><i class="aud-fit" aria-hidden="true"></i></label>
+  {% if f.why %}<p class="aud-why">{{ t('aud_because') }} <q lang="de">{{ f.why|join('</q>, <q lang="de">'|safe) }}</q></p>{% endif %}
+  <dl>
+    <dt>{{ t('aud_where') }}</dt><dd>{% if place %}<span class="aud-near" data-place="{{ place }}" data-none="{{ t('aud_uncounted') }}">{% for k in a.places %}<span class="tag" data-kind="{{ k }}">{{ k }}</span> {% endfor %}</span>{% else %}{{ a.places|join(', ') }}{% endif %}
+      <span class="aud-spots">{{ a.spots[i]|join(', ') }}. {{ t('aud_online') }} {{ a.online|join(', ') }}.</span></dd>
+    <dt>{{ t('aud_when') }}</dt><dd>{{ a.when[i] }}</dd>
+    <dt>{{ t('aud_moves') }}</dt><dd>{{ a.moves[i] }}</dd>
+    <dt>{{ t('aud_avoid') }}</dt><dd>{{ a.avoid[i] }}</dd>
+    <dt>{{ t('aud_hook') }}</dt><dd>{% for h in a.hooks %}<q lang="de" class="aud-hook" id="hook-{{ a.id }}-{{ loop.index }}">{{ h }}</q> <button type="button" class="quiet" data-copy="#hook-{{ a.id }}-{{ loop.index }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button><br>{% endfor %}</dd>
+  </dl>
+</li>
+{% endfor %}
+</ol>
+<section class="panel aud-go">
+  <h2 class="first">{{ t('aud_campaign') }}</h2>
+  <p class="muted">{{ t('aud_campaign_lead') }}</p>
+  <label class="field" for="aud-facts">{{ t('aud_facts') }}</label>
+  <textarea id="aud-facts" name="facts" rows="4" maxlength="3000" placeholder="{{ t('aud_facts_example') }}">{{ facts }}</textarea>
+  <p class="hint">{{ t('aud_facts_help') }}</p>
+  <label class="field" for="aud-step">{{ t('aud_step') }}</label>
+  <input type="text" id="aud-step" name="next_step" maxlength="200" placeholder="{{ t('aud_step_example') }}">
+  <fieldset class="aud-channels"><legend class="field">{{ t('aud_channels') }}</legend>
+  {% set usual = found[0].audience.online[:2] + ['Aushang'] %}{% for p in ['Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'X', 'Newsletter', 'Nachbarschaft', 'Aushang'] %}<label class="chip"><input type="checkbox" name="platform" value="{{ p }}"{% if p in usual %} checked{% endif %}> {{ p }}</label>{% endfor %}</fieldset>
+  {% if not place %}<p class="hint">{{ t('aud_no_place') }}</p>{% endif %}
+  <div class="actions last"><button class="go">{{ t('aud_start') }}</button><a href="/ways">{{ t('aud_ways') }}</a></div>
+</section>
+</form>
+{% else %}
+<h2>{{ t('aud_known')|format(all|length) }}</h2>
+<p class="aud-all">{% for a in all %}<span class="tag">{{ a.name[i] }}</span> {% endfor %}</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/audience.js?v={{ static_version }}"></script>{% endblock %}

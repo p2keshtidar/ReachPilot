@@ -52,3 +52,10 @@ callForm?.addEventListener("submit", async (e) => {
     location.href = callForm.dataset.next;
   } catch (err) { toast(err.message, true); }
 });
+
+// "/orgs/7#way-7-postkarte": the way somebody was sent to is open already
+const wanted = location.hash.startsWith("#way-") && document.getElementById(location.hash.slice(1));
+if (wanted) {
+  for (let d = wanted.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+  wanted.closest(".way").scrollIntoView({ block: "center" });
+}

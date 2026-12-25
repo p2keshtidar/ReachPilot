@@ -36,6 +36,7 @@ class Settings(BaseSettings):
 
     fetch_delay_s: float = 1.0
     allowed_hosts: str = "localhost,127.0.0.1,testserver"  # names under which the app may be opened
+    allow_network: bool = False  # answer other computers too. There is no login: everybody who reaches the port could read everything
 
 
 @lru_cache

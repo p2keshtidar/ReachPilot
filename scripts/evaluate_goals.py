@@ -18,10 +18,11 @@ from pydantic import BaseModel, Field
 
 from reachpilot.agent.goals import SIDES, ask, together
 from reachpilot.concepts import TREE
-from reachpilot.embed import fold
+from reachpilot.embed import fold, make_matcher
 from reachpilot.intent import GOALS, MICRO, find_goals, model
 from reachpilot.llm import make_llm
 from reachpilot.llm.base import LLMError, LLMProvider
+from reachpilot.meaning import make_meaning
 from reachpilot.settings import get_settings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,6 +109,8 @@ def main() -> None:
     rows = load(a.file, a.part)
     model()  # learning is not part of the time per sentence
     ways: dict[str, Callable[[str], list[str]]] = {"Word search": by_words, "Small model": lambda t: [h.id.split("--")[0] for h in find_goals(t)]}
+    if meaning := make_meaning(make_matcher(settings)):
+        ways["Small model and meaning"] = lambda t: [h.id.split("--")[0] for h in find_goals(t, meaning=meaning)]
     waited: dict[str, float] = {}
     if a.llm:
         llm, known = make_llm(settings), {}
@@ -122,7 +125,7 @@ def main() -> None:
             return known[text][0]
 
         def both(text: str) -> list[str]:
-            hits = find_goals(text)
+            hits = find_goals(text, meaning=meaning)
             small = [h.id.split("--")[0] for h in hits]
             return small if hits and hits[0].sure else together(small, large(text))
 

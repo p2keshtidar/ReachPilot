@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from reachpilot.concepts import TREE, Concept
 from reachpilot.embed import fold
+from reachpilot.meaning import Meaning
 from reachpilot.textmodel import TextModel, read_examples
 
 GOALS = {c.id: c for c in TREE if not c.micro[0]}
@@ -17,6 +18,7 @@ MICRO: dict[str, list[Concept]] = {g: [c for c in TREE if c.id.startswith(f"{g}-
 UNSURE = -0.7  # below this the model has seen nothing like it
 SURE = 0.25  # this far ahead of the second, the first answer is right nine times out of ten
 CLOSE = 0.35  # goals this far behind a sure one are not worth showing
+BOTH_UNSURE, BOTH_SURE = -1.42, 0.4  # the same with the meaning added, see meaning.py: three out of four are sure, 96 % of those right
 
 
 class Hit(BaseModel):
@@ -24,15 +26,23 @@ class Hit(BaseModel):
     sure: bool  # clearly ahead of all others
 
 
-@lru_cache(maxsize=1)
-def model() -> TextModel:
-    examples = read_examples(Path(__file__).parent / "phrases.txt")
+def examples(words: bool = True) -> list[tuple[str, str]]:
+    """Sentences and the goals they mean. words: with the search words of the catalogue, one by one."""
+    found = read_examples(Path(__file__).parent / "phrases.txt")
     for goal, c in GOALS.items():
+        if not words:
+            found += [(text, goal) for text in (c.example, c.goal[0], *(f"{c.goal[0]} {m.micro[0]}" for m in MICRO[goal])) if text]
+            continue
         own = [c.example, *c.goal, *c.words]
         for m in MICRO[goal]:  # "Kaufen" alone would pull everything towards flats, so a title always comes with its goal
             own += [f"{c.goal[i]} {m.micro[i]}" for i in (0, 1)] + [w for w in m.words if w not in c.words]
-        examples += [(text, goal) for text in own if text]
-    return TextModel(examples, clean, strictness=0.1)
+        found += [(text, goal) for text in own if text]
+    return found
+
+
+@lru_cache(maxsize=1)
+def model() -> TextModel:
+    return TextModel(examples(), clean, strictness=0.1)
 
 
 def _words(text: str) -> list[str]:
@@ -115,15 +125,20 @@ def notice(text: str) -> str:
     return ""
 
 
-def find_goals(text: str, most: int = 4) -> list[Hit]:
-    """The best goals for a sentence. Empty if the sentence has nothing to do with any of them."""
+def find_goals(text: str, most: int = 4, meaning: Meaning | None = None) -> list[Hit]:
+    """The best goals for a sentence. Empty if the sentence has nothing to do with any of them. meaning: the embedding model, if there is one."""
     if not set(_words(text)) - FILLER - ONE - MANY:
         return []
-    ranked = model().rank(text)[: most + 1]
+    ranked, unsure, ahead = model().rank(text), UNSURE, SURE
+    if meant := meaning.values(text) if meaning else {}:  # a goal newer than its weights keeps a fair chance
+        usual = sorted(meant.values())[len(meant) // 2]
+        ranked = sorted(((goal, value + meant.get(goal, usual)) for goal, value in ranked), key=lambda x: -x[1])
+        unsure, ahead = BOTH_UNSURE, BOTH_SURE
+    ranked = ranked[: most + 1]
     best = ranked[0][1]
-    if best < UNSURE:
+    if best < unsure:
         return []
-    sure = best - ranked[1][1] > SURE
+    sure = best - ranked[1][1] > ahead
     # a clear answer stands alone; when in doubt, seeing four goals helps more than seeing the wrong one
     kept = [goal for goal, value in ranked[:most] if not sure or value >= best - CLOSE]
     return [Hit(id=micro_goal(text, goal), sure=i == 0 and sure) for i, goal in enumerate(kept)]

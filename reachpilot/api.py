@@ -1,5 +1,6 @@
 """JSON API (also used by the web pages)."""
 
+import json
 import logging
 import threading
 from datetime import date
@@ -13,6 +14,7 @@ from sqlmodel import Session, select
 
 from reachpilot.agent.assist import Assist, assist
 from reachpilot.agent.goals import SecondOpinion
+from reachpilot.campaign import run as write_campaign
 from reachpilot.concepts import BY_ID
 from reachpilot.db import get_session
 from reachpilot.instant import instant_profile, town_in
@@ -74,11 +76,12 @@ class GoalIn(BaseModel):
 
 
 @router.post("/goals")
-def goals(data: GoalIn) -> dict:
+def goals(data: GoalIn, request: Request) -> dict:
     """Which goals does this sentence mean? Answers in milliseconds, so the start page can ask while somebody is typing."""
     special = notice(data.text)  # somebody in need gets a helpline and nothing else
     big = None if special else recognise(data.text)
-    found = {"goals": [] if special else [h.model_dump() for h in find_goals(data.text)], "notice": special}
+    hits = [] if special else find_goals(data.text, meaning=request.app.state.services.meaning)
+    found = {"goals": [h.model_dump() for h in hits], "notice": special}
     if not special and (town := town_in(data.text)):
         found["town"] = {"name": town[0], "point": town[1]}  # the start page builds it behind the sentence
     return found | ({"project": {"id": big.id, "title": big.title, "parts": [p.title for p in big.parts]}} if big else {})
@@ -95,7 +98,7 @@ def think(data: GoalIn, request: Request) -> dict:
 
 def get_second_opinion(app) -> SecondOpinion:
     if not hasattr(app.state, "opinion"):
-        app.state.opinion = SecondOpinion(app.state.services.llm)
+        app.state.opinion = SecondOpinion(app.state.services.llm, app.state.services.meaning)
     return app.state.opinion
 
 
@@ -106,6 +109,9 @@ def run_in_background(app, campaign_id: int) -> None:
             if not camp.profile_json:
                 camp.profile_json = draft_brief(camp.description, app.state.services.llm, camp.concept).model_dump_json()
             services = app.state.services
+            if json.loads(camp.profile_json).get("who"):
+                write_campaign(s, campaign_id, services.llm, lambda: services.free.wait(timeout=600))
+                return
             run_plan(s, campaign_id, services.llm, fetcher=services.fetcher, matcher=services.matcher)
             return
         run_campaign(s, campaign_id, app.state.services)

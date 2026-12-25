@@ -19,7 +19,7 @@ from reachpilot.textmodel import TextModel, read_examples
 
 Order = Literal[
     "help", "today", "new", "open", "near", "best", "tell", "write", "call", "compare", "fits", "misses", "state", "remind",
-    "city", "tour", "cards", "place", "wider", "with", "all", "count", "price", "next", "none",
+    "city", "tour", "cards", "place", "wider", "with", "all", "count", "price", "next", "ways", "none",
 ]  # fmt: skip
 
 
@@ -101,6 +101,10 @@ _ONLY = re.compile(r"\b(?:nur|only|bloss|lieber|welche|which|wer|gibt es|haben|h
 RULES: list[tuple[Order, str]] = [  # the first that fits counts
     ("help", r"\b(?:was kannst du|hilfe$|help$|was geht|what can you)"),
     ("today", r"\b(?:was steht (?:heute )?an|heute an(?:steht)?|meine aufgaben|to ?do|what is up today)\b"),
+    ("ways", r"\b(?:ander\w* wege?|weitere wege|wie (?:komme|kriege|erreiche) ich(?!.* zu allen)|(?:ander\w*|noch) (?:eine )?ideen?|"
+             r"(?:antworte[tn]?|melde[tn]? sich|geantwortet|gemeldet) (?:mir )?nicht|nicht (?:geantwortet|gemeldet)|"
+             r"keine (?:antwort|reaktion|rueckmeldung)|was (?:kann|soll) ich (?:noch|sonst|jetzt)|"
+             r"other ways?|another way|how (?:do|can) i reach|no (?:answer|reply)|not (?:answered|replied))\b"),
     ("remind", r"\b(?:erinner\w*|bescheid|remind)\b"),
     ("tour", r"\b(?:besuchsrunde|besuchsroute|route|rundgang|vorbeigehen|vorbeifahren|besuchen|abfahren|abklappern|zu allen|round of visits)\b"),
     ("city", r"\b(?:3d|3 d|drei d|flieg\w*|rundflug|fly|stadt zeigen|zeig\w* (?:mir )?die (?:echte )?stadt|auf der karte|"

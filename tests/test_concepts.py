@@ -6,6 +6,7 @@ import sqlite3
 import threading
 import time
 from datetime import date, timedelta
+from pathlib import Path
 
 import httpx
 import pytest
@@ -127,6 +128,21 @@ def test_other_websites_cannot_use_the_app(settings):
         page = client.get("/")
         assert "script-src" not in page.text and "default-src 'self'" in page.headers["content-security-policy"]
         assert "<script>" not in page.text and "https://fonts" not in page.text
+
+
+def test_other_computers_get_no_answer(settings, tmp_path):
+    """With --host 0.0.0.0 a forged "Host: localhost" used to be enough to download the whole database."""
+    app = create_app(settings, services=make_services())
+    for address, status in (("192.168.1.20", 403), ("172.18.0.1", 403), ("fe80::1", 403), ("127.0.0.1", 200), ("::1", 200)):
+        with TestClient(app, client=(address, 5000)) as client:
+            assert client.get("/", headers={"host": "localhost"}).status_code == status, address
+            assert status == 200 or client.get("/api/backup", headers={"host": "localhost"}).status_code == 403
+    open_ = Settings(_env_file=None, db_url="sqlite://", data_dir=str(tmp_path), allow_network=True)
+    with TestClient(create_app(open_, services=make_services()), client=("172.18.0.1", 5000)) as client:
+        assert client.get("/", headers={"host": "localhost"}).status_code == 200  # behind Docker
+        assert client.get("/", headers={"host": "evil.example"}).status_code == 400
+    compose = (Path(__file__).parents[1] / "docker-compose.yml").read_text(encoding="utf-8")
+    assert all(p.startswith("127.0.0.1:") for p in re.findall(r'ports: \["([^"]+)"', compose)) and compose.count("ports:") == 2
 
 
 @pytest.mark.parametrize(

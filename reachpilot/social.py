@@ -90,6 +90,7 @@ class Brief(BaseModel):
     event_date: str = ""  # ISO date, only for events
     articles: str = ""  # website, blog or article of the sender's own: good passages become posts
     page: str = ""  # the page of the offer the posts are about
+    who: str = ""  # an audience of audiences.txt: then campaign.py writes, for exactly these people
 
 
 USUAL = ("LinkedIn", "Instagram", "Facebook", "X", "TikTok", "Newsletter")  # what the model may suggest

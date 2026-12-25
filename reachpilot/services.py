@@ -10,6 +10,7 @@ from reachpilot.city import City, SmallCity
 from reachpilot.embed import Embedder, make_embedder, make_matcher
 from reachpilot.live import Boards
 from reachpilot.llm import LLMProvider, make_llm
+from reachpilot.meaning import Meaning, make_meaning
 from reachpilot.opendata import OpenData
 from reachpilot.send.channels import EmailChannel
 from reachpilot.settings import Settings
@@ -36,6 +37,7 @@ class Services:
     sender_name: str = ""
     attachments: list[Path] = field(default_factory=list)
     matcher: Embedder | None = None  # small embedding model for the quick search
+    meaning: Meaning | None = None  # the same model, for the goal of a sentence
     quick: bool = False
     voice: Voice | None = None  # hears and speaks on this computer, if installed
     city: City | SmallCity | None = None  # houses and streets for the flight over the town
@@ -66,6 +68,7 @@ def make_services(settings: Settings) -> Services:
         email_channel=EmailChannel.from_settings(settings),
         sender_name=settings.sender_name,
         matcher=make_matcher(settings),
+        meaning=make_meaning(make_matcher(settings)),
         quick=settings.quick,
         city=City(client, Path(settings.data_dir) / "city"),
         voice=Voice(Path(settings.data_dir) / "voice"),

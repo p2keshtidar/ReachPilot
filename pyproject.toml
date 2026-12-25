@@ -33,7 +33,7 @@ build-backend = "setuptools.build_meta"
 include = ["reachpilot*"]
 
 [tool.setuptools.package-data]
-reachpilot = ["templates/*.html", "static/*", "demo_data/*", "demo_data/city/*", "*.txt", "*.gz", "*.json"]
+reachpilot = ["templates/*.html", "static/*", "demo_data/*", "demo_data/city/*", "*.txt", "*.gz", "*.json", "*.npz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
