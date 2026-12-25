@@ -24,6 +24,7 @@ from reachpilot.embed import Embedder, fold
 from reachpilot.firm import Firm, sender_of
 from reachpilot.homepage import IMPRINT, find_homepage, spelled
 from reachpilot.live import CHOSEN, FITS, NAMES, OUT, READ, Board
+from reachpilot.llm.turns import behind
 from reachpilot.me import Me
 from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score, Track
 from reachpilot.occasions import headline
@@ -60,6 +61,7 @@ WORTH_WRITING = 0.45  # fit value from which facts and a message are prepared ri
 ORDER = {"exact": 0, "related": 1, "different": 2}
 MAX_TITLES = 60  # titles the model reads per search, about 8 seconds per 10
 READERS = 6  # websites read at the same time
+NEARBY, FARTHEST = 10, 50  # km around a town. Who asks for less than ten wants something close by and gets nothing farther
 POOL = 400  # candidates taken from each source before the shortlist
 
 
@@ -234,6 +236,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             find = getattr(src, "search_quick", src.search) if fast else src.search
             found = find(profile, POOL)
             _log(session, camp, f"{src.name}: {len(found)} Treffer", progress)
+            if src.name == "openstreetmap" and len(found) < FEW and NEARBY <= profile.radius_km < FARTHEST:
+                found += _farther(session, camp, profile, find, found, progress)
             if profile.keywords and found and found[0].raw.get("occasion"):
                 found = sort_by_topic(profile.keywords, found, matcher)
                 _log(session, camp, f"{len(found)} davon passen zum Thema {', '.join(profile.keywords[:3])}", progress)
@@ -414,6 +418,20 @@ def shortlist(cands: list[Candidate], profile: TargetProfile, services: Services
 
     order = {id(c): (c.source != "csv", not c.raw.get("names"), ORDER.get(c.match, 1), -worth(c)) for c in cands}
     return merge_candidates(sorted(cands, key=lambda c: order[id(c)]))
+
+
+def _farther(session: Session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress) -> list[Candidate]:
+    """The open map knows few tradespeople, and they drive to their customers. The nearer ones still come first."""
+    km = min(FARTHEST, max(25, 2 * profile.radius_km))
+    known = {c.source_url for c in have}
+    try:
+        more = [c for c in find(profile.model_copy(update={"radius_km": km}), POOL) if c.source_url not in known]
+    except Exception as e:  # what is nearby is still good
+        log.warning("wider search failed: %s", e)
+        return []
+    if more:
+        _log(session, camp, f"Wenig in der Nähe, deshalb auch bis {km} km gesucht ({len(more)} weitere)", progress)
+    return more
 
 
 def _next_door(
@@ -668,6 +686,7 @@ def _documents(session: Session, profile: TargetProfile, me: Me) -> str:
     return "\n\n".join(d.text for d in session.exec(select(Document)))
 
 
+@behind()
 def look_again(session: Session, campaign_id: int, services: Services) -> int:
     """After the quick search: companies whose website was not found within a few seconds get a second look without haste."""
     camp = session.get(Campaign, campaign_id)
@@ -723,6 +742,7 @@ def look_again(session: Session, campaign_id: int, services: Services) -> int:
     return found
 
 
+@behind()
 def polish(session: Session, campaign_id: int, services: Services) -> int:
     """After the quick search: the language model writes its version of the first messages. Whatever the user touched meanwhile stays."""
     camp = session.get(Campaign, campaign_id)
@@ -741,6 +761,9 @@ def polish(session: Session, campaign_id: int, services: Services) -> int:
     todo = [(m.id, m.body, o.id) for m, o, _ in rows if _still_quick(session, o.id)][: profile.max_drafts]
     if not todo:
         return 0
+    if _saving(services):
+        _log(session, camp, SAVING, None)
+        return 0
     if camp.sender_id:  # the letters of a company are complete, see write_message
         _log(session, camp, f"Ergebnisse stehen. Die KI liest noch {len(todo)} Websites genauer", None)
     else:
@@ -748,6 +771,8 @@ def polish(session: Session, campaign_id: int, services: Services) -> int:
     done = 0
     for message_id, before, org_id in todo:
         services.free.wait(timeout=600)  # somebody describes a new goal: that comes first
+        if _saving(services):  # unplugged in the meantime
+            break
         try:
             org = session.get(Organisation, org_id)
             cand = _candidate(session, org)
@@ -778,6 +803,16 @@ def polish(session: Session, campaign_id: int, services: Services) -> int:
     if camp and camp.status == "ready":
         _log(session, camp, "Die KI ist fertig", None)
     return done
+
+
+SAVING = (
+    "Der Laptop läuft auf Akku, deshalb feilt die KI nicht an den Texten. Sie sind vollständig. Mit Netzteil holt sie es bei der nächsten Suche nach"
+)
+
+
+def _saving(services: Services) -> bool:
+    """Better wording is not worth an empty battery: the local model takes one from 95 % to nothing in less than half an hour."""
+    return bool(getattr(services.llm, "free", False)) and on_battery()
 
 
 def _still_quick(session: Session, org_id: int) -> bool:

@@ -37,7 +37,7 @@ from reachpilot.models import (
 from reachpilot.pipeline import PLACES, look_again, polish, rescore_campaign, run_campaign, send_campaign, write_up
 from reachpilot.profile import TargetProfile, draft_profile, early_guess
 from reachpilot.projects import recognise
-from reachpilot.quick import prepare
+from reachpilot.quick import nearest_kind, prepare
 from reachpilot.rag import add_document, extract_text
 from reachpilot.said import speaker
 from reachpilot.send.channels import export_call_list
@@ -176,6 +176,8 @@ def draft_in_background(app, campaign_id: int) -> None:
         try:
             llm = services.llm
             profile = draft_brief(text, llm, concept) if mode == "audience" else draft_profile(text, mode, llm, concept)
+            if mode in ("sales", "inquiry"):
+                profile.industries = nearest_kind(profile.industries, text, services.matcher)
         except Exception:
             log.exception("intake draft failed")
             profile = Brief(goal=text, concept=concept) if mode == "audience" else TargetProfile(mode=mode, offer_summary=text, concept=concept)

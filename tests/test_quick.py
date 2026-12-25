@@ -100,3 +100,15 @@ def test_code_reads_fields_and_place_from_the_description():
     guess = early_guess("Wir suchen Praxen in Erfurt als Kunden.", "sales", "firms-company-kunden-gewinnen")
     assert (guess.industries, guess.regions) == (["Arztpraxis"], ["Erfurt"])
     assert early_guess("Wir verkaufen Software für Restaurants.", "sales", "firms-company-kunden-gewinnen") is None
+
+
+@respx.mock
+def test_on_battery_the_texts_stay_as_they_are(engine, monkeypatch):
+    mock_web()
+    services, cid = quick_run(engine, [job("Backend-Entwickler")])
+    monkeypatch.setattr("reachpilot.pipeline.on_battery", lambda: True)
+    services.llm.free = True
+    with Session(engine) as s:
+        before = s.exec(select(Message)).one().body
+        assert polish(s, cid, services) == 0 and s.exec(select(Message)).one().body == before
+        assert "läuft auf Akku" in s.get(Campaign, cid).progress and s.get(Campaign, cid).status == "ready"

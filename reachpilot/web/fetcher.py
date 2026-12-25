@@ -105,13 +105,23 @@ def _without_signs(line: str) -> str:
     return re.sub(r"([.,:!?])(?:\s*[.,])+", r"\1", line).strip(" ,.") + ("." if line.rstrip().endswith(".") else "")
 
 
+def _unbroken(line: str) -> str:
+    """'seit Ã¼ber 30 Jahren': the letters were saved in the wrong way before they reached us."""
+    if not re.search(r"Ã[\x80-\xbf\u0152-\u2122]", line):
+        return line
+    try:
+        return line.encode("cp1252").decode("utf-8")
+    except UnicodeError:
+        return line
+
+
 def about_line(html: str) -> str:
     """The description a site gives to search engines: usually the best single sentence about a company."""
     for tag in _ABOUT.findall(html[:200_000]):
         m = re.search(r"\bcontent\s*=\s*(\"([^\"]*)\"|'([^']*)')", tag, re.I)
         line = " ".join(unescape(m[2] or m[3] or "").split()) if m else ""
-        if len(line.split()) >= 5:
-            return _without_signs(line[:300])
+        if len(line.split()) >= 5 and not re.match(r"(?:das |unser )?(?:impressum|datenschutz)", line, re.I):
+            return _without_signs(_unbroken(line)[:300])
     return ""
 
 

@@ -68,6 +68,12 @@ class ArbeitnowSource:
                 self._at = self.clock() if fresh else self.clock() - KEEP_S + 120  # after a failure again in two minutes
             return self._jobs
 
+    def enrich(self, cand: Candidate) -> None:
+        """The text of a posting from an earlier search, as long as it is among the newest ones."""
+        job = next((j for j in self.jobs() if j["url"] == cand.source_url), None)
+        if job and not cand.description:
+            cand.description = _text(job.get("description"))
+
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
         kind = fold(profile.employment_type)
         wants = [_stems(t) for t in [*profile.job_titles, *(profile.keywords if not profile.job_titles else [])]]
@@ -94,13 +100,12 @@ class ArbeitnowSource:
             from_home = profile.remote_ok and job.get("remote") and (point is not None or _ANYWHERE.match(job.get("location") or ""))
             if not (near or from_home):
                 continue
-            body = LexborHTMLParser(job.get("description") or "").body
             out.append(
                 Candidate(
                     name=job["company_name"],
                     city=(job.get("location") or "").split(",")[0].replace(" Office", "").strip(),
                     title=title,
-                    description=body.text(separator="\n", strip=True)[:12000] if body else "",
+                    description=_text(job.get("description")),
                     legal_basis="job_posting",
                     source=self.name,
                     source_url=job["url"],
@@ -115,6 +120,11 @@ class ArbeitnowSource:
                 )
             )
         return out[:limit]
+
+
+def _text(html: str | None) -> str:
+    body = LexborHTMLParser(html or "").body
+    return body.text(separator="\n", strip=True)[:12000] if body else ""
 
 
 def _stems(title: str) -> list[str]:

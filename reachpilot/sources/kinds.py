@@ -54,7 +54,7 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
     "steinmetz": ['["craft"="stonemason"]'],
     "schuhmach": ['["craft"="shoemaker"]', '["shop"="shoe_repair"]'],
     "schneider": ['["craft"~"tailor|dressmaker"]', '["shop"="tailor"]'],
-    "elektronikr": ['["craft"="electronics_repair"]'],
+    "elektronikr": ['["craft"="electronics_repair"]', '["shop"~"^(mobile_phone|computer)$"]'],  # most of these shops repair as well
     "elektri": ['["craft"="electrician"]'],
     "schreiner": ['["craft"~"joiner|carpenter|cabinet_maker"]'],
     "tischler": ['["craft"~"joiner|carpenter|cabinet_maker"]'],
@@ -172,6 +172,17 @@ INDUSTRY_TAGS: dict[str, list[str]] = {
 
 # What people also search for. Several words can mean the same kind of place.
 MORE: dict[str, list[str]] = {
+    "kinderarz kinderaerz": ['["healthcare:speciality"~"paediatrics"]'],
+    "hautarz hautaerz dermatolog": ['["healthcare:speciality"~"dermatology"]'],
+    "augenarz augenaerz": ['["healthcare:speciality"~"ophthalmology"]'],
+    "frauenarz frauenaerz gynaekolog": ['["healthcare:speciality"~"gynaecology"]'],
+    "orthopaed": ['["healthcare:speciality"~"orthopaedics"]'],
+    "hno hals": ['["healthcare:speciality"~"otolaryngology"]'],
+    "urolog": ['["healthcare:speciality"~"urology"]'],
+    "kardiolog": ['["healthcare:speciality"~"cardiology"]'],
+    "neurolog": ['["healthcare:speciality"~"neurology"]'],
+    "psychiat": ['["healthcare:speciality"~"psychiatry"]'],
+    "kieferorth": ['["healthcare:speciality"~"orthodontics"]'],
     "gaststaett gasthof gasthaus gasthaeus wirtsha": ['["amenity"~"restaurant|pub"]'],
     "kneipe pub": ['["amenity"~"pub|bar"]'],
     "biergaert biergarten": ['["amenity"="biergarten"]'],
@@ -197,6 +208,7 @@ MORE: dict[str, list[str]] = {
     "tankstell": ['["amenity"="fuel"]'],
     "waschanlag autowaesch": ['["amenity"="car_wash"]'],
     "motorradh": ['["shop"="motorcycle"]'],
+    "autowerkst kfzwerkst": ['["shop"="car_repair"]'],
     "reifenh reifens": ['["shop"="tyres"]'],
     "autoteil": ['["shop"="car_parts"]'],
     "handyl handys": ['["shop"="mobile_phone"]'],
@@ -247,7 +259,7 @@ MORE: dict[str, list[str]] = {
     "detekt": ['["office"="private_investigator"]'],
     "telekomm": ['["office"="telecommunication"]', '["shop"="mobile_phone"]'],
     "hochzeitspl": ['["office"="wedding_planner"]', '["shop"="wedding"]'],
-    "solar photovolt": ['["craft"]["name"~"solar|photovolt",i]', '["office"]["name"~"solar|photovolt",i]', '["shop"]["name"~"solar|photovolt",i]'],
+    "solar photovolt": ['["craft"~"^(electrician|roofer|hvac)$"]', '["shop"]["name"~"solar|photovolt",i]'],  # who puts them on the roof
     "schaedling kammerj": ['["craft"="pest_control"]', '["shop"="pest_control"]'],
     "stuckat stukkat": ['["craft"="plasterer"]'],
     "ofenb ofens kaminb": ['["craft"="stove_fitter"]', '["shop"="fireplace"]'],
@@ -343,10 +355,30 @@ ALSO: dict[str, list[str]] = {
 for _kind, _more in ALSO.items():
     INDUSTRY_TAGS[_kind] = [*INDUSTRY_TAGS[_kind], *(x for x in _more if x not in INDUSTRY_TAGS[_kind])]
 
+INDUSTRY_TAGS["veranstalt"] = INDUSTRY_TAGS["eventlocation"]
+
 # Places whose tags say little but whose name says it all: which groups of places (tiles.py), and what the name contains. They are read from the
 # map tiles. Checked by eye with samples from 30,000 places around four towns: "reinigung" alone brings every "Vereinigung", and "werbe" the
 # "Gewerbeaufsicht".
 NAMED: dict[str, tuple[str, str]] = {
+    "kinderarz": ("health", r"kinder.{0,3}(arzt|[äa]rzt|medizin|praxis)"),
+    "kinderaerz": ("health", r"kinder.{0,3}(arzt|[äa]rzt|medizin|praxis)"),
+    "hautarz": ("health", r"hautarzt|haut[äa]rzt|dermatolog"),
+    "hautaerz": ("health", r"hautarzt|haut[äa]rzt|dermatolog"),
+    "dermatolog": ("health", r"hautarzt|haut[äa]rzt|dermatolog"),
+    "augenarz": ("health", r"augen(arzt|[äa]rzt|zentrum|praxis|klinik)"),
+    "augenaerz": ("health", r"augen(arzt|[äa]rzt|zentrum|praxis|klinik)"),
+    "frauenarz": ("health", r"frauen(arzt|[äa]rzt|heilkunde)|gyn[äa]kolog"),
+    "frauenaerz": ("health", r"frauen(arzt|[äa]rzt|heilkunde)|gyn[äa]kolog"),
+    "gynaekolog": ("health", r"frauen(arzt|[äa]rzt|heilkunde)|gyn[äa]kolog"),
+    "orthopaed": ("health", r"orthop[äa]d"),
+    "hno": ("health", r"\bHNO\b|hals.nasen"),
+    "hals": ("health", r"\bHNO\b|hals.nasen"),
+    "urolog": ("health", r"urolog"),
+    "kardiolog": ("health", r"kardiolog"),
+    "neurolog": ("health", r"neurolog"),
+    "psychiat": ("health", r"psychiat"),
+    "kieferorth": ("health", r"kieferorth"),
     "physio": ("office shop sport", r"physio"),
     "psychotherap": ("office health", r"psychotherap"),
     "krankenh": ("health", r"^(?!.*(praxis|tages|tattoo|zahn|laser|gesundheitszentrum)).*(klinik|krankenhaus|hospital)"),
@@ -377,6 +409,7 @@ NAMED: dict[str, tuple[str, str]] = {
     "energieberat": ("office", r"energieberat"),
     "catering": ("office shop food", r"catering|partyservice"),
     "eventlocation": ("hall", r"eventlocation|eventhalle|fest(halle|saal)|b[üu]rgerhaus|(b[üu]rger|stadt|gemeinde|kultur)(halle|saal)"),
+    "veranstalt": ("hall", r"eventlocation|eventhalle|fest(halle|saal)|b[üu]rgerhaus|(b[üu]rger|stadt|gemeinde|kultur)(halle|saal)"),
     "immobil": ("office", r"immobilien(?!recht|aufgaben|verb)"),
     "hausverwalt": ("office", r"hausverwalt"),
     "unternehmensb": ("office", r"^(?!.*(\bCAD\b|engin|engen|immobil|bau)).*(unternehmensberat|\bconsulting\b)"),
@@ -415,6 +448,7 @@ NAMED: dict[str, tuple[str, str]] = {
     "webagent": ("office", r"web.?(design|agentur|entwick)|(internet|digital)agentur"),
     "grafik": ("office", r"grafik|\bdesign"),
     "designst": ("office", r"grafik|\bdesign"),
+    "solar": ("office shop", r"solar(?!ium)|photovolt"),
     "logistik": ("office", r"logisti|spedition"),
     "sicherheitsd": ("office", r"sicherheitsdienst|\bsecurity"),
     "goldschm": ("shop", r"goldschmied"),
@@ -648,6 +682,18 @@ INDUSTRY_NAMES = (
     "Atelier",
     "Pension",
     "Bauernhof",
+    "Solartechnik",
+    "Kinderarzt",
+    "Hautarzt",
+    "Augenarzt",
+    "Frauenarzt",
+    "Orthopäde",
+    "HNO-Arzt",
+    "Urologe",
+    "Kardiologe",
+    "Neurologe",
+    "Psychiater",
+    "Kieferorthopäde",
 )
 
 

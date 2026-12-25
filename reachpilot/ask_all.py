@@ -43,7 +43,9 @@ Rules:
 
 _LABEL = re.compile(r"(?::|\b(?:mo|di|mi|do|fr|sa|so|(?:mon|diens|donners|frei|sams|sonn)tag|mittwoch|sonnabend)s?\.?)$", re.I)
 _OPEN = re.compile(r"\s*(?:was|wie|wo\w*|wann|welche\w*|wer|wen|wem|warum|what|how|when|where|which|who|why)\b", re.I)
-_PRICE = re.compile(r"\b(?:wie teuer|kosten?|kostet|preise?|how much|price|cost)\b", re.I)
+_COUNT = re.compile(
+    r"\b(?:wie ?viele?|wie lange|wie teuer|wie gro(?:ß|ss)|wann|kosten?|kostet|preise?|how (?:much|many|long|big)|when|price|cost)\b", re.I
+)
 
 
 class Choice(BaseModel):
@@ -139,12 +141,11 @@ def answer(org_id: int, name: str, question: str, reading: Reading, llm: LLMProv
     if choice.verdict == "unknown" or not 1 <= choice.line <= len(shown):
         return Answer(id=org_id)
     quote, url = parts[shown[choice.line - 1]]
-    if not _to_the_point(question, quote, matcher) or (_PRICE.search(question) and not re.search(r"\d", quote)):
+    counted = not _COUNT.search(question) or re.search(r"\d", re.sub(r"\S*(?:https?:|www\.)\S+", " ", quote))  # "how much" needs a number
+    if not counted or not _to_the_point(question, quote, matcher):
         return Answer(id=org_id)
-    quote = _short(question, quote)
-    if _OPEN.match(question):  # "Wie teuer ...?" cannot be answered with yes
-        return Answer(id=org_id, verdict="told", quote=quote, url=url) if choice.verdict == "told" else Answer(id=org_id)
-    return Answer(id=org_id, verdict=choice.verdict, quote=quote, url=url)
+    verdict = "told" if _OPEN.match(question) else choice.verdict  # and it cannot be answered with yes, though the model may say so
+    return Answer(id=org_id, verdict=verdict, quote=_short(question, quote), url=url)
 
 
 def ask_all(engine, services, campaign_id: int, question: str) -> Iterator[Answer]:
@@ -160,6 +161,8 @@ def ask_all(engine, services, campaign_id: int, question: str) -> Iterator[Answe
 
     def work(i: int, name: str, cand) -> Answer:
         try:
+            if enrich := getattr(services.sources.get(cand.source), "enrich", None):  # a job: its posting says more than any website
+                enrich(cand)
             reading = read_pages(cand, profile, services.fetcher, None, PAGES, until)
         except Exception as e:
             log.info("%s not read: %s", name, type(e).__name__)

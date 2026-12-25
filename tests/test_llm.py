@@ -1,4 +1,5 @@
 import json
+import threading
 
 import httpx
 import pytest
@@ -122,3 +123,31 @@ def test_make_llm_selects_provider():
     assert isinstance(make_llm(Settings(llm="ollama")), OllamaLLM)
     with pytest.raises(ValueError):
         make_llm(Settings(llm="nope"))
+
+
+@respx.mock
+def test_a_background_text_gives_way_to_somebody_who_waits():
+    from reachpilot.llm.turns import behind
+
+    llm, asked = OllamaLLM("http://localhost:11434", "m"), []
+
+    def lines():
+        yield b'{"message":{"content":"{\\"a\\":"}}\n'
+        if len(asked) == 1:  # in the middle of the first answer somebody asks something, for a moment
+            llm.queue._first = 1
+            threading.Timer(0.05, done).start()
+        yield b'{"message":{"content":" 1}"},"done":true,"prompt_eval_count":3,"eval_count":2}\n'
+
+    def done():
+        with llm.queue._change:
+            llm.queue._first = 0
+            llm.queue._change.notify_all()
+
+    def answer(request):
+        asked.append(json.loads(request.content)["stream"])
+        return httpx.Response(200, content=lines())
+
+    respx.post("http://localhost:11434/api/chat").mock(side_effect=answer)
+    with behind():
+        assert llm._raw("s", "u", {"type": "object"}) == '{"a": 1}'
+    assert asked == [True, True] and llm.usage.output_tokens == 2  # begun again, and counted once

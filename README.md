@@ -154,7 +154,7 @@ REACHPILOT_DEMO=1 uvicorn reachpilot.main:app
 
 ```bash
 cp .env.example .env        # choose REACHPILOT_LLM=ollama | anthropic | openai
-uvicorn reachpilot.main:app
+./start.sh                  # starts the app and opens the browser; ./start.sh --icon puts it into the menu (Linux)
 ```
 
 or with Docker (optionally with a local Ollama model):
@@ -231,7 +231,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 1158 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 1177 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_models.py gemma4:e4b     # which local language model suits this computer

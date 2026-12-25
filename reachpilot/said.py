@@ -141,6 +141,11 @@ _RULES = [
     # progress
     (r"Fertig", "Done"),
     (
+        r"Der Laptop läuft auf Akku, deshalb feilt die KI nicht an den Texten.*",
+        "On battery the AI leaves the texts as they are. They are complete. Plugged in, it improves them with the next search",
+    ),
+    (r"Wenig in der Nähe, deshalb auch bis (\d+) km gesucht \((\d+) weitere\)", r"Few nearby, so I also looked up to \1 km away (\2 more)"),
+    (
         r"Wenig gefunden, deshalb auch gesucht: (?:bis (\d+) km|(.*)) \((\d+) passende Stellen\)",
         lambda m: f"Found little, so I also looked {f'up to {m[1]} km away' if m[1] else f'for: {m[2]}'} ({m[3]} fitting jobs)",
     ),

@@ -92,7 +92,9 @@ _DONE = re.compile(r"\b(?:absolvent\w*|abgeschlossen\w*|fertig studiert|nach (?:
 def employment_in(text: str) -> str:
     """The kind of employment somebody names. A student who names none looks for a job beside the studies, not for one as Senior Engineer."""
     low = fold(text)
-    named = next((k for k in EMPLOYMENT if fold(k)[:7] in low), "") or ("Minijob" if re.search(r"\b(?:nebenjob|ferienjob|aushilfs)\w*", low) else "")
+    named = next((k for k in EMPLOYMENT if fold(k)[:7] in low), "")
+    if not named and re.search(r"\b(?:nebenjob|ferienjob|aushilfs)\w*", low) and not subject_in(text):
+        return "Minijob"
     return named or ("Werkstudent" if _STUDIES.search(text) and not _DONE.search(low) else "")
 
 
@@ -138,6 +140,19 @@ def is_soft(criterion: str, low: str) -> bool:
 
 _CALLED = {  # how people call them, where the first letters of the official name are not enough
     "Arztpraxis": r"arztpra\w*|(?:haus)?aerzt\w*|(?:haus)?arzt|praxen|praxis",
+    "Werkstatt": r"(?:auto|kfz-?)?werksta(?:tt|ett)\w*",
+    "Solartechnik": r"solar(?!i)\w*|photovolt\w*",
+    "Kinderarzt": r"kinder(?:arzt|aerzt)\w*",
+    "Hautarzt": r"haut(?:arzt|aerzt)\w*|dermatolog\w*",
+    "Augenarzt": r"augen(?:arzt|aerzt)\w*",
+    "Frauenarzt": r"frauen(?:arzt|aerzt)\w*|gynaekolog\w*",
+    "Orthopäde": r"orthopaed(?:e|en|in|ie)",
+    "HNO-Arzt": r"hno\w*|hals-nasen\w*",
+    "Urologe": r"urolog\w*",
+    "Kardiologe": r"kardiolog\w*",
+    "Neurologe": r"neurolog\w*",
+    "Psychiater": r"psychiat\w*",
+    "Kieferorthopäde": r"kieferorth\w*",
     "Zahnarzt": r"zahnaerzt\w*|zahnarzt\w*",
     "Cafe": r"cafes?",
     "Bar": r"bars?",
@@ -163,10 +178,11 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Eisdiele": r"eisdiele\w*|eiscafes?",
     "Imbiss": r"imbiss\w*|schnellrestaurants?|doener(?:laeden|laden|bude\w*)",
     "Biergarten": r"biergaert\w*|biergarten\w*",
-    "Getränkemarkt": r"getraenkem(?:ark|aerk)t\w*|getraenkehaend\w*",
+    "Getränkemarkt": r"getraenke fuer|getraenkem(?:ark|aerk)t\w*|getraenkehaend\w*",
     "Bioladen": r"biol(?:a|ae)den|biom(?:a|ae)rkt\w*|reformh\w*",
     "Weingut": r"weing(?:ut|uet)\w*|winzer\w*",
     "Kaffeerösterei": r"\w*roesterei\w*",
+    "Reifenhandel": r"reifen(?:handel|haendler|service)\w*|(?:neue|gebrauchte|winter|sommer) ?reifen",
     "Motorradhändler": r"motorradh(?:aend|aus|aeus)\w*",
     "Handyladen": r"handyl(?:a|ae)den|handyshops?",
     "Elektronikmarkt": r"elektronik(?:m(?:a|ae)rkt|gesch|laeden|laden)\w*",
@@ -201,12 +217,16 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Tennisverein": r"tennis(?:verein|club|klub|anlage)\w*",
     "Eishalle": r"eishalle\w*|eisbahn\w*",
     "Kulturzentrum": r"kulturzentr\w*|kulturh(?:aus|aeus)\w*",
-    "Musikverein": r"musikverein\w*|choere?n?|orchestern?|gesangverein\w*",
+    "Eventlocation": r"eventlo\w*|veranstaltungs(?:ort|raum|raeum)\w*|party(?:raum|raeum)\w*|festsa(?:al|ael)\w*|einen (?:raum|saal) fuer",
+    "Musikverein": r"einen chor|ein orchester|eine blaskapelle|musikverein\w*|choere?n?|orchestern?|gesangverein\w*",
     "Atelier": r"ateliers?",
     "Pension": r"pensionen|gaesteh(?:aus|aeus)\w*",
     "Bauernhof": r"bauernh\w*|landwirte?n?",
 }
-_TOWARDS = r"\b(?:dass|bei|von|an|fuer|suchen?|erreichen|anschreiben|beliefern|finden|brauchen?|moechten?|ansprechen)\s+"
+_TOWARDS = (
+    r"\b(?:wer (?:baut|montiert|macht|installiert)|dass|bei|von|an|fuer|suchen?|sucht"
+    r"|erreichen|anschreiben|beliefern|finden|brauchen?|moechten?|ansprechen)\s+"
+)
 _THEIRS = r"(?:unser\w*|mein\w*|eigen\w*)\s+(?:\w+\s+)?"
 
 
@@ -295,7 +315,7 @@ def seats(description: str, must: list[str]) -> list[str]:
 
 
 _FIELD = re.compile(
-    r"\b(?:\w*stelle\w*|\w*job|arbeit|praktikum|\w*praktikum|ausbildung|tätigkeit)\s+(?:in der|im bereich|in|im|als|für)\s+"
+    r"\b(?:\w*stelle\w*|\w*job|arbeit|praktikum|\w*praktikum|ausbildung|tätigkeit)\s+(?:in der|im bereich|in|im|als|für|zum|zur)\s+"
     r"([^.;!?]+?)(?=\s+(?:im raum|in der nähe|rund um|bei|bis|ab|mit|und suche)\b|\s+in\s+[A-ZÄÖÜ]|[.;!?]|$)",
     re.I,
 )

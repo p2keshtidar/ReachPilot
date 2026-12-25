@@ -69,10 +69,13 @@ def town_in(text: str) -> tuple[str, Point] | None:
     return next(((name, point) for name in (*places_in(text), small) if name and (point := at_town(name))), None)
 
 
+_SUPPLIES = re.compile(r"\b(?:beliefer|versorg|ausstatt|statten)\w*\b", re.I)  # "Wir beliefern Cafés mit Waffeln": they do not have to have them
+
+
 def demands(text: str) -> list[str]:
     """'mit Terrasse und veganem Essen', 'Python ist Pflicht', 'Anwalt für Mietrecht': in the user's own words."""
     out = [m[1] for m in _MUST.finditer(text)] + [m[1] for m in _LAW.finditer(text)]
-    for m in _WITH.finditer(text):
+    for m in _WITH.finditer(text) if not _SUPPLIES.search(text) else []:
         for part in re.split(r",|\bund\b|\boder\b|\bsowie\b", m[1]):
             part = re.sub(r"em (?=Essen\b|Frühstück\b)", "es ", _ARTICLE.sub("", part.strip()))
             if part and not _OF_SIZE.search(part) and len(part.split()) <= 3 and re.search(r"[A-ZÄÖÜ]", part):

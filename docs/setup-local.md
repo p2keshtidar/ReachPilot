@@ -28,7 +28,7 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Erwartet: `689 passed`. Die Tests brauchen kein Internet.
+Erwartet: `1177 passed`. Die Tests brauchen kein Internet.
 
 ## 4. Demo starten
 
@@ -76,7 +76,7 @@ REACHPILOT_CONTACT_EMAIL=deine@adresse.de
 
 ## 6. Absender und Unterlagen
 
-Starte die App (`uvicorn reachpilot.main:app`) und öffne „Einstellungen“. Trag unter „Über dich“ Name und Anschrift ein, sie stehen
+Starte die App (`./start.sh`, mit `./start.sh --icon` steht sie auch im Startmenü) und öffne „Einstellungen“. Trag unter „Über dich“ Name und Anschrift ein, sie stehen
 dann in Briefen und unter Nachrichten. Dort siehst du auch, ob das Sprachmodell erreichbar ist, und kannst eine Sicherung herunterladen.
 
 Öffne danach „Unterlagen“ und lade deinen Lebenslauf (PDF) oder

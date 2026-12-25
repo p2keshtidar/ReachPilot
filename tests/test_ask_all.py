@@ -80,12 +80,13 @@ def test_a_model_that_wants_to_please_is_not_believed():
     assert game.verdict == answer(1, "Radhaus", "Haben sie samstags offen?", SITE, nowhere, Meaning()).verdict == "unknown"
 
 
-def test_a_price_is_a_number():
+def test_how_much_needs_a_number():
     question = "Wie teuer ist eine Inspektion?"
     dear = site("Der Preis der Inspektion hängt vom Aufwand ab, frag uns einfach danach")
+    law = site("Preise nach der Gebührenordnung, siehe https://www.gesetze.example/goz1987/index.html im Internet")
     cheap = site("Preis der Inspektion: 69 Euro inklusive Reinigung der Kette und Probefahrt")
-    told = [answer(1, "Radhaus", question, s, points_at("Preis", v), None).verdict for s, v in ((dear, "told"), (cheap, "told"), (cheap, "yes"))]
-    assert told == ["unknown", "told", "unknown"]  # and "how much" is not answered with yes
+    told = [answer(1, "Radhaus", question, s, points_at("Preis", "yes"), None).verdict for s in (dear, law, cheap)]
+    assert told == ["unknown", "unknown", "told"]  # a model that says "yes" to it means the line, not the word
 
 
 def test_words_alone_find_the_line_too():
@@ -146,3 +147,16 @@ def test_only_the_last_three_questions_are_kept(client):
     keep(client.app.state.engine, "E?", [Answer(id=one)])  # says nothing: not worth keeping
     with Session(client.app.state.engine) as s:
         assert [x["question"] for x in json.loads(s.get(Organisation, one).raw_json)["asked"]] == ["B?", "D?", "C?"]
+
+
+def test_of_a_job_the_posting_is_read(client):
+    cid, (one, two) = search_with(client, ["Radhaus", "Stille"])
+
+    class Board:
+        def enrich(self, cand):
+            cand.description = "Du arbeitest zwei Tage im Homeoffice, den Rest der Woche bei uns im Laden in Mainz." if cand.name == "Radhaus" else ""
+
+    services = client.app.state.services
+    services.sources["csv"], services.llm, services.matcher = Board(), points_at("Homeoffice", "yes"), None
+    got = {a["id"]: a for a in map(json.loads, client.post(f"/api/campaigns/{cid}/ask", json={"question": "Gibt es Homeoffice?"}).text.splitlines())}
+    assert got[one]["verdict"] == "yes" and got[one]["url"] == "u" and "zwei Tage" in got[one]["quote"]

@@ -5,7 +5,7 @@ import numpy as np
 
 from reachpilot.instant import instant_profile
 from reachpilot.profile import TargetProfile, employment_in, strip_kind, subject_in
-from reachpilot.quick import sort_by_words
+from reachpilot.quick import nearest_kind, sort_by_words
 from reachpilot.sources.arbeitnow import ArbeitnowSource, town_of
 from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Candidate
@@ -45,6 +45,9 @@ def test_the_second_board_is_searched_on_this_computer():
     assert found[0].source_url == "https://jobs.example/0" and found[0].legal_basis == "job_posting"
     regular = source.search(p.model_copy(update={"employment_type": "Vollzeit", "remote_ok": True, "job_titles": ["Software Engineer"]}), 50)
     assert {c.name for c in regular} == {"Firma 1", "Firma 4"}  # no student job, nobody from Munich
+    again = Candidate(name="x", source="arbeitnow", source_url=found[0].source_url)
+    source.enrich(again)  # a question to all matches needs the posting once more
+    assert "Wir bauen" in again.description
     assert len(calls) == 8 and not any("Software" in c or "Frankfurt" in c for c in calls)  # fetched once, and nothing about the search is sent
 
 
@@ -120,6 +123,7 @@ def test_a_student_looks_for_a_job_beside_the_studies():
     assert employment_in("Informatikstudent") == "Werkstudent" and subject_in("Informatikstudent") == "Informatik"
     assert subject_in("Ich studiere Maschinenbau in Kassel") == "Maschinenbau" and subject_in("BWL-Studentin") == "BWL"
     assert employment_in("Studentin sucht Nebenjob in Mainz") == "Minijob" and employment_in("Student sucht Praktikum") == "Praktikum"
+    assert employment_in("Jurastudentin sucht Nebenjob") == "Werkstudent"
     assert employment_in("Absolventin, ehemals Studentin") == "" and employment_in("Studentenwohnheim gesucht") == ""
     assert subject_in("Werkstudent") == "" and strip_kind("Informatikstudent") == "Informatik" and strip_kind("Marketing-Praktikant") == "Marketing"
     p = instant_profile("Informatikstudent in Mainz", "job_application", "firms-person-stelle-finden")
@@ -152,3 +156,39 @@ def test_the_field_of_work_decides_for_students():
     p = TargetProfile(mode="job_application", offer_summary="x", job_titles=["Informatik"], employment_type="Werkstudent")
     sort_by_words(p, cands, Axes())
     assert [c.match for c in cands] == ["exact", "different", "different"]  # the last one says nothing about the work
+
+
+def test_whom_a_sentence_is_after():
+    def kinds(text, mode="sales", concept="customers"):
+        p = instant_profile(text, mode, concept)
+        return p and (p.industries, p.must_have)
+
+    assert kinds("Wir beliefern Eisdielen in Ulm mit Waffeln") == (["Eisdiele"], [])  # the waffles are ours
+    assert kinds("Unsere Brauerei sucht Gaststätten in Bamberg als Kunden") == (["Restaurant"], [])  # not other breweries
+    assert kinds("Ich fotografiere für Weingüter und Winzer in Mainz") == (["Weingut"], [])
+    assert kinds("Suche einen Chor in Bonn", "inquiry", "service") == (["Musikverein"], [])
+    assert kinds("Brauche neue Reifen in Gießen", "inquiry", "service") == (["Reifenhandel"], [])
+    assert kinds("Suche eine Metzgerei in Kassel mit Partyservice", "inquiry", "service") == (["Metzgerei"], ["Partyservice"])
+    p = instant_profile("Ausbildung zum Fachinformatiker in Hanau", "job_application", "firms-person-stelle-finden")
+    assert (p.job_titles, p.employment_type) == (["Fachinformatiker"], "Ausbildung")
+
+
+def test_a_vague_word_leads_to_a_known_kind():
+    class Two:
+        def embed(self, texts, timeout=None):
+            return np.array([[1.0, 0.0] if "ventlocation" in t or "Festorganisation" in t or "Raum" in t else [0.0, 1.0] for t in texts])
+
+    assert nearest_kind(["Festorganisation"], "Wir suchen einen Raum", Two()) == ["Eventlocation"]
+    assert nearest_kind(["Restaurant"], "Wir suchen einen Raum", Two()) == ["Restaurant"] and nearest_kind(["Xy"], "z", None) == ["Xy"]
+
+
+def test_who_builds_a_solar_roof():
+    assert instant_profile("Suche eine Autowerkstatt in Paderborn", "inquiry", "service").industries == ["Werkstatt"]
+    p = instant_profile("Wer baut mir eine Solaranlage in Kassel aufs Dach", "inquiry", "service")
+    assert p.industries == ["Solartechnik"] and "electrician" in osm_filters(p.industries, [])[0]
+
+
+def test_a_specialist_is_not_any_doctor():
+    p = instant_profile("Suche einen Kinderarzt in Mainz", "inquiry", "service")
+    assert p.industries == ["Kinderarzt"] and osm_filters(p.industries, []) == ['["healthcare:speciality"~"paediatrics"]']
+    assert instant_profile("Wir suchen einen Raum für 50 Personen in Marburg", "inquiry", "service").industries == ["Eventlocation"]

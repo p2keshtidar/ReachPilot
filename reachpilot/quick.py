@@ -18,6 +18,7 @@ from reachpilot.agent.skim import skim
 from reachpilot.embed import Embedder, HashEmbedder, fold
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
+from reachpilot.sources.kinds import INDUSTRY_NAMES, is_known_industry
 
 log = logging.getLogger(__name__)
 SKIM_SECONDS = 4.5
@@ -213,6 +214,20 @@ def sort_by_topic(topics: list[str], cands: list[Candidate], matcher: Embedder |
         cand.match = "exact" if value >= enough + 0.06 else "related" if value >= enough else "different"
         cand.raw["occasion"]["strength"] = round(0.4 * cand.raw["occasion"]["strength"] + 0.6 * min(float(value) / (enough + 0.2), 1), 3)
     return [c for c in cands if c.match != "different"]
+
+
+def nearest_kind(guessed: list[str], text: str, matcher: Embedder | None) -> list[str]:
+    """The language model says "Festorganisation", the map knows an "Eventlocation". The guess and the sentence have to agree on it."""
+    if not guessed or not matcher or any(is_known_industry(g) for g in guessed):
+        return guessed
+    try:
+        kinds = matcher.embed([f"title: none | text: {n}" for n in INDUSTRY_NAMES])
+        asked = matcher.embed([f"task: search result | query: {q}" for q in (guessed[0], text[:300])])
+    except Exception as e:
+        log.warning("small model not available: %s", e)
+        return guessed
+    both = (kinds @ asked.T).sum(axis=1)
+    return [INDUSTRY_NAMES[int(both.argmax())]] if both.max() >= 0.68 else guessed
 
 
 class Places:
