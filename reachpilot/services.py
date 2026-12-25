@@ -19,6 +19,7 @@ from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Source
 from reachpilot.sources.open_data import AwardSource, CallSource, ResearchSource
 from reachpilot.sources.osm import OSMSource
+from reachpilot.sources.own_map import OwnMap, position
 from reachpilot.voice import Voice
 from reachpilot.web.fetcher import Fetcher
 
@@ -40,6 +41,7 @@ class Services:
     matcher: Embedder | None = None  # small embedding model for the quick search
     meaning: Meaning | None = None  # the same model, for the goal of a sentence
     quick: bool = False
+    business: bool = False  # for customers: only sources whose terms allow it
     voice: Voice | None = None  # hears and speaks on this computer, if installed
     city: City | SmallCity | None = None  # houses and streets for the flight over the town
     live: Boards = field(default_factory=Boards)  # what running searches are doing, for the moving radar
@@ -59,13 +61,19 @@ def make_services(settings: Settings) -> Services:
     client = httpx.Client(timeout=30, limits=httpx.Limits(max_connections=120, max_keepalive_connections=60))
     ua = user_agent(settings)
     city = City(client, Path(settings.data_dir) / "city")
-    osm = OSMSource(client, ua, Path(settings.data_dir) / "map", city)
+    own = Path(settings.places_db)
+    osm = OwnMap(own) if own.is_file() else None if settings.business else OSMSource(client, ua, Path(settings.data_dir) / "map", city)
+    where = osm.position if osm else position
     data = OpenData(client, Path(settings.data_dir) / "open")
-    public = {s.name: s(data, client, osm.position) for s in (AwardSource, CallSource, ResearchSource)}
+    public = {s.name: s(data, client, where) for s in (AwardSource, CallSource, ResearchSource)}
+    sources = {**({"openstreetmap": osm} if osm else {}), **public}
+    if not settings.business:  # the terms of both boards allow searches of one's own, not work for others
+        sources = {"arbeitsagentur": BAJobSource(client), "arbeitnow": ArbeitnowSource(client, where), **sources}
     return Services(
         llm=make_llm(settings),
         embedder=make_embedder(settings),
-        sources={"arbeitsagentur": BAJobSource(client), "arbeitnow": ArbeitnowSource(client, osm.position), "openstreetmap": osm, **public},
+        sources=sources,
+        business=settings.business,
         fetcher=Fetcher(client, ua, settings.fetch_delay_s, check_address=True),
         email_channel=EmailChannel.from_settings(settings),
         sender_name=settings.sender_name,

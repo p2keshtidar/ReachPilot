@@ -48,6 +48,7 @@
   {% if c.mode in ['sales', 'inquiry'] and k.who in ['company', 'group'] and hits|selectattr('track', 'equalto', 'open')|rejectattr('due')|list %}<button class="secondary" title="{{ t('linkedin_plan_help') }}" data-api="/api/campaigns/{{ c.id }}/linkedin" data-body='{"per_day":2}'>{{ t('linkedin_plan') }}</button>{% endif %}
   <button class="secondary bell" aria-pressed="{{ 'true' if c.watch else 'false' }}" title="{{ t('watch_help') }}" data-api="/api/campaigns/{{ c.id }}/watch" data-method="PUT" data-body='{"on":{{ 'false' if c.watch else 'true' }}}'>{{ t('watch_on' if c.watch else 'watch_off') }}</button>
   <details class="more"><summary>{{ t('more') }}</summary><div>
+    {% if c.mode == 'sales' or business %}<a class="button secondary" href="/campaigns/{{ c.id }}/report">{{ t('report') }}</a>{% endif %}
     <a class="button secondary" href="/api/campaigns/{{ c.id }}/matches.csv">{{ t('export') }}</a>
     {% if phones %}<a class="button secondary" href="/api/campaigns/{{ c.id }}/calls.csv">{{ t('call_list') }}</a>{% endif %}
     <button class="secondary" data-api="/api/campaigns/{{ c.id }}/run">{{ t('rerun') }}</button>

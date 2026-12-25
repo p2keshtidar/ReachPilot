@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bericht {{ month }}{% if me.firm %} für {{ me.firm }}{% endif %}</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/print.css?v={{ static_version }}">
+</head>
+<body class="report">
+<nav class="tools"><a href="{{ back }}">← {{ t('back') }}</a><button type="button" data-print>{{ t('do_print') }}</button>
+<a href="{{ back }}/letters">{{ t('print_letters') }}</a></nav>
+<article class="paper">
+  <header><p>{{ day }}</p>
+    <h1>{{ sum.shown }} {{ 'Firmen mit einem aktuellen Anlass' if sum.reason == sum.shown else 'ausgewählte Firmen' }}</h1>
+    <p class="for">Bericht {{ month }}{% if me.firm or me.name %} für {{ me.firm or me.name }}{% endif %}</p></header>
+  <p class="order">Auftrag: {{ c.description }}</p>
+  <p class="numbers">Gefunden: <b>{{ sum.found }}</b>. Ausgewählt: <b>{{ sum.shown }}</b>{% if sum.reason %}, davon mit aktuellem Anlass: <b>{{ sum.reason }}</b>{% endif %}. Fertige Briefe: <b>{{ sum.letters }}</b>.
+  {% if sum.sent %}Angeschrieben: <b>{{ sum.sent }}</b>. Antworten: <b>{{ sum.answered }}</b>{% if sum.won %}, Zusagen: <b>{{ sum.won }}</b>{% endif %}.{% endif %}</p>
+  <ol>{% for o in orgs %}
+    <li><h2>{{ o.name }}</h2>
+      <p class="where">{{ o.first.address or o.city }}{% if o.first.person %}. Leitung: {{ o.first.person }}{% endif %}</p>
+      {% if o.occasion %}<p class="why"><b>Anlass:</b> {{ o.occasion.text }}</p>{% endif %}
+      {% if o.why %}<p>{{ o.why[0] }}</p>{% endif %}
+      {% for k in (o.fit.criteria if o.fit else []) if k.verdict == 'yes' %}<p><b>{{ k.text }}:</b> „{{ k.evidence }}“</p>{% endfor %}
+      <p class="source">{% if o.website %}{{ o.website }}{% endif %}{% if o.source_url and o.source_url != o.website %}{{ ', ' if o.website }}Quelle: {{ o.source_url }}{% endif %}{% if o.track != 'open' %}. Stand: {{ t('track_' ~ o.track) }}{% endif %}</p></li>
+  {% endfor %}</ol>
+  <footer>
+    <p><b>So ist die Auswahl entstanden.</b> Alle Angaben stammen aus öffentlichen Quellen und von den Websites der Firmen, Zitate sind wörtlich. Was nicht belegt ist, steht nicht hier. Ein Anlass zeigt, dass sich ein Gespräch lohnen kann. Er verspricht keinen Auftrag.</p>
+    <p><b>So dürfen Sie die Firmen ansprechen.</b> Ein Brief ist der sichere Weg, solange die Firma nicht widersprochen hat. Werbung per E-Mail, LinkedIn oder Telefon braucht in der Regel eine Einwilligung. Das ist keine Rechtsberatung.</p>
+    <p>Daten: {{ credits|join('; ') }}.</p>
+  </footer>
+</article>
+<script src="/static/print.js?v={{ static_version }}" defer></script>
+</body>
+</html>

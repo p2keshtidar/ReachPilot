@@ -32,3 +32,11 @@ address small { position: absolute; top: 4mm; left: 0; right: 0; font-size: 7pt;
 .strip:first-child { border-left: 0; }
 @media (max-width: 820px) { .sheet { zoom: .45; } }
 @media print { body { background: #fff; } .tools { display: none; } .sheet { margin: 0; zoom: 1; height: 297mm; break-after: page; } }
+/* the report for a customer: runs over as many pages as it needs */
+.report { font-size: 10.5pt; } @page report { size: A4; margin: 18mm 20mm; } .paper { page: report; max-width: 210mm; margin: 8mm auto; padding: 20mm; background: #fff; }
+.paper > header { border-bottom: .6mm solid #10223d; padding-bottom: 5mm; margin-bottom: 6mm; } .paper h1 { font-size: 23pt; line-height: 1.15; margin: 3mm 0 2mm; text-wrap: balance; } .paper > header p { margin: 0; color: #444; } .paper .for { font-size: 13pt; color: #111; }
+.paper .numbers { background: #eef2f8; padding: 3mm 4mm; border-radius: 2mm; } .paper ol { padding: 0; margin: 7mm 0; list-style: none; counter-reset: n; }
+.paper li { counter-increment: n; position: relative; padding: 0 0 4.500mm 11mm; margin-bottom: 4.500mm; border-bottom: .2mm solid #ccd4e0; break-inside: avoid; } .paper li::before { content: counter(n); position: absolute; left: 0; top: 0; font-weight: 700; font-size: 13pt; color: #2150c8; }
+.paper h2 { font-size: 13pt; margin: 0 0 1mm; } .paper li p { margin: 0 0 1mm; } .paper .where { color: #333; } .paper .source { color: #666; font-size: 8.5pt; overflow-wrap: anywhere; } .paper footer { font-size: 9pt; color: #333; break-inside: avoid; }
+@media print { .paper { margin: 0; padding: 0; max-width: none; } }
+@media (max-width: 760px) { .paper { padding: 6mm 5mm; margin: 0; } }

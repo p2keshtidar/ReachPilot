@@ -166,6 +166,7 @@ docker compose exec ollama ollama pull gemma4:e4b
 docker compose exec ollama ollama pull embeddinggemma
 ```
 
+Work for customers uses only sources whose terms allow it: `./start.sh --business`, see [docs/business.md](docs/business.md).
 A step-by-step guide in German is in [docs/setup-local.md](docs/setup-local.md), the design with its decisions in
 [docs/design.md](docs/design.md) (German).
 
@@ -231,7 +232,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 1177 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 1182 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_models.py gemma4:e4b     # which local language model suits this computer

@@ -73,6 +73,7 @@ def _log(session: Session, camp: Campaign, line: str, progress: Callable[[str], 
         progress(line)
 
 
+NOT_FOR_CUSTOMERS = "Im Kundenmodus ist diese Quelle aus, denn ihre Regeln erlauben keine Arbeit für Kunden"
 PLACES = {"map": "openstreetmap", "awards": "vergabe", "research": "cordis", "calls": "ausschreibungen"}
 
 
@@ -231,7 +232,10 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     board = services.live.start(camp.id)
     matcher = Hurry(services.matcher, 2.5) if fast and services.matcher else None
     cands: list[Candidate] = []
-    for src in _sources_for(camp, profile, services):
+    sources_now = _sources_for(camp, profile, services)
+    if services.business and not sources_now:
+        _log(session, camp, NOT_FOR_CUSTOMERS, progress)
+    for src in sources_now:
         try:
             find = getattr(src, "search_quick", src.search) if fast else src.search
             found = find(profile, POOL)

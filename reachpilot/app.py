@@ -59,6 +59,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     from reachpilot.ui_firm import router as firm_router
     from reachpilot.ui_projects import api as projects_api
     from reachpilot.ui_projects import router as projects_router
+    from reachpilot.ui_report import router as report_router
     from reachpilot.ui_spots import router as spots_router
     from reachpilot.ui_talk import router as talk_router
     from reachpilot.ui_train import router as train_router
@@ -73,6 +74,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     app.include_router(spots_router)
     app.include_router(audience_router)
     app.include_router(ask_router)
+    app.include_router(report_router)
     app.include_router(train_router)
     app.include_router(firm_api)
     app.include_router(firm_router)

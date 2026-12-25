@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-# Starts ReachPilot and opens it in the browser.   ./start.sh --icon   also puts it into the menu of the desktop (Linux).
+# ./start.sh              starts ReachPilot and opens it in the browser
+# ./start.sh --business   for work done for customers, see docs/business.md
+# ./start.sh --icon       puts it into the menu of the desktop (Linux)
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 port="${REACHPILOT_PORT:-8000}"
+if [ "${1:-}" = "--business" ]; then  # work for customers: allowed sources only, and nothing mixed with private searches
+  port="${REACHPILOT_PORT:-8010}"
+  mkdir -p data/business
+  export REACHPILOT_BUSINESS=1 REACHPILOT_DB_URL="sqlite:///./data/business/reachpilot.db" REACHPILOT_DATA_DIR="./data/business"
+fi
 url="http://127.0.0.1:$port"
 
 if [ "${1:-}" = "--icon" ]; then

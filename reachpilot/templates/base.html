@@ -11,7 +11,7 @@
 <body data-door="{{ door or 'firms' }}"{% if c is defined and c and c.id is defined and c.mode is defined %} data-campaign="{{ c.id }}"{% elif o is defined and o and o.campaign_id is defined %} data-campaign="{{ o.campaign_id }}"{% endif %}{% if o is defined and o and o.id is defined %} data-org="{{ o.id }}"{% endif %}>
 <a class="skip" href="#main">{{ t('skip_nav') }}</a>
 <header class="bar">
-  <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28">ReachPilot</a>
+  <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28">ReachPilot</a>{% if business %}<span class="tag" title="{{ t('business_help') }}">{{ t('business') }}</span>{% endif %}
   <nav aria-label="{{ t('nav_label') }}">
     <a href="/" {% if page == 'start' %}aria-current="page"{% endif %}>{{ t('nav_new') }}</a>
     <a href="/today" {% if page == 'today' %}aria-current="page"{% endif %}>{{ t('nav_today') }}{% if waiting %} <span class="count">{{ waiting }}</span>{% endif %}</a>

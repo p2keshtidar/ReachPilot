@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_sender: str = ""
 
+    business: bool = False  # work for customers: only sources whose terms allow it, see docs/business.md
+    places_db: str = "./data/places.db"  # all places of OpenStreetMap on this computer, see scripts/build_places.py
+
     fetch_delay_s: float = 1.0
     allowed_hosts: str = "localhost,127.0.0.1,testserver"  # names under which the app may be opened
     allow_network: bool = False  # answer other computers too. There is no login: everybody who reaches the port could read everything

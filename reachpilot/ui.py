@@ -105,6 +105,7 @@ def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLRespons
         "firm_name": translator(lang)("nav_firm") if companies else "",
         "odd_days": odd_days(date.today()),
         "quick": getattr(request.app.state.services, "quick", False),
+        "business": getattr(request.app.state.services, "business", False),
         "lang_url": str(request.url.include_query_params(lang="de" if lang == "en" else "en").replace(scheme="", netloc="")),
     }
     resp = templates.TemplateResponse(request, name, shared | ctx, status_code=status)

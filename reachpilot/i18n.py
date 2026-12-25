@@ -662,6 +662,12 @@ STRINGS: dict[str, tuple[str, str]] = {
     "ask_no": ("Nein", "No"),
     "ask_told": ("Angabe", "Details"),
     "ask_source": ("Zur Seite", "Open the page"),
+    "report": ("Bericht für Kunden", "Report for a customer"),
+    "business": ("Kundenmodus", "Customer mode"),
+    "business_help": (
+        "Nur Quellen, deren Regeln Arbeit für Kunden erlauben. Eigene Datenbank, getrennt von deinen privaten Suchen.",
+        "Only sources whose terms allow work for customers. A database of its own, apart from your private searches.",
+    ),
     "ask_before": ("Frühere Fragen", "Earlier questions"),
     "map_float": ("Karte", "Map"),
     "quick_best": ("Passt sehr gut", "Fits very well"),
