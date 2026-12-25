@@ -24,6 +24,7 @@ log = logging.getLogger(__name__)
 SKIM_SECONDS = 4.5
 READ_SECONDS = 6.5
 SEEK_SECONDS = 8.0  # when the website of a company has to be found first
+ORDER_SECONDS = 75.0  # the report for a customer may take longer: every missing address is a letter less
 READERS = 48  # different websites at the same time; one website never gets two requests at once
 PAGES = 3
 TITLES = 150  # titles compared by meaning; the word comparison before it takes all
@@ -262,7 +263,7 @@ def read_each(cands: list[Candidate], read, fetcher, seconds: float = READ_SECON
         now, open_ = wait(open_, timeout=min(left, 0.3), return_when=FIRST_COMPLETED)
         yield from ((jobs[job], job) for job in now)
         if not late and len(open_) <= 0.2 * len(jobs):
-            until, late = min(until, time.monotonic() + 1), True
+            until, late = min(until, time.monotonic() + (1 if seconds <= SEEK_SECONDS else seconds / 4)), True
     pool.shutdown(wait=False, cancel_futures=True)
     for job in open_:
         known = fetcher.known(jobs[job].website)

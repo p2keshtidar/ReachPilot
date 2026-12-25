@@ -109,7 +109,7 @@
     <span class="spot-of"><span class="rank">{{ loop.index }}</span><span class="scene lot" data-lot="{{ o.name }} {{ o.title or '' }}" data-usual="{{ (c.profile.industries if c.profile and c.profile.industries else k.industries)|join(' ') }}{% if o.occasion and o.occasion.kind == 'research' %} Forschung{% endif %}" aria-hidden="true"></span></span>
     <div class="org">
       <a href="/orgs/{{ o.id }}">{{ o.name }}</a>
-      <span class="sub">{{ [o.title, o.city]|select|join(', ') }}{% if km is not none %}{{ ', ' if o.title or o.city }}{{ '%g'|format(km)|replace('.', t('decimal')) }} km{% endif %}</span>
+      <span class="sub">{{ [o.title or menu(o), o.city]|select|join(', ') }}{% if km is not none %}{{ ', ' if o.title or menu(o) or o.city }}{{ '%g'|format(km)|replace('.', t('decimal')) }} km{% endif %}</span>
       {{ parts.open_now(o.hours) }}
       {% if o.occasion %}{{ parts.occasion(o.occasion, own) }}{% endif %}
       {% if new_since and o.found > new_since %}<span class="tag fresh">{{ t('new') }}</span>{% endif %}

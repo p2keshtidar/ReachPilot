@@ -7,6 +7,7 @@ import re
 
 from reachpilot.concepts import get, usual_places
 from reachpilot.embed import fold
+from reachpilot.food import diets_in, narrowed
 from reachpilot.geo import Point, at_town, is_known_place
 from reachpilot.profile import (
     DEFAULT_RADIUS,
@@ -116,6 +117,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         industries = trades_in(text, plan)
     else:
         industries = [] if job else (_places([], text, plan.industries) or usual_places(concept))
+    industries = narrowed(industries, text, freely=mode == "inquiry")  # "italienisch" + Restaurant
     # no place at all is no riddle: the form is there at once and asks for it. "in Mitte" is one, there the language model reads
     if (named and not town) or not (titles if job else industries or open_data):
         return None
@@ -130,6 +132,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         no = []
     if mode == "inquiry":
         must += seats(text, must)
+        must += [d for d in diets_in(industries, text) if not any(fold(d)[:5] in fold(m) for m in [*must, *soft])]
     kind = employment_in(text) if job else ""
     km = re.search(r"(\d{1,3})\s*km\b", low)
     return TargetProfile(

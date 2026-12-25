@@ -307,6 +307,8 @@ def letter_for(request: Request, session: Session, org_id: int):
     if msg is None or not msg.body:
         raise HTTPException(404, "Für diesen Treffer gibt es noch keinen Text.")
     source = org.source if place is None or place.source_url == org.source_url else "website"
+    if place and place.source_url.startswith("https://www.openstreetmap.org/"):
+        source = "openstreetmap"
     we = get(camp.concept, camp.mode).who in ("company", "group")
     people = list(session.exec(select(Contact).where(Contact.organisation_id == org_id, Contact.kind == "person")))
     me, to = sender(request, session, camp), with_titles(person_of(people))

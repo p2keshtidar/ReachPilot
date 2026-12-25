@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Kundenaufträge – ReachPilot{% endblock %}
+{% block main %}
+{% macro list_of() %}{% if running %}<h2>Laufende Aufträge</h2>
+<ul class="plain orders">{% for x in running %}<li class="panel">
+  <div><h3><a href="/campaigns/{{ x.c.id }}">{{ x.c.description }}</a></h3>
+  <p class="muted">{{ x.all }} Firmen{% if x.c.status == "running" %}, die Suche läuft{% elif x.c.status == "failed" %}, die letzte Suche ist abgebrochen{% endif %}{% if x.last %}, <b>{{ x.new }} neu</b> seit dem Bericht vom {{ x.last }}{% endif %}</p></div>
+  <div class="actions"><a class="button go" href="/campaigns/{{ x.c.id }}/report?top=100{% if x.last %}&amp;new=1{% endif %}">Bericht</a><a class="button secondary" href="/campaigns/{{ x.c.id }}/letters{% if x.last %}?new=1{% endif %}">Briefe</a>
+  <button class="secondary" data-api="/api/campaigns/{{ x.c.id }}/run">Neue suchen</button><button class="quiet" data-api="/api/orders/{{ x.c.id }}/delivered" data-confirm="Ist der Bericht beim Kunden? Der nächste zeigt dann nur noch neue Firmen.">Als geliefert merken</button></div>
+</li>{% endfor %}</ul>{% endif %}{% endmacro %}
+<h1 class="page">Kundenaufträge</h1>
+<p class="lead">Wähle Region und Angebot deines Kunden. Die App sucht Firmen, die gerade einen öffentlichen Auftrag gewonnen haben und das Angebot brauchen können.</p>
+{% if error %}<div class="notice" role="alert"><strong>{{ error }}</strong></div>{% endif %}
+{% if not region %}{{ list_of() }}{% endif %}
+<h2>Neuer Auftrag</h2>
+<form method="get" action="/orders" class="panel order-bar">
+  <div><label for="region">Region</label><input type="text" id="region" name="region" maxlength="80" required value="{{ region }}" placeholder="z. B. Kassel"></div>
+  <div><label for="km">Umkreis in km</label><input type="number" id="km" name="km" min="5" max="200" value="{{ km }}"></div>
+  <button class="{{ 'secondary' if region else 'go' }}">Zählen</button>
+</form>
+{% if not region %}<p class="muted">Einmal am Tag lädt die App dabei die neuen Bekanntmachungen, das dauert etwa 15 Sekunden.</p>{% endif %}
+{% if region and not error %}
+{% macro tiles() %}<p class="muted">Die Zahl nennt Firmen rund um {{ region }}, die in den letzten 31 Tagen einen passenden Auftrag gewonnen haben. Der erste Bericht schaut 45 Tage zurück.</p>
+  {% for s, n in kinds %}<{{ 'label' if firms else 'div' }} class="supply{{ ' thin' if n is not none and n < 8 }}">{% if firms %}<input type="radio" name="supply" value="{{ s.id }}" required {% if loop.first %}checked{% endif %}>{% endif %}<b>{{ n if n is not none else '' }}</b><span>{{ s.name }}<small>{{ s.why }}</small></span></{{ 'label' if firms else 'div' }}>{% endfor %}{% endmacro %}
+{% if not firms %}<h2>Welches Angebot trifft hier auf viele Firmen?</h2><div class="supplies">{{ tiles() }}</div>
+<h2>Wer ist der Kunde?</h2><p class="muted">Die Website genügt. Lege ihn an und komm danach hierher zurück.</p>{% include "_new_firm.html" %}
+{% else %}
+<form method="post" action="/orders">
+  <input type="hidden" name="region" value="{{ region }}"><input type="hidden" name="km" value="{{ km }}">
+  <fieldset class="supplies"><legend>Was verkauft dein Kunde?</legend>{{ tiles() }}</fieldset>
+  <div class="panel"><label class="field first" for="firm">Kunde</label><select id="firm" name="firm" data-fills="pitch">{% for id, f in firms %}<option value="{{ id }}" data-text="{{ sentence(f) }}">{{ f.firm }}</option>{% endfor %}</select>
+    <label class="field" for="pitch">Was der Kunde anbietet, in einem Satz für den Brief</label><textarea id="pitch" name="pitch" class="short" minlength="10" maxlength="600" required placeholder="z. B. Wir vermieten Bagger und Radlader und liefern sie auf die Baustelle.">{{ sentence(firms[0][1]) }}</textarea>
+    <label class="field" for="most">Höchstens so viele Firmen</label><input type="number" id="most" name="most" min="5" max="60" value="30">
+    <div class="actions"><button class="go">Firmen suchen</button></div></div>
+</form>{% endif %}{% endif %}
+{% if region %}{{ list_of() }}{% endif %}
+{% endblock %}

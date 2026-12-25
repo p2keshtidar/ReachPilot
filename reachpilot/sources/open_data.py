@@ -14,6 +14,7 @@ from reachpilot.geo import at_town, km_between, place_from
 from reachpilot.opendata import NOTICE_PAGE, PROJECT_PAGE, OpenData
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
+from reachpilot.supplies import SUPPLIES, fitting
 
 log = logging.getLogger(__name__)
 NOTICE = "https://oeffentlichevergabe.de/api/notices/{id}"
@@ -146,6 +147,9 @@ class _OpenSource:
                     yield row, place_from(centre, (row["lat"], row["lon"]), region)
 
 
+NEWS = 45  # days: a month and the time until everything is published
+
+
 def _age(day: str) -> int:
     return max((date.today() - date.fromisoformat(day)).days, 0)
 
@@ -159,13 +163,20 @@ class AwardSource(_OpenSource):
         codes = codes_for(profile.industries, profile.trades)
         size = " and size in ('micro','small','medium')" if profile.small_only else ""
         firms: dict[str, list] = {}
-        for row, place in self._around(profile, "award", f"person = 0{size}"):
-            if in_trade(row, codes, profile.industries):
+        wanted = fitting(profile.supply) if profile.supply else lambda row: in_trade(row, codes, profile.industries)
+        fresh = f" and day >= '{date.today() - timedelta(days=NEWS)}'" if profile.supply else ""  # who won in summer has bought already
+        for row, place in self._around(profile, "award", f"person = 0{size}{fresh}"):
+            if wanted(row):
                 firms.setdefault(slug(row["name"].replace(" u. ", " und ")), []).append((row, place))
         return firms
 
     def _count(self, profile: TargetProfile) -> int:
         return len(self._firms(profile))
+
+    def per_supply(self, profile: TargetProfile, days: int) -> dict[str, int]:
+        """For every kind of offer: how many firms around the place won something in the last days that needs it."""
+        rows = list(self._around(profile, "award", "person = 0 and day >= ?", ((date.today() - timedelta(days=days)).isoformat(),)))
+        return {s.id: len({slug(r["name"]) for r, _ in rows if s.fits(r["title"], r["cpv"], r["value"] or 0)}) for s in SUPPLIES}
 
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
         out = []

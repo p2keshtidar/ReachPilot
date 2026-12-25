@@ -13,6 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from reachpilot.embed import fold
+from reachpilot.facts import on_map
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.spots import TRADES
 from reachpilot.textmodel import TextModel, read_examples
@@ -182,25 +183,11 @@ def wanted(text: str) -> str:
     return words if 2 < len(words) <= 60 else ""
 
 
-TAGS = [  # what mappers note in a word, and how people ask for it
-    (r"terrass|draussen|biergarten|outdoor", "outdoor_seating", "Außenplätze", "outdoor seating"),
-    (r"rollstuhl|barrierefrei|wheelchair", "wheelchair", "barrierefrei", "wheelchair access"),
-    (r"vegan", "diet:vegan", "veganes Essen", "vegan food"),
-    (r"vegetar", "diet:vegetarian", "vegetarisches Essen", "vegetarian food"),
-    (r"wlan|wifi|internet", "internet_access", "WLAN", "Wi-Fi"),
-    (r"karte zahlen|kartenzahlung|card", "payment:cards", "Kartenzahlung", "card payment"),
-    (r"mitnehmen|takeaway", "takeaway", "zum Mitnehmen", "takeaway"),
-    (r"liefer|deliver", "delivery", "Lieferung", "delivery"),
-]
-_NO = {"no", "none", "", "limited"}
-
-
 def proof(o: dict, raw: dict, words: str, i: int = 0) -> str:
     """The words that show this match has it, taken from its website or from the map. Empty if nothing says so."""
     low = fold(words)
-    for pattern, tag, german, english in TAGS:
-        if re.search(pattern, low) and str(raw.get(tag, "")).lower() not in _NO:
-            return (f"Karte: {german}", f"Map: {english}")[i]
+    if told := on_map(words, raw, i):
+        return told
     stems = [w[: max(5, len(w) - 2)] for w in re.findall(r"[a-z0-9]{4,}", low) if w not in ("haben", "bieten", "sind", "eine", "einen", "auch")]
     if not stems:
         return ""

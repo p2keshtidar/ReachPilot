@@ -7,12 +7,13 @@
 </head>
 <body class="report">
 <nav class="tools"><a href="{{ back }}">← {{ t('back') }}</a><button type="button" data-print>{{ t('do_print') }}</button>
-<a href="{{ back }}/letters">{{ t('print_letters') }}</a></nav>
+<a href="{{ back }}/letters{{ "?new=1" if only_new }}">{{ t('print_letters') }}</a></nav>
 <article class="paper">
   <header><p>{{ day }}</p>
     <h1>{{ sum.shown }} {{ 'Firmen mit einem aktuellen Anlass' if sum.reason == sum.shown else 'ausgewählte Firmen' }}</h1>
     <p class="for">Bericht {{ month }}{% if me.firm or me.name %} für {{ me.firm or me.name }}{% endif %}</p></header>
-  <p class="order">Auftrag: {{ c.description }}</p>
+  <p class="order">Angebot: {{ c.profile.offer_summary }}</p>
+  {% if need %}<p class="order">Warum gerade diese: {{ need.why }}</p>{% endif %}
   <p class="numbers">Gefunden: <b>{{ sum.found }}</b>. Ausgewählt: <b>{{ sum.shown }}</b>{% if sum.reason %}, davon mit aktuellem Anlass: <b>{{ sum.reason }}</b>{% endif %}. Fertige Briefe: <b>{{ sum.letters }}</b>.
   {% if sum.sent %}Angeschrieben: <b>{{ sum.sent }}</b>. Antworten: <b>{{ sum.answered }}</b>{% if sum.won %}, Zusagen: <b>{{ sum.won }}</b>{% endif %}.{% endif %}</p>
   <ol>{% for o in orgs %}
@@ -21,7 +22,7 @@
       {% if o.occasion %}<p class="why"><b>Anlass:</b> {{ o.occasion.text }}</p>{% endif %}
       {% if o.why %}<p>{{ o.why[0] }}</p>{% endif %}
       {% for k in (o.fit.criteria if o.fit else []) if k.verdict == 'yes' %}<p><b>{{ k.text }}:</b> „{{ k.evidence }}“</p>{% endfor %}
-      <p class="source">{% if o.website %}{{ o.website }}{% endif %}{% if o.source_url and o.source_url != o.website %}{{ ', ' if o.website }}Quelle: {{ o.source_url }}{% endif %}{% if o.track != 'open' %}. Stand: {{ t('track_' ~ o.track) }}{% endif %}</p></li>
+      <p class="source">{% if o.website %}{{ o.website }}{% endif %}{% if o.source_url and o.source_url != o.website %}{{ ', ' if o.website }}Quelle: {{ o.source_url }}{% endif %}{% if o.address_by_map %}, Anschrift: OpenStreetMap{% endif %}{% if o.track != 'open' %}. Stand: {{ t('track_' ~ o.track) }}{% endif %}</p></li>
   {% endfor %}</ol>
   <footer>
     <p><b>So ist die Auswahl entstanden.</b> Alle Angaben stammen aus öffentlichen Quellen und von den Websites der Firmen, Zitate sind wörtlich. Was nicht belegt ist, steht nicht hier. Ein Anlass zeigt, dass sich ein Gespräch lohnen kann. Er verspricht keinen Auftrag.</p>

@@ -166,7 +166,9 @@ docker compose exec ollama ollama pull gemma4:e4b
 docker compose exec ollama ollama pull embeddinggemma
 ```
 
-Work for customers uses only sources whose terms allow it: `./start.sh --business`, see [docs/business.md](docs/business.md).
+All places of Germany fit into one file on your computer. With it the app no longer waits for the public map server and finds craftsmen too:
+`python scripts/build_places.py germany-latest.osm.pbf`. Work for customers uses only sources whose terms allow it: `./start.sh --business`,
+see [docs/business.md](docs/business.md).
 A step-by-step guide in German is in [docs/setup-local.md](docs/setup-local.md), the design with its decisions in
 [docs/design.md](docs/design.md) (German).
 

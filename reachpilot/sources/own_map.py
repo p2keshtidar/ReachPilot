@@ -4,6 +4,7 @@ The public servers are meant for small searches of one's own: Overpass forbids c
 area. The data themselves are free for any use with attribution (ODbL). scripts/build_places.py makes the file from an extract."""
 
 import json
+import logging
 import re
 import sqlite3
 from collections.abc import Iterable
@@ -11,7 +12,13 @@ from contextlib import closing
 from functools import lru_cache
 from pathlib import Path
 
-from reachpilot.geo import Point, at_town, km_between
+import httpx
+
+from reachpilot.addresses import from_tags
+from reachpilot.dedupe import registrable_domain
+from reachpilot.embed import fold
+from reachpilot.geo import Point, at_postcode, at_town, km_between
+from reachpilot.homepage import plain, split_name
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.arbeitnow import town_of
 from reachpilot.sources.base import Candidate
@@ -19,13 +26,23 @@ from reachpilot.sources.kinds import NAMED, of_kind, osm_filters
 from reachpilot.sources.osm import OSMSource
 from reachpilot.sources.tiles import conditions, filter_of
 
+log = logging.getLogger(__name__)
+STATES = set(
+    """baden-wuerttemberg bayern berlin-brandenburg brandenburg hessen mecklenburg-vorpommern niedersachsen nordrhein-westfalen nrw rheinland-pfalz
+    saarland sachsen sachsen-anhalt schleswig-holstein thueringen deutschland germany""".split()
+)
 KEYS = ("amenity", "shop", "office", "craft", "tourism", "leisure", "healthcare", "club", "sport", "industrial", "man_made", "social_facility")
 KEYS += ("building", "wholesale", "landuse")
-TABLES = """CREATE TABLE IF NOT EXISTS place (id INTEGER PRIMARY KEY, kind TEXT, number INTEGER, lat REAL, lon REAL, sorts TEXT, tags TEXT);
+TABLES = """CREATE TABLE IF NOT EXISTS place (id INTEGER PRIMARY KEY, kind TEXT, number INTEGER, lat REAL, lon REAL, core TEXT, tags TEXT);
 CREATE VIRTUAL TABLE IF NOT EXISTS spot USING rtree(id, south, north, west, east);
 CREATE TABLE IF NOT EXISTS town (name TEXT COLLATE NOCASE, lat REAL, lon REAL, people INTEGER);
 CREATE INDEX IF NOT EXISTS town_name ON town (name);
 CREATE TABLE IF NOT EXISTS about (key TEXT PRIMARY KEY, value TEXT);"""
+
+
+def core_of(name: str) -> str:
+    """'Oertel & Beispiel GmbH' and 'Oertel&Beispiel' are the same company."""
+    return re.sub(r"[ &]", "", split_name(name)[0])
 
 
 def worth_keeping(tags: dict[str, str]) -> bool:
@@ -42,10 +59,10 @@ def write(file: Path, places: Iterable[tuple[str, int, float, float, dict]], tow
         db.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;" + TABLES)
         many = 0
         for many, (kind, number, lat, lon, tags) in enumerate(places, 1):  # noqa: B007
-            sorts = " ".join(f"{k}={v}" for k, v in tags.items() if k in KEYS or k == "healthcare:speciality")
-            row = (many, kind, number, lat, lon, sorts, json.dumps(tags, ensure_ascii=False, separators=(",", ":")))
+            row = (many, kind, number, lat, lon, core_of(tags["name"]), json.dumps(tags, ensure_ascii=False, separators=(",", ":")))
             db.execute("INSERT INTO place VALUES (?, ?, ?, ?, ?, ?, ?)", row)
             db.execute("INSERT INTO spot VALUES (?, ?, ?, ?, ?)", (many, lat, lat, lon, lon))
+        db.execute("CREATE INDEX place_core ON place (core)")
         db.executemany("INSERT INTO town VALUES (?, ?, ?, ?)", towns)
         db.execute("INSERT INTO about VALUES ('day', ?)", (day,))
     part.replace(file)
@@ -63,11 +80,20 @@ def matches(rule: str, tags: dict[str, str]) -> bool:
     return bool(tests) and all(k in tags and (not how or (tags[k] == v if how == "=" else v.search(tags[k]))) for k, how, v in tests)
 
 
+def _same_town(a: str, b: str) -> bool:
+    """'Frankfurt' and 'Frankfurt am Main' are one town, 'Bad Homburg' and 'Bad Soden' are two."""
+    x, y = plain(a).split(), plain(b).split()
+    n = 2 if x[:1] in (["bad"], ["sankt"], ["st"], ["markt"], ["neu"], ["alt"]) else 1
+    return bool(x) and x[:n] == y[:n]
+
+
 class OwnMap(OSMSource):
     """Asks the file instead of the servers. Everything else, such as the wider search, works as before."""
 
-    def __init__(self, file: Path) -> None:
-        self.file, self.cache, self.city = file, None, None
+    def __init__(self, file: Path, client: httpx.Client | None = None, user_agent: str = "", cache: Path | None = None) -> None:
+        """client: only for searches of one's own, to ask the public server where a place lies and for the address of a single match."""
+        super().__init__(client, user_agent, cache)
+        self.file = file
 
     def _ask(self, sql: str, values: tuple = ()) -> list[tuple]:
         with closing(sqlite3.connect(f"file:{self.file}?mode=ro", uri=True, timeout=10)) as db:
@@ -78,15 +104,48 @@ class OwnMap(OSMSource):
         return next((v for (v,) in self._ask("SELECT value FROM about WHERE key = 'day'")), "")
 
     def _geocode(self, place: str) -> Point:
-        point = town_of(place)
-        if point is None:
-            rows = self._ask("SELECT lat, lon FROM town WHERE name = ? ORDER BY people DESC LIMIT 1", (place.strip(),))
-            point = rows[0] if rows else None
-        if point is None:
-            raise ValueError(f"Ort nicht gefunden: {place}")
-        return point
+        if self.client:  # knows streets, regions and every spelling
+            try:
+                return super()._geocode(place)
+            except httpx.HTTPError as e:
+                log.info("the file has to know the place: %s", type(e).__name__)
+        if point := self._town(place):
+            return point
+        if fold(place.strip()) in STATES:
+            raise ValueError(f"{place} ist zu groß für einen Umkreis. Nenne eine Stadt darin")
+        raise ValueError(f"Ort nicht gefunden: {place}")
+
+    def _biggest(self, name: str) -> tuple[float, float, int] | None:
+        """The town with the most people whose name is this or starts with it: 'Limburg' is Limburg an der Lahn."""
+        start = re.sub(r"([%_\\])", r"\\\1", name)
+        sql = "SELECT lat, lon, people FROM town WHERE name = ? OR name LIKE ? ESCAPE '\\' ORDER BY people DESC LIMIT 1"
+        return next(iter(self._ask(sql, (name, f"{start} %"))), None)
+
+    def _town(self, place: str) -> Point | None:
+        """'Frankfurt' is the big one, 'Halle' is Halle (Saale), 'Frankfurt-Höchst' is the district of that town and '60311' a postal code."""
+        name = place.rsplit(",", 1)[-1].strip()
+        if code := re.search(r"\b\d{5}\b", place):
+            known = at_postcode(code[0])
+            return known[:2] if known else None
+        if len(name) < 2 or fold(name) in STATES:
+            return None
+        found = self._biggest(name)
+        if found and (found[2] >= 1000 or at_town(name) is None):
+            return found[:2]
+        if point := town_of(name):  # Austria and Switzerland, 'Munich' and 'Muenchen'
+            return point
+        if found:
+            return found[:2]
+        first, *rest = re.split(r"[\s-]+", name, maxsplit=1)
+        town = self._biggest(first) if rest and len(first) > 2 else None
+        if town and town[2] >= 10_000:  # a district, or at least the town
+            near = self._ask("SELECT lat, lon FROM town WHERE name = ?", (rest[0],))
+            return min((p for p in near if km_between(*town[:2], *p) < 25), key=lambda p: km_between(*town[:2], *p), default=town[:2])
+        return None
 
     def is_town(self, name: str) -> bool:
+        if self.client:
+            return super().is_town(name)
         return self.position(name) is not None
 
     def _elements(self, region: str, profile: TargetProfile) -> tuple[float, float, list[dict]]:
@@ -118,7 +177,33 @@ class OwnMap(OSMSource):
         return len(self.search(profile, 5000))
 
     def locate(self, cand: Candidate) -> str:
-        return ""
+        return super().locate(cand) if self.client else ""
+
+    def firm(self, name: str, town: str, code: str, near: Point) -> dict[str, str]:
+        """Address, website and phone of a company that is known by its name. The name alone is never enough, there are many Müller GmbH: the town or
+        the postal code has to fit. A single word has to be a company on the map too, because 'Fischer' can also be the bakery next door.
+        Two branches with different addresses say nothing."""
+        words, form = split_name(name)
+        hits = []
+        for kind, number, lat, lon, raw in self._ask("SELECT kind, number, lat, lon, tags FROM place WHERE core = ?", (core_of(name),)):
+            tags, km = json.loads(raw), km_between(*near, lat, lon)
+            here = code == tags.get("addr:postcode", "-") or _same_town(town, tags.get("addr:city", "")) or km <= 3
+            sure = " " in words or (form and split_name(tags["name"])[1] == form) or ("office" in tags and "craft" not in tags)
+            if km <= 25 and here and sure:
+                hits.append((tags.get("addr:postcode") != code, km, f"https://www.openstreetmap.org/{kind}/{number}", tags))
+        hits = [h for h in sorted(hits, key=lambda h: h[:3]) if h[0] == min(x[0] for x in hits)]
+
+        def only(values: list[tuple[str, str]], same=lambda v: v) -> tuple[str, str]:
+            values = [(v, page) for v, page in values if v]
+            return values[0] if len({same(v) for v, _ in values}) == 1 else ("", "")
+
+        address, page = only([(from_tags(t) if t.get("addr:postcode") and t.get("addr:city") else "", p) for *_, p, t in hits])
+        more = {
+            "website": only([(t.get("website") or t.get("contact:website") or "", p) for *_, p, t in hits], registrable_domain)[0],
+            "phone": only([(t.get("phone") or t.get("contact:phone") or "", p) for *_, p, t in hits])[0],
+            "email": only([(t.get("email") or t.get("contact:email") or "", p) for *_, p, t in hits])[0],
+        }
+        return {"address": address, "page": page or hits[0][2]} | more if hits else {}
 
 
 def position(place: str) -> Point | None:

@@ -8,6 +8,7 @@ from pydantic.json_schema import SkipJsonSchema
 
 from reachpilot.concepts import Concept, get, usual_places
 from reachpilot.embed import fold
+from reachpilot.food import diets_in, narrowed
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import MODES
 
@@ -44,6 +45,7 @@ class TargetProfile(BaseModel):
     use_documents: bool = Field(default=True, description="Leave true.")
     thorough: SkipJsonSchema[bool] = False  # the language model reads every match itself: minutes instead of seconds
     sources: SkipJsonSchema[list[str]] = Field(default_factory=list)  # map, awards, research, calls; empty means the usual place
+    supply: SkipJsonSchema[str] = ""  # what a customer of ours sells: only winners of contracts that need it, see supplies.py
     trades: SkipJsonSchema[list[str]] = Field(default_factory=list)  # codes for public contracts, see concepts.py
     small_only: SkipJsonSchema[bool] = False  # no public bodies, no large groups
 
@@ -370,6 +372,7 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
     must = either_or(must, low)
     if mode == "inquiry":
         must += seats(description, must)
+        must += [d for d in diets_in(get(concept, mode).industries, description) if not any(fold(d)[:5] in fold(m) for m in must)]
     soft = [m for m in must if is_soft(m, low)]
     must = [m for m in must if m not in soft]
     kind = employment_in(description) if mode == "job_application" else ""
@@ -395,7 +398,7 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
             "details": "",
             "concept": concept,
             "use_documents": mode == "job_application",  # for anything else they may belong to another project
-            "industries": places,
+            "industries": narrowed(places, description, freely=mode == "inquiry"),
             "keywords": topics_in(description) if plan.sources else profile.keywords,
             "max_results": 40,
             "max_drafts": 5,

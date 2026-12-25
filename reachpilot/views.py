@@ -8,6 +8,7 @@ from collections import defaultdict
 from fastapi import HTTPException
 from sqlmodel import Session, func, select
 
+from reachpilot.food import on_the_menu
 from reachpilot.hours import read
 from reachpilot.models import Campaign, Contact, Feedback, FitResult, Message, Organisation, Post, Research, Score, Track
 from reachpilot.occasions import headline, lines
@@ -75,6 +76,7 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
                 "occasion": raw["occasion"] | {"lines": lines(raw["occasion"]), "text": headline(raw["occasion"])} if raw.get("occasion") else None,
                 "size": raw.get("size", "") if raw.get("occasion") else "",
                 "asked": raw.get("asked", []),
+                "menu": (on_the_menu(raw), on_the_menu(raw, english=True)) if raw.get("cuisine") else ("", ""),
                 "score": round(score.value, 4) if score else 0.0,
                 "reasons": (reasons := json.loads(score.reasons_json) if score else []),
                 "why": [r for r in reasons if not _TECHNICAL.match(r)][:2],

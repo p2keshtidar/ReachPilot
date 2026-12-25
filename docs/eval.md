@@ -254,3 +254,25 @@ be guessing. "People alone" uses only how many people live or work around.
 
 This shows that the model recognises places where such businesses are today. It does not show that a new one would do well there: nobody has opened
 one because of it yet. Day care and vets are hardly better than guessing, and the page says so.
+
+## Kitchens
+
+On the evening of 25 December a real user typed "persiches Resturant" for Frankfurt three times, with the need repeated in the form, and got the
+40 nearest restaurants each time, none of them Persian. The same words now lead to 18 places within 15 km and 20 within 25 km, all marked as
+Persian on the map. Other real searches of that evening: Sushi in Leipzig 42 places, Indian food around Mainz 18, Ethiopian around Kassel 3 and one
+more at 39 km. One in three restaurants in the German map data (38%) has no kitchen noted; those are found only if the name gives it away.
+
+## Who needs what a customer sells?
+
+`reachpilot/supplies.py` decides by contract code and title which winners of public contracts need one of 25 kinds of offers. The rules were
+written while reading titles of 17,681 real awards (October to December 2026). Afterwards titles were drawn at random that had not been looked
+at, and the author of the rules judged each one: would this winner plausibly need the offer?
+
+| Sample | Titles | Plausible |
+|---|---|---|
+| All 25 kinds, 10 each | 250 | 220 (88%) |
+| 16 kinds after the first corrections, 12 each | 192 | 166 (86%) |
+| The 5 weakest after further corrections, 14 each | 70 | 60 (86%) |
+
+Every sample led to corrections, so the last state is probably a little better than the table. Weakest is IT, where many notices buy licences
+or servers. About one title in eight is wrong: somebody has to look at every report before a customer gets it.

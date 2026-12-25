@@ -266,6 +266,13 @@ try {
   if (path === location.pathname) [...document.querySelectorAll("[data-api]")].filter((x) => x.dataset.api === target)[nr]?.focus({ preventScroll: true });
 } catch { /* nothing stored */ }
 
+// A choice that fills a text field, as long as nobody has written in it
+document.querySelectorAll("select[data-fills]").forEach((choice) => {
+  const box = document.getElementById(choice.dataset.fills);
+  box.addEventListener("input", () => { box.dataset.own = "1"; });
+  choice.addEventListener("change", () => { if (!box.dataset.own) box.value = choice.selectedOptions[0].dataset.text; });
+});
+
 // Tabs: arrow keys move between them, the Tab key goes on to the content
 document.querySelectorAll("[role=tablist]").forEach((list) => {
   const tabs = [...list.querySelectorAll("[role=tab]")];

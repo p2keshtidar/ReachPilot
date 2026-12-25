@@ -209,10 +209,12 @@ def letter(org_id: int, request: Request, session: Session = Depends(get_session
 
 
 @router.get("/campaigns/{campaign_id}/letters", response_class=HTMLResponse)
-def letters(campaign_id: int, request: Request, session: Session = Depends(get_session)):
-    """All letters of a search that have an address and were not sent yet, one per page."""
-    out = []
+def letters(campaign_id: int, request: Request, new: int = 0, session: Session = Depends(get_session)):
+    """All letters of a search that have an address and were not sent yet, one per page. new: only for firms the customer has not got yet."""
+    camp, out = session.get(Campaign, campaign_id), []
     for o in campaign_view(session, campaign_id)["organisations"]:
+        if (o["fit"] or {}).get("rejected") or (new and o["found"] <= camp.delivered):
+            continue
         if o["message"] and o["message"]["body"] and o["track"] == "open" and any(c["kind"] == "address" for c in o["contacts"]):
             out.append((o["id"], letter_for(request, session, o["id"])))
     if not out:

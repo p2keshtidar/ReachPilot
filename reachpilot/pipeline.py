@@ -22,6 +22,7 @@ from reachpilot.dedupe import SHARED_DOMAINS, all_keys, call_title, dedupe_key, 
 from reachpilot.desk import blocked_keys, note, set_due, set_state, track_of
 from reachpilot.embed import Embedder, fold
 from reachpilot.firm import Firm, sender_of
+from reachpilot.food import narrowed, on_the_menu
 from reachpilot.homepage import IMPRINT, find_homepage, spelled
 from reachpilot.live import CHOSEN, FITS, NAMES, OUT, READ, Board
 from reachpilot.llm.turns import behind
@@ -34,6 +35,7 @@ from reachpilot.power import HINT, on_battery
 from reachpilot.profile import TargetProfile, build_profile
 from reachpilot.quick import (
     FEW,
+    ORDER_SECONDS,
     PAGES,
     READ_SECONDS,
     SEEK_SECONDS,
@@ -113,10 +115,10 @@ def _address(cand: Candidate, text: str, sources: dict) -> tuple[str, str]:
     own = f"{row['street']}, {row['postcode']} {row['city']}" if all(row.values()) else ""
     if known := own or from_tags(cand.raw):
         return known, cand.source_url
-    locate = getattr(sources.get(cand.source), "locate", None)
-    on_map = locate(cand) if locate else ""
+    locate, told = getattr(sources.get(cand.source), "locate", None), cand.raw.get("on_map") or {}
+    on_map = told.get("address") or (locate(cand) if locate else "")
     found = find_address(text, on_map, cand.city)
-    return found, cand.source_url if found == on_map else cand.website or cand.source_url
+    return found, told.get("page") or cand.source_url if found == on_map else cand.website or cand.source_url
 
 
 def _first_contacts(reading: Reading, camp: Campaign) -> OrgFacts:
@@ -224,6 +226,11 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             profile = build_profile(camp.description, camp.mode, services.llm)
             camp.profile_json = profile.model_dump_json()
         _log(session, camp, f"Zielprofil: {profile.offer_summary}", progress)
+        said = " , ".join([profile.offer_summary if camp.mode == "inquiry" else "", *profile.must_have, *profile.keywords, *profile.nice_to_have])
+        if (kinds := narrowed(profile.industries, said, freely=camp.mode == "inquiry")) != profile.industries:
+            profile.industries = kinds  # whoever writes "persisches Restaurant" among the needs wants no other restaurants at all
+            camp.profile_json = profile.model_dump_json()
+            _log(session, camp, f"Gesucht wird: {', '.join(kinds)}", progress)
     except Exception as e:
         raise _Abort(f"Zielprofil fehlgeschlagen: {e}") from e
 
@@ -292,22 +299,28 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         if read:
             _log(session, camp, f"{read} Startseiten überflogen, {good} davon nennen, was du brauchst", progress)
     pool = _in_turn(with_reason, pool)
-    new = pool[:limit]
+    new = pool[: limit * 3 // 2] if profile.supply else pool[:limit]
     for cand in new:
         board.mark(cand, CHOSEN)
-    _log(session, camp, f"{len(new)} neue Organisationen", progress)
+    _log(session, camp, f"{min(len(new), limit)} neue Organisationen", progress)
     if len(pool) > len(new):
         _log(session, camp, f"Vorauswahl: die {len(new)} besten von {len(pool)} werden genau geprüft", progress)
+    if len(new) > limit:
+        _log(session, camp, f"Die {limit} besten mit Anschrift kommen in den Bericht", progress)
 
     # first check everyone, so that the ranking is visible early; then write, best match first
     session.commit()
     to_write = []
     sources = services.sources
     if fast:
-        places = Places(new, services.sources, READ_SECONDS)
         seconds = SEEK_SECONDS if any(c.raw.get("occasion") for c in new) else READ_SECONDS
+        if profile.supply:
+            seconds = ORDER_SECONDS
+        places = Places(new, services.sources, max(READ_SECONDS, seconds - 1.5))
         readings = read_each(new, lambda c, until: _read(c, profile, services, ask_model=False, until=until), services.fetcher, seconds)
         sources = {name: places for name in services.sources}
+        if profile.supply:
+            readings = _with_address(readings, new, limit, sources)
     else:
         readings = zip(new, _read_all(new, profile, services), strict=True)
     homes: dict[str, str] = {}  # start page -> who came first
@@ -345,6 +358,16 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             session.rollback()
             _log(session, camp, f"✗ {cand.name}: {type(e).__name__}: {e}", progress)
     rescore_campaign(session, camp.id)
+
+
+def _with_address(readings, ranked: list[Candidate], most: int, sources: dict) -> list[tuple[Candidate, Future[Reading]]]:
+    """A customer pays for letters. Companies without an address give way to the next best, as long as there are any."""
+    place = {id(c): n for n, c in enumerate(ranked)}
+
+    def known(cand: Candidate, job: Future[Reading]) -> bool:
+        return job.exception() is None and bool(_address(cand, job.result().text, sources)[0])
+
+    return sorted(readings, key=lambda x: (not known(*x), place[id(x[0])]))[:most]
 
 
 def _since(occasion: dict) -> str:
@@ -528,6 +551,8 @@ def _check(
             fit = check_fit(profile, cand, reading.text, None if fast else services.llm, matcher)
             if not fit.reason and (about := next((p.about for p in reading.pages if p.about), "")):
                 fit.reason = f"Über sich selbst: „{about.rstrip(' .')}“"
+            if not fit.reason and (menu := on_the_menu(cand.raw)):
+                fit.reason = f"Küche laut Karte: {menu}"
         except Exception as e:
             log.warning("fit check failed for %s: %s", cand.name, e)
     session.add(FitResult(organisation_id=org.id, data_json=fit.model_dump_json() if fit else ""))
@@ -576,13 +601,31 @@ def _people(reading: Reading, camp: Campaign) -> tuple[list[tuple[str, str]], st
     return (decision_makers(page.text), page.url) if page else ([], "")
 
 
+def _on_own_map(cand: Candidate, services: Services) -> dict[str, str]:
+    """What the map file on this computer says about a company the open data know by name only."""
+    firm, place = getattr(services.sources.get("openstreetmap"), "firm", None), cand.raw.get("_place") or {}
+    told = firm(cand.name, cand.city, cand.raw.get("postcode") or "", (place["lat"], place["lon"])) if firm and "lat" in place else {}
+    if told:
+        cand.raw["on_map"] = {k: told[k] for k in ("address", "page")}
+        found = [{"kind": k, "value": told[k], "source_url": told["page"], "legal_basis": "none"} for k in ("phone", "email") if told[k]]
+        cand.extra_contacts = [*cand.extra_contacts, *found]
+    return told
+
+
+PATIENT = 15  # seconds that must be left for a second try
+
+
 def _read(cand: Candidate, profile: TargetProfile, services: Services, ask_model: bool = True, until: float | None = None) -> Reading:
     enrich = getattr(services.sources.get(cand.source), "enrich", None)
-    if enrich and not cand.description:
+    for _ in range(3) if enrich and not cand.description else ():
         try:
             enrich(cand)
+            break
         except Exception as e:  # the short version is still usable
             log.warning("no details for %s: %s", cand.source_url, e)
+            if not until or until - time.monotonic() < PATIENT:  # only an order for a customer has the time to ask again
+                break
+            time.sleep(1)
     more = {"max_pages": PAGES, "until": until} if until else {}
     llm = services.llm if ask_model else None
     occasion = cand.raw.get("occasion")
@@ -590,8 +633,11 @@ def _read(cand: Candidate, profile: TargetProfile, services: Services, ask_model
         return read_pages(cand, profile, services.fetcher, llm, **more)
     if occasion["kind"] == "call":  # the notice says everything, the website of a town hall nothing about it
         return Reading()
-    known = start_url(cand.website)
-    if not known or not services.fetcher.get(known).ok:  # the open data name a website for every fourth company, now and then mistyped
+    told = _on_own_map(cand, services)
+    known = (w for w in (cand.website, told.get("website")) if w and (url := start_url(w)) and services.fetcher.get(url).ok)
+    if site := next(known, ""):
+        cand.website = site
+    else:  # the open data name a website for every fourth company, now and then mistyped
         late = lambda: bool(until) and time.monotonic() > until  # noqa: E731
         found = find_homepage(cand.name, cand.city, services.fetcher, code=cand.raw.get("postcode", ""), enough=late)
         cand.website = found or cand.website

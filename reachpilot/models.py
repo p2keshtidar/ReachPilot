@@ -28,6 +28,7 @@ class Campaign(SQLModel, table=True):
     watch: bool = False  # look for new matches once a day, see watch.py
     last_run: str = ""  # ISO time in UTC
     seen: str = ""  # when the user last looked at the results
+    delivered: str = ""  # when the last report went to the customer, see ui_orders.py
     sender_id: int = 0  # the company the user writes for, 0 for themselves
     project_id: int = 0  # the undertaking this search is a part of, see projects.py
 

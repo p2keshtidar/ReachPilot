@@ -100,6 +100,7 @@ def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLRespons
         "lang": lang,
         "t": translator(lang),
         "own": speaker(lang),
+        "menu": lambda o: o.get("menu", ("", ""))[lang == "en"],  # what a restaurant serves
         "tracks": TRACK_STATES,
         "waiting": waiting,
         "firm_name": translator(lang)("nav_firm") if companies else "",

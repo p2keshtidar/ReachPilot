@@ -14,6 +14,7 @@
   <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28">ReachPilot</a>{% if business %}<span class="tag" title="{{ t('business_help') }}">{{ t('business') }}</span>{% endif %}
   <nav aria-label="{{ t('nav_label') }}">
     <a href="/" {% if page == 'start' %}aria-current="page"{% endif %}>{{ t('nav_new') }}</a>
+    {% if business %}<a href="/orders" {% if page == 'orders' %}aria-current="page"{% endif %}>Aufträge</a>{% endif %}
     <a href="/today" {% if page == 'today' %}aria-current="page"{% endif %}>{{ t('nav_today') }}{% if waiting %} <span class="count">{{ waiting }}</span>{% endif %}</a>
     {% if firm_name %}<a href="/firm" {% if page == 'firm' %}aria-current="page"{% endif %}>{{ firm_name|truncate(24, True, '…', 0) }}</a>{% endif %}
     <a href="/train" {% if page == 'train' %}aria-current="page"{% endif %}>{{ t('train_nav') }}</a>

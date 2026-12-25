@@ -6,6 +6,7 @@ import re
 from calendar import month_name
 
 from reachpilot.desk import MONTHS, STATE_NAMES
+from reachpilot.facts import in_english as fact_in_english
 from reachpilot.i18n import STRINGS
 
 KINDS = {
@@ -159,6 +160,9 @@ _RULES = [
     (r"Zweiter Blick: (\d+) weitere Websites gefunden", r"Second look: \1 more websites found"),
     (r"Abgebrochen: (.*)", r"Stopped: \1"),
     (r"Zielprofil: (.*)", r"Goal: \1"),
+    (r"Gesucht wird: (.*)", r"Looking for: \1"),
+    (r"Küche laut Karte: (.*)", r"Kitchen according to the map: \1"),
+    (r"(Karte: .*)", lambda m: fact_in_english(m[1])),
     (r"arbeitsagentur: (\d+) Treffer", r"Job board: \1 hits"),
     (r"arbeitnow: (\d+) Treffer", r"Arbeitnow: \1 hits"),
     (r"openstreetmap: (\d+) Treffer", r"OpenStreetMap: \1 hits"),
@@ -169,6 +173,7 @@ _RULES = [
     (r"(\d+) Startseiten überflogen, (\d+) davon nennen, was du brauchst", r"\1 start pages skimmed, \2 of them name what you need"),
     (r"(\d+) neue Organisationen", r"\1 new organisations"),
     (r"Vorauswahl: die (\d+) besten von (\d+) werden genau geprüft", r"Shortlist: the best \1 of \2 are checked in detail"),
+    (r"Die (\d+) besten mit Anschrift kommen in den Bericht", r"The best \1 with an address make it into the report"),
     (
         r"Prüfung fertig\. Jetzt schreibt die KI Nachrichten \((\d+)\), die besten Treffer zuerst",
         r"Checked. Now the AI writes \1 messages, best matches first",

@@ -62,7 +62,10 @@ def make_services(settings: Settings) -> Services:
     ua = user_agent(settings)
     city = City(client, Path(settings.data_dir) / "city")
     own = Path(settings.places_db)
-    osm = OwnMap(own) if own.is_file() else None if settings.business else OSMSource(client, ua, Path(settings.data_dir) / "map", city)
+    if own.is_file():
+        osm = OwnMap(own, None if settings.business else client, ua, Path(settings.data_dir) / "map")
+    else:
+        osm = None if settings.business else OSMSource(client, ua, Path(settings.data_dir) / "map", city)
     where = osm.position if osm else position
     data = OpenData(client, Path(settings.data_dir) / "open")
     public = {s.name: s(data, client, where) for s in (AwardSource, CallSource, ResearchSource)}

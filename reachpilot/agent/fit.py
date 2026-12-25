@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from reachpilot.articles import SENTENCE
 from reachpilot.embed import Embedder, fold
 from reachpilot.employers import MOST_STAFF, PUBLIC_WISH, is_corporation, is_public_body, staff_in
+from reachpilot.facts import on_map
 from reachpilot.llm.base import LLMProvider
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import AGENCY_WISH, Candidate
@@ -284,7 +285,7 @@ def quoted_task(text: str, wanted: str) -> str:
 
 
 _NOT_TELLING = re.compile(  # the end: pieces cut out of a longer sentence
-    r"cookie|datenschutz|impressum|klick|browser|newsletter|copyright|javascript|agb|urheber|haftung"
+    r"cookie|datenschutz|impressum|rights reserved|rechte vorbehalten|©|klick|browser|newsletter|copyright|javascript|agb|urheber|haftung"
     r"|vereinnahm|vereinbar|kopien|gebrauch ge|@|http|^(?-i:[a-zäöü])|-\w{0,2}[.!]?$",
     re.I,
 )
@@ -347,6 +348,15 @@ def by_code(criterion: str, body: str) -> dict | None:
     return {"verdict": "no", "evidence": contrary} if contrary else None
 
 
+def _known(criterion: str, body: str, raw: dict) -> dict | None:
+    """What the website says in so many words, or else what the map says."""
+    found = by_code(criterion, body)
+    if found and found["verdict"] == "yes" or is_absence(criterion):
+        return found
+    told = on_map(criterion, raw)
+    return {"verdict": "yes", "evidence": told} if told else found
+
+
 def _digest(body: str, wishes: list[str], limit: int = 5000) -> str:
     """Reading is what costs a local model the most time: the beginning, plus every line about the user's criteria."""
     if len(body) <= limit:
@@ -405,7 +415,7 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     agency = _agency(profile, body) if profile.mode == "job_application" else None
     if agency:
         return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {agency['text'][6:]}", criteria=[agency])
-    known = {c: by_code(c, body) for c in criteria}
+    known = {c: _known(c, body, cand.raw) for c in criteria}
     for hours in cand.raw.get("hours") or []:  # stated by the employer in a field of the job board, not in the text
         if f"Anstellungsart: {hours}" in known:
             known[f"Anstellungsart: {hours}"] = {"verdict": "yes", "evidence": f"Arbeitszeit laut Jobbörse: {hours}"}
@@ -468,7 +478,7 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
         said = ""
     if profile.mode != "job_application" or profile.from_map:
         if profile.nice_to_have and not rejected:  # wishes decide between matches that are otherwise equal
-            met = sum(bool(_keyword_quote(w, body)) for w in profile.nice_to_have)
+            met = sum(bool(_keyword_quote(w, body) or on_map(w, cand.raw)) for w in profile.nice_to_have)
             share_of_wishes = met / len(profile.nice_to_have)
             value *= 0.8 + 0.2 * min(met / min(len(profile.nice_to_have), 2), 1.0)
         if occasion:  # nearness is part of its strength

@@ -3,6 +3,7 @@
 import re
 
 from reachpilot.embed import fold
+from reachpilot.food import rules
 
 # folded keyword -> Overpass tag filters
 INDUSTRY_TAGS: dict[str, list[str]] = {
@@ -710,12 +711,13 @@ def _matches(word: str, key: str) -> bool:
 
 def of_kind[T](industries: list[str], table: dict[str, T]) -> list[T]:
     """What a table says about these kinds of business."""
-    words = [w for ind in industries for w in fold(ind).replace("/", " ").replace("-", " ").split()]
+    words = [w for ind in industries if not rules(ind) for w in fold(ind).replace("/", " ").replace("-", " ").split()]
     return [entry for word in words for key, entry in table.items() if _matches(word, key)]
 
 
 def osm_filters(industries: list[str], keywords: list[str]) -> list[str]:
-    filters = list(dict.fromkeys(tag for tags in of_kind(industries, INDUSTRY_TAGS) for tag in tags))
+    kitchens = [rule for ind in industries for rule in rules(ind)]  # "Persisches Restaurant" asks for less than "Restaurant"
+    filters = list(dict.fromkeys([*kitchens, *(tag for tags in of_kind(industries, INDUSTRY_TAGS) for tag in tags)]))
     if not filters:  # unknown industry: search names of offices/shops/companies
         for kw in (industries or keywords)[:3]:
             safe = re.sub(r"[^\w \-]", ".", kw)
