@@ -37,6 +37,7 @@ KNOWN = {  # abbreviations share no letters with what they stand for
 }
 NEIGHBOURS = [  # titles for much the same work. Asked for when a search for one of them finds next to nothing
     ["Data Science", "Datenanalyse", "Data Analyst", "Machine Learning", "Business Intelligence"],
+    ["Informatik", "Softwareentwicklung", "IT", "Data Science", "Künstliche Intelligenz", "DevOps", "IT-Sicherheit", "Digitalisierung"],
     ["Künstliche Intelligenz", "KI", "Machine Learning", "Data Science"],
     ["Backend-Entwicklung", "Softwareentwicklung", "Python", "Java", "Informatik", "Software Engineer", "Developer", "Programmierung"],
     ["Frontend", "Webentwicklung", "Softwareentwicklung", "Developer"],
@@ -58,6 +59,51 @@ NEIGHBOURS = [  # titles for much the same work. Asked for when a search for one
     ["Erzieher", "Kinderpflege", "Pädagogische Fachkraft"],
     ["Pflegefachkraft", "Altenpflege", "Krankenpflege"],
 ]
+FIELDS = [  # every job belongs to one of them. A title that is closer to another field than to the wanted one does not fit
+    "Informatik, Softwareentwicklung, IT, Daten, Künstliche Intelligenz",
+    "Marketing, Social Media, Werbung, Öffentlichkeitsarbeit",
+    "Vertrieb, Verkauf, Kundenberatung",
+    "Personalwesen, Recruiting, HR",
+    "Buchhaltung, Finanzen, Controlling, Steuerberatung, Wirtschaftsprüfung",
+    "Recht, Jura, Compliance",
+    "Bau, Architektur, Immobilien, Facility Management",
+    "Lager, Logistik, Spedition, Luftfracht",
+    "Gastronomie, Küche, Service, Hotel",
+    "Pflege, Medizin, Gesundheit",
+    "Pädagogik, Soziale Arbeit, Erziehung",
+    "Ingenieurwesen, Konstruktion, Elektrotechnik, Maschinenbau",
+    "Einkauf, Beschaffung",
+    "Projektmanagement, Organisation, Unternehmensberatung",
+    "Verwaltung, Büro, Sekretariat, Assistenz",
+    "Grafik, Design, Medien, Fotografie",
+    "Naturwissenschaft, Labor, Chemie, Biologie",
+    "Reise, Tourismus, Veranstaltungen",
+    "Sicherheit, Brandschutz, Rettungsdienst",
+    "Handwerk, Montage, Produktion",
+    "Kundenservice, Callcenter, Empfang",
+    "Reinigung, Hausmeister",
+    "Fahrer, Kurier, Transport",
+    "Umwelt, Nachhaltigkeit, Landwirtschaft",
+    "Wissenschaft, Forschung, Lehre",
+]
+_BUSINESS = ["Controlling, Finanzen", "Marketing", "Vertrieb", "Personalwesen", "Einkauf, Beschaffung", "Projektmanagement, Unternehmensberatung"]
+SUBJECTS = {  # what somebody studies is not always the name of a field of work
+    "bwl": _BUSINESS,
+    "betriebswirtschaft": _BUSINESS,
+    "betriebswirtschaftslehre": _BUSINESS,
+    "wirtschaftswissenschaften": _BUSINESS,
+    "vwl": ["Controlling, Finanzen", "Projektmanagement, Unternehmensberatung", "Wissenschaft, Forschung"],
+    "wirtschaftsinformatik": ["Informatik, IT, Daten", "Projektmanagement, Unternehmensberatung"],
+    "wirtschaftsingenieurwesen": ["Ingenieurwesen", "Einkauf, Beschaffung", "Logistik", "Projektmanagement, Unternehmensberatung"],
+    "mathematik": ["Informatik, Daten", "Finanzen, Controlling"],
+    "physik": ["Ingenieurwesen, Elektrotechnik", "Informatik, Daten", "Wissenschaft, Forschung"],
+    "psychologie": ["Personalwesen, Recruiting", "Pädagogik, Soziale Arbeit", "Wissenschaft, Forschung"],
+    "soziologie": ["Personalwesen, Recruiting", "Pädagogik, Soziale Arbeit", "Wissenschaft, Forschung"],
+    "politikwissenschaft": ["Öffentlichkeitsarbeit, Kommunikation", "Verwaltung", "Wissenschaft, Forschung"],
+    "germanistik": ["Öffentlichkeitsarbeit, Kommunikation, Redaktion", "Medien"],
+    "lehramt": ["Pädagogik, Erziehung"],
+}
+STUDENTS = ("werkstudent", "praktikum")  # they look for a field, not for one profession, and every posting nearby is compared
 FEW = 15  # employers
 
 
@@ -91,6 +137,23 @@ def plain_title(title: str) -> str:
     return " ".join(_NOISE.sub(" ", title).split()) or title
 
 
+def _says_nothing(title: str) -> bool:
+    """'Werkstudent (m/w/d)' and not a word about the work."""
+    return not re.search(r"\w{2}", _NOISE.sub(" ", title))
+
+
+def _by_field(titles: list[str], wanted: list[str], matcher: Embedder) -> np.ndarray:
+    """How much a title belongs to the wanted field of work and to no other. 346 student jobs from two cities, sorted by hand for two fields:
+    ROC-AUC 0.98 and 0.997. Comparing with the wanted words alone gave 0.73 and 0.88: 'DevOps' and 'Informatik' have nothing in common."""
+    fields = matcher.embed([f"task: search result | query: {f}" for f in FIELDS])
+    asked = matcher.embed([f"task: search result | query: {w}" for w in wanted])
+    told = matcher.embed([f"title: none | text: {t}" for t in titles])
+    mine = sorted({int(i) for i in (fields @ asked.T).argmax(axis=0)})
+    near = told @ fields.T
+    own = near[:, mine].max(axis=1)
+    return own + np.maximum(own, (told @ asked.T).max(axis=1)) - np.delete(near, mine, axis=1).max(axis=1)
+
+
 def sort_by_words(profile: TargetProfile, cands: list[Candidate], matcher: Embedder | None) -> None:
     """Sets cand.match from the words and, if the small model is there, from the meaning of the titles."""
     wanted = [w for w in [*profile.job_titles, *profile.keywords] if w.strip()] or [profile.offer_summary]
@@ -100,6 +163,18 @@ def sort_by_words(profile: TargetProfile, cands: list[Candidate], matcher: Embed
         return
     score = (WORDS.embed(titles) @ WORDS.embed(wanted).T).max(axis=1)
     exact, related = 0.35, 0.17
+    if matcher and fold(profile.employment_type) in STUDENTS:
+        try:
+            field = _by_field(titles, [f for w in wanted for f in SUBJECTS.get(fold(w), [w])], matcher)
+            for cand, words, value in zip(cands, score, field, strict=True):
+                fits = "exact" if value >= 0.36 or (words >= 0.35 and value > 0.1) else "related" if value >= 0.27 else "different"
+                if _says_nothing(cand.title or cand.name):
+                    fits = "different" if cand.raw.get("by_kind") else "related"
+                cand.match = "related" if fits == "different" and cand.raw.get("names") else fits
+            return
+        except Exception as e:
+            log.warning("small model not available: %s", e)
+            matcher = None
     if matcher:
         first = np.argsort(-score)[:TITLES]
         try:
@@ -193,5 +268,5 @@ def prepare(profile: TargetProfile, services, limit: int = 400) -> None:
     source = services.sources.get("openstreetmap")
     if (profile.mode == "job_application" and not profile.from_map) or not profile.industries or not profile.regions or not hasattr(source, "warm"):
         return
-    source.warm(profile)
-    skim(shortlist(source.search(profile, limit), profile, services), profile, services.fetcher)
+    find = getattr(source, "search_quick", source.search)
+    skim(shortlist(find(profile, limit), profile, services), profile, services.fetcher)

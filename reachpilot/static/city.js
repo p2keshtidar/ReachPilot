@@ -1,7 +1,7 @@
 // A flight over the real town. Houses, streets and heights are those of OpenStreetMap; the page draws them itself, without a library.
 export const openCity = (stage, data) => {
   const canvas = stage.querySelector("canvas");
-  const gl = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance" });
+  const gl = canvas.getContext("webgl2", { stencil: true, antialias: true, powerPreference: "high-performance" });
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || "still" in document.documentElement.dataset;
   if (!gl) { stage.classList.add("no-3d"); return null; }
   const part = Boolean(data.part); // a window in a page that itself has to scroll
@@ -44,13 +44,14 @@ export const openCity = (stage, data) => {
   void main(){ vPos = vec3(aPos.xy + uMove, aPos.z * uGrow); vWall = aWall; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} in vec3 vPos; in vec4 vWall; uniform float uPick; out vec4 o;
   void main(){
     vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos))); if (dot(n, uEye - vPos) < 0.) n = -n;
-    float seed = vWall.z, roof = step(vWall.y, -.5), tiled = step(vWall.y, -1.5); bool match = vWall.w > -.5;
+    bool church = vWall.z > 5.; float seed = church ? vWall.z - 10. : vWall.z, roof = step(vWall.y, -.5), tiled = step(vWall.y, -1.5); bool match = vWall.w > -.5;
     vec3 wall = mix(mix(vec3(.93,.89,.82), vec3(.86,.78,.68), fract(seed * 7.)), mix(vec3(.80,.84,.90), vec3(.95,.93,.90), fract(seed * 13.)), step(.55, seed));
     vec3 top = mix(vec3(.50,.28,.21), mix(vec3(.42,.44,.47), vec3(.46,.29,.24), fract(seed * 17.)), step(.45, fract(seed * 5.)));
     if (tiled > .5) { // clay tiles in rows, every roof with its own shade
       top = mix(mix(vec3(.47,.21,.14), vec3(.60,.33,.22), fract(seed * 31.)), mix(vec3(.29,.26,.27), vec3(.39,.25,.20), fract(seed * 41.)), step(.7, fract(seed * 5.)));
       float near = 1. - smoothstep(60., 260., length(vPos - uEye)); top *= 1. - near * .16 * smoothstep(.55, .95, fract(vPos.z * 3.4));
     }
+    if (church) { wall = mix(vec3(.80,.62,.52), vec3(.86,.78,.66), fract(seed * 7.)); top = mix(vec3(.33,.37,.43), vec3(.36,.50,.47), step(.7, fract(seed * 3.))); } // sandstone under slate or copper
     top = mix(top, vec3(.93,.95,.99), uSnow * (tiled > .5 ? .22 + .25 * fract(seed * 23.) : .36 + .2 * fract(seed * 23.)));
     vec3 c = mix(wall, top, roof);
     if (match) c = mix(vec3(.16,.36,.86), vec3(.35,.55,1.), roof);
@@ -60,7 +61,8 @@ export const openCity = (stage, data) => {
     if (roof < .5) {
       c *= mix(.72, 1., smoothstep(0., 9., vPos.z)); // darker towards the street
       c += vec3(1.,.62,.28) * uNight * .17 * exp(-vPos.z * .16); // and warmed by the street lamps
-      vec2 cell = vec2(vWall.x / 2.7, vWall.y / 3.1), f = fract(cell), id = floor(cell);
+      vec2 cell = church ? vec2(vWall.x / 5.2, vWall.y / 11.) : vec2(vWall.x / 2.7, vWall.y / 3.1), f = fract(cell), id = floor(cell);
+      if (church) f.x = .5 + (f.x - .5) * 1.9; // few windows, tall and narrow
       float w = fwidth(cell.x) + fwidth(cell.y), sharp = 1. - smoothstep(.2, .75, w);
       float pane = smoothstep(.24, .24 + w, f.x) * smoothstep(.76 + w, .76, f.x) * smoothstep(.3, .3 + w, f.y) * smoothstep(.82 + w, .82, f.y) * step(.1, vWall.y);
       float lit = step(match ? .12 : .66, hash(id + floor(seed * 911.)));
@@ -76,9 +78,13 @@ export const openCity = (stage, data) => {
   void main(){
     vec3 c = vec3(.78,.80,.80);
     if (vKind < -.5) c = vec3(.70,.72,.64); else if (vKind < .5) c = vec3(.56,.72,.48); else if (vKind < 1.5) c = vec3(.38,.56,.38); else if (vKind < 2.5) c = vec3(.80,.78,.60);
-    else if (vKind < 3.5) c = vec3(.36,.58,.80); else if (vKind < 4.5) c = vec3(.50,.53,.60); else if (vKind < 5.5) c = vec3(.74,.70,.62); else if (vKind < 6.5) c = vec3(.42,.38,.38); else if (vKind < 7.5) c = vec3(.80,.79,.76); else c = vec3(.95,.95,.92);
+    else if (vKind < 3.5) c = vec3(.36,.58,.80); else if (vKind < 4.5) c = vec3(.50,.53,.60); else if (vKind < 5.5) c = vec3(.74,.70,.62); else if (vKind < 6.5) c = vec3(.42,.38,.38); else if (vKind < 7.5) c = vec3(.80,.79,.76); else if (vKind < 8.5) c = vec3(.95,.95,.92);
+    else { // slabs of stone
+      c = vec3(.86,.82,.75); vec2 slab = vPos.xy / 1.6; slab.x += .5 * mod(floor(slab.y), 2.); vec2 q = abs(fract(slab) - .5);
+      float near = 1. - smoothstep(60., 220., length(vPos - uEye)); c *= 1. - near * (.10 * smoothstep(.44, .49, max(q.x, q.y)) + .05 * hash(floor(slab)));
+    }
     bool water = vKind > 2.5 && vKind < 3.5;
-    if (!water) c = mix(c, vec3(.90,.93,.98), uSnow * (vKind > 7.5 ? 0. : vKind > 3.5 && vKind < 4.5 ? .03 : vKind > 1.5 ? .22 : vKind < -.5 ? .26 : .24)) * mix(1., .66, uNight);
+    if (!water) c = mix(c, vec3(.90,.93,.98), uSnow * (vKind > 7.5 ? (vKind > 8.5 ? .10 : 0.) : vKind > 3.5 && vKind < 4.5 ? .03 : vKind > 1.5 ? .22 : vKind < -.5 ? .26 : .24)) * mix(1., .66, uNight);
     c *= uSky + uSunColour * max(uSun.z, 0.);
     if (water) {
       float wave = sin(vPos.x * .21 + uTime * 1.1) * sin(vPos.y * .17 - uTime * .8) + .5 * sin((vPos.x + vPos.y) * .43 + uTime * 1.9);
@@ -168,7 +174,7 @@ export const openCity = (stage, data) => {
     s.flat = shape([[d.flat, 12, [[0, 3, 0]]]], d.fi);
     s.tree = shape([[crownBuffer, 16, [[0, 4, 0]]], [d.trees, 16, [[1, 4, 0]], true]]);
     s.trees = d.trees.length / 4;
-    s.names = d.names || [];
+    s.names = d.names || []; s.numbers = d.numbers || []; s.sights = d.sights || [];
     s.born = performance.now();
     s.cars = d.roads.flatMap(([wide, long, line], r) => Array.from({ length: Math.min(5, Math.ceil(long / (wide > 8 ? 130 : 330))) }, (_, i) => ({ line, long, way: (i + r) % 2 ? 1 : -1, s: Math.random() * long, v: 7 + Math.random() * 7, wide })));
     for (const [id, tall] of d.found) stops[id].tall = tall;
@@ -196,7 +202,7 @@ export const openCity = (stage, data) => {
 
   // --- the camera -----------------------------------------------------------------------------------------------------------------------------------
   const eye = { x: stops[0]?.at[0] || 0, y: stops[0]?.at[1] || 0, far: 1500, yaw: 0.6, pitch: 0.5 }, goal = { ...eye, far: 460 };
-  let level = false; // seen from straight above, north at the top, like a map on paper
+  let level = false, tele = 1; // seen from straight above, north at the top, like a map on paper: through a long lens, so that no house leans over
   let flight = null, pick = -1, touched = performance.now(), touring = false, wait = 0;
   const plane = { on: false, x: 0, y: 0, z: 90, a: 0, roll: 0 };
   const short = (a) => ((((a + Math.PI) % 6.28319) + 6.28319) % 6.28319) - Math.PI;
@@ -248,7 +254,7 @@ export const openCity = (stage, data) => {
       const s = flight.t < 0.5 ? 4 * flight.t ** 3 : 1 - (-2 * flight.t + 2) ** 3 / 2, up = Math.sin(s * Math.PI);
       eye.x = mix(flight.from.x, flight.to.x, s); eye.y = mix(flight.from.y, flight.to.y, s);
       eye.far = mix(flight.from.far, flight.to.far, s) + up * flight.high;
-      eye.yaw = mix(flight.from.yaw, level ? flight.from.yaw + short(Math.PI / 2 - flight.from.yaw) : flight.yaw, Math.min(1, s * 1.6)); eye.pitch = level ? mix(flight.from.pitch, 1.5, s) : mix(flight.from.pitch, 0.5, s) + up * 0.12;
+      eye.yaw = mix(flight.from.yaw, level ? flight.from.yaw + short(Math.PI / 2 - flight.from.yaw) : flight.yaw, Math.min(1, s * 1.6)); eye.pitch = level ? mix(flight.from.pitch, 1.56, s) : mix(flight.from.pitch, 0.5, s) + up * 0.12;
       if (flight.t === 1) { const { after } = flight; Object.assign(goal, eye); flight = null; plane.on = false; touched = t; after?.(); }
     } else {
       const k = 1 - Math.exp(-dt * 7);
@@ -257,14 +263,15 @@ export const openCity = (stage, data) => {
       if (touring && wait && t > wait) { wait = 0; const next = pick + 1; if (next < stops.length) show(next); else endTour(); }
     }
 
-    const reach = Math.max(1500, Math.min(3400, eye.far * 2.6)), cp = Math.cos(eye.pitch), back = eye.far * cp;
-    const target = [eye.x, eye.y, Math.min(24, eye.far * 0.05)], from = [eye.x - Math.cos(eye.yaw) * back, eye.y - Math.sin(eye.yaw) * back, target[2] + eye.far * Math.sin(eye.pitch)];
+    tele = calm() ? (level ? 12 : 1) : mix(tele, level ? 12 : 1, 1 - Math.exp(-dt * 4));
+    const reach = Math.max(1500, Math.min(3400, eye.far * 2.6)), long = eye.far * tele, back = long * Math.cos(eye.pitch);
+    const target = [eye.x, eye.y, Math.min(24, eye.far * 0.05)], from = [eye.x - Math.cos(eye.yaw) * back, eye.y - Math.sin(eye.yaw) * back, target[2] + long * Math.sin(eye.pitch)];
     need(eye.x + Math.cos(eye.yaw) * reach * 0.2, eye.y + Math.sin(eye.yaw) * reach * 0.2, calm() ? 1500 : Math.min(2300, reach * 0.72));
-    const f = unit(sub(target, from)), r = unit(cross(f, [0, 0, 1])), u = cross(r, f), a = 1 / Math.tan(0.42), near = 2, end = 9000;
+    const f = unit(sub(target, from)), r = unit(cross(f, [0, 0, 1])), u = cross(r, f), a = tele / Math.tan(0.42), near = tele > 1.5 ? long * 0.5 : 2, end = tele > 1.5 ? long * 2 : 9000;
     const camera = new Float32Array([r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, from), -dot(u, from), dot(f, from), 1]);
     view = mul(new Float32Array([a / (w / h), 0, 0, 0, 0, a, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, (2 * end * near) / (near - end), 0].map((v, i) => (i === 8 ? -aside : i === 9 ? -above : v))), camera);
     lens = [w / h / a, 1 / a];
-    frame = { eye: from, reach: reach * 1.5 + eye.far, f, r, u, aside, above };
+    frame = { eye: from, reach: (reach * 1.5 + eye.far) * (tele > 1.5 ? 99 : 1), f, r, u, aside, above };
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
@@ -284,18 +291,19 @@ export const openCity = (stage, data) => {
     const seen = [...squares.values()].filter((s) => {
       if (!s.born) return false;
       const mx = s.move[0] + SIDE / 2 - from[0], my = s.move[1] - SIDE / 2 - from[1], d = Math.hypot(mx, my);
-      return d < frame.reach + SIDE && (d < SIDE * 1.5 || (mx * Math.cos(eye.yaw) + my * Math.sin(eye.yaw)) / d > 0.2);
+      return tele > 1.5 || d < frame.reach + SIDE && (d < SIDE * 1.5 || (mx * Math.cos(eye.yaw) + my * Math.sin(eye.yaw)) / d > 0.2);
     });
     for (const s of seen) { gl.uniform2fv(FLAT.u.uMove, s.move); gl.bindVertexArray(s.flat.a); gl.drawElements(gl.TRIANGLES, s.flat.n, gl.UNSIGNED_INT, 0); }
 
     gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT);
     const grown = (s) => { const g = calm() ? 1 : Math.min(1, (t - s.born) / 900); return 1 - (1 - g) ** 3; }; // a new square grows out of the ground
-    // Shadows: every house once more, laid flat on the ground away from the sun. All of it lies at one height, so no spot gets dark twice.
+    // Shadows: every house once more, laid flat on the ground away from the sun. The stencil sees to it that no spot gets dark twice.
     const s3 = unit(now.sun), fall = Math.min(1.7, Math.hypot(s3[0], s3[1]) / Math.max(s3[2], 0.05)), dir = Math.hypot(s3[0], s3[1]);
     light(SHADE, time); gl.uniform3f(SHADE.u.uFall, (s3[0] / dir) * fall, (s3[1] / dir) * fall, 0); gl.uniform1f(SHADE.u.uDark, mix(0.34, 0.42, now.night));
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LESS);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
+    gl.clear(gl.STENCIL_BUFFER_BIT); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
     for (const s of seen) { gl.uniform2fv(SHADE.u.uMove, s.move); gl.uniform1f(SHADE.u.uGrow, grown(s)); gl.bindVertexArray(s.house.a); gl.drawElements(gl.TRIANGLES, s.house.n, gl.UNSIGNED_INT, 0); }
-    gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.clear(gl.DEPTH_BUFFER_BIT);
     light(HOUSE, time); gl.uniform1f(HOUSE.u.uPick, pick);
     for (const s of seen) { gl.uniform2fv(HOUSE.u.uMove, s.move); gl.uniform1f(HOUSE.u.uGrow, grown(s)); gl.bindVertexArray(s.house.a); gl.drawElements(gl.TRIANGLES, s.house.n, gl.UNSIGNED_INT, 0); }
     light(TREE, time); gl.uniform3fv(TREE.u.uLeaf, LEAF);
@@ -341,7 +349,7 @@ export const openCity = (stage, data) => {
       const p = stops[i], n = stops[i + 1], d = Math.hypot(n.at[0] - p.at[0], n.at[1] - p.at[1]), high = Math.min(260, d * 0.22), many = Math.min(90, Math.ceil(d / 14));
       for (let k = 0; k <= many; k++) { const s = k / many, run = (s * many - time * 9) % 9; put(points, mix(p.at[0], n.at[0], s), mix(p.at[1], n.at[1], s), mix(p.tall, n.tall, s) + Math.sin(s * Math.PI) * high + 6, 3.2 * Math.max(1, eye.far / 500), 1, 0.8, 0.42, i === pick ? 0.95 : 0.25 + (Math.abs(run) < 1.5 ? 0.5 : 0)); }
     }
-    for (const s of flakes) { const L = 260, g = (v, o) => ((((v * L - o) % L) + L) % L) + o - L / 2; put(points, g(s[0] + time * 0.008 * s[3], from[0]), g(s[1], from[1]), g(s[2] - time * 0.02 * s[3], from[2]), 0.42 * s[3], 1, 1, 1, 0.75); }
+    if (tele < 1.5) for (const s of flakes) { const L = 260, g = (v, o) => ((((v * L - o) % L) + L) % L) + o - L / 2; put(points, g(s[0] + time * 0.008 * s[3], from[0]), g(s[1], from[1]), g(s[2] - time * 0.02 * s[3], from[2]), 0.42 * s[3], 1, 1, 1, 0.75); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, now.night > 0.4 ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.useProgram(GLOW.p); gl.uniformMatrix4fv(GLOW.u.uView, false, view); gl.uniform1f(GLOW.u.uPixel, canvas.height * a * 0.5);
     gl.bindVertexArray(glowShape.a); gl.bindBuffer(gl.ARRAY_BUFFER, glowBuffer);
@@ -370,7 +378,7 @@ export const openCity = (stage, data) => {
       const tight = !off && taken.some(([a, b]) => Math.abs(a - sx) < 150 && Math.abs(b - sy) < 34);
       m.sign.style.visibility = off ? "hidden" : "";
       if (off) continue;
-      m.sign.classList.toggle("small", tight || (m.i !== pick && q > 1500));
+      m.sign.classList.toggle("small", tight || (m.i !== pick && q / tele > 1500));
       m.sign.classList.toggle("on", m.i === pick);
       m.sign.style.transform = `translate(-50%, -100%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
       m.sign.style.zIndex = m.i === pick ? 9999 : Math.round(9000 - q);
@@ -378,33 +386,40 @@ export const openCity = (stage, data) => {
     }
   };
 
-  // --- names of the streets, close to the ground and only near enough to be read ----------------------------------------------------------------------
-  const plates = Array.from({ length: 14 }, () => { const n = Object.assign(document.createElement("span"), { className: "city-street" }); n.hidden = true; signs.prepend(n); return n; });
+  // --- names on the ground: streets along their line, landmarks, and house numbers from close by ------------------------------------------------------
+  const plate = (kind) => { const n = Object.assign(document.createElement("span"), { className: `city-street ${kind}` }); n.hidden = true; signs.prepend(n); return n; };
+  const plates = { street: [], sight: [], number: [] };
   let named = 0;
   const streets = (t) => {
     if (t - named < 33) return;
     named = t;
-    const list = [], known = new Set(), taken = [];
-    if (eye.far < 950) for (const s of squares.values()) for (const [name, x, y, wide] of s.names || []) {
-      const X = x + s.move[0], Y = y + s.move[1], d = Math.hypot(X - eye.x, Y - eye.y);
-      if (d < 620) list.push([d - wide * 9, name, X, Y]);
-    }
-    list.sort((a, b) => a[0] - b[0]);
-    let used = 0;
-    for (const [, name, x, y] of list) {
-      if (used >= plates.length) break;
-      if (known.has(name)) continue;
-      const v = view, q = v[3] * x + v[7] * y + v[11] * 1.5 + v[15];
-      if (q < 30) continue;
-      const sx = ((v[0] * x + v[4] * y + v[8] * 1.5 + v[12]) / q * 0.5 + 0.5) * W, sy = (0.5 - ((v[1] * x + v[5] * y + v[9] * 1.5 + v[13]) / q) * 0.5) * H;
-      if (sx < 40 || sx > W - 40 || sy < 60 || sy > H - 20 || taken.some(([a, b]) => Math.abs(a - sx) < 130 && Math.abs(b - sy) < 24)) continue;
-      known.add(name); taken.push([sx, sy]);
-      const n = plates[used++];
+    const v = view, taken = [], used = { street: 0, sight: 0, number: 0 }, known = new Set();
+    const at = (x, y, z = 1.5) => { const q = v[3] * x + v[7] * y + v[11] * z + v[15]; return [((v[0] * x + v[4] * y + v[8] * z + v[12]) / q * 0.5 + 0.5) * W, (0.5 - ((v[1] * x + v[5] * y + v[9] * z + v[13]) / q) * 0.5) * H, q]; };
+    const write = (kind, most, name, x, y, z, along) => {
+      if (used[kind] >= most || (kind !== "number" && known.has(name))) return;
+      const [sx, sy, q] = at(x, y, z);
+      if (q < 30 || sx < 20 || sx > W - 20 || sy < 50 || sy > H - 14 || (data.part && sx < W * 0.5)) return; // on the start page the headline stands on the left
+      let turn = 0;
+      if (along !== undefined) { const [tx, ty] = at(x + Math.cos(along) * 9, y + Math.sin(along) * 9, z); turn = Math.atan2(ty - sy, tx - sx); if (Math.abs(turn) > Math.PI / 2) turn -= Math.sign(turn) * Math.PI; }
+      const half = name.length * (kind === "number" ? 3 : 3.5), many = Math.max(1, Math.round(half / 9)), c = Math.cos(turn), s = Math.sin(turn), mine = [];
+      for (let i = -many; i <= many; i++) mine.push([sx + (c * half * i) / many, sy + (s * half * i) / many]); // the room the word needs, as a row of points
+      const room = kind === "number" ? 13 : 19;
+      if (mine.some(([a, b]) => taken.some(([d, e]) => Math.abs(a - d) < room && Math.abs(b - e) < room))) return;
+      taken.push(...mine);
+      known.add(name);
+      const n = (plates[kind][used[kind]] ||= plate(kind));
+      used[kind]++;
       n.hidden = false;
       if (n.textContent !== name) n.textContent = name;
-      n.style.transform = `translate(-50%, -50%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
-    }
-    for (; used < plates.length; used++) plates[used].hidden = true;
+      n.style.transform = `translate(-50%, -50%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) rotate(${turn.toFixed(3)}rad)`;
+    };
+    for (const m of stops) if (m.sign?.style.visibility !== "hidden" && !m.gone) { const [sx, sy] = at(m.at[0], m.at[1], m.tall + 7), wide = m.sign.offsetWidth / 2; for (let x = -wide; x <= wide; x += 16) taken.push([sx + x, sy - 16]); } // the matches come first
+    const list = (what, within) => [...squares.values()].flatMap((s) => (s[what] || []).map((p) => { const X = p[1] + s.move[0], Y = p[2] + s.move[1]; return [Math.hypot(X - eye.x, Y - eye.y), X, Y, p]; })).filter((x) => x[0] < within);
+    const wide = eye.far * (level ? 0.9 : 1.2);
+    if (eye.far < 1900) for (const [, x, y, p] of list("sights", wide).sort((a, b) => a[0] - b[0])) write("sight", level ? 16 : 6, p[0], x, y, 12);
+    if (eye.far < (level ? 1900 : 950)) for (const [, x, y, p] of list("names", level ? wide : 620).sort((a, b) => a[0] - a[3][3] * (level ? 40 : 9) - (b[0] - b[3][3] * (level ? 40 : 9)))) write("street", level ? 60 : 18, p[0], x, y, 1.5, p[4]);
+    if (level && eye.far < 420) for (const [, x, y, p] of list("numbers", wide).sort((a, b) => a[0] - b[0])) write("number", 90, p[0], x, y, 1.5);
+    for (const kind in plates) for (let i = used[kind]; i < plates[kind].length; i++) plates[kind][i].hidden = true;
   };
 
   // --- hands and keys ----------------------------------------------------------------------------------------------------------------------------------
@@ -503,7 +518,7 @@ export const openCity = (stage, data) => {
     level = on;
     stage.classList.toggle("level", level);
     mine();
-    Object.assign(goal, level ? { yaw: eye.yaw + short(Math.PI / 2 - eye.yaw), pitch: 1.5, far: Math.max(goal.far, 520) } : { pitch: 0.5 });
+    Object.assign(goal, level ? { yaw: eye.yaw + short(Math.PI / 2 - eye.yaw), pitch: 1.56, far: Math.min(Math.max(goal.far, 300), 900) } : { pitch: 0.5 });
     if (calm()) Object.assign(eye, goal);
     return level;
   };

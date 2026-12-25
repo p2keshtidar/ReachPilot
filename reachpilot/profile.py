@@ -83,8 +83,28 @@ KINDS = ("Werkstudent", "Praktikum", "Praktikant", "Ausbildung", "Vollzeit", "Te
 DEFAULT_RADIUS = {"job_application": 25, "sales": 10, "inquiry": 25}
 
 
+EMPLOYMENT = ("Werkstudent", "Praktikum", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob")
+_STUDIES = re.compile(r"\b(?:([A-ZÄÖÜ]\w{2,}?)(?:s?-)?)?[Ss]tudent(?:in)?\b|\b[Ii]ch studiere(?:\s+(?:gerade\s+)?([A-ZÄÖÜ]\w{2,}))?")
+_NOT_A_SUBJECT = {"Werk", "Master", "Bachelor", "Fern", "Austausch", "Gast", "Langzeit", "Vollzeit", "Teilzeit"}
+_DONE = re.compile(r"\b(?:absolvent\w*|abgeschlossen\w*|fertig studiert|nach (?:dem|meinem) studium|ehemalig\w*)\b")
+
+
+def employment_in(text: str) -> str:
+    """The kind of employment somebody names. A student who names none looks for a job beside the studies, not for one as Senior Engineer."""
+    low = fold(text)
+    named = next((k for k in EMPLOYMENT if fold(k)[:7] in low), "") or ("Minijob" if re.search(r"\b(?:nebenjob|ferienjob|aushilfs)\w*", low) else "")
+    return named or ("Werkstudent" if _STUDIES.search(text) and not _DONE.search(low) else "")
+
+
+def subject_in(text: str) -> str:
+    """'Informatikstudent', 'Ich studiere Informatik': the field the jobs should be in."""
+    found = (m[1] or m[2] for m in _STUDIES.finditer(text))
+    return next((x.removesuffix("s") if x.endswith("amts") else x for x in found if x and x not in _NOT_A_SUBJECT), "")
+
+
 def strip_kind(title: str) -> str:
-    """'Marketing-Praktikant' gives 'Marketing': the employment type is searched separately."""
+    """'Marketing-Praktikant' gives 'Marketing', 'Informatikstudent' gives 'Informatik': the employment type is searched separately."""
+    title = subject_in(title) or title
     words = [w for w in re.split(r"[\s\-]+", title) if w and fold(w)[:7] not in {fold(k)[:7] for k in KINDS}]
     return title.strip() if len(words) == len(re.split(r"[\s\-]+", title.strip())) else " ".join(words)
 
@@ -122,7 +142,7 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Cafe": r"cafes?",
     "Bar": r"bars?",
     "Kita": r"kitas?|kindergaert\w*|kindergart\w*",
-    "Schule": r"(?:grund)?schulen?",
+    "Schule": r"(?:grund|real|gesamt|berufs)?schulen?|gymnasi\w*",
     "Club": r"clubs?",
     "Bank": r"banken",
     "Anwalt": r"\w*anwaelt\w*|\w*anwalt\w*|kanzlei\w*",
@@ -130,7 +150,7 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Schreiner": r"schreiner\w*|tischler\w*",
     "Immobilienmakler": r"immobilien\w*|makler\w*",
     "Physiotherapie": r"physio\w*",
-    "Restaurant": r"restaurants?|gaststaett\w*|lokale?",
+    "Restaurant": r"restaurants?|gaststaett\w*|gasth(?:of|oef|aus|aeus)\w*|wirtsh\w*|lokale?",
     "Hofladen": r"hofl(?:a|ae)den",
     "Autohaus": r"autoh(?:aus|aeuser)\w*",
     "Krankenhaus": r"krankenh(?:aus|aeuser)\w*|kliniken?",
@@ -138,6 +158,53 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Forschungsinstitut": r"forschungsinstitut\w*|instituten?",
     "Fitnessstudio": r"(?:fitness|yoga|sport|tanz)?studios?",
     "Friseur": r"friseur\w*|friseursalon\w*|salons?",
+    "Elektronikreparatur": r"elektronikrepar\w*",
+    "Metzgerei": r"metzger\w*|fleischer\w*",
+    "Eisdiele": r"eisdiele\w*|eiscafes?",
+    "Imbiss": r"imbiss\w*|schnellrestaurants?|doener(?:laeden|laden|bude\w*)",
+    "Biergarten": r"biergaert\w*|biergarten\w*",
+    "Getränkemarkt": r"getraenkem(?:ark|aerk)t\w*|getraenkehaend\w*",
+    "Bioladen": r"biol(?:a|ae)den|biom(?:a|ae)rkt\w*|reformh\w*",
+    "Weingut": r"weing(?:ut|uet)\w*|winzer\w*",
+    "Kaffeerösterei": r"\w*roesterei\w*",
+    "Motorradhändler": r"motorradh(?:aend|aus|aeus)\w*",
+    "Handyladen": r"handyl(?:a|ae)den|handyshops?",
+    "Elektronikmarkt": r"elektronik(?:m(?:a|ae)rkt|gesch|laeden|laden)\w*",
+    "Schreibwarenladen": r"schreibwar\w*|papeteri\w*",
+    "Geschenkeladen": r"geschenke?l(?:a|ae)den",
+    "Küchenstudio": r"kuechen(?:studio|haus|haeus)\w*",
+    "Änderungsschneiderei": r"aenderungsschneid\w*|naeherei\w*",
+    "Gartencenter": r"gartencent\w*|gartenmaerkt\w*|baumschul\w*",
+    "Schuhgeschäft": r"schuhgesch\w*|schuhl(?:a|ae)den",
+    "Sonnenstudio": r"sonnenstud\w*|solarien|solarium",
+    "Nagelstudio": r"nagelstud\w*|nagelsalon\w*",
+    "Tattoostudio": r"tattoo(?:studio|shop|laeden|laden)\w*|taetowierer\w*",
+    "Massagestudio": r"massage(?:studio|prax|salon)\w*",
+    "Sanitätshaus": r"sanitaetsh\w*",
+    "Hörakustiker": r"hoerakust\w*|hoergeraetea\w*",
+    "Seniorenheim": r"(?:senioren|alten|alters|pflege)(?:heim|residenz|zentr|einricht)\w*",
+    "Krankenkasse": r"krankenkass\w*",
+    "Webdesigner": r"webdesigner\w*|(?:web|internet|digital)agentur\w*",
+    "Grafikdesigner": r"grafikdesigner\w*|grafiker\w*|design(?:studio|buero|agentur)\w*",
+    "Kurierdienst": r"kurierd\w*|kuriere?",
+    "Finanzberater": r"finanzberater\w*|vermoegensberater\w*",
+    "Sicherheitsdienst": r"sicherheits(?:dienst|firm)\w*|wachdienst\w*",
+    "Detektei": r"detekt(?:ei|iv)\w*",
+    "Hochzeitsplaner": r"hochzeitsplan\w*|wedding ?plan\w*",
+    "Ofenbauer": r"ofenb\w*|ofensetz\w*|kaminb\w*",
+    "Imkerei": r"imker\w*",
+    "Taxiunternehmen": r"taxi(?:untern|betrieb|zentral)\w*",
+    "Rathaus": r"rath(?:aus|aeus)\w*|(?:stadt|gemeinde)verwaltung\w*",
+    "Partei": r"parteien",
+    "Studentenwohnheim": r"(?:studenten|studierenden)?wohnheime?n?",
+    "Golfplatz": r"golf(?:platz|plaetz|club|anlage)\w*",
+    "Tennisverein": r"tennis(?:verein|club|klub|anlage)\w*",
+    "Eishalle": r"eishalle\w*|eisbahn\w*",
+    "Kulturzentrum": r"kulturzentr\w*|kulturh(?:aus|aeus)\w*",
+    "Musikverein": r"musikverein\w*|choere?n?|orchestern?|gesangverein\w*",
+    "Atelier": r"ateliers?",
+    "Pension": r"pensionen|gaesteh(?:aus|aeus)\w*",
+    "Bauernhof": r"bauernh\w*|landwirte?n?",
 }
 _TOWARDS = r"\b(?:dass|bei|von|an|fuer|suchen?|erreichen|anschreiben|beliefern|finden|brauchen?|moechten?|ansprechen)\s+"
 _THEIRS = r"(?:unser\w*|mein\w*|eigen\w*)\s+(?:\w+\s+)?"
@@ -145,7 +212,7 @@ _THEIRS = r"(?:unser\w*|mein\w*|eigen\w*)\s+(?:\w+\s+)?"
 
 def _addressed(low: str) -> list[str]:
     """Kinds of businesses named as a target: 'bei Schreinereien', 'an Restaurants'. 'Unsere Bäckerei' is the user's own."""
-    from reachpilot.sources.osm import INDUSTRY_NAMES  # the map source itself needs the profile
+    from reachpilot.sources.kinds import INDUSTRY_NAMES  # the map source itself needs the profile
 
     after = " | ".join(m[1] for m in re.finditer(rf"(?={_TOWARDS}((?:\w+[\s,]*){{1,4}}))", low))
     after = re.sub(rf"\b{_THEIRS}\w+", " ", after)
@@ -155,7 +222,7 @@ def _addressed(low: str) -> list[str]:
 def trades_in(text: str, plan: Concept) -> list[str]:
     """Kinds of businesses for a search in the open data: those addressed, the usual ones, or any named ('Wir vermitteln Elektriker').
     Who answers a call for offers is asked for their own trade: a painter who works for schools looks for painting jobs."""
-    from reachpilot.sources.osm import INDUSTRY_NAMES
+    from reachpilot.sources.kinds import INDUSTRY_NAMES
 
     low = fold(text)
     addressed = _addressed(low)
@@ -178,7 +245,7 @@ def topics_in(text: str) -> list[str]:
 
 def _places(guessed: list[str], description: str, usual: list[str]) -> list[str]:
     """Kinds of businesses the user named win; then the guess of the model or the usual ones for this concept."""
-    from reachpilot.sources.osm import is_known_industry
+    from reachpilot.sources.kinds import is_known_industry
 
     low = fold(description)
     named = _addressed(low)
@@ -239,7 +306,7 @@ def named_fields(text: str) -> list[str]:
     m = _FIELD.search(text)
     parts = re.split(r",|\boder\b|\bund\b|/", m[1]) if m else []
     parts = [re.sub(r"^(?:der|die|das|einem?|einer|dem)\s+", "", x.strip(), flags=re.I) for x in parts]
-    return [x for x in parts if x[:1].isupper() and len(x.split()) <= 3][:4]
+    return [x for x in parts if x[:1].isupper() and len(x.split()) <= 3][:4] or [x for x in [subject_in(text)] if x]
 
 
 def early_guess(text: str, mode: str, concept: str) -> TargetProfile | None:
@@ -257,7 +324,7 @@ def early_guess(text: str, mode: str, concept: str) -> TargetProfile | None:
 
 def is_known_word(name: str) -> bool:
     """'in Teilzeit', 'bei Schreinereien' name no town."""
-    from reachpilot.sources.osm import is_known_industry
+    from reachpilot.sources.kinds import is_known_industry
 
     return is_known_industry(name) or fold(name)[:7] in {fold(k)[:7] for k in KINDS}
 
@@ -285,8 +352,7 @@ def draft_profile(description: str, mode: str, llm: LLMProvider, concept: str = 
         must += seats(description, must)
     soft = [m for m in must if is_soft(m, low)]
     must = [m for m in must if m not in soft]
-    known = ("Werkstudent", "Praktikum", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob")
-    kind = next((k for k in known if fold(k)[:7] in low), "") if mode == "job_application" else ""
+    kind = employment_in(description) if mode == "job_application" else ""
     radius = profile.radius_km if "km" in low or "umkreis" in low else get(concept, mode).radius or DEFAULT_RADIUS[mode]
     titles = [strip_kind(t) for t in profile.job_titles] if mode == "job_application" else []
     named = named_fields(description) if mode == "job_application" else []

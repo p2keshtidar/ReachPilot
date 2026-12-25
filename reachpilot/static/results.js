@@ -26,6 +26,45 @@ if (matches) {
     chips.forEach((x) => x.setAttribute("aria-pressed", x.dataset.quick === quick));
     apply();
   }));
+  // One question to all of them: the answers arrive one by one and stand at their match, with the sentence from its website.
+  const ask = document.querySelector("[data-ask]");
+  ask?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const question = ask.elements.question.value.trim(), go = ask.querySelector("button"), told = ask.querySelector("[role=status]"), say = ask.dataset.say.split("|");
+    const fill = (text, ...values) => values.reduce((t, v) => t.replace("%s", v), text), count = { yes: 0, no: 0, told: 0, unknown: 0, unread: 0 }, all = Math.min(40, rows.length);
+    const put = (a) => {
+      count[a.verdict]++;
+      const row = document.getElementById(`match-${a.id}`);
+      if (!row || !a.quote) return;
+      const p = Object.assign(document.createElement("p"), { className: `asked fresh ${a.verdict}` }), link = Object.assign(document.createElement("a"), { href: a.url, target: "_blank", rel: "noopener", textContent: ask.dataset.source });
+      p.append(Object.assign(document.createElement("b"), { textContent: say[["yes", "no", "told"].indexOf(a.verdict)] }), " ", Object.assign(document.createElement("q"), { textContent: a.quote }), " ", link);
+      row.querySelector(".org").append(p);
+      row.dataset.asked = a.verdict;
+    };
+    go.disabled = true;
+    rows.forEach((r) => { r.querySelectorAll(".asked.fresh").forEach((p) => p.classList.remove("fresh")); delete r.dataset.asked; });
+    ask.querySelector(".only-asked")?.remove();
+    told.textContent = fill(ask.dataset.working, 0, all);
+    try {
+      const r = await fetch(ask.dataset.ask, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+      if (!r.ok || !r.body) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      let rest = "", n = 0;
+      for (let part = await reader.read(); !part.done; part = await reader.read()) {
+        const lines = (rest + part.value).split("\n");
+        rest = lines.pop();
+        for (const line of lines) { put(JSON.parse(line)); told.textContent = fill(ask.dataset.working, ++n, all); }
+      }
+      told.textContent = fill(ask.dataset.done, count.yes, count.no, count.told, count.unknown, all - count.yes - count.no - count.told - count.unknown);
+      if (count.yes + count.no + count.told) {
+        const only = Object.assign(document.createElement("button"), { type: "button", className: "chip only-asked", textContent: ask.dataset.only });
+        only.setAttribute("aria-pressed", "false");
+        only.addEventListener("click", () => { const on = only.getAttribute("aria-pressed") !== "true"; only.setAttribute("aria-pressed", on); asked = on ? new Set(rows.filter((x) => x.dataset.asked).map((x) => x.id.slice(6))) : null; apply(); });
+        ask.append(only);
+      }
+    } catch (err) { told.textContent = ""; toast(err.message, true); }
+    go.disabled = false;
+  });
   // J and K walk through the list, Enter opens: whoever checks forty matches does not want to aim at each one
   addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]") || !["j", "k"].includes(e.key)) return;

@@ -20,7 +20,7 @@ from reachpilot.agent.triage import sort_titles, suggest_terms
 from reachpilot.concepts import get
 from reachpilot.dedupe import SHARED_DOMAINS, all_keys, call_title, dedupe_key, merge_candidates, name_key, registrable_domain
 from reachpilot.desk import blocked_keys, note, set_due, set_state, track_of
-from reachpilot.embed import Embedder
+from reachpilot.embed import Embedder, fold
 from reachpilot.firm import Firm, sender_of
 from reachpilot.homepage import IMPRINT, find_homepage, spelled
 from reachpilot.live import CHOSEN, FITS, NAMES, OUT, READ, Board
@@ -31,7 +31,20 @@ from reachpilot.path import person_of
 from reachpilot.people import decision_makers, hello
 from reachpilot.power import HINT, on_battery
 from reachpilot.profile import TargetProfile, build_profile
-from reachpilot.quick import FEW, PAGES, READ_SECONDS, SEEK_SECONDS, SKIM_SECONDS, Hurry, Places, neighbours, read_each, sort_by_topic, sort_by_words
+from reachpilot.quick import (
+    FEW,
+    PAGES,
+    READ_SECONDS,
+    SEEK_SECONDS,
+    SKIM_SECONDS,
+    STUDENTS,
+    Hurry,
+    Places,
+    neighbours,
+    read_each,
+    sort_by_topic,
+    sort_by_words,
+)
 from reachpilot.rag import retrieve
 from reachpilot.ranking import Ranker, features, org_text, prefilter_score
 from reachpilot.send.policy import ALLOWED_EMAIL_BASIS, check_send, decide_channel
@@ -244,7 +257,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             line = f"Titel verglichen: {len(cands)} gelesen, {exact} passen genau, {len(cands) - len(fits)} aus anderen Bereichen entfernt"
             _log(session, camp, line, progress)
             cands = fits
-            if len({name_key(c) for c in fits}) < FEW and (near := neighbours(profile.job_titles)):
+            students = fold(profile.employment_type) in STUDENTS  # their titles were compared by field already: only the distance can help
+            if len({name_key(c) for c in fits}) < FEW and (near := profile.job_titles if students else neighbours(profile.job_titles)):
                 cands += _next_door(session, camp, profile, near, fits, services, matcher, progress)
         else:
             cands = _sort_and_extend(session, camp, profile, cands, services, limit, progress)
@@ -405,8 +419,9 @@ def shortlist(cands: list[Candidate], profile: TargetProfile, services: Services
 def _next_door(
     session: Session, camp: Campaign, profile: TargetProfile, titles: list[str], have: list[Candidate], services: Services, matcher, progress
 ) -> list[Candidate]:
-    """Hardly any posting carries this title: the same work under another name. These rank behind the exact ones."""
-    wider, known = profile.model_copy(update={"job_titles": titles}), {c.source_url for c in have}
+    """Hardly any posting carries this title: the same work under another name, or further away. These rank behind the exact ones."""
+    farther = max(50, 2 * profile.radius_km) if titles == profile.job_titles else profile.radius_km
+    wider, known = profile.model_copy(update={"job_titles": titles, "radius_km": farther}), {c.source_url for c in have}
     try:
         found = [c for src in _sources_for(camp, profile, services) for c in src.search(wider, POOL) if c.source_url not in known]
     except Exception as e:  # what was found so far is still good
@@ -416,7 +431,8 @@ def _next_door(
     good = [c for c in found if c.match == "exact"]
     for c in good:
         c.match = "related"
-    _log(session, camp, f"Wenig unter diesem Titel, deshalb auch gesucht: {', '.join(titles)} ({len(good)} passende Stellen)", progress)
+    also = f"bis {farther} km" if farther > profile.radius_km else ", ".join(titles)
+    _log(session, camp, f"Wenig gefunden, deshalb auch gesucht: {also} ({len(good)} passende Stellen)", progress)
     return good
 
 

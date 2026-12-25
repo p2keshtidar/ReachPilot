@@ -87,6 +87,12 @@
   {% if best and best < hits|length %}<button type="button" class="chip" data-quick="best" aria-pressed="false">{{ t('quick_best') }} <b>{{ best }}</b></button>{% endif %}
   {% for key in ['phone', 'email', 'site', 'fresh'] %}{% set n = {'phone': phones, 'email': hits|map(attribute='contacts')|map('selectattr', 'kind', 'equalto', 'email')|map('list')|select|list|length, 'site': hits|selectattr('website')|list|length, 'fresh': hits|selectattr('track', 'equalto', 'open')|list|length}[key] %}{% if n and n < hits|length %}<button type="button" class="chip" data-quick="{{ key }}" aria-pressed="false">{{ t('quick_' ~ key) }} <b>{{ n }}</b></button>{% endif %}{% endfor %}
   <span class="muted small keys">{{ t('quick_keys') }}</span></div>
+{% if c.status == 'ready' and hits|selectattr('website')|list|length > 1 or hits|selectattr('title')|list|length > 1 %}
+<form class="ask-all" data-ask="/api/campaigns/{{ c.id }}/ask" data-working="{{ t('ask_working') }}" data-done="{{ t('ask_done') }}" data-only="{{ t('ask_only') }}" data-source="{{ t('ask_source') }}" data-say="{{ t('ask_yes') }}|{{ t('ask_no') }}|{{ t('ask_told') }}">
+  <label for="ask-all">{{ t('ask_title') }}</label>
+  <div><input type="text" id="ask-all" name="question" minlength="3" maxlength="200" required autocomplete="off" placeholder="{{ t('ask_example_job') if hits[0].title else t('ask_example') }}"><button type="submit" class="go">{{ t('ask_go') }}</button></div>
+  <p class="muted small" role="status">{{ t('ask_help') }}</p>
+</form>{% endif %}
 <p id="far-state" class="far-state" role="status" hidden data-text="{{ t('far_state') }}"><span></span> <button type="button" class="quiet">{{ t('far_all') }}</button></p>
 <dialog class="deck" id="deck" aria-label="{{ t('deck_start') }}" data-left="{{ t('deck_left') }}" data-done="{{ t('deck_done') }}">
   <header><p class="muted" data-count aria-live="polite"></p><button type="button" class="quiet" data-close>{{ t('deck_close') }}</button></header>
@@ -109,6 +115,8 @@
       {% if o.elsewhere %}<span class="tag partial">{{ t('elsewhere') }}: {{ t('track_' ~ o.elsewhere.state) }}</span>{% endif %}
       {% if o.fit and o.fit.criteria %}{{ parts.criteria(o.fit.criteria, t, own) }}{% endif %}
       {% if o.why %}<ul class="reasons">{% for r in o.why %}<li>{{ own(r) }}</li>{% endfor %}</ul>{% endif %}
+      {% macro told(a) %}<p class="asked {{ a.verdict }}"><b>{{ t('ask_' ~ a.verdict) }}</b> <span class="muted">{{ a.question }}</span> <q>{{ a.quote }}</q> <a href="{{ a.url|safe_url }}" rel="noopener" target="_blank">{{ t('ask_source') }}</a></p>{% endmacro %}
+      {% if o.asked %}{{ told(o.asked[0]) }}{% if o.asked|length > 1 %}<details class="asked-before"><summary>{{ t('ask_before') }}</summary>{% for a in o.asked[1:] %}{{ told(a) }}{% endfor %}</details>{% endif %}{% endif %}
     </div>
     <div class="fit">{{ parts.signal(o.score) }}</div>
     {% set by = {} %}{% for ct in o.contacts|reverse %}{% set _ = by.update({ct.kind: ct.value}) %}{% endfor %}
@@ -131,6 +139,7 @@
 {% if more and c.status == 'ready' %}<div class="more-hits"><p>{{ t('more_left')|format(more) }}</p><button type="button" class="go" data-api="/api/campaigns/{{ c.id }}/run">{{ t('more_read')|format([more, c.profile.max_results or 40]|min) }}</button></div>{% endif %}
 <div class="dock" id="dock" data-help="{{ t('compare_help') }}" data-count="{{ t('compare_count') }}" hidden><span></span><button class="go" type="submit">{{ t('compare') }}</button></div>
 </form>
+{% if around %}<a class="button go map-float" href="/campaigns/{{ c.id }}/city">{{ t('map_float') }}</a>{% endif %}
 {% else %}<p class="muted">{{ t('empty_results') }}</p>{% endif %}
 
 {% if out %}

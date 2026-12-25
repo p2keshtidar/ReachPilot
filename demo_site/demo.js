@@ -97,7 +97,7 @@ document.addEventListener("change", (e) => {
 }, true);
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("form[data-json], #firm-form, #call-form, form[data-off]").forEach((f) =>
+  document.querySelectorAll("form[data-json], #firm-form, #call-form, form[data-off], form[data-ask]").forEach((f) =>
     f.addEventListener("submit", (e) => { e.preventDefault(); e.stopImmediatePropagation(); say(note); }, true));
 
   // own searches need the real thing: show the recorded example that is closest to the chosen goal

@@ -25,7 +25,7 @@ from reachpilot.security import is_public
 from reachpilot.settings import Settings
 from reachpilot.social import FORMATS, PLATFORMS, Brief, facts_for, missing, slots, suitable
 from reachpilot.sources.base import Candidate
-from reachpilot.sources.osm import INDUSTRY_NAMES
+from reachpilot.sources.kinds import INDUSTRY_NAMES
 from reachpilot.web.fetcher import Fetcher
 from reachpilot.writer import Letter, write_message
 from tests.test_pipeline import ListSource, make_services

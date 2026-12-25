@@ -14,7 +14,7 @@ from reachpilot.llm.fake import FakeLLM
 from reachpilot.profile import TargetProfile, draft_profile, grounded, strip_kind
 from reachpilot.sources.ba_jobs import BAJobSource
 from reachpilot.sources.base import Candidate
-from reachpilot.sources.osm import INDUSTRY_NAMES, is_known_industry, osm_filters
+from reachpilot.sources.kinds import INDUSTRY_NAMES, is_known_industry, osm_filters
 from reachpilot.writer import Letter
 from tests.test_pipeline import make_services
 

@@ -1,11 +1,15 @@
 """More places for every search: a second job board, a second way of mapping, twice the distance if there is little."""
 
 import httpx
+import numpy as np
 
-from reachpilot.profile import TargetProfile
+from reachpilot.instant import instant_profile
+from reachpilot.profile import TargetProfile, employment_in, strip_kind, subject_in
+from reachpilot.quick import sort_by_words
 from reachpilot.sources.arbeitnow import ArbeitnowSource, town_of
 from reachpilot.sources.ba_jobs import BAJobSource
-from reachpilot.sources.osm import ALSO, INDUSTRY_TAGS, osm_filters
+from reachpilot.sources.base import Candidate
+from reachpilot.sources.kinds import ALSO, INDUSTRY_TAGS, osm_filters
 from reachpilot.ui import _unread
 
 JOBS = [
@@ -71,3 +75,80 @@ def test_every_kind_is_looked_up_the_second_way_too():
 def test_how_many_are_left():
     assert _unread("Start\nVorauswahl: die 40 besten von 259 werden genau geprüft\nFertig") == 219
     assert _unread("Vorauswahl: die 40 besten von 90\nVorauswahl: die 40 besten von 50 werden") == 10 and _unread("Fertig") == 0
+
+
+def test_a_town_the_list_does_not_know_never_means_the_whole_world():
+    """'Frankfurt' is a name of two towns. A search there once brought postings from London and Sydney."""
+    p = TargetProfile(mode="job_application", offer_summary="x", job_titles=["Software Engineer"], regions=["Freiburg"], radius_km=25)
+    lost = board([])
+    assert lost.search(p.model_copy(update={"regions": ["Quatschhausen"]}), 50) == []
+    asked = []
+    lost.position = lambda name: asked.append(name) or (50.11, 8.68)  # what the map says
+    assert [c.name for c in lost.search(p.model_copy(update={"regions": ["Rhein-Main"]}), 50)] == ["Firma 1"] and asked == ["Rhein-Main"]
+    assert [c.name for c in lost.search(p.model_copy(update={"regions": ["Frankfurt"]}), 50)] == ["Firma 1"]  # the big one is meant
+
+
+def test_postings_from_other_countries_are_left_out():
+    far = [("Software Engineer", "London", False), ("Software Engineer", "Sydney", True), ("Software Engineer", "Berlin", False)]
+    far += [("Software Engineer", "Remote", True)]
+
+    def answer(request):
+        data = [{"title": t, "company_name": w, "location": w, "remote": r, "url": f"https://jobs.example/{w}"} for t, w, r in far]
+        return httpx.Response(200, json={"data": data if request.url.params["page"] == "1" else []})
+
+    p = TargetProfile(mode="job_application", offer_summary="x", job_titles=["Software Engineer"])
+    for remote, right in ((False, ["Berlin"]), (True, ["Berlin", "Remote"])):
+        source = ArbeitnowSource(httpx.Client(transport=httpx.MockTransport(answer)))
+        assert [c.name for c in source.search(p.model_copy(update={"remote_ok": remote}), 50)] == right
+
+
+def test_every_student_job_nearby_is_looked_at():
+    asked = []
+
+    def answer(request):
+        q = dict(request.url.params)
+        asked.append((q["was"], q["page"]))
+        many = {("Werkstudent", "1"): 100, ("Werkstudent", "2"): 7}.get((q["was"], q["page"]), 1)
+        return httpx.Response(200, json={"ergebnisliste": [{"firma": f"F{i}", "referenznummer": f"{q['page']}-{i}"} for i in range(many)]})
+
+    p = TargetProfile(mode="job_application", offer_summary="x", job_titles=["Informatik"], regions=["Mainz"], employment_type="Werkstudent")
+    found = BAJobSource(httpx.Client(transport=httpx.MockTransport(answer))).search(p, 400)
+    assert asked == [("Werkstudent Informatik", "1"), ("Werkstudent", "1"), ("Werkstudent", "2")] and len(found) == 107
+
+
+def test_a_student_looks_for_a_job_beside_the_studies():
+    assert employment_in("Informatikstudent") == "Werkstudent" and subject_in("Informatikstudent") == "Informatik"
+    assert subject_in("Ich studiere Maschinenbau in Kassel") == "Maschinenbau" and subject_in("BWL-Studentin") == "BWL"
+    assert employment_in("Studentin sucht Nebenjob in Mainz") == "Minijob" and employment_in("Student sucht Praktikum") == "Praktikum"
+    assert employment_in("Absolventin, ehemals Studentin") == "" and employment_in("Studentenwohnheim gesucht") == ""
+    assert subject_in("Werkstudent") == "" and strip_kind("Informatikstudent") == "Informatik" and strip_kind("Marketing-Praktikant") == "Marketing"
+    p = instant_profile("Informatikstudent in Mainz", "job_application", "firms-person-stelle-finden")
+    assert (p.job_titles, p.employment_type, p.regions) == (["Informatik"], "Werkstudent", ["Mainz"])
+
+
+def test_a_bare_job_title_needs_no_language_model():
+    p = instant_profile("Data Analyst Vollzeit in Berlin", "job_application", "firms-person-stelle-finden")
+    assert (p.job_titles, p.employment_type, p.regions) == (["Data Analyst"], "Vollzeit", ["Berlin"])
+    assert instant_profile("Koch in Mainz", "job_application", "firms-person-stelle-finden").job_titles == ["Koch"]
+    assert instant_profile("Ich suche eine Stelle in Berlin", "job_application", "firms-person-stelle-finden") is None  # which one?
+    assert instant_profile("irgendwas mit Menschen in Berlin", "job_application", "firms-person-stelle-finden") is None
+
+
+def test_the_field_of_work_decides_for_students():
+    """A stand-in for the small model: one axis for computers, one for selling, one for everything else."""
+
+    class Axes:
+        def embed(self, texts, timeout=None):
+            def place(t):
+                low = t.lower()
+                computers, selling = any(w in low for w in ("informatik", "devops", "daten")), any(w in low for w in ("verkauf", "vertrieb"))
+                v = np.array([1.0 * computers, 1.0 * selling, 0.0 if computers or selling else 1.0])
+                return v / np.linalg.norm(v)
+
+            return np.array([place(t) for t in texts])
+
+    titles = ("Werkstudent DevOps", "Werkstudent Verkauf", "Werkstudent (m/w/d)")
+    cands = [Candidate(name="x", title=t, source="s", source_url=t, raw={"by_kind": True}) for t in titles]
+    p = TargetProfile(mode="job_application", offer_summary="x", job_titles=["Informatik"], employment_type="Werkstudent")
+    sort_by_words(p, cands, Axes())
+    assert [c.match for c in cands] == ["exact", "different", "different"]  # the last one says nothing about the work

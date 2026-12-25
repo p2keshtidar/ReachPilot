@@ -66,7 +66,7 @@ def spot(request: Request, trade: str = "", place: str = ""):
         "heat": base64.b64encode(texture(report)).decode(),
         "ask": f"/api/spot?trade={found.key}&place=",
         "place": extra["place"],
-        "url": "/api/city/{x}/{y}?d=4",
+        "url": "/api/city/{x}/{y}?d=8",
         "v": templates.env.globals["static_version"],
         "only": getattr(request.app.state.services.city, "only", None),
     }

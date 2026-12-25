@@ -141,8 +141,8 @@ _RULES = [
     # progress
     (r"Fertig", "Done"),
     (
-        r"Wenig unter diesem Titel, deshalb auch gesucht: (.*) \((\d+) passende Stellen\)",
-        r"Few under this title, so I also looked for: \1 (\2 fitting jobs)",
+        r"Wenig gefunden, deshalb auch gesucht: (?:bis (\d+) km|(.*)) \((\d+) passende Stellen\)",
+        lambda m: f"Found little, so I also looked {f'up to {m[1]} km away' if m[1] else f'for: {m[2]}'} ({m[3]} fitting jobs)",
     ),
     (r"(.+): gleiche Website wie (.+)", r"\1: same website as \2"),
     (r"Bekannte Treffer mit neuem Anlass: (\d+)", r"Known matches with a new occasion: \1"),

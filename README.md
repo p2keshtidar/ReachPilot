@@ -18,7 +18,7 @@ data about public contracts and research projects.*
 | | |
 |---|---|
 | **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 157 goals and 397 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
-| **See who fits, and why.** Up to 90 websites are skimmed, the promising ones are read and checked against your criteria, each with a quote. A map without a map service shows where they are, and a circle on it sets the distance. Or swipe through the matches like cards: every answer teaches the ranking. | ![Results](docs/screenshot-results.png) |
+| **See who fits, and why.** Up to 160 websites are skimmed, the 40 most promising ones are read and checked against your criteria, each with a quote. Ask all of them one question, such as "Do they open on Saturdays?", and the sentence that answers it stands at every match. A map without a map service shows where they are, and a circle on it sets the distance. Or swipe through the matches like cards: every answer teaches the ranking. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
 | **Compare what came back.** Several restaurants have answered? Prices per person are multiplied by your group, with the sum shown, the cheapest first. What is not certain is not added up. | ![Replies compared](docs/screenshot-answers.png) |
@@ -30,10 +30,14 @@ goes on listening: "only those within five kilometres", "what about parking?", "
 speaks on your own computer (Whisper and Piper, optional), and it never invents an answer: rules and a small model understand the sentence, the
 local language model is asked only when both are unsure, and everything said about a match is taken from what was found.
 
-**Your matches in the real town.** The list and the town belong together: rest on a match and the camera flies there. Name a town on the start page and the real one rises behind your sentence. Drag the sun down and the whole app turns to night. Or fly over the actual streets in 3D: houses, rivers and heights from OpenStreetMap, drawn with WebGL and without a
-library. The houses of your matches glow, and a planned round of visits can be flown from the air.
+**Your matches in the real town.** The list and the town belong together: rest on a match and the camera flies there. Name a town on the start page and the real one rises behind your sentence. Drag the sun down and the whole app turns to night. Or fly over the actual streets in 3D: houses, squares, rivers and heights from OpenStreetMap, drawn with WebGL and without a
+library. Street names run along their streets, churches have towers of sandstone, and one click turns the town into a map seen from straight
+above, north at the top, with house numbers. The houses of your matches glow, and a planned round of visits can be flown from the air. Where
+OpenStreetMap does not know a height, it is guessed from the neighbours. Roofs, colours and trees are made up.
 
 ![The real Frankfurt in 3D, with invented matches](docs/screenshot-city.png)
+
+![The same town as a map from above](docs/screenshot-map.png)
 
 **Where is a café missing?** Choose a trade and a town, and the real town is coloured by where it suits and where there is still room. A small
 model has learned from 16 German towns what such businesses lie next to; on five towns it had never seen it tells real sites from any other house
@@ -116,8 +120,11 @@ tick "Check thoroughly".
 1. **Describe.** The sentence leads to a goal, the goal brings its own questions, places and criteria. A language model turns your description
    into a form, you check it. The search does not start while a necessary detail such as the place is missing.
 2. **Find.** Public sources only: OpenStreetMap, public contracts and calls for offers, EU research projects, the job board of the
-   Bundesagentur für Arbeit (titles, and full texts for your must-haves), your own CSV. Duplicates are merged.
-3. **Skim.** Start pages of up to 90 organisations are loaded side by side, respecting `robots.txt`. Code moves those to the front that name
+   Bundesagentur für Arbeit (titles, and full texts for your must-haves), your own CSV. Duplicates are merged. The app knows more than 200
+   kinds of places by name, from butcher to winery. The public map server is often busy, so the places are read from the map tiles
+   meanwhile: with the server switched off, 162 dentists around Mainz stood there after 4.4 seconds, with it there are 166. For students every student job nearby is looked at and sorted by field of work,
+   because no word of "DevOps" says "computer science".
+3. **Skim.** Start pages of up to 160 organisations are loaded side by side, respecting `robots.txt`. Code moves those to the front that name
    what you need, and those to the end that show what you do not want.
 4. **Read and check.** Homepage, pages about your criteria, contact and imprint. Each must-have criterion gets a verdict, with a quote where
    one was found.
@@ -193,7 +200,8 @@ flowchart LR
 | `catalog.txt`, `concepts.py` | The tree of goals. New goals need no programming. |
 | `phrases.txt`, `intent.py`, `textmodel.py`, `agent/goals.py` | Finding the goal behind a sentence: small model and second opinion. |
 | `llm/` | One interface, four providers (Anthropic, OpenAI, Ollama, fake). JSON schema output, one repair attempt, cost meter. |
-| `sources/`, `dedupe.py`, `addresses.py` | Job board, OpenStreetMap, open data, CSV; same organisation or not; postal addresses. |
+| `sources/`, `dedupe.py`, `addresses.py` | Job boards, OpenStreetMap (`kinds.py`: words for places, `tiles.py`: places from map tiles), open data, CSV; same organisation or not; postal addresses. |
+| `ask_all.py` | One question to every match. The model only points at a line of the website, so no quote can be invented. |
 | `opendata.py`, `occasions.py`, `geo.py` | Archives of public contracts and research projects as a local index, the occasion in plain words, distances without a server. |
 | `homepage.py`, `people.py`, `employers.py` | The website of a company from its name, who runs it according to its imprint, size and kind of organisation. |
 | `firm.py`, `path.py`, `numbers.py` | Profile of a company from its website, the steps over LinkedIn, which way brings answers. |
@@ -223,7 +231,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 1052 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 1158 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_goals.py
 python scripts/evaluate_models.py gemma4:e4b     # which local language model suits this computer
@@ -267,8 +275,8 @@ This is not legal advice. Check the rules that apply to you before contacting pe
 |---|---|---|
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Businesses near a place | ODbL, © OpenStreetMap contributors |
 | [Bekanntmachungsservice](https://oeffentlichevergabe.de) of the federal government | Public contracts awarded, open calls | CC0 |
-| [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) | Houses and streets for the 3D town | ODbL, © OpenStreetMap contributors |
-| [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api) | A second job board, searched on your computer | Free public interface, every match links back |
+| [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) | Houses, streets and names for the 3D town, and the places when the map server is busy | ODbL, © OpenStreetMap contributors |
+| [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api) | A second job board, searched on your computer | Free public interface, every match links back; ask the makers before commercial use |
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | The typeface of the headlines | SIL Open Font License 1.1 |
 | [CORDIS](https://cordis.europa.eu) of the European Union | EU research projects and who works in them | CC BY 4.0, © European Union |
 | [GeoNames](https://www.geonames.org) | Positions of postal codes in `reachpilot/postcodes.txt.gz` | CC BY 4.0 |

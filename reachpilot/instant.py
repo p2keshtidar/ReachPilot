@@ -10,15 +10,18 @@ from reachpilot.embed import fold
 from reachpilot.geo import Point, at_town, is_known_place
 from reachpilot.profile import (
     DEFAULT_RADIUS,
+    EMPLOYMENT,
     TargetProfile,
     _addressed,
     _only_repeats,
     _places,
+    employment_in,
     from_goal,
     is_known_word,
     is_soft,
     named_fields,
     seats,
+    subject_in,
     topics_in,
     trades_in,
 )
@@ -42,7 +45,6 @@ _ARTICLE = re.compile(
     r"^(?:mit |auch )*(?:ein(?:e[mnrs]?)?|der|die|das|dem|den|etwas|viel|gute[nmrs]?|große[rnms]?|eigene[nmrs]?)\s+|^(?:mit|auch)\s+", re.I
 )
 _OF_SIZE = re.compile(r"^\d+\s|^(?:etwa|ca\.?|rund|bis zu)\s+\d+|\b(?:Gäste|Personen|Leute|Quadratmeter|Jahre|Euro|Mitglieder|Kinder)n?\b")
-KINDS = ("Werkstudent", "Praktikum", "Ausbildung", "Vollzeit", "Teilzeit", "Minijob")
 
 
 def places_in(text: str) -> list[str]:
@@ -78,6 +80,17 @@ def demands(text: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+_ASKS = set("ich suche eine einen ein stelle stellen job jobs arbeit gesucht als bitte".split())
+
+
+def _only_a_title(text: str, town: str) -> str:
+    """'Data Analyst Vollzeit in Berlin': nothing but a job title, what kind of job it is, and the town."""
+    before = re.split(rf"\s+(?:in|bei|nahe|um|aus)\s+{re.escape(town)}\b", text)[0] if town else ""
+    known = {fold(k)[:7] for k in EMPLOYMENT}
+    words = [w for w in re.findall(r"[\w+#./-]+", before) if fold(w) not in _ASKS and fold(w)[:7] not in known]
+    return " ".join(words) if before != text and 1 <= len(words) <= 4 and all(w[:1].isupper() for w in words) else ""
+
+
 def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: True) -> TargetProfile | None:
     """None if something necessary is unclear: then the language model has to read the description."""
     text, plan, low = text.strip(), get(concept, mode), fold(text)
@@ -88,12 +101,13 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
     town = next((p for p in named if is_town(p)), "") or written_small(text, is_town)
     job = mode == "job_application" and concept and not get(concept, mode).industries and "initiativ" not in concept
     titles = named_fields(text) if job else []
-    titles = [x for x in titles if x != town and fold(x) not in {fold(k) for k in KINDS}]
+    titles = [x for x in titles if x != town and fold(x) not in {fold(k) for k in EMPLOYMENT}]
     me = re.search(r"\b[Ii]ch bin (?:gelernte[r]? |ausgebildete[r]? |examinierte[r]? )?([A-ZÄÖÜ][\w-]+)", text)
     if job and me and not re.match(r"Student|Schüler|Absolvent|Mutter|Vater|Rentner", me[1]):
         titles = [me[1], *titles]
     if job and not titles:
-        titles = [m[1] for m in re.finditer(r"\bals ([A-ZÄÖÜ][\w-]{3,})", text) if fold(m[1]) not in {fold(k) for k in KINDS}][:3]
+        titles = [m[1] for m in re.finditer(r"\bals ([A-ZÄÖÜ][\w-]{3,})", text) if fold(m[1]) not in {fold(k) for k in EMPLOYMENT}][:3]
+        titles = titles or [x for x in [subject_in(text)] if x] or [x for x in [_only_a_title(text, town)] if x]
     open_data = set(plan.sources) - {"map"}  # there a place is enough
     if open_data:
         industries = trades_in(text, plan)
@@ -113,7 +127,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         no = []
     if mode == "inquiry":
         must += seats(text, must)
-    kind = next((k for k in KINDS if fold(k)[:7] in low), "") if job else ""
+    kind = employment_in(text) if job else ""
     km = re.search(r"(\d{1,3})\s*km\b", low)
     return TargetProfile(
         mode=mode,

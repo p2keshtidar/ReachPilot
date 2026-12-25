@@ -19,7 +19,7 @@ from reachpilot.llm.fake import FakeLLM
 from reachpilot.llm.ollama import OllamaLLM
 from reachpilot.models import Campaign, Post
 from reachpilot.social import PLATFORMS, Brief, bad_sentences
-from reachpilot.sources.osm import INDUSTRY_NAMES
+from reachpilot.sources.kinds import INDUSTRY_NAMES
 from tests.test_pipeline import make_services
 
 CAFE = Brief(

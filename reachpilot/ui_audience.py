@@ -16,7 +16,7 @@ from reachpilot.models import Campaign, Project
 from reachpilot.pipeline import look_again, polish, run_campaign
 from reachpilot.profile import TargetProfile
 from reachpilot.social import PLATFORMS, Brief
-from reachpilot.sources.osm import INDUSTRY_NAMES
+from reachpilot.sources.kinds import INDUSTRY_NAMES
 from reachpilot.ui import render
 
 router = APIRouter()
@@ -49,7 +49,7 @@ def near(request: Request, kind: str, place: str, km: int = 5) -> dict:
         raise HTTPException(404)
     profile = TargetProfile(mode="inquiry", offer_summary=kind, industries=[kind], regions=[place.strip()[:80]], radius_km=min(max(km, 1), 25))
     try:
-        return {"kind": kind, "many": len(source.search(profile, 5000))}
+        return {"kind": kind, "many": source.count(profile) if hasattr(source, "count") else len(source.search(profile, 5000))}
     except Exception as e:
         raise HTTPException(502, "Die Karte antwortet gerade nicht.") from e
 

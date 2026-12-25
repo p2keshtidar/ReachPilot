@@ -4,431 +4,44 @@ import hashlib
 import json
 import logging
 import math
-import re
+import sqlite3
 import threading
 import time
 from collections.abc import Callable
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor, wait
+from contextlib import closing
 from pathlib import Path
 
 import httpx
 
-from reachpilot.embed import fold
+from reachpilot.city import City
 from reachpilot.geo import bearing, km_between
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
+from reachpilot.sources.kinds import NAMED, is_known_industry, of_kind, osm_filters, single_tags
+from reachpilot.sources.tiles import filter_of, held, rings
 
 log = logging.getLogger(__name__)
-
-# folded keyword -> Overpass tag filters
-INDUSTRY_TAGS: dict[str, list[str]] = {
-    "restaurant": ['["amenity"="restaurant"]'],
-    "gastronom": ['["amenity"="restaurant"]', '["amenity"="cafe"]', '["amenity"="bar"]'],
-    "cafe": ['["amenity"="cafe"]'],
-    "bar": ['["amenity"="bar"]', '["amenity"="pub"]'],
-    "hotel": ['["tourism"="hotel"]'],
-    "baecker": ['["shop"="bakery"]'],
-    "bakery": ['["shop"="bakery"]'],
-    "friseur": ['["shop"="hairdresser"]'],
-    "hairdresser": ['["shop"="hairdresser"]'],
-    "arzt": ['["amenity"="doctors"]'],
-    "praxis": ['["amenity"="doctors"]', '["amenity"="dentist"]'],
-    "zahnarzt": ['["amenity"="dentist"]'],
-    "apothek": ['["amenity"="pharmacy"]'],
-    "anwalt": ['["office"="lawyer"]'],
-    "kanzlei": ['["office"="lawyer"]', '["office"="tax_advisor"]'],
-    "steuer": ['["office"="tax_advisor"]'],
-    "immobil": ['["office"="estate_agent"]'],
-    "makler": ['["office"="estate_agent"]'],
-    "versicher": ['["office"="insurance"]'],
-    "software": ['["office"="it"]', '["office"="company"]["name"~"soft",i]'],
-    "it": ['["office"="it"]'],
-    "werbeagentur": ['["office"="advertising_agency"]'],
-    "agentur": ['["office"="advertising_agency"]', '["office"="it"]'],
-    "marketing": ['["office"="advertising_agency"]'],
-    "fitness": ['["leisure"="fitness_centre"]'],
-    "auto": ['["shop"="car"]', '["shop"="car_repair"]'],
-    "autoh": ['["shop"="car"]'],
-    "werkstatt": ['["shop"="car_repair"]'],
-    "aerzt": ['["amenity"="doctors"]'],
-    "arztprax": ['["amenity"="doctors"]'],
-    "kfz": ['["shop"="car_repair"]'],
-    "handwerk": [
-        '["craft"~"^(electrician|plumber|hvac|carpenter|joiner|painter|roofer|tiler|floorer|parquet_layer|builder|plasterer|glaziery|'
-        'window_construction|metal_construction|tinsmith|scaffolder|insulation|handyman|stove_fitter|yes)$"]'
-    ],  # the trades that work on a building: "craft" alone also means breweries, beekeepers and shoemakers
-    "fliesenl": ['["craft"="tiler"]', '["craft"~"floorer|builder|yes"]["name"~"fliese",i]', '["shop"="tiles"]'],
-    "bodenleg": ['["craft"~"floorer|parquet_layer|carpet_layer"]', '["shop"="flooring"]'],
-    "glaser": ['["craft"="glaziery"]'],
-    "fensterb": ['["craft"="window_construction"]'],
-    "zimmerei": ['["craft"="carpenter"]'],
-    "bauuntern": ['["craft"="builder"]', '["office"="construction_company"]'],
-    "metallbau": ['["craft"~"metal_construction|blacksmith"]'],
-    "geruestbau": ['["craft"="scaffolder"]'],
-    "schornstein": ['["craft"="chimney_sweeper"]'],
-    "raumausst": ['["craft"="upholsterer"]', '["shop"~"interior_decoration|curtain"]'],
-    "steinmetz": ['["craft"="stonemason"]'],
-    "schuhmach": ['["craft"="shoemaker"]', '["shop"="shoe_repair"]'],
-    "schneider": ['["craft"~"tailor|dressmaker"]', '["shop"="tailor"]'],
-    "elektronikr": ['["craft"="electronics_repair"]'],
-    "elektri": ['["craft"="electrician"]'],
-    "schreiner": ['["craft"~"joiner|carpenter|cabinet_maker"]'],
-    "tischler": ['["craft"~"joiner|carpenter|cabinet_maker"]'],
-    "event": ['["amenity"="events_venue"]', '["amenity"="nightclub"]'],
-    "eventlocation": ['["amenity"="events_venue"]'],
-    "location": ['["amenity"="events_venue"]'],
-    "partylocation": ['["amenity"="events_venue"]', '["amenity"="nightclub"]'],
-    "veranstalt": ['["amenity"="events_venue"]'],
-    "club": ['["amenity"="nightclub"]'],
-    "sportgesch": ['["shop"="sports"]'],
-    "kosmetik": ['["shop"="beauty"]'],
-    "supermarkt": ['["shop"="supermarket"]'],
-    "blumen": ['["shop"="florist"]'],
-    "catering": ['["craft"="caterer"]'],
-    "bank": ['["amenity"="bank"]'],
-    "physio": ['["healthcare"="physiotherapist"]'],
-    "architekt": ['["office"="architect"]'],
-    "reisebuero": ['["shop"="travel_agency"]'],
-    "fahrschule": ['["amenity"="driving_school"]'],
-    "zeitung": ['["office"="newspaper"]'],
-    "presse": ['["office"="newspaper"]'],
-    "radio": ['["amenity"="studio"]'],
-    "bibliothek": ['["amenity"="library"]'],
-    "gemeindezentr": ['["amenity"="community_centre"]'],
-    "jugendzentr": ['["amenity"="community_centre"]'],
-    "schule": ['["amenity"="school"]'],
-    "kita": ['["amenity"="kindergarten"]'],
-    "pflege": ['["social_facility"~"^(nursing_home|assisted_living|ambulatory_care)$"]'],  # not every youth club
-    "einzelhandel": ['["shop"]'],
-    "laden": ['["shop"]'],
-    "notar": ['["office"="notary"]'],
-    "klempner": ['["craft"="plumber"]'],
-    "sanitaer": ['["craft"="plumber"]'],
-    "heizungsb": ['["craft"="hvac"]'],
-    "maler": ['["craft"="painter"]'],
-    "dachdeck": ['["craft"~"roofer|tinsmith"]'],
-    "gaertner": ['["craft"="gardener"]', '["shop"="garden_centre"]'],
-    "schluesseld": ['["craft"~"locksmith|key_cutter"]', '["shop"="locksmith"]'],
-    "hausverwalt": ['["office"="property_management"]'],
-    "umzugsfirm": ['["office"="moving_company"]'],
-    "energieberat": ['["office"~"energy_consultant|energy_supplier"]'],
-    "psychotherap": ['["healthcare"="psychotherapist"]'],
-    "hebamme": ['["healthcare"="midwife"]'],
-    "tierarzt": ['["amenity"="veterinary"]'],
-    "krankenh": ['["amenity"="hospital"]'],
-    "fotograf": ['["craft"="photographer"]', '["shop"~"^photo"]'],
-    "ferienwohn": ['["tourism"~"apartment|guest_house"]'],
-    "jugendherb": ['["tourism"="hostel"]'],
-    "schwimmb": ['["leisure"="water_park"]', '["leisure"="sports_centre"]["sport"="swimming"]'],
-    "museum": ['["tourism"="museum"]'],
-    "unternehmensb": ['["office"="consulting"]'],
-    "coworking": ['["office"="coworking"]', '["amenity"="coworking_space"]'],
-    "galerie": ['["tourism"="gallery"]', '["shop"="art"]'],
-    "verlag": ['["office"="publisher"]', '["office"]["name"~"verlag",i]'],
-    "buchhandl": ['["shop"="books"]'],
-    "theater": ['["amenity"="theatre"]'],
-    "hersteller": ['["man_made"="works"]'],
-    "grosshandel": ['["shop"="wholesale"]', '["wholesale"]'],
-    "behoerde": ['["office"="government"]', '["amenity"="townhall"]'],
-    "stiftung": ['["office"="foundation"]'],
-    "hofladen": ['["shop"="farm"]'],
-    "druckerei": ['["craft"="printer"]', '["shop"~"copyshop|printing"]'],
-    "reinigung": ['["craft"="cleaning"]', '["shop"="dry_cleaning"]'],
-    "spedition": ['["office"~"logistics|courier"]'],
-    "hochschul": ['["amenity"~"university|college"]'],
-    "forschungs": ['["office"="research"]', '["amenity"="research_institute"]'],
-    "personalverm": ['["office"="employment_agency"]'],
-    "kirche": ['["amenity"="place_of_worship"]'],
-    "sporthalle": ['["leisure"="sports_hall"]'],
-    "sportverein": ['["club"="sport"]'],
-    "verein": ['["club"]', '["office"="association"]'],
-    "spielelad": ['["shop"="games"]'],
-    "musikschul": ['["amenity"="music_school"]'],
-    "tanzschul": ['["amenity"="dancing_school"]', '["leisure"="dance"]'],
-    "sprachschul": ['["amenity"="language_school"]'],
-    "nachhilfe": ['["office"="tutoring"]', '["amenity"="prep_school"]'],
-    "ingenieur": ['["office"="engineer"]'],
-    "fahrradl": ['["shop"="bicycle"]'],
-    "optiker": ['["shop"="optician"]'],
-    "uebersetzung": ['["office"="translator"]'],
-    "tierheim": ['["amenity"="animal_shelter"]'],
-    "bestatt": ['["shop"="funeral_directors"]'],
-    "hundesch": ['["amenity"="animal_training"]'],
-    "tierpens": ['["amenity"="animal_boarding"]'],
-    "hundesal": ['["shop"="pet_grooming"]'],
-    "zoohandl": ['["shop"="pet"]'],
-    "waescher": ['["shop"~"laundry|dry_cleaning"]'],
-    "wertstoff": ['["amenity"="recycling"]["recycling_type"="centre"]', '["amenity"="waste_transfer_station"]'],
-    "secondh": ['["shop"~"second_hand|charity|antiques"]'],
-    "autoverm": ['["amenity"="car_rental"]'],
-    "werkzeugv": ['["shop"~"tool_hire|rental"]'],
-    "fahrradv": ['["amenity"="bicycle_rental"]'],
-    "bootsv": ['["amenity"="boat_rental"]'],
-    "beratungsst": ['["social_facility"="outreach"]', '["healthcare"="counselling"]', '["office"="charity"]'],
-    "zoo": ['["tourism"="zoo"]'],
-    "freizeitp": ['["tourism"="theme_park"]'],
-    "kino": ['["amenity"="cinema"]'],
-    "escape": ['["leisure"="escape_game"]'],
-    "bowling": ['["leisure"="bowling_alley"]'],
-    "kletter": ['["sport"="climbing"]', '["leisure"="sports_centre"]["sport"~"climbing",i]'],
-    "yogast": ['["sport"="yoga"]'],
-    "reitst": ['["leisure"="horse_riding"]', '["sport"="equestrian"]'],
-    "kampfsp": ['["sport"~"martial_arts|judo|karate|boxing"]', '["amenity"="dojo"]'],
-    "camping": ['["tourism"="camp_site"]'],
-    "moebel": ['["shop"~"furniture|kitchen|bed"]'],
-    "modeg": ['["shop"~"clothes|shoes|boutique"]'],
-    "weinhandl": ['["shop"="wine"]'],
-    "spielzeug": ['["shop"="toys"]'],
-    "musikg": ['["shop"="musical_instrument"]'],
-    "baumarkt": ['["shop"~"doityourself|hardware"]'],
-    "juwelier": ['["shop"~"jewelry|watches"]'],
-    "investor": ['["office"]["name"~"ventures|capital|beteiligung|invest",i]', '["office"="financial"]'],
-}
-
-
-# The same kind of place is often mapped in a second way. Without these every third dentist or guest house stays unseen.
-ALSO: dict[str, list[str]] = {
-    "hotel": ['["tourism"~"guest_house|motel"]'],
-    "cafe": ['["shop"~"coffee|pastry"]["name"~"caf",i]'],
-    "baecker": ['["shop"~"pastry|confectionery"]'],
-    "arztprax": ['["healthcare"~"doctor|clinic|centre"]'],
-    "zahnarzt": ['["healthcare"="dentist"]'],
-    "apothek": ['["healthcare"="pharmacy"]'],
-    "physio": ['["healthcare"~"physio",i]', '["healthcare"]["name"~"physio",i]', '["office"]["name"~"physio",i]'],
-    "psychotherap": ['["healthcare"~"psycho",i]', '["healthcare"]["name"~"psychother",i]'],
-    "hebamme": ['["healthcare"]["name"~"hebamme",i]'],
-    "tierarzt": ['["healthcare"="veterinary"]'],
-    "krankenh": ['["healthcare"="hospital"]', '["amenity"="clinic"]'],
-    "pflege": ['["amenity"="nursing_home"]', '["healthcare"~"nurse|home_care"]', '["office"]["name"~"pflegedienst",i]'],
-    "fitness": ['["leisure"="sports_centre"]["sport"~"fitness",i]'],
-    "yogast": ['["leisure"~"fitness_centre|sports_centre"]["name"~"yoga",i]', '["shop"]["name"~"yoga",i]'],
-    "kosmetik": ['["shop"~"cosmetics|massage"]', '["leisure"="spa"]'],
-    "software": ['["office"~"software|telecommunication"]', '["office"]["name"~"software|informatik|digital",i]'],
-    "werbeagentur": ['["office"~"graphic_design|marketing|web_design"]', '["office"]["name"~"werbe|agentur|design",i]'],
-    "elektri": ['["shop"~"electrical|electronics"]["name"~"elektro",i]', '["office"="company"]["name"~"elektro",i]'],
-    "klempner": ['["craft"~"hvac|heating_engineer"]["name"~"sanit|bad",i]', '["shop"~"bathroom_furnishing|plumbing"]'],
-    "heizungsb": ['["craft"~"heating_engineer|plumber"]', '["office"="company"]["name"~"heizung",i]'],
-    "maler": ['["craft"~"plasterer|paperhanger"]', '["shop"="paint"]'],
-    "dachdeck": ['["office"="company"]["name"~"dach|bedachung",i]'],
-    "schreiner": ['["shop"~"furniture|kitchen"]["name"~"schreiner|tischler",i]'],
-    "bauuntern": ['["office"="company"]["name"~"bau",i]', '["craft"~"bricklayer|concrete"]'],
-    "gaertner": ['["craft"~"landscap|tree",i]', '["office"="company"]["name"~"garten",i]'],
-    "architekt": ['["office"="company"]["name"~"architekt",i]'],
-    "anwalt": ['["office"]["name"~"rechtsanw",i]'],
-    "steuer": ['["office"~"accountant|tax",i]', '["office"]["name"~"steuerber",i]'],
-    "unternehmensb": ['["office"]["name"~"consult|unternehmensberat",i]'],
-    "immobil": ['["office"]["name"~"immobil",i]'],
-    "eventlocation": ['["amenity"~"conference_centre|exhibition_centre"]', '["building"]["name"~"festsaal|eventhalle",i]'],
-    "catering": ['["shop"]["name"~"catering|partyservice",i]', '["office"]["name"~"catering",i]'],
-    "kita": ['["amenity"="childcare"]'],
-    "musikschul": ['["amenity"~"school|prep_school"]["name"~"musikschul",i]'],
-    "tanzschul": ['["leisure"]["name"~"tanzschul|tanzstudio",i]'],
-    "hersteller": ['["industrial"="factory"]', '["office"="company"]["name"~"fabrik|werk|maschinen|technik",i]'],
-    "fotograf": ['["shop"~"photo",i]["name"~"foto|photo",i]', '["office"="photographer"]'],
-    "reinigung": ['["office"="company"]["name"~"reinigung|cleaning",i]'],
-    "umzugsfirm": ['["office"="company"]["name"~"umz[uü]g",i]', '["shop"="storage_rental"]'],
-    "hausverwalt": ['["office"]["name"~"hausverwalt",i]'],
-    "druckerei": ['["craft"="print_shop"]', '["shop"~"copyshop|printer",i]'],
-    "sportverein": ['["club"]["sport"]', '["leisure"="sports_centre"]["name"~"verein|e.v|sv |tv |tsv",i]'],
-    "werkstatt": ['["shop"~"tyres|car_parts"]["name"~"werkstatt|service",i]'],
-    "fahrradl": ['["craft"="bicycle_repair"]', '["service:bicycle:repair"="yes"]["name"]'],
-}
-for _kind, _more in ALSO.items():
-    INDUSTRY_TAGS[_kind] = [*INDUSTRY_TAGS[_kind], *(x for x in _more if x not in INDUSTRY_TAGS[_kind])]
-
-
-# Names offered in the form. Each one leads to real map categories (checked by a test).
-INDUSTRY_NAMES = (
-    "Restaurant",
-    "Cafe",
-    "Bar",
-    "Hotel",
-    "Bäckerei",
-    "Catering",
-    "Friseur",
-    "Kosmetikstudio",
-    "Fitnessstudio",
-    "Arztpraxis",
-    "Zahnarzt",
-    "Physiotherapie",
-    "Apotheke",
-    "Pflegeeinrichtung",
-    "Anwalt",
-    "Steuerberater",
-    "Architekt",
-    "Immobilienmakler",
-    "Versicherung",
-    "Bank",
-    "Software",
-    "Werbeagentur",
-    "Autohaus",
-    "Werkstatt",
-    "Fahrschule",
-    "Handwerk",
-    "Elektriker",
-    "Schreiner",
-    "Einzelhandel",
-    "Supermarkt",
-    "Sportgeschäft",
-    "Blumenladen",
-    "Reisebüro",
-    "Eventlocation",
-    "Club",
-    "Schule",
-    "Kita",
-    "Zeitung",
-    "Radio",
-    "Bibliothek",
-    "Gemeindezentrum",
-    "Notar",
-    "Klempner",
-    "Heizungsbau",
-    "Maler",
-    "Dachdecker",
-    "Fliesenleger",
-    "Bodenleger",
-    "Glaser",
-    "Fensterbau",
-    "Zimmerei",
-    "Bauunternehmen",
-    "Metallbau",
-    "Gerüstbau",
-    "Schornsteinfeger",
-    "Raumausstatter",
-    "Steinmetz",
-    "Schuhmacher",
-    "Schneider",
-    "Elektronikreparatur",
-    "Gärtner",
-    "Schlüsseldienst",
-    "Hausverwaltung",
-    "Umzugsfirma",
-    "Energieberatung",
-    "Psychotherapie",
-    "Hebamme",
-    "Tierarzt",
-    "Krankenhaus",
-    "Fotograf",
-    "Ferienwohnung",
-    "Jugendherberge",
-    "Schwimmbad",
-    "Museum",
-    "Unternehmensberatung",
-    "Coworking",
-    "Galerie",
-    "Verlag",
-    "Buchhandlung",
-    "Theater",
-    "Hersteller",
-    "Großhandel",
-    "Behörde",
-    "Stiftung",
-    "Hofladen",
-    "Druckerei",
-    "Reinigung",
-    "Spedition",
-    "Hochschule",
-    "Forschungsinstitut",
-    "Personalvermittlung",
-    "Kirche",
-    "Sporthalle",
-    "Sportverein",
-    "Verein",
-    "Spieleladen",
-    "Musikschule",
-    "Tanzschule",
-    "Sprachschule",
-    "Nachhilfe",
-    "Ingenieurbüro",
-    "Fahrradladen",
-    "Optiker",
-    "Übersetzungsbüro",
-    "Tierheim",
-    "Investor",
-    "Bestatter",
-    "Hundeschule",
-    "Tierpension",
-    "Hundesalon",
-    "Zoohandlung",
-    "Wäscherei",
-    "Wertstoffhof",
-    "Secondhand",
-    "Autovermietung",
-    "Werkzeugverleih",
-    "Fahrradverleih",
-    "Bootsverleih",
-    "Beratungsstelle",
-    "Zoo",
-    "Freizeitpark",
-    "Kino",
-    "Escape-Room",
-    "Bowlingbahn",
-    "Kletterhalle",
-    "Yogastudio",
-    "Reitstall",
-    "Kampfsportschule",
-    "Campingplatz",
-    "Möbelhaus",
-    "Modegeschäft",
-    "Weinhandlung",
-    "Spielzeugladen",
-    "Musikgeschäft",
-    "Baumarkt",
-    "Juwelier",
-)
-
-
-def is_known_industry(name: str) -> bool:
-    words = fold(name).replace("/", " ").replace("-", " ").split()
-    return any(_matches(w, key) for w in words for key in INDUSTRY_TAGS)
-
-
-def _matches(word: str, key: str) -> bool:
-    """Short keys need the whole word: 'it' must not match 'italienisch', nor 'bar' 'barbershop'."""
-    word = word.replace("laeden", "laden").replace("haeuser", "haus")
-    return word in {key, key + "s", key + "n", key + "en"} if len(key) <= 4 else word.startswith(key)
-
-
-def osm_filters(industries: list[str], keywords: list[str]) -> list[str]:
-    filters: list[str] = []
-    for ind in industries:
-        f = fold(ind)
-        for key, tags in INDUSTRY_TAGS.items():
-            words = f.replace("/", " ").replace("-", " ").split()
-            if any(_matches(w, key) for w in words):
-                filters += [t for t in tags if t not in filters]
-    if not filters:  # unknown industry: search names of offices/shops/companies
-        for kw in (industries or keywords)[:3]:
-            safe = re.sub(r"[^\w \-]", ".", kw)
-            for base in ('["office"]', '["shop"]', '["craft"]'):
-                filters.append(f'{base}["name"~"{safe}",i]')
-    return filters
-
-
-def single_tags(filters: list[str]) -> list[tuple[str, str]]:
-    """The address search knows only one value at a time: 'craft ~ roofer|tinsmith' becomes two questions."""
-    out: list[tuple[str, str]] = []
-    for f in filters:
-        if m := re.fullmatch(r'\["([\w:]+)"(?:=|~)"\^?\(?([\w:|]+)\)?\$?"\]', f):
-            out += [(m[1], v) for v in m[2].split("|")]
-        elif f == '["shop"]':
-            out += [("shop", v) for v in ("gift", "interior_decoration", "clothes", "books")]
-    return list(dict.fromkeys(out))
+PLENTY = 40  # places of one kind
 
 
 class OSMSource:
     name = "openstreetmap"
     NOMINATIM = "https://nominatim.openstreetmap.org/search"
     REVERSE = "https://nominatim.openstreetmap.org/reverse"
+    LOOKUP = "https://nominatim.openstreetmap.org/lookup"
     OVERPASS = "https://overpass-api.de/api/interpreter"
+    cache: Path | None = None
+    city: City | None = None
     gap_s = 1.1  # the public server allows one request per second
     pauses = (5, 15, 30)  # seconds between attempts
 
-    KEEP_DAYS, KEEP_FILES = 7, 60  # shops do not move every week, and the public map server is often slow
+    DETAIL_DAYS, KEEP_DAYS, KEEP_FILES = 30, 7, 60  # shops do not move every week, and the public map server is often slow
 
-    def __init__(self, client: httpx.Client, user_agent: str, cache: Path | None = None) -> None:
-        """cache: folder for answers of the map server. A repeated search then starts at once and spares the server."""
-        self.client, self.headers, self.cache = client, {"User-Agent": user_agent}, cache
+    def __init__(self, client: httpx.Client, user_agent: str, cache: Path | None = None, city: City | None = None) -> None:
+        """cache: folder for answers of the map server. A repeated search then starts at once and spares the server.
+        city: the squares of the map with every named place, for the times when the server is busy."""
+        self.client, self.headers, self.cache, self.city = client, {"User-Agent": user_agent}, cache, city
         self._turn, self._next = threading.Lock(), 0.0
         self._busy: dict[str, threading.Lock] = {}
 
@@ -456,6 +69,18 @@ class OSMSource:
                 except OSError as e:
                     log.warning("map cache not written: %s", e)
             return answer
+
+    def count(self, profile: TargetProfile) -> int:
+        """How many there are around the first town. The tiles know most kinds at once, for the others the map server is asked."""
+        rules = osm_filters(profile.industries, profile.keywords)
+        if self.city is None or not all(held(f) for f in rules):
+            return len(self.search(profile, 5000))
+        fits = filter_of(rules, of_kind(profile.industries, NAMED))
+        start, found = time.monotonic(), []
+        for found, _ in rings(self.city, self._geocode(profile.regions[0]), min(profile.radius_km, 50), fits):  # noqa: B007
+            if time.monotonic() - start > 6:
+                break
+        return len(found)
 
     def warm(self, profile: TargetProfile) -> None:
         """Asks the map while the user still checks the form. Only the place and the kind of business are sent, as in the search itself."""
@@ -536,7 +161,8 @@ class OSMSource:
         return r
 
     def search_quick(self, profile: TargetProfile, limit: int, patience: float = 2.5) -> list[Candidate]:
-        """The full map if it answers in time. Otherwise a smaller selection at once, while the full answer is kept for the next search."""
+        """Within seconds, however busy the map server is. Its full answer if it comes in time, and it is kept for the next search in any case.
+        Meanwhile the places are read from the map tiles; for trades the tiles do not know, the address search gives a selection."""
         answer: Future[list[Candidate]] = Future()
 
         def ask() -> None:
@@ -545,18 +171,37 @@ class OSMSource:
             except BaseException as e:
                 answer.set_exception(e)
 
+        def answered() -> bool:
+            return answer.done() and answer.exception() is None
+
+        start = time.monotonic()
         threading.Thread(target=ask, daemon=True).start()
-        try:
-            return answer.result(timeout=patience)
+        wait([answer], timeout=0.2)  # known from an earlier search
+        tiles = [(r, *self._on_tiles(r, profile, limit, start + 2 * patience, answered)) for r in profile.regions[:2]]
+        found: dict[str, Candidate] = {}
+
+        def add(cands: list[Candidate]) -> None:
+            for c in cands:
+                found.setdefault(c.source_url, c)
+
+        rest = self._unseen(profile, sum(len(places) for *_, places in tiles))
+        try:  # when the tiles know it all, nobody waits for the server
+            add(answer.result(timeout=max(0.0, start + patience - time.monotonic()) if rest else 0))
         except Exception as e:  # too slow or too busy
             log.info("map not ready: %s", type(e).__name__)
-        found: dict[str, Candidate] = {}
+        whole = bool(found)
+        for region, lat, lon, places in tiles:
+            new = [e for e in places if self._page(e) not in found]
+            if whole:  # places only their name gives away; their details were not asked for yet
+                self._look_up(new, start + 2 * patience)
+            add(self._candidates(region, profile, lat, lon, new))
+        if whole:
+            return self._nearest(found, limit)
         for region in profile.regions[:2]:
-            for c in self._selection(region, profile):
-                found.setdefault(c.source_url, c)
+            add(self._selection(region, profile, rest))
         if len(found) < 5:  # a rare trade: worth a few more seconds, but nobody waits for a minute
             try:
-                return answer.result(timeout=4 if found else 11)
+                add(answer.result(timeout=4 if found else 11))
             except TimeoutError:
                 if not found:
                     raise TimeoutError("die Karte antwortet gerade nicht, versuch es in einer Minute noch einmal") from None
@@ -564,41 +209,151 @@ class OSMSource:
                 if not found:
                     raise
                 log.info("map gave up: %s", e)
+        return self._nearest(found, limit)
+
+    @staticmethod
+    def _nearest(found: dict[str, Candidate], limit: int) -> list[Candidate]:
         return sorted(found.values(), key=lambda c: c.distance_km or 0)[:limit]
 
-    def _selection(self, region: str, profile: TargetProfile) -> list[Candidate]:
-        """Up to 40 places per kind from the address search, which answers within a second."""
+    @staticmethod
+    def _page(place: dict) -> str:
+        return f"https://www.openstreetmap.org/{place['type']}/{place['id']}"
+
+    def _unseen(self, profile: TargetProfile, many: int) -> list[str]:
+        """The questions the tiles left open. Where they already found plenty of a kind, its rarer second name on the map can wait."""
+        if self.city is None:
+            return osm_filters(profile.industries, profile.keywords)
+        out: list[str] = []
+        for kind in profile.industries or [""]:
+            rules = osm_filters([kind] if kind else [], profile.keywords)
+            if many < PLENTY or not any(held(f, whole=False) for f in rules):
+                out += [f for f in rules if not held(f) and f not in out]
+        return out
+
+    def _on_tiles(self, region: str, profile: TargetProfile, limit: int, until: float, done: Callable[[], bool]) -> tuple[float, float, list[dict]]:
+        """The places the map tiles name, the closest first. While further squares are loading, website, phone and address of the closest ones
+        are looked up, until the map server has answered or the time is over."""
+        rules = [f for f in osm_filters(profile.industries, profile.keywords) if held(f, whole=False)]
+        named = of_kind(profile.industries, NAMED)
+        if self.city is None or not (rules or named):
+            return 0.0, 0.0, []
+        start, found, asked, jobs = time.monotonic(), [], 0, []
+        pool = ThreadPoolExecutor(1)
+        try:
+            lat, lon = self._geocode(region)
+            for found, sure in rings(self.city, (lat, lon), min(profile.radius_km, 50), filter_of(rules, named)):  # noqa: B007
+                certain = sum(e["km"] <= sure for e in found)
+                while asked + 50 <= certain and not done():
+                    jobs.append(pool.submit(self._look_up, found[asked : asked + 50], until))
+                    asked += 50
+                if certain >= min(limit, 250) or time.monotonic() - start > (1.0 if done() else 2.5):
+                    break
+            if not done():
+                jobs.append(pool.submit(self._look_up, found[asked:], until))
+            while not done() and time.monotonic() < until and not all(j.done() for j in jobs):
+                wait(jobs, timeout=0.1)
+            return lat, lon, found
+        except (httpx.HTTPError, ValueError, KeyError) as e:
+            log.info("no map tiles: %s", type(e).__name__)
+            return 0.0, 0.0, []
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+
+    def _look_up(self, places: list[dict], until: float) -> None:
+        """What OpenStreetMap knows about places given by their number, 50 with one question. The answers are remembered."""
+        known = self._remembered([self._page(e) for e in places])
+        new = []
+        for e in places:
+            if (tags := known.get(self._page(e))) is None:
+                new.append(e)
+            else:
+                e["tags"] = tags | e["tags"]
+        for i in range(0, len(new), 50):
+            if time.monotonic() > until:
+                return
+            part = {(e["type"], e["id"]): e for e in new[i : i + 50]}
+            try:
+                hits = self._ask_addresses(self.LOOKUP, {"osm_ids": ",".join(f"{sort[0].upper()}{number}" for sort, number in part)})
+            except (httpx.HTTPError, ValueError) as e:
+                log.info("no details: %s", type(e).__name__)
+                return
+            told = {self._page(e): {} for e in part.values()}
+            for hit in hits:
+                if e := part.get((hit.get("osm_type"), hit.get("osm_id"))):
+                    told[self._page(e)] = self._tags(hit)
+                    e["tags"] = self._tags(hit) | e["tags"]
+            self._remembered([], told)
+
+    def _remembered(self, pages: list[str], new: dict[str, dict] | None = None) -> dict[str, dict]:
+        """Details of places from earlier searches; new ones are added."""
+        if self.cache is None:
+            return {}
+        try:
+            self.cache.mkdir(parents=True, exist_ok=True)
+            with closing(sqlite3.connect(self.cache / "places.db", timeout=5)) as db, db:
+                db.execute("CREATE TABLE IF NOT EXISTS place (page TEXT PRIMARY KEY, day INTEGER, tags TEXT)")
+                today = int(time.time() // 86400)
+                if new:
+                    db.execute("DELETE FROM place WHERE day < ?", (today - self.DETAIL_DAYS,))
+                    rows = [(page, today, json.dumps(tags, ensure_ascii=False)) for page, tags in new.items()]
+                    db.executemany("INSERT OR REPLACE INTO place VALUES (?, ?, ?)", rows)
+                marks = ",".join("?" * len(pages))
+                rows = db.execute(f"SELECT page, tags FROM place WHERE page IN ({marks}) AND day >= ?", (*pages, today - self.DETAIL_DAYS))
+                return {page: json.loads(tags) for page, tags in rows}
+        except (OSError, sqlite3.Error, ValueError) as e:
+            log.warning("details not kept: %s", e)
+            return {}
+
+    def _ask_addresses(self, url: str, params: dict) -> list[dict]:
+        """The address search, at most once per second."""
+        with self._turn:
+            time.sleep(max(0.0, self._next - time.monotonic()))
+            self._next = time.monotonic() + self.gap_s
+            ask = params | {"format": "jsonv2", "extratags": "1", "addressdetails": "1"}
+            r = self.client.get(url, params=ask, headers=self.headers, timeout=8)
+        r.raise_for_status()
+        return r.json()
+
+    @staticmethod
+    def _tags(hit: dict) -> dict:
+        """An answer of the address search in the words of the map."""
+        a = hit.get("address") or {}
+        town = next((a[k] for k in ("city", "town", "village", "municipality") if a.get(k)), "")
+        tags = {"addr:street": a.get("road"), "addr:housenumber": a.get("house_number"), "addr:postcode": a.get("postcode"), "addr:city": town}
+        return {k: v for k, v in tags.items() if v} | (hit.get("extratags") or {}) | {"name": hit.get("name") or ""}
+
+    def _selection(self, region: str, profile: TargetProfile, rules: list[str], seconds: float = 5.0) -> list[Candidate]:
+        """Up to 40 places per question from the address search, which answers within a second. Where there are more, it is asked again for every
+        quarter of the area, as long as the time allows."""
         lat, lon = self._geocode(region)
-        elements: list[dict] = []
-        wide = min(profile.radius_km, 25)  # a box around the place itself: with its name alone Freiburg in Switzerland answers too
-        north, east = wide / 111, wide / (111 * math.cos(math.radians(lat)))
-        box = f"{lon - east:.4f},{lat + north:.4f},{lon + east:.4f},{lat - north:.4f}"
-        for key, value in single_tags(osm_filters(profile.industries, profile.keywords))[:4]:
-            with self._turn:
-                time.sleep(max(0.0, self._next - time.monotonic()))
-                self._next = time.monotonic() + self.gap_s
-                ask = {"q": f"[{key}={value}]", "viewbox": box, "bounded": "1", "limit": "40"}
-                ask |= {"format": "jsonv2", "extratags": "1", "addressdetails": "1"}
-                try:
-                    r = self.client.get(self.NOMINATIM, params=ask, headers=self.headers, timeout=8)
-                    r.raise_for_status()
-                    hits = r.json()
-                except (httpx.HTTPError, ValueError) as e:
-                    log.warning("selection failed: %s", e)
-                    continue
+        elements: dict[tuple, dict] = {}
+
+        def around(km: float) -> list:  # a box around the place itself: with its name alone Freiburg in Switzerland answers too
+            north, east = km / 111, km / (111 * math.cos(math.radians(lat)))
+            return [(tag, (lon - east, lat + north, lon + east, lat - north)) for tag in single_tags(rules)[:4]]
+
+        todo = around(min(profile.radius_km, 25))
+        first, until, far = len(todo), time.monotonic() + seconds, profile.radius_km > 25
+        while todo and (first > 0 or time.monotonic() < until):
+            first -= 1
+            (key, value), (w, n, e, s) = todo.pop(0)
+            box = ",".join(f"{x:.4f}" for x in (w, n, e, s))
+            try:
+                hits = self._ask_addresses(self.NOMINATIM, {"q": f"[{key}={value}]", "viewbox": box, "bounded": "1", "limit": "40"})
+            except (httpx.HTTPError, ValueError) as problem:
+                log.warning("selection failed: %s", problem)
+                continue
             for x in hits:
-                a = x.get("address") or {}
-                town = next((a[k] for k in ("city", "town", "village", "municipality") if a.get(k)), "")
-                tags = {
-                    "addr:street": a.get("road"),
-                    "addr:housenumber": a.get("house_number"),
-                    "addr:postcode": a.get("postcode"),
-                    "addr:city": town,
-                }
-                tags = {k: v for k, v in tags.items() if v} | (x.get("extratags") or {}) | {"name": x.get("name") or "", "_partial": "yes"}
                 if x.get("osm_type") and "lat" in x:
-                    elements.append({"type": x["osm_type"], "id": x["osm_id"], "lat": float(x["lat"]), "lon": float(x["lon"]), "tags": tags})
-        return [c for c in self._candidates(region, profile, lat, lon, elements) if (c.distance_km or 0) <= profile.radius_km]
+                    place = {"type": x["osm_type"], "id": x["osm_id"], "lat": float(x["lat"]), "lon": float(x["lon"])}
+                    elements[x["osm_type"], x["osm_id"]] = place | {"tags": self._tags(x) | {"_partial": "yes"}}
+            if len(hits) >= 40:
+                x, y = (w + e) / 2, (n + s) / 2
+                todo += [((key, value), quarter) for quarter in ((w, n, x, y), (x, n, e, y), (w, y, x, s), (x, y, e, s))]
+            if not todo and far and len(elements) < 5:  # something rare: also look further away
+                todo, far = around(profile.radius_km), False
+        found = self._candidates(region, profile, lat, lon, list(elements.values()))
+        return [c for c in found if (c.distance_km or 0) <= profile.radius_km]
 
     def _elements(self, region: str, profile: TargetProfile) -> tuple[float, float, list[dict]]:
         lat, lon = self._geocode(region)
@@ -630,7 +385,7 @@ class OSMSource:
                     email=tags.get("email") or tags.get("contact:email"),
                     phone=tags.get("phone") or tags.get("contact:phone"),
                     source=self.name,
-                    source_url=f"https://www.openstreetmap.org/{el['type']}/{el['id']}",
+                    source_url=self._page(el),
                     distance_km=km,
                     match="exact" if certain else "",
                     raw=tags | ({"_place": place} if place else {}),

@@ -56,21 +56,22 @@ def make_services(settings: Settings) -> Services:
         from reachpilot.demo import demo_services
 
         return demo_services(settings)
-    client = httpx.Client(timeout=30)
+    client = httpx.Client(timeout=30, limits=httpx.Limits(max_connections=120, max_keepalive_connections=60))
     ua = user_agent(settings)
-    osm = OSMSource(client, ua, Path(settings.data_dir) / "map")
+    city = City(client, Path(settings.data_dir) / "city")
+    osm = OSMSource(client, ua, Path(settings.data_dir) / "map", city)
     data = OpenData(client, Path(settings.data_dir) / "open")
     public = {s.name: s(data, client, osm.position) for s in (AwardSource, CallSource, ResearchSource)}
     return Services(
         llm=make_llm(settings),
         embedder=make_embedder(settings),
-        sources={"arbeitsagentur": BAJobSource(client), "arbeitnow": ArbeitnowSource(client), "openstreetmap": osm, **public},
+        sources={"arbeitsagentur": BAJobSource(client), "arbeitnow": ArbeitnowSource(client, osm.position), "openstreetmap": osm, **public},
         fetcher=Fetcher(client, ua, settings.fetch_delay_s, check_address=True),
         email_channel=EmailChannel.from_settings(settings),
         sender_name=settings.sender_name,
         matcher=make_matcher(settings),
         meaning=make_meaning(make_matcher(settings)),
         quick=settings.quick,
-        city=City(client, Path(settings.data_dir) / "city"),
+        city=city,
         voice=Voice(Path(settings.data_dir) / "voice"),
     )

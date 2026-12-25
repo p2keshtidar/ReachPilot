@@ -254,7 +254,7 @@ def town(request: Request, hits: list[dict], order: list[int] = (), most: int = 
     return {
         "start": centre_of(placed[0][1]["place"]) or placed[0][2],
         "matches": matches,
-        "url": "/api/city/{x}/{y}?d=4",
+        "url": "/api/city/{x}/{y}?d=8",
         "v": templates.env.globals["static_version"],
         "only": only,
     }

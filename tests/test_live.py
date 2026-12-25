@@ -130,14 +130,14 @@ def test_nobody_waits_a_minute_for_the_map(monkeypatch):
 
     source, never = OSMSource.__new__(OSMSource), threading.Event()
     monkeypatch.setattr(source, "search", lambda profile, limit: never.wait(30), raising=False)
-    monkeypatch.setattr(source, "_selection", lambda region, profile: [place("Radhaus")], raising=False)
+    monkeypatch.setattr(source, "_selection", lambda region, profile, rules: [place("Radhaus")], raising=False)
     found = source.search_quick(TargetProfile(offer_summary="x", regions=["Freiburg"]), 10, patience=0.01)
     never.set()
     assert [c.name for c in found] == ["Radhaus"]
 
 
 def test_the_quick_map_can_ask_for_every_trade():
-    from reachpilot.sources.osm import INDUSTRY_NAMES, osm_filters, single_tags
+    from reachpilot.sources.kinds import INDUSTRY_NAMES, NAMED, of_kind, osm_filters, single_tags
 
     assert single_tags(osm_filters(["Dachdecker"], [])) == [("craft", "roofer"), ("craft", "tinsmith")]
-    assert all(single_tags(osm_filters([name], [])) for name in INDUSTRY_NAMES)
+    assert all(single_tags(osm_filters([name], [])) or of_kind([name], NAMED) for name in INDUSTRY_NAMES)

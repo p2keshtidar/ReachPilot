@@ -834,6 +834,8 @@ body:has(#city) { overflow: hidden; height: 100svh; display: flex; flex-directio
 @media (max-width: 760px) { .aud-ask { grid-template-columns: 1fr; } }
 
 .city-street { position: absolute; left: 0; top: 0; color: #fff; font: 600 .8rem/1 var(--font); white-space: nowrap; text-shadow: 0 0 3px #0a1430, 0 0 3px #0a1430, 0 1px 6px #0a1430; pointer-events: none; }
+.city-street.sight { color: #ffe9b0; font-size: .74rem; font-weight: 700; } .city-street.number { font-size: .68rem; font-weight: 500; opacity: .92; }
+.city.level .city-street { color: #1b2a4a; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff; } .city.level .city-street.sight { color: #7a1f4d; }
 .flat-map { font-size: .9rem !important; font-weight: 800; } .city.level .flat-map { background: #ffd35c !important; color: #10223d !important; }
 
 /* results: quick filters, one tap to reach somebody, and the places not read yet */
@@ -845,3 +847,25 @@ body:has(#city) { overflow: hidden; height: 100svh; display: flex; flex-directio
 @media (hover: none), (max-width: 760px) { .quick .keys { display: none; } .more-hits { flex-direction: column; align-items: stretch; } }
 .city.part { box-shadow: 0 18px 50px -22px rgba(8, 18, 44, .55); }
 @media (prefers-reduced-motion: no-preference) { .matches .match { transition: box-shadow .2s, background .3s, translate .25s cubic-bezier(.2, .8, .2, 1); } .matches .match:hover { translate: 0 -2px; } button.go:not(:disabled), .button.go { transition: translate .15s, filter .2s; } :is(button.go, .button.go):hover { filter: brightness(1.08); } :is(button.go, .button.go):active { translate: 0 1px; } }
+
+/* one question to all matches */
+.ask-all { margin: 0 0 1.1rem; padding: .9rem 1rem 1rem; border-radius: 14px; background: var(--accent-soft); } .ask-all label { display: block; font-weight: 700; margin: 0 0 .4rem; }
+.ask-all > div { display: flex; gap: .5rem; } .ask-all input { flex: 1; min-width: 0; margin: 0; } .ask-all button.go { flex: none; margin: 0; } .ask-all [role=status] { margin: .5rem 0 0; } .ask-all .only-asked { margin-top: .6rem; background: var(--surface); }
+.asked { margin: .45rem 0 0; font-size: .92rem; line-height: 1.45; } .asked b { padding: .05rem .5rem; border-radius: 999px; background: var(--raised); } .asked.yes b { background: #1f8a4c; color: #fff; } .asked.no b { background: #b3261e; color: #fff; } .asked.told b { background: var(--accent); color: var(--on-accent, #fff); } .asked q { quotes: "„" "“"; } .matches .asked a { font: 600 .86rem/1.4 var(--font); white-space: nowrap; }
+.asked-before { margin-top: .4rem; font-size: .88rem; } .asked-before summary { color: var(--muted); cursor: pointer; }
+
+/* results on a phone: the matches come first, the map is one tap away */
+.map-float { display: none; }
+@media (max-width: 760px) {
+  main:has(.matches) .actions { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1.1rem; padding: .2rem 1.1rem .6rem; scrollbar-width: none; scroll-snap-type: x proximity; mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  main:has(.matches) .actions::-webkit-scrollbar { display: none; }
+  main:has(.matches) .actions > * { flex: none; scroll-snap-align: start; scroll-margin-left: 1.1rem; }
+  main:has(.matches) .actions:has(details[open]) { flex-wrap: wrap; mask-image: none; }
+  .beside:has(.matches) aside { order: 1; }
+  .quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1.1rem; padding-inline: 1.1rem; } .quick::-webkit-scrollbar { display: none; } .quick > * { flex: none; }
+  .matches .match { padding: 1rem 1rem .8rem; grid-template-columns: 2.6rem minmax(0, 1fr) !important; } .matches .match .fit { position: absolute; top: .9rem; right: 1rem; margin: 0; } .matches .match .org > a { display: block; padding-right: 3.4rem; }
+  .matches .match .reach-row { grid-column: 1 / -1; flex-wrap: nowrap; } .matches .match .reach-row > * { flex: 1; justify-content: center; }
+  .map-float { display: inline-flex; position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 30; padding: .75rem 1.5rem; border-radius: 999px; box-shadow: 0 6px 24px rgba(8, 18, 44, .35); }
+  main:has(.dock:not([hidden])) .map-float { display: none; }
+}
+@media (max-width: 760px) { body:has(.city-card) .talk-open { top: 11.5rem; bottom: auto; } } /* not on top of the buttons under the map */

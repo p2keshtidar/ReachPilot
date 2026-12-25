@@ -13,7 +13,8 @@ HEADERS = {"X-API-Key": "jobboerse-jobsuche"}
 WORKING_TIME = {"vollzeit": "vz", "teilzeit": "tz", "minijob": "mj"}
 HOURS = {"arbeitszeitVollzeit": "Vollzeit", "arbeitszeitTeilzeit": "Teilzeit", "istGeringfuegigeBeschaeftigung": "Minijob"}
 OFFER_KIND = {"praktikum": "34", "ausbildung": "4"}
-MAX_TITLES, MAX_REGIONS, MAX_KEYWORDS, MAX_SKILLS = 4, 3, 3, 2
+MAX_TITLES, MAX_REGIONS, MAX_KEYWORDS, MAX_SKILLS, PAGES = 4, 3, 3, 2, 3
+FEW_ENOUGH = {"werkstudent": "Werkstudent", "praktikum": "Praktikum"}  # kinds of jobs of which every single one near a town can be looked at
 
 
 def _clean(text: str | None) -> str:
@@ -78,6 +79,10 @@ class BAJobSource:
                 out.append(params | {"was": f"{w} Homeoffice"})  # the API has no working filter; hits are checked below
             if not profile.regions and not profile.remote_ok:
                 out.append(params)
+        if kind in FEW_ENOUGH:  # no word of "Werkstudent DevOps" says "Informatik". The titles are compared by meaning afterwards
+            every = common | {"was": FEW_ENOUGH[kind], "_names": None} | ({"angebotsart": OFFER_KIND[kind]} if kind in OFFER_KIND else {})
+            near = [{"wo": region, "umkreis": str(profile.radius_km)} for region in profile.regions[:MAX_REGIONS]]
+            out += [every | place | {"page": str(page)} for place in near for page in range(1, PAGES + 1)]
         return out
 
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
@@ -90,11 +95,15 @@ class BAJobSource:
 
     def _search(self, profile: TargetProfile) -> dict[str, Candidate]:
         found: dict[str, Candidate] = {}
+        full = True
         for params in self._queries(profile):
             names = params.pop("_names")
+            if params["page"] != "1" and not full:  # the page before was the last one
+                continue
             r = self.client.get(self.URL, params=params, headers=HEADERS, timeout=30)
             r.raise_for_status()
             answer = r.json()
+            full = len(answer.get("ergebnisliste") or []) >= int(params["size"])
             centre = next(iter((answer.get("woOutput") or {}).get("koordinaten") or []), None) if "wo" in params else None
             for position, job in enumerate(answer.get("ergebnisliste") or []):
                 employer, refnr = _clean(job.get("firma")), job.get("referenznummer", "")
@@ -119,7 +128,8 @@ class BAJobSource:
                         "published": job.get("datumErsteVeroeffentlichung"),
                         "remote": bool(job.get("homeofficemoeglich")),
                         "hours": sorted({v for k, v in HOURS.items() if any(x.startswith(k) and job[x] is True for x in job)}),
-                        "names": names,  # the posting was found by this must-have, so its text most likely contains it
+                        "names": names or "",  # the posting was found by this must-have, so its text most likely contains it
+                        "by_kind": names is None,  # found only because it is a student job near the town
                     },
                 )
         return found

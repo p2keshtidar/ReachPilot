@@ -6,6 +6,7 @@ form the page can draw. The tile server learns which squares are wanted, not wha
 import gzip
 import json
 import math
+import random
 import struct
 import threading
 import time
@@ -19,9 +20,13 @@ from reachpilot.geo import Point
 
 ZOOM = 14  # the level at which the houses are complete
 SOURCE = "https://tiles.openfreemap.org/planet"
-KEEP_DAYS, MOST_FILES = 60, 900
+KEEP_DAYS, MOST_FILES, MOST_PLACES = 60, 900, 6000
 UNKNOWN = (5.0, 6.0)  # heights that stand for "nobody has measured it"
 WIDTH = {"motorway": 16, "trunk": 14, "primary": 12, "secondary": 10, "tertiary": 8, "minor": 6, "service": 4, "track": 3, "path": 2, "rail": 3}
+MARGIN = 64  # a square also contains this much of its neighbours, everything beyond is cut off
+PAVED = 10  # a square of stone among the kinds of ground
+SIGHTS = set("cathedral castle museum theatre townhall station university library stadium zoo aquarium opera courthouse".split())
+SIGHTS |= {"christian", "jewish", "muslim", "hospital", "arts_centre", "theme_park"}
 GREEN = {"wood": 2, "grass": 1, "park": 1, "farmland": 3, "cemetery": 1, "pitch": 1, "stadium": 1, "sand": 3}
 
 
@@ -64,6 +69,8 @@ def _fields(data: bytes) -> Iterator[tuple[int, int | bytes]]:
 
 
 def _packed(data: bytes) -> list[int]:
+    if data.isascii():  # only numbers below 128, one byte each
+        return list(data)
     out, at = [], 0
     while at < len(data):
         value, at = _varint(data, at)
@@ -157,7 +164,7 @@ def _polygons(rings: list[list[int]]) -> list[list[list[int]]]:
 def _belongs(ring: list[int]) -> bool:
     """A house on the edge lies in two squares. The one with its middle draws it. If it is cut off at the margin, both do: neither has it whole."""
     x, y = ring[::2], ring[1::2]
-    if min(x) < -60 or min(y) < -60 or max(x) > 4156 or max(y) > 4156:
+    if min(x) <= -MARGIN or min(y) <= -MARGIN or max(x) >= 4096 + MARGIN or max(y) >= 4096 + MARGIN:
         return True
     return 0 <= (min(x) + max(x)) / 2 < 4096 and 0 <= (min(y) + max(y)) / 2 < 4096
 
@@ -180,6 +187,19 @@ def _raise(houses: list) -> None:
         house[0] = 3.2 if size < 45 else 5.0 if size < 90 else round(min(usual, 16.0 if size < 900 else 11.0), 1)
 
 
+def _middle(line: list[int]) -> tuple[int, int, int]:
+    """Halfway along a street, and the direction it runs in there: degrees against the clock from the east, never upside down."""
+    steps = [math.hypot(line[i + 2] - line[i], line[i + 3] - line[i + 1]) for i in range(0, len(line) - 2, 2)]
+    rest = sum(steps) / 2
+    for i, step in enumerate(steps):
+        if rest <= step and step:
+            (ax, ay, bx, by), t = line[2 * i : 2 * i + 4], rest / step
+            angle = math.degrees(math.atan2(ay - by, bx - ax))
+            return round(ax + (bx - ax) * t), round(ay + (by - ay) * t), round((angle + 90) % 180 - 90)
+        rest -= step
+    return line[0], line[1], 0
+
+
 def drawing(data: bytes) -> dict:
     """Only what the page draws, in the coordinates of the square (0 to 4096, y to the south). A house is [height, floor above ground, rings]."""
     found = layers(data)
@@ -190,9 +210,12 @@ def drawing(data: bytes) -> dict:
             houses += [[round(min(tall, 400), 1), round(low, 1), rings_] for rings_ in _polygons(rings) if _belongs(rings_[0])]
     _raise(houses)
     for kind, p, lines in found.get("transportation", []):
-        wide = WIDTH.get(str(p.get("class")))
-        if kind == 2 and wide and p.get("brunnel") != "tunnel":
-            streets += [[wide, 1 if p.get("class") == "rail" else 0, line] for line in lines if len(line) >= 4]
+        wide, walk = WIDTH.get(str(p.get("class"))), p.get("subclass") == "pedestrian"
+        if kind == 3 and p.get("class") == "path" and p.get("brunnel") != "tunnel":  # a market place, a square in front of a church
+            green += [[PAVED, rings] for rings in _polygons(lines)]
+        if kind == 2 and wide and p.get("brunnel") != "tunnel":  # 0 street, 1 rails, 2 a street for people on foot
+            sort = 1 if p.get("class") == "rail" else 2 if walk else 0
+            streets += [[7 if walk else wide, sort, line] for line in lines if len(line) >= 4]
     for kind, p, rings in found.get("water", []):
         if kind == 3 and p.get("brunnel") != "tunnel":
             water += _polygons(rings)
@@ -203,12 +226,60 @@ def drawing(data: bytes) -> dict:
                 green += [[sort, rings_] for rings_ in _polygons(rings)]
     names = []
     for _, p, lines in found.get("transportation_name", []):
-        for line in lines if p.get("name") and p.get("class") not in ("rail", "transit", "path", "ferry") else []:
-            i = len(line) // 4 * 2  # the middle of the line, and the direction it runs in there
-            i = min(i, len(line) - 4) if len(line) >= 4 else 0
-            if len(line) >= 4 and 0 <= line[i] < 4096 and 0 <= line[i + 1] < 4096:
-                names.append([str(p["name"]), *line[i : i + 2], WIDTH.get(str(p.get("class")), 6)])
-    return {"houses": houses, "streets": streets, "water": water, "green": green, "names": names}
+        walk = p.get("subclass") == "pedestrian"
+        for line in lines if p.get("name") and (walk or p.get("class") not in ("rail", "transit", "path", "ferry")) else []:
+            if len(line) >= 4:
+                x, y, angle = _middle(line)
+                if 0 <= x < 4096 and 0 <= y < 4096:
+                    names.append([str(p["name"]), x, y, WIDTH.get(str(p.get("class")), 6) if not walk else 7, angle])
+    inside = lambda points: bool(points) and 0 <= points[0][0] < 4096 and 0 <= points[0][1] < 4096  # noqa: E731
+    numbers = [[str(p["housenumber"])[:9], *at[0][:2]] for _, p, at in found.get("housenumber", []) if p.get("housenumber") and inside(at)]
+    sights = [
+        [str(p["name"])[:44], *at[0][:2], int(p.get("class") == "place_of_worship")]  # 1: a church, a mosque, a synagogue
+        for _, p, at in found.get("poi", [])
+        if p.get("name") and p.get("subclass") in SIGHTS and inside(at)
+    ]
+    return {"houses": houses, "streets": streets, "water": water, "green": green, "names": names, "numbers": numbers, "sights": sights}
+
+
+DULL = set(
+    """parking bollard gate garden waste_basket bicycle_parking bus playground shelter lift_gate information recycling cycle_barrier post toilets
+    atm railway motorcycle_parking drinking_water entrance picnic_site brownfield basin pitch swimming_pool dog_park cemetery telephone
+    enclosure sally_port stile monument aerialway bicycle_rental""".split()
+)
+
+
+def places(data: bytes) -> list[list]:
+    """The named places of a square: [number, class, kind, name, x, y]. The number leads to everything else OpenStreetMap knows about it."""
+    out = []
+    for field, raw in _fields(data):
+        if field != 3 or next((v for f, v in _fields(raw) if f == 1), b"") != b"poi":
+            continue
+        keys, values, features = [], [], []
+        for f, v in _fields(raw):
+            if f == 2:
+                features.append(v)
+            elif f == 3:
+                keys.append(v.decode())
+            elif f == 4:
+                values.append(_value(v))
+        for feature in features:
+            number, tags, pen = 0, [], b""
+            for f, v in _fields(feature):
+                if f == 1:
+                    number = v
+                elif f == 2:
+                    tags = _packed(v)
+                elif f == 4:
+                    pen = v
+            p = {keys[a]: values[b] for a, b in zip(tags[::2], tags[1::2], strict=False)}
+            dull = p.get("class") in DULL and p.get("subclass") != "post_office" or p.get("subclass") == "charging_station"
+            if not p.get("name") or dull or number % 10 not in (1, 2, 3) or not (line := _lines(_packed(pen))):
+                continue
+            x, y = line[0][:2]
+            if 0 <= x < 4096 and 0 <= y < 4096:  # what reaches over the edge belongs to the next square
+                out.append([f"{' nwr'[number % 10]}{number // 10}", str(p.get("class")), str(p.get("subclass")), str(p["name"]), x, y])
+    return out
 
 
 def facts(data: bytes, wanted: frozenset[str]) -> dict:
@@ -281,7 +352,7 @@ class City:
 
     def square(self, x: int, y: int) -> bytes:
         """The drawing of one square as JSON."""
-        return self._made(f"town4-{x}-{y}.json", x, y, drawing)
+        return self._made(f"town8-{x}-{y}.json", x, y, drawing)
 
     def facts(self, squares: list[tuple[int, int]]) -> Iterator[tuple[int, int, dict]]:
         """Houses, streets and places of several squares, loaded side by side."""
@@ -292,7 +363,20 @@ class City:
             for (x, y), raw in zip(squares, made, strict=True):
                 yield x, y, json.loads(raw)
 
-    def _made(self, name: str, x: int, y: int, make: Callable[[bytes], dict]) -> bytes:
+    def places(self, squares: list[tuple[int, int]]) -> Iterator[tuple[int, int, list[list]]]:
+        """The named places of several squares, loaded side by side. A square that does not come is empty: the others are still worth it."""
+
+        def one(square: tuple[int, int]) -> list[list]:
+            try:
+                return json.loads(self._made(f"places/{square[0]}-{square[1]}.json", *square, places))
+            except (httpx.HTTPError, ValueError, KeyError, IndexError):
+                return []
+
+        with ThreadPoolExecutor(48) as pool:
+            for (x, y), found in zip(squares, pool.map(one, squares), strict=True):
+                yield x, y, found
+
+    def _made(self, name: str, x: int, y: int, make: Callable[[bytes], dict | list]) -> bytes:
         file = self.folder / name
         try:
             if time.time() - file.stat().st_mtime < KEEP_DAYS * 86400:
@@ -304,12 +388,14 @@ class City:
             r.raise_for_status()
         out = json.dumps(make(r.content if r.status_code == 200 else b""), separators=(",", ":"), ensure_ascii=False).encode()
         try:
-            self.folder.mkdir(parents=True, exist_ok=True)
+            file.parent.mkdir(parents=True, exist_ok=True)
             part = file.with_suffix(f".{threading.get_ident()}.part")
             part.write_bytes(out)
             part.replace(file)
-            for old in sorted(self.folder.glob("*.json"), key=lambda f: -f.stat().st_mtime)[MOST_FILES:]:
-                old.unlink(missing_ok=True)
+            if random.random() < 0.02:  # now and then is enough, a search can bring hundreds of squares
+                most = MOST_PLACES if name.startswith("places/") else MOST_FILES
+                for old in sorted(file.parent.glob("*.json"), key=lambda f: -f.stat().st_mtime)[most:]:
+                    old.unlink(missing_ok=True)
         except OSError:
             pass  # drawn all the same, only not kept
         return out

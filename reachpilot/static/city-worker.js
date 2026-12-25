@@ -108,11 +108,35 @@ self.onmessage = async ({ data }) => {
       if (best >= 0) { own.set(best, id); found.push([id, map.houses[best][0]]); }
     });
 
+    // churches: the house around the point, and the towers that touch it and rise above it
+    const sacred = new Set(), size2 = (ring) => { let a = 0; for (let j = 0; j < ring.length; j += 2) a += ring[j] * ring[(j + 3) % ring.length] - ring[(j + 2) % ring.length] * ring[j + 1]; return (Math.abs(a) / 2) * k * k; };
+    for (const [, x, y, holy] of map.sights || []) if (holy) map.houses.forEach(([, , rings], i) => { if (within(x, y, rings[0])) sacred.add(i); });
+    const touches = (ring, wall) => {
+      for (let j = 0; j < ring.length; j += 2) {
+        const x = ring[j], y = ring[j + 1];
+        if (within(x, y, wall)) return true;
+        for (let m = 0; m < wall.length; m += 2) {
+          const ax = wall[m], ay = wall[m + 1], dx = wall[(m + 2) % wall.length] - ax, dy = wall[(m + 3) % wall.length] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+          if (Math.hypot(ax + dx * t - x, ay + dy * t - y) * k < 1.2) return true;
+        }
+      }
+      return false;
+    };
+    const close = (p, q) => Math.abs(p[0] - q[0]) * k < 140 && Math.abs(p[1] - q[1]) * k < 140;
+    for (let round = 0, fresh = [...sacred]; round < 3 && fresh.length; round++) {
+      const next = [];
+      map.houses.forEach(([tall, , rings], i) => {
+        if (tall < 16 || sacred.has(i) || size2(rings[0]) > 900) return;
+        if (fresh.some((s) => tall >= map.houses[s][0] * (round ? 0.6 : 1.2) && close(rings[0], map.houses[s][2][0]) && touches(rings[0], map.houses[s][2][0]))) { sacred.add(i); next.push(i); }
+      });
+      fresh = next;
+    }
+
     const v = [], idx = []; // x, y, z, along the wall, height on the wall (-1 = roof), kind of house, match
     let n = 0;
     map.houses.forEach(([tall, low, rings], i) => {
-      const seed = chance(rings[0][0] * 0.37 + rings[0][1] * 0.91), mark = own.get(i) ?? -1; // the same house looks the same from both squares
-      const box = low === 0 && rings.length === 1 && tall < 19 && mark < 0 ? boxOf(rings[0], k) : null;
+      const seed = chance(rings[0][0] * 0.37 + rings[0][1] * 0.91) + (sacred.has(i) ? 10 : 0), mark = own.get(i) ?? -1; // the same house looks the same from both squares
+      const box = low === 0 && rings.length === 1 && tall < 19 && mark < 0 && !sacred.has(i) ? boxOf(rings[0], k) : null;
       let eaves = tall;
       if (box) { // a pitched roof: two slopes along the longer side, two gables
         const rise = Math.min(box.b * k * 0.42, 5.5, tall * 0.45), over = 0.35 / k, [ux, uy] = box.u, [wx, wy] = [-uy, ux];
@@ -123,6 +147,16 @@ self.onmessage = async ({ data }) => {
         idx.push(n, n + 1, n + 5, n, n + 5, n + 4, n + 2, n + 3, n + 4, n + 2, n + 4, n + 5);
         n += 6;
         for (const [p, q, r] of [[c[0], c[3], c[4]], [c[1], c[2], c[5]]]) { for (const [x, y, z] of [p, q, r]) v.push(x * k, -y * k, z, 0, 0.05, seed, mark); idx.push(n, n + 1, n + 2); n += 3; }
+      } else if (sacred.has(i) && rings.length === 1 && size2(rings[0]) < 260 && tall > 15) { // a spire
+        const ring = rings[0], many = ring.length / 2;
+        let cx = 0, cy = 0;
+        for (let j = 0; j < ring.length; j += 2) { cx += ring[j] / many; cy += ring[j + 1] / many; }
+        const top = tall + Math.min(26, Math.sqrt(size2(ring)) * 1.05);
+        for (let j = 0; j < ring.length; j += 2) {
+          v.push(X(ring[j]), Y(ring[j + 1]), tall, 0, -1, seed, mark, X(ring[(j + 2) % ring.length]), Y(ring[(j + 3) % ring.length]), tall, 0, -1, seed, mark, X(cx), Y(cy), top, 0, -1, seed, mark);
+          idx.push(n, n + 1, n + 2);
+          n += 3;
+        }
       } else {
         const [points, roof] = triangles(rings);
         for (const [x, y] of points) v.push(X(x), Y(y), tall, 0, -1, seed, mark);
@@ -142,7 +176,7 @@ self.onmessage = async ({ data }) => {
       }
     });
 
-    const flat = [], fi = []; // x, y, kind: 0 grass, 1 wood, 2 field, 3 water, 4 street, 5 path, 6 rails
+    const flat = [], fi = []; // x, y, kind: 0 grass, 1 wood, 2 field, 3 water, 4 street, 5 path, 6 rails, 7 pavement, 8 white line, 9 square of stone
     let m = 0;
     const area = (rings, kind) => {
       if (rings[0].length > 1600) return;
@@ -166,8 +200,11 @@ self.onmessage = async ({ data }) => {
         m += 4;
       }
     };
-    for (const [wide, rail, line] of map.streets) if (!rail && wide >= 6 && wide < 16) strip(line, wide + 4.4, 7); // pavements first, so that the streets cover them at every crossing
-    for (const [wide, rail, line] of map.streets) {
+    for (const [wide, sort, line] of map.streets) if (!sort && wide >= 6 && wide < 16) strip(line, wide + 4.4, 7); // pavements first, so that the streets cover them at every crossing
+    for (const [wide, sort, line] of map.streets) if (sort === 2) strip(line, wide, 9); // streets for people on foot
+    for (const [wide, sort, line] of map.streets) {
+      if (sort === 2) continue;
+      const rail = sort === 1;
       const kind = rail ? 6 : wide <= 3 ? 5 : 4, h = wide / 2;
       let length = 0;
       for (let j = 0; j + 3 < line.length; j += 2) {
@@ -200,7 +237,7 @@ self.onmessage = async ({ data }) => {
 
     const trees = [];
     map.green.forEach(([sort, rings], g) => {
-      if (sort === 3 || trees.length > 6000) return;
+      if (sort === 3 || sort === 10 || trees.length > 6000) return;
       const ring = rings[0];
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (let j = 0; j < ring.length; j += 2) { x0 = Math.min(x0, ring[j]); x1 = Math.max(x1, ring[j]); y0 = Math.min(y0, ring[j + 1]); y1 = Math.max(y1, ring[j + 1]); }
@@ -213,8 +250,9 @@ self.onmessage = async ({ data }) => {
     });
 
     const mesh = { v: new Float32Array(v), i: new Uint32Array(idx), flat: new Float32Array(flat), fi: new Uint32Array(fi), trees: new Float32Array(trees) };
-    const names = (map.names || []).map(([name, x, y, wide]) => [name, X(x), Y(y), wide]);
-    self.postMessage({ key, found, names, roads: roads.sort((a, b) => b[1] * b[0] - a[1] * a[0]).slice(0, 60), ...mesh }, Object.values(mesh).map((a) => a.buffer));
+    const names = (map.names || []).map(([name, x, y, wide, angle]) => [name, X(x), Y(y), wide, ((angle || 0) * Math.PI) / 180]);
+    const [numbers, sights] = [map.numbers, map.sights].map((list) => (list || []).map(([name, x, y]) => [name, X(x), Y(y)]));
+    self.postMessage({ key, found, names, numbers, sights, roads: roads.sort((a, b) => b[1] * b[0] - a[1] * a[0]).slice(0, 60), ...mesh }, Object.values(mesh).map((a) => a.buffer));
   } catch (e) {
     self.postMessage({ key, failed: String(e) });
   }

@@ -10,7 +10,7 @@ from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.profile import KINDS, TargetProfile
 from reachpilot.sources.ba_jobs import BAJobSource
-from reachpilot.sources.osm import INDUSTRY_NAMES, is_known_industry
+from reachpilot.sources.kinds import INDUSTRY_NAMES, is_known_industry
 
 
 class Suggestion(BaseModel):

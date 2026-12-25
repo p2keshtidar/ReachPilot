@@ -5,6 +5,7 @@ What somebody looks for therefore never leaves this computer. The makers ask for
 import re
 import threading
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 
@@ -17,7 +18,9 @@ from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 
 PAGES, KEEP_S = 8, 3600
-ENGLISH = {"cologne": "Köln", "munich": "München", "nuremberg": "Nürnberg", "hanover": "Hannover", "frankfurt": "Frankfurt am Main"}
+FIELDS = ("title", "company_name", "location", "remote", "url", "created_at", "description")
+ENGLISH = {"cologne": "Köln", "munich": "München", "nuremberg": "Nürnberg", "hanover": "Hannover", "zurich": "Zürich", "vienna": "Wien"}
+ENGLISH |= {"frankfurt": "Frankfurt am Main", "freiburg": "Freiburg im Breisgau"}  # several towns are called so, this one is meant
 KINDS = {  # how the title says what kind of job it is
     "werkstudent": r"werkstud|working student|student assistant|studentische",
     "praktikum": r"praktik|internship|\bintern\b",
@@ -25,6 +28,8 @@ KINDS = {  # how the title says what kind of job it is
     "minijob": r"minijob|aushilfe|geringfuegig",
     "teilzeit": r"teilzeit|part[- ]time",
 }
+EVERYWHERE = {"deutschland", "germany", "bundesweit", "ganz deutschland", "dach"}
+_ANYWHERE = re.compile(r"\s*(?:$|remote|home ?office|deutschland|germany|dach\b|europ|eu\b)", re.I)
 SMALL = set("und oder fuer mit der die das im in als junior senior mwd wmd gmbh stelle job the and for entwicklung development".split())
 
 
@@ -37,8 +42,9 @@ class ArbeitnowSource:
     name = "arbeitnow"
     URL = "https://www.arbeitnow.com/api/job-board-api"
 
-    def __init__(self, client: httpx.Client, clock=time.monotonic) -> None:
-        self.client, self.clock = client, clock
+    def __init__(self, client: httpx.Client, position: Callable[[str], Point | None] = at_town, clock=time.monotonic) -> None:
+        """position: finds the towns that several places share a name with. 'Frankfurt' is one of them."""
+        self.client, self.position, self.clock = client, position, clock
         self._jobs: list[dict] = []
         self._at = -1e9
         self._lock = threading.Lock()
@@ -47,7 +53,8 @@ class ArbeitnowSource:
         try:
             r = self.client.get(self.URL, params={"page": number}, timeout=8)
             r.raise_for_status()
-            return r.json().get("data") or []
+            jobs = r.json().get("data") or []
+            return [{k: j.get(k) for k in FIELDS} for j in jobs if j.get("remote") or town_of(j.get("location") or "")]  # half are elsewhere
         except (httpx.HTTPError, ValueError):
             return []
 
@@ -65,7 +72,10 @@ class ArbeitnowSource:
         kind = fold(profile.employment_type)
         wants = [_stems(t) for t in [*profile.job_titles, *(profile.keywords if not profile.job_titles else [])]]
         wants = [w for w in wants if w]
-        centres = [(r, p) for r in profile.regions[:3] if (p := at_town(r))]
+        regions = [r for r in profile.regions[:3] if fold(r) not in EVERYWHERE]
+        centres = [(r, p) for r in regions if (p := town_of(r) or self.position(r))]
+        if regions and not centres and not profile.remote_ok:  # better nothing than postings from anywhere in the world
+            return []
         out = []
         for job in self.jobs():
             title, low = job.get("title") or "", fold(job.get("title") or "")
@@ -80,7 +90,9 @@ class ArbeitnowSource:
                 region, centre = min(centres, key=lambda c: km_between(*c[1], *point))
                 km = round(km_between(*centre, *point), 1)
                 place = {"_place": place_from(centre, point, region)}
-            if centres and (km is None or km > max(profile.radius_km, 25)) and not (job.get("remote") and profile.remote_ok):
+            near = km is not None and km <= max(profile.radius_km, 25) if regions else point is not None  # known are German-speaking towns
+            from_home = profile.remote_ok and job.get("remote") and (point is not None or _ANYWHERE.match(job.get("location") or ""))
+            if not (near or from_home):
                 continue
             body = LexborHTMLParser(job.get("description") or "").body
             out.append(

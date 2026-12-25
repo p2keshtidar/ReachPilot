@@ -99,7 +99,7 @@ def test_job_search_covers_every_title_and_place():
     route = respx.get(BAJobSource.URL).mock(return_value=httpx.Response(200, json={"ergebnisliste": []}))
     BAJobSource(httpx.Client()).search(JOB, limit=50)
     asked = {(c.request.url.params["was"], c.request.url.params["wo"]) for c in route.calls}
-    titles = ("Werkstudent KI", "Werkstudent Data Science", "Werkstudent Python")
+    titles = ("Werkstudent KI", "Werkstudent Data Science", "Werkstudent Python", "Werkstudent")  # the last one: every student job nearby
     assert asked == {(t, o) for t in titles for o in ("Frankfurt am Main", "Mainz")}
 
 

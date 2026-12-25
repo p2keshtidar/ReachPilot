@@ -138,7 +138,7 @@ const build = async (town) => {
   behind.querySelector("canvas").replaceWith(fresh);
   const { openCity } = await import(`./city.js${new URL(import.meta.url).search}`);
   if (town.name !== name) return;
-  real = openCity(behind, { start: town.point, matches: [], far: 820, part: true, url: town.url || "/api/city/{x}/{y}?d=4", v: new URL(import.meta.url).searchParams.get("v") || "", only: town.only || null });
+  real = openCity(behind, { start: town.point, matches: [], far: 820, part: true, url: town.url || "/api/city/{x}/{y}?d=8", v: new URL(import.meta.url).searchParams.get("v") || "", only: town.only || null });
   if (!real) { behind.hidden = true; name = ""; }
 };
 behind?.addEventListener("city-ready", () => hero.classList.add("real"));

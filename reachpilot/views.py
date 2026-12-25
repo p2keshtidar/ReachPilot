@@ -74,6 +74,7 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
                 "hours_text": raw.get("opening_hours") or "",
                 "occasion": raw["occasion"] | {"lines": lines(raw["occasion"]), "text": headline(raw["occasion"])} if raw.get("occasion") else None,
                 "size": raw.get("size", "") if raw.get("occasion") else "",
+                "asked": raw.get("asked", []),
                 "score": round(score.value, 4) if score else 0.0,
                 "reasons": (reasons := json.loads(score.reasons_json) if score else []),
                 "why": [r for r in reasons if not _TECHNICAL.match(r)][:2],
