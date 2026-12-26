@@ -12,6 +12,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
+from reachpilot.again import refresh
 from reachpilot.agent.assist import Assist, assist
 from reachpilot.agent.goals import SecondOpinion
 from reachpilot.campaign import run as write_campaign
@@ -114,6 +115,7 @@ def run_in_background(app, campaign_id: int) -> None:
                 return
             run_plan(s, campaign_id, services.llm, fetcher=services.fetcher, matcher=services.matcher)
             return
+        refresh(s, campaign_id, app.state.services.sources)
         run_campaign(s, campaign_id, app.state.services)
         look_again(s, campaign_id, app.state.services)
         polish(s, campaign_id, app.state.services)
@@ -137,7 +139,8 @@ def fill_at_once(app, campaign_id: int) -> bool:
         camp = s.get(Campaign, campaign_id)
         try:
             is_town = getattr(services.sources.get("openstreetmap"), "is_town", lambda name: True)
-            profile = instant_profile(camp.description, camp.mode, camp.concept, is_town)
+            is_district = getattr(services.sources.get("openstreetmap"), "is_district", None)
+            profile = instant_profile(camp.description, camp.mode, camp.concept, is_town, is_district)
         except Exception:
             log.exception("instant form failed")
             return False

@@ -1,0 +1,214 @@
+# Different words for the same thing, one group per line, folded or not. A website that says one of them meets a wish for another.
+# Beginnings are enough for words of six letters and more. = before a word: only the whole word counts.
+# a > b, c: whoever asks for a is served by b and c, but not the other way round. A breakfast is no brunch.
+# - before a word: the word alone proves nothing. "Folgt uns auf Instagram" stands on every website, "Instagram-Werbung" does not.
+farsi, persisch, =dari, فارسی
+tuerkisch, türkçe, turkish
+arabisch, arabic, العربية
+russisch, русский, russian
+ukrainisch, українська, ukrainian
+polnisch, polski, polish
+englisch, english
+spanisch, español, spanish, castellano
+franzoesisch, français, french
+italienisch, italiano, italian
+portugiesisch, português, portuguese
+rumaenisch, română, romanian
+griechisch, ελληνικά, greek
+chinesisch, mandarin, 中文, chinese
+gebaerdensprache, =dgs
+angstpatient, zahnarztangst, zahnbehandlungsangst, angst vor dem zahnarzt, daemmerschlaf, lachgas, vollnarkose, behandlungsangst
+lymphdrainage, lymphtherapie, =mld
+verhaltenstherapie, verhaltenstherapeut, kognitive therapie
+jugendlich, =jugend, teenager, kinder- und jugend
+erwachsene, =erwachsenen, jeden alters, jedes alter, alle altersgruppen
+anfaenger, einsteiger, neueinsteiger, grundkurs, schnupper
+reptilien, reptil, exoten, schildkroet, echsen, =schlangen, terrarien, amphibien
+geige, geigen, violine, =viola, streichinstrument
+klavier, klaviere, piano, fluegel, pianist
+gitarre, guitar
+schlagzeug, drums, percussion
+cello, violoncello
+gesang, gesangsunterricht, stimmbildung, =singen
+motorrad, zweirad, klasse a, =a1, =a2
+mathe, mathematik
+salsa, bachata
+ballett, ballet, klassischer tanz
+e-bike, ebike, e bike, pedelec, elektrofahrrad, elektrorad
+iphone, apple, smartphone, handyreparatur
+display, displaytausch, displayreparatur, displayschaden
+iphone display, handy display, samsung display, smartphone display, ipad display, iphone akku, handy akku, display kaputt > iphone reparatur, iphone-reparatur, iphone repair, handy reparatur, handyreparatur, handy-reparatur, smartphone reparatur, smartphone-reparatur, smartphonereparatur, displayreparatur, display reparatur, display-reparatur, displaytausch, display tausch, display-tausch, displayschaden, reparatur von smartphones, reparatur von handys
+naehmaschine, naehmaschinen
+bmw, =mini cooper
+mercedes, daimler
+volkswagen, =vw
+tesla, =model 3, =model y
+elektroauto, elektrofahrzeug, e-auto, e-mobil
+oldtimer, youngtimer, klassische fahrzeuge, classic cars
+wallbox, ladestation, ladesaeule, e-mobilitaet, elektromobilitaet, ladeinfrastruktur
+waermepumpe, waermepumpen
+balkonkraftwerk, balkonkraftwerke, balkonsolar, balkon-solar, stecker-solar, steckersolar, mini-pv, mini-solaranlage
+photovoltaik, solaranlage, solarstrom, =pv, pv-anlage
+notdienst, notfall, 24 stunden, 24h, 24/7, bereitschaftsdienst, rufbereitschaft, rund um die uhr
+rohrbruch, wasserrohrbruch, wasserschaden, leckortung, leckage
+fassade, fassaden, aussenanstrich
+flachdach, flachdaecher, dachabdichtung, bitumen
+einbauschrank, einbauschraenke, einbaumoebel, schraenke nach mass, massmoebel, moebel nach mass
+mosaik, mosaike, mosaikfliesen
+parkett, dielen, holzboden, holzboeden
+dachfenster, dachflaechenfenster, velux, roto
+kellerabdichtung, bauwerksabdichtung, keller trocken, abdichtungsarbeiten, mauertrockenlegung, bautenschutz
+=baum, =baeume, =baeumen, baumfaell, baumpfleg, faellarbeiten, baumschnitt, problemfaellung
+=mass, massanfertigung, nach mass, massgefertigt, massgeschneidert, massarbeit, massmoebel
+gelaender, treppengelaender, balkongelaender
+edelstahl, vsa
+trauring, eheringe, ehering, hochzeitsringe
+brautkleid, hochzeitskleid, brautmode
+teppich, teppichreinigung, teppichwaesche
+klaviertransport, klaviertransporte, pianotransport, fluegeltransport, klavier transport, klaviere transport, piano transport, klavier- und fluegeltransport
+holzhaus, holzbau, holzrahmenbau, blockhaus, massivholz, holzbauweise, bauen mit holz, holzarchitektur, holzhybrid
+altbau, altbauten, altbausanierung, bestandsgebaeude, denkmal
+9-sitzer, neunsitzer, 9 sitzer, 9sitzer, minibus, kleinbus, neun sitz
+kanu, kanus, kajak, kanadier, paddel
+minibagger, bagger, erdbewegung, baumaschinen
+wohnungsaufloesung, haushaltsaufloesung, entruempel, nachlass
+schimmel, schimmelpilz, schimmelbefall, schimmelsanierung
+kfz, fahrzeug, =auto, pkw
+unfall, unfallgutachten, unfallschaden, schadengutachten
+locken, curly, naturlocken, lockenschnitt, lockiges haar
+afro, braids, rasta, dreadlocks, cornrows, afrohaar, afrikanische friseure, afrikanische haare
+wimpernverlaengerung, =lashes, lash extensions, wimpernextensions, wimpernverdichtung
+montessori, montessoripaedagogik
+waldorf, waldorfpaedagogik, rudolf steiner
+demenz, alzheimer, gerontopsychiatr, demenzkranke, dementiell
+spielsucht, gluecksspiel, spielerberatung > suchtberatung, suchthilfe, drogenberatung, suchtkrankenhilfe
+suchtberatung, suchthilfe > drogenberatung, alkoholberatung, suchtkrankenhilfe, gluecksspielsucht
+medien > -medien, medienkompetenz, medienpaedagogik, medienbildung, medienerziehung, mediennutzung, medienkonsum, digitale medien, neue medien, soziale medien, medien und kinder, kinder und medien, umgang mit medien, bildschirmzeit
+schuldnerberatung, insolvenzberatung, privatinsolvenz, schulden
+katze, katzen, stubentiger
+=hund, =hunde, =hunden, hundefreundlich, vierbeiner, haustier
+welpenkurs, welpen, welpenschule, welpengruppe, welpenspiel
+islamisch, muslimisch, moslemisch, islam, cenaze, janaza, =ditib
+bodengleiche dusche, bodenebene dusche, barrierefreies bad, begehbare dusche, walk-in
+pool, schwimmbad, schwimmbecken > hallenbad, badelandschaft, innenpool, aussenpool, swimmingpool
+wellness, =spa, wellnessbereich
+=schloss, =schlosses, =schlosse, =burg, herrenhaus, gutshof, schlosshotel, schlosssaal, schlosshof, schlossgarten, schlossrestaurant, wasserschloss, jagdschloss, burghof, burgsaal, rittersaal
+kegelbahn, kegeln, kegelbahnen, bundeskegelbahn
+bowling, bowlingbahn
+neugeborene, newborn, babyfoto, babyshooting, babyfotografie
+brautstrauss, brautstraeusse, brautfloristik, hochzeitsfloristik
+persisch, iranisch, persian
+spielecke, kinderecke, spielplatz, spielzimmer, spielbereich, kinderspielplatz, kinderspielecke, kinderspielbereich, kinderspielraum
+brunch, sonntagsbrunch
+fruehstueck, breakfast > fruehstuecksbuffet, brunch, sonntagsbrunch
+cocktail, cocktails, longdrinks
+originalfassung, originalversion, originalton, =omu, =ov, =omeu, englische fassung
+hot yoga, bikram
+frauen, damen, ladies, =lady, =women
+nur fuer frauen, frauenstudio, frauenfitness, frauen-fitness, damenstudio, ladies only, women only, for women, frauen vorbehalten, ausschliesslich frauen, reines frauen, nur fuer damen, damenfitness
+kinder, =kids, kinderfreundlich, familien
+klaviere, pianos, digitalpiano, e-piano
+massage, massagen, wellnessmassage
+gutschein, gutscheine, geschenkgutschein
+businessplan, geschaeftsplan > gruendungsberatung, existenzgruendungsberatung, gruendungscoaching
+=gruendung, =gruendungen, =existenzgruendung > existenzgruend, unternehmensgruendung, gruendungsberatung, gruendungscoaching, =gruender, =gruenderinnen, start-up, startup
+kinderbuch, kinderbuecher, bilderbuch, jugendbuch
+kaffee, espresso, roesterei, coffee, rohkaffee, kaffeehandel
+=eier, =eiern, =ei, eierautomat, eierverkauf, huehner, legehennen, freilandeier, bioeier, bio-eier
+=bio, bioladen, oekologisch, organic > bioland, demeter, naturland
+=sap, s/4hana, s4hana
+textildruck, t-shirt, textilveredelung, siebdruck, flexdruck, bestick
+kuehltransport, kuehllogistik, temperaturgefuehrt, frischelogistik, tiefkuehl, kuehlfahrzeug
+instagram, facebook, tiktok, social media > -instagram, -facebook, -tiktok, -social media, instagram-werbung, instagram werbung, instagram-marketing, instagram marketing, instagram ads, facebook ads, facebook-werbung, tiktok ads, social ads, social media marketing, social-media-marketing, social media betreuung, social-media-betreuung, social media management, social-media-management, social media kampagne, social-media-kampagne, social media agentur, social-media-agentur, social media strategie, social-media-strategie, social media content, social-media-content, social media advertising, social media beratung, social-media-beratung, influencer marketing, content creation, kommunikation social media
+lagerhalle, gewerbehalle, lagerflaeche, logistikflaeche
+cyberversicherung, cyber-versicherung, cyberrisiko, cyberschutz
+monteurzimmer, monteurunterkunft, monteure, handwerkerzimmer, monteurwohnung
+kueche, kuechenzeile, selbstversorger, kochgelegenheit, kitchenette
+kuendigungsschutzklage, kuendigungsschutz, kuendigung
+scheidung, scheidungsrecht, familienrecht, ehescheidung
+freiberufler, freie berufe, freiberuflich, selbststaendige, selbstaendige
+wohnungskauf, immobilienkauf, grundstueckskauf, kaufvertrag, immobilienrecht, grundstuecksrecht
+berufsunfaehigkeitsversicherung, berufsunfaehigkeit
+lohnabrechnung, lohnbuchhaltung, gehaltsabrechnung, lohn- und gehalt, baulohn
+probenraum, proberaum, probenraeume, uebungsraum, raumvermietung
+band > =band, =bands, bandraum, bandprobe, bandproben, rockband, musiker
+jazz > jazzkonzert, jazzabend, jazzclub, jam session, jamsession, swing
+rock > rockkonzert, rockmusik, rockabend, rockclub
+klassik > klassische musik, klassikkonzert, kammermusik, kammerkonzert
+aquarelle, gemaelde, malerei, meine bilder, skulpturen > ausstellung, ausstellungen, kunstausstellung, vernissage, galerie, kunst an den waenden, kuenstlerinnen und kuenstler
+fotografien, fotografie, fotokunst, meine fotos > fotoausstellung, fotokunst, fotografie, fotografien, fotograf
+honig > honig, imker, imkerei
+marmelade > marmelade, fruchtaufstrich, konfituere
+hundefutter, hundenahrung > hundefutter, hundenahrung, tiernahrung, tierfutter, hundesnacks, barf
+kinderprojekte, kinderprojekt, projekte fuer kinder > kinder und jugendliche, kindern und jugendlichen, kinder- und jugend, benachteiligte kinder, kinderhilfe, =kinder, =kindern, kinderprojekte
+maschinelles lernen, machine learning, deep learning > machine learning, maschinelles lernen, kuenstliche intelligenz, artificial intelligence, =ki, =ai, ki-loesung, ki-basiert, data science, neuronale netze
+kuenstliche intelligenz, =ki > machine learning, maschinelles lernen, artificial intelligence, =ai, ki-loesung, ki-basiert
+homeoffice, home office, home-office, remote > mobiles arbeiten, mobile arbeit, mobiler arbeit, hybrides arbeiten, hybrid, remote, von zu hause
+wochenende, am wochenende > wochenende, wochenenden, wochenends, samstag, samstags, sonntag, sonntags
+quereinsteiger, ohne erfahrung, ohne ausbildung > quereinsteiger, quereinstieg, ungelernt, keine erfahrung, keine vorkenntnisse, anlernen, eingearbeitet
+nachtdienst, nachtschicht > nachtdienst, nachtdienste, nachtschicht, nachtwache, dreischicht, 3-schicht, drei-schicht, wechselschicht
+schichtdienst, schichtarbeit > schichtdienst, schichtarbeit, schichtbetrieb, wechselschicht, dreischicht, 3-schicht, schichtsystem
+selbst schmieden, selber schmieden > selbst geschmiedet, selber geschmiedet, selber machen, selbst machen, trauringkurs, schmiedekurs, goldschmiedekurs, schmiedeworkshop, goldschmiedeworkshop
+selbst reparieren, selber reparieren, selbst schrauben, selber schrauben > selbsthilfewerkstatt, mietwerkstatt, hobbywerkstatt, repair cafe, repair-cafe, reparaturcafe, selbst reparieren
+selbst naehen, selber naehen > naehkurs, naehkurse, naehcafe, naehwerkstatt, naehtreff
+selbst toepfern, selber toepfern, selbst bemalen > toepferkurs, toepferkurse, keramikkurs, keramik bemalen, offene werkstatt
+selbst kochen, selber kochen > kochkurs, kochkurse, kochschule
+selbst pfluecken, selber pfluecken > selbstpfluecken, selbstpflueck, zum selbstpfluecken, selbsternte
+reparatur > =reparatur, =reparaturen, reparieren, repariert, reparaturservice, reparaturannahme, instandsetzung, meisterwerkstatt, servicewerkstatt, =werkstatt, uhrmacher, uhrmachermeister, feinmechaniker, naehmaschinenservice, uhrenservice, displaytausch, displayreparatur, handyreparatur, polsterarbeiten, aufpolstern, neu beziehen, aufarbeiten, aufarbeitung, restaurieren, restaurierung
+turnhalle, sporthalle, mehrzweckhalle
+strickgruppe, stricken, strickcafe, handarbeit, haekeln
+bratwurst, bratwuerste, grillbuffet, grillstand, grillwagen, grillfest, grillcatering, grillservice, grillgut, spanferkel, =grillen, =grill, imbisswagen
+brauereibesichtigung, brauereifuehrung, brauereifuehrungen, =besichtigung, =besichtigungen, =fuehrungen, fuehrung durch
+barrierefrei, rollstuhlgerecht, barrierearm
+vegan, veganes, pflanzlich
+tagungsraum, tagungsraeume, konferenzraum, seminarraum, tagung
+hochzeit, hochzeiten, hochzeitsfeier, trauung
+parkplatz, parkplaetze, stellplaetze, parkmoeglichkeit > parkhaus, tiefgarage
+terrasse, aussenterrasse, sonnenterrasse, aussenplaetze, freisitz > dachterrasse, biergarten, sommergarten
+dachterrasse, rooftop, dachgarten
+reihenhaus, reihenhaeuser, hausverkauf, haus verkaufen, immobilie verkaufen
+schwimmkurs, schwimmkurse, schwimmunterricht, schwimmschule, schwimmen lernen > seepferdchen, anfaengerschwimmen, babyschwimmen, kinderschwimmen
+armbanduhr, uhrenreparatur, uhrmacher, uhrenwerkstatt, =uhren, uhrenservice
+beglaubigt, beglaubigte, beeidigt, vereidigt, ermaechtigt
+sushi, japanisch
+piercing, piercings, gepierct
+tattoo, taetowierung, taetowieren
+rehasport, rehabilitationssport
+kinderwagen, buggy
+mountainbike, =mtb
+lastenrad, lastenraeder, cargobike, cargo-bike, cargo bike
+gebraucht, gebrauchte, second hand, secondhand, second-hand, aus zweiter hand
+glutenfrei, gluten-free, ohne gluten
+allergie, allergien, allergiker
+=nachfolge, =nachfolger, =nachfolgerin, unternehmensnachfolge, betriebsnachfolge, firmennachfolge, nachfolgeregelung, nachfolgeberatung, nachfolgesuche, betriebsuebergabe, unternehmensverkauf, firmenverkauf
+=werbung, werbeagentur, werbeanzeigen, werbekampagne, onlinewerbung, marketing
+wing tsun, wingtsun, wing chun, ving tsun
+tai chi, taichi, tai-chi, taiji
+klettern, kletterhalle, kletterwand, bouldern, boulderhalle
+sauna, saunen > saunalandschaft, saunabereich, saunaclub
+freibad, waldbad, naturbad, strandbad, aussenbecken
+schwimmunterricht, schwimmkurs
+schimmel gutachter, schimmelgutachter, schimmelgutachten, schimmelpilz, schimmelanalyse, schimmelschaeden, schimmelschaden, schimmelbefall, schimmelsanierung
+besuch ohne termin > ohne termin, ohne voranmeldung, ohne anmeldung, ohne terminvereinbarung, keine terminvereinbarung, keine voranmeldung, walk-in, walk in, walk-ins, laufkundschaft, spontan vorbei, termin nicht noetig, termin nicht erforderlich
+separater raum, eigener raum, nebenraum, nebenzimmer, gesellschaftsraum, veranstaltungsraum, separee, extra raum, clubraum, private dining > festsaal, gesellschaftszimmer, bankettsaal, bankettraum
+hausbesuch, hausbesuche, hausbesuchen, kommen zu ihnen nach hause
+lieferung, lieferservice, lieferdienst, wir liefern, heimservice, bringdienst > blumenversand, fleurop
+neue patienten, patientenaufnahme, neupatienten, aufnahme neuer patienten
+passfoto, passfotos, passbild, passbilder, biometrische fotos, biometrische passbilder, bewerbungsfoto
+zahnreinigung, professionelle zahnreinigung, prophylaxe, =pzr
+bleaching, zahnaufhellung, zahnbleaching
+zahnimplantat, implantate, implantologie
+textilfrei, textilfreie, nacktbereich, =fkk
+markenrecht, markenanmeldung, marke anmelden, markenschutz, kennzeichenrecht, gewerblicher rechtsschutz, gewerblichen rechtsschutz, patentanwalt, patentanwaelte, markensachen, markeneintragung
+patentrecht, patent, patente, patentanmeldung, patentanwalt, patentanwaelte
+unternehmensberatung, unternehmensberater, unternehmensberaterin, managementberatung, strategieberatung, wirtschaftsberatung, betriebsberatung, organisationsberatung, prozessberatung, beratung fuer unternehmen, beratung von unternehmen, beraten unternehmen, business consulting, management consulting, organisationsentwicklung
+energieausweis, energieausweise, energiepass, verbrauchsausweis, bedarfsausweis > energieberatung, energieberater, gebaeudeenergieberat
+streichelzoo, streichelgehege, streichelwiese, streicheln, kontaktgehege, streicheltiere
+altfarbe, farbreste, altfarben, farben und lacke, lackreste > schadstoffmobil, schadstoffsammlung, schadstoffe, sondermuell, sonderabfaelle, problemstoffe, problemmuell, problemabfaelle, =lacke
+batteriespeicher, stromspeicher, energiespeicher, batterieforschung > batterie, batterien, battery, batteries, energy storage, lithium
+grundschule, grundschulen, =gs, primarstufe
+sofa, sessel, couch, polstermoebel > polsterei, polsterarbeiten, aufpolstern, polsterer, polstermoebel, neu beziehen
+handtasche, handtaschen, ledertasche, koffer, rucksack > taschenreparatur, lederreparatur, lederwaren, taschen, reissverschluss, lederarbeiten
+kaffeemaschine, kaffeevollautomat, espressomaschine > kaffeemaschinen, kaffeevollautomaten, espressomaschinen
+goldkette, halskette, kette, ehering, ohrringe > goldschmied, goldschmiede, goldschmiedearbeiten, schmuckreparatur, schmuck
+kindergeburtstag > kindergeburtstag, kindergeburtstage, geburtstagskind, geburtstagskinder, geburtstag feiern, geburtstagsparty, kinderparty

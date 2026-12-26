@@ -1,0 +1,193 @@
+# What mappers note about a place in one word, and how people ask for it. One fact per line, columns separated by " ; ".
+# wish: a pattern on the folded words of a person ; tags that prove it, any of them, =pattern for certain values only ; German ; English
+# --- eating and drinking
+\bterrass|aussenterrass|sonnenterrass|draussen|aussenplaetz|im freien|outdoor ; outdoor_seating, terrace ; Außenplätze ; outdoor seating
+dachterrass|dachgarten|rooftop ; outdoor_seating=roof, rooftop ; Dachterrasse ; roof terrace
+biergarten|beer garden ; biergarten, beer_garden, amenity=^biergarten ; Biergarten ; beer garden
+innenhof|innenplaetz|drinnen ; indoor_seating ; Plätze drinnen ; indoor seating
+vegan ; diet:vegan ; veganes Essen ; vegan food
+vegetar ; diet:vegetarian, diet:vegan ; vegetarisches Essen ; vegetarian food
+halal ; diet:halal ; Essen halal ; halal food
+koscher|kosher ; diet:kosher ; Essen koscher ; kosher food
+glutenfrei|gluten.free ; diet:gluten_free ; glutenfreies Essen ; gluten-free food
+laktosefrei|lactose.free ; diet:lactose_free ; laktosefreies Essen ; lactose-free food
+regional ; diet:local, regional, origin=regional|local, cuisine=regional ; regionale Küche oder Ware ; regional food or goods
+mittagstisch|mittagsmenue|mittagskarte|business.?lunch ; lunch ; Mittagstisch ; lunch menu
+\bbrunch ; brunch, cuisine=brunch, breakfast=brunch ; Brunch ; brunch
+fruehstueck|breakfast ; breakfast, cuisine=breakfast|brunch, brunch ; Frühstück ; breakfast
+buffet|bueffet|all you can eat ; buffet, breakfast=buffet, lunch=buffet, cuisine=buffet ; Buffet ; buffet
+cocktail ; cocktails, drink:cocktail, cuisine=cocktail ; Cocktails ; cocktails
+craft.?be|craft.?bier ; drink:craft_beer, microbrewery ; Craft-Bier ; craft beer
+hausbrauerei|eigene.? brauerei|eigenes bier|selbst gebraut|brauhaus ; microbrewery, brewery=^yes ; eigene Brauerei ; own brewery
+\bwein|weinkarte ; drink:wine, cuisine=wine ; Wein ; wine
+whisk ; drink:whisky, drink:whiskey ; Whisky ; whisky
+\bgin\b ; drink:gin ; Gin ; gin
+espresso|kaffeespezial ; drink:espresso, drink:coffee, cuisine=coffee ; Kaffee ; coffee
+eisdiele|\beis\b|speiseeis ; ice_cream, cuisine=ice_cream, amenity=ice_cream ; Eis ; ice cream
+kuchen|torten ; cake, cuisine=cake, pastry_shop ; Kuchen ; cake
+live.?musik|live music|konzerte ; live_music ; Livemusik ; live music
+karaoke ; karaoke ; Karaoke ; karaoke
+billard|billiard|pool table ; billiards, billiards:pool, billiards:snooker, sport=billiards|snooker ; Billard ; billiards
+\bdarts?\b|dartscheibe ; darts, sport=darts ; Darts ; darts
+kicker|tischfussball|table football ; table_soccer, table_football, sport=table_soccer ; Tischkicker ; table football
+brettspiel|board game|spieleabend ; board_games, games=board|card ; Brettspiele ; board games
+shisha|hookah ; shisha, smoking=shisha, amenity=hookah, cuisine=hookah|shisha ; Shisha ; hookah
+fussball (?:schauen|gucken|sehen)|public viewing|sky sport|\btv\b|fernseh ; tv, sportsbar, screen ; Fernseher ; television
+nichtraucher|rauchfrei|non.?smoking ; smoking=^no|outside|isolated|separated ; Nichtraucher ; non-smoking
+\braucher|rauchen|smoking ; smoking=yes|dedicated|separated|isolated ; Rauchen erlaubt ; smoking allowed
+spielecke|kinderecke|spielzimmer|spielplatz|spielbereich|play area ; kids_area, kids_area:indoor, kids_area:outdoor, playground ; Spielecke ; play area
+kinderfreundlich|familienfreundlich|kindgerecht|family.friendly ; kids_area, kids_area:indoor, highchair, kids_menu, changing_table, playground ; für Kinder eingerichtet ; made for children
+kindermenue|kinderkarte|kinderteller ; kids_menu, diet:kids ; Kinderkarte ; children's menu
+hochstuhl|hochstuehl|kinderstuhl|kinderstuehl|high.?chair ; highchair ; Hochstuhl ; high chair
+wickel|changing table ; changing_table ; Wickeltisch ; changing table
+reservier|reservation ; reservation ; Reservierung ; reservations
+# --- everywhere
+rollstuhl(?!.?wc|.?toil)|barrierefrei(?!.*(?:wc|toil))|stufenlos|wheelchair ; wheelchair ; barrierefrei ; wheelchair access
+(?:rollstuhl|barrierefrei|behindert).*(?:wc|toil) ; toilets:wheelchair, wheelchair:toilets ; barrierefreies WC ; accessible toilet
+\bwc\b|toilette ; toilets, amenity=^toilets ; Toilette ; toilet
+wlan|wifi|wi-fi|internet ; internet_access, wifi, wlan ; WLAN ; Wi-Fi
+karte (?:be)?zahl|kartenzahlung|kreditkarte|ec.?karte|girocard|card payment|credit card ; payment:cards, payment:credit_cards, payment:debit_cards, payment:girocard, payment:visa, payment:mastercard, payment:maestro ; Kartenzahlung ; card payment
+apple pay|google pay|kontaktlos|contactless ; payment:contactless, payment:apple_pay, payment:google_pay ; kontaktlos bezahlen ; contactless payment
+paypal ; payment:paypal ; PayPal ; PayPal
+bitcoin|krypto|crypto ; payment:cryptocurrencies, payment:lightning, payment:onchain, currency:XBT ; Bitcoin ; Bitcoin
+bar (?:be)?zahl|bargeld|barzahlung ; payment:cash ; Barzahlung ; cash
+mitnehmen|take.?away|to go\b|abholung ; takeaway ; zum Mitnehmen ; takeaway
+liefer|bringdienst|deliver ; delivery ; Lieferung ; delivery
+drive.?in|drive.?through|autoschalter ; drive_through, drive_in ; Drive-in ; drive-through
+\bhund(?!e(?:schul|trainer|friseur|salon|pension|futter))|\bdogs?\b|haustier|\bpets?\b ; dog, dogs, pets, pets_allowed ; Hunde erlaubt ; dogs allowed
+klimaanlage|klimatisier|air.condition ; air_conditioning ; Klimaanlage ; air conditioning
+kostenlos|gratis|umsonst|kostenfrei|ohne eintritt|free of charge|free entry ; fee=^no ; kostenlos ; free of charge
+geldautomat|bankautomat|\batm\b|bargeld abheben ; atm, cash_withdrawal, amenity=^atm ; Geldautomat ; cash machine
+parkplatz|parkplaetz|parkmoeglich|\bparking ; parking=^yes|surface|underground|street, capacity:parking ; Parkplätze ; parking
+queer|lgbt|\bschwul|lesbisch|\bgay\b ; lgbtq, gay ; queer ; LGBTQ
+# --- rooms and camping
+\bsauna ; sauna, leisure=^sauna ; Sauna ; sauna
+\bpool|schwimmbad|schwimmbecken|swimming ; swimming_pool, leisure=swimming_pool ; Schwimmbecken ; swimming pool
+eigene.? kueche|kochgelegenheit|gemeinschaftskueche|selbstversorg|kitchen ; kitchen, self_catering ; Küche ; kitchen
+waschmaschine|waschraum|waesche waschen ; washing_machine, laundry_service, laundry ; Waschmaschine ; washing machine
+\bbalkon ; balcony ; Balkon ; balcony
+\bkamin|fireplace ; fireplace ; Kamin ; fireplace
+grillplatz|\bgrillen|barbecue|\bbbq\b ; bbq, barbecue_grill, openfire ; Grillplatz ; barbecue
+fahrradfreundlich|radfahrer|bett.?(?:und|\+|&).?bike ; bettundbike, bett_and_bike:ref, bicycle_friendly ; Bett+Bike ; cyclists welcome
+stromanschluss|\bstrom\b ; power_supply ; Stromanschluss ; electricity
+\bzelt ; tents ; Plätze für Zelte ; pitches for tents
+wohnmobil|wohnwagen|caravan|campervan|motorhome ; caravans, motorhome, caravan_site, tourism=caravan_site ; Plätze für Wohnmobile ; pitches for motorhomes
+\bfkk\b|nudis|textilfrei ; nudism=yes|designated|obligatory|customary|permissive ; FKK ; nudism
+\bdusche|\bduschen ; shower ; Dusche ; shower
+trinkwasser ; drinking_water ; Trinkwasser ; drinking water
+dauercamp ; permanent_camping ; Dauercamping ; long-term camping
+[1]\D{0,3}(?:sterne|stars?\b) ; stars=^[1-7] ; ab 1 Stern ; 1 star or more
+[2]\D{0,3}(?:sterne|stars?\b) ; stars=^[2-7] ; ab 2 Sterne ; 2 stars or more
+[3]\D{0,3}(?:sterne|stars?\b) ; stars=^[3-7] ; ab 3 Sterne ; 3 stars or more
+[4]\D{0,3}(?:sterne|stars?\b) ; stars=^[4-7] ; ab 4 Sterne ; 4 stars or more
+[5]\D{0,3}(?:sterne|stars?\b) ; stars=^[5-7] ; 5 Sterne ; 5 stars
+# --- shops
+gebraucht|second.?hand|aus zweiter hand|vintage ; second_hand, service:bicycle:second_hand, service:vehicle:used_car_sales, shop=second_hand|charity ; Gebrauchtes ; second hand
+\bbio\b|bio(?:laden|markt|lebensmittel|ware|gemuese|fleisch|brot|baecker|qualitaet)|organic|oekologisch ; organic, diet:organic ; Bio-Ware ; organic goods
+unverpackt|verpackungsfrei|zero.waste ; bulk_purchase, zero_waste ; unverpackte Ware ; goods without packaging
+fair.?trade|fair gehandelt ; fair_trade ; fair gehandelt ; fair trade
+aenderungsschneider|kleidung aendern|kuerzen lassen ; tailor:alteration_service, craft=tailor|dressmaker, shop=tailor ; Änderungsschneiderei ; alterations
+damenmode|damenkleid|damenbekleid|mode fuer (?:frauen|damen) ; clothes=women|female ; Damenmode ; women's clothing
+herrenmode|herrenbekleid|herrenausstatt|mode fuer (?:maenner|herren) ; clothes=(?:^|;)\s*men|suits|male ; Herrenmode ; men's clothing
+\beier\b|bio.?eier ; produce=egg|eier, vending=eggs?, product=egg ; Eier ; eggs
+streichelzoo|streichelgehege ; zoo=petting_zoo|petting, attraction=animal|petting ; Streichelzoo ; petting zoo
+kinderkleid|kindermode|babykleid|babymode ; clothes=children|bab|kids, shop=baby ; Kinderkleidung ; children's clothing
+brautkleid|brautmode|hochzeitskleid ; clothes=wedding|bridal, shop=wedding ; Brautmode ; wedding dresses
+arbeitskleid|berufskleid|arbeitsschutzkleid ; clothes=workwear ; Arbeitskleidung ; workwear
+grosse groessen|uebergroess ; clothes=oversize|plus ; große Größen ; large sizes
+trachten|dirndl|lederhose ; clothes=traditional|tracht|dirndl|costume ; Trachten ; traditional clothing
+umstandsmode ; clothes=maternity ; Umstandsmode ; maternity wear
+unterwaesche|dessous|bademode ; clothes=underwear|lingerie|swimwear ; Wäsche und Bademode ; underwear and swimwear
+drucken|ausdruck ; service:print, service:printing ; Drucken ; printing
+kopieren|copy.?shop|kopien ; service:copy, service:copying, shop=copyshop ; Kopieren ; copying
+einscannen|scannen ; service:scan, service:scanning ; Scannen ; scanning
+# --- cars and bikes
+reifen ; service:vehicle:tyres, service:vehicle:tyres_repair, service:vehicle:wheels, car:tyres, shop=^tyres ; Reifenservice ; tyre service
+\btuev\b|hauptuntersuchung|\bhu\b|\basu?\b ; service:vehicle:inspection, safety_inspection, amenity=vehicle_inspection ; Hauptuntersuchung ; vehicle inspection
+inspektion ; service:vehicle:oil_change, service:vehicle:inspection, service:vehicle:diagnostics, service:vehicle:car_repair ; Inspektion ; service
+oelwechsel ; service:vehicle:oil_change ; Ölwechsel ; oil change
+bremsen ; service:vehicle:brakes ; Bremsen ; brakes
+autoglas|windschutzscheibe|steinschlag|frontscheibe ; service:vehicle:glass, service:vehicle:glass_repair ; Autoglas ; car glass
+lackier|\black ; service:vehicle:painting, service:vehicle:paint ; Lackierung ; paintwork
+karosserie|\bbeule|\bdelle|unfallschaden ; service:vehicle:body_repair ; Karosserie ; body repair
+klimaservice|klimaanlage auffuell ; service:vehicle:air_conditioning ; Klimaservice ; air conditioning service
+achsvermess|spureinstell ; service:vehicle:alignment ; Achsvermessung ; wheel alignment
+auspuff ; service:vehicle:muffler, service:vehicle:exhausts ; Auspuff ; exhaust
+getriebe ; service:vehicle:transmission, service:vehicle:transmission_repair ; Getriebe ; transmission
+autoelektrik|kfz.?elektrik ; service:vehicle:electrical ; Autoelektrik ; car electrics
+abschlepp|pannenhilfe ; service:vehicle:towing ; Abschleppdienst ; towing
+gebrauchtwagen ; service:vehicle:used_car_sales, second_hand ; Gebrauchtwagen ; used cars
+neuwagen ; service:vehicle:new_car_sales, service:vehicle:car_sales ; Neuwagen ; new cars
+ersatzteil|autoteile ; service:vehicle:car_parts, service:bicycle:parts, service:bicycle:spare_parts, shop=car_parts ; Ersatzteile ; spare parts
+\blkw\b|lastwagen|nutzfahrzeug ; service:vehicle:truck_repair, truck, truck_repair, hgv ; für Lkw ; for lorries
+e-?bike|pedelec|elektro(?:fahr)?rad ; service:bicycle:ebike, service:bicycle:electric ; E-Bikes ; e-bikes
+lastenrad|cargo.?bike ; cargo_bike, service:bicycle:cargo_bike, cargo_bike:rental ; Lastenräder ; cargo bikes
+mountainbike|\bmtb\b ; service:bicycle:mtb, mtb ; Mountainbikes ; mountain bikes
+fahrrad.?(?:reparatur|reparier)|rad.?reparatur ; service:bicycle:repair, service:bicycle:service ; Fahrradreparatur ; bicycle repair
+^reparatur|reparieren|reparaturen ; repair, craft=shoemaker|watchmaker|clockmaker|electronics_repair|computer_repair|tailor|dressmaker|piano_tuner, shop=repair|shoe_repair, computer:repair, mobile_phone:repair, electronics:repair, electronics_repair, shoes:repair, clothes:repair, musical_instrument:repair, appliance:repair, hifi:repair, toy:repair ; Reparatur ; repairs
+selbsthilfewerkstatt|selbst (?:reparier|schraub) ; service:bicycle:diy, repair=assisted ; Selbsthilfewerkstatt ; self-service workshop
+fahrrad.?(?:verleih|miet|leih)|rad.?verleih ; service:bicycle:rental, bicycle_rental, amenity=bicycle_rental, rental=bicycle ; Fahrradverleih ; bicycle rental
+autogas|\blpg\b ; fuel:lpg ; Autogas ; LPG
+erdgas|\bcng\b ; fuel:cng ; Erdgas ; CNG
+wasserstoff|hydrogen ; fuel:h70, fuel:h35, fuel:LH2 ; Wasserstoff ; hydrogen
+adblue ; fuel:adblue ; AdBlue ; AdBlue
+schnelllad|\bccs\b ; socket:type2_combo ; Schnellladen (CCS) ; fast charging (CCS)
+chademo ; socket:chademo ; CHAdeMO ; CHAdeMO
+typ.?2 ; socket:type2, socket:type2_cable ; Typ 2 ; type 2
+# --- water, sport, animals
+kajak|\bkanu|canoe|kayak ; canoe_rental, kayak_rental, rental=canoe|kayak, amenity=canoe ; Kanuverleih ; canoe rental
+tretboot|pedalboat ; pedalboat_rental, rental=pedal ; Tretboote ; pedal boats
+ruderboot|rowboat ; rowboat_rental, rental=row ; Ruderboote ; rowing boats
+segelboot ; sailboat_rental, dinghy_rental ; Segelboote ; sailing boats
+\bsup\b|stand.?up.?paddl ; standup_paddleboard_rental, rental=paddleboard|sup ; SUP-Verleih ; SUP rental
+flutlicht|beleuchtet ; lit ; beleuchtet ; lit
+ueberdacht ; covered, indoor=^yes ; überdacht ; covered
+reitplatz fuer gastpferd|pferdepension|pferd einstellen ; animal_boarding=horse ; Pferdepension ; livery stable
+katzenpension|katze.*(?:betreu|unterbring) ; animal_boarding=cat ; nimmt Katzen ; takes cats
+hundepension|hund.*(?:betreu|unterbring) ; animal_boarding=dog ; nimmt Hunde ; takes dogs
+hundeschul|hundetrain|welpen ; animal_training=dog ; Hundeschule ; dog training
+# --- schools, care, health
+montessori ; pedagogy=montessori, education_profile=montessori, institution:pedagogy=montessori ; Montessori ; Montessori
+waldorf|rudolf steiner ; pedagogy=waldorf, education_profile=waldorf, institution:pedagogy=waldorf ; Waldorf ; Waldorf
+waldkindergarten|waldkita|naturkindergarten ; pedagogy=forest|nature|wald, kindergarten=forest ; Waldkindergarten ; forest kindergarten
+\bkrippe|unter drei|unter 3|\bu3\b ; nursery, capacity:nursery, min_age=^(?:0|1|2|\d+ (?:week|month)) ; unter 3 Jahren ; under 3 years
+\bhort\b|nachmittagsbetreuung|ganztag ; after_school, capacity:after_school ; Hort ; after-school care
+\bprivat(?!recht|insolv|person|verkauf|unterricht|kredit) ; operator:type=^private$ ; privater Träger ; private
+evangelisch|protestant ; denomination=protestant|evangel|lutheran|reformed, religion=evangel ; evangelisch ; Protestant
+katholisch|catholic ; denomination=catholic ; katholisch ; Catholic
+islamisch|muslim ; religion=muslim, denomination=sunni|shia ; muslimisch ; Muslim
+juedisch|jewish ; religion=jewish ; jüdisch ; Jewish
+buddhist ; religion=buddhist ; buddhistisch ; Buddhist
+orthodox ; denomination=orthodox ; orthodox ; Orthodox
+thai.?massage ; massage=thai ; Thaimassage ; Thai massage
+ayurved ; massage=ayurved, healthcare:speciality=ayurved ; Ayurveda ; Ayurveda
+naegel|nagelstudio|manikuere|maniküre ; beauty=nails ; Nägel ; nails
+fusspflege|pedikuere ; beauty=pedicure, shop=pedicure|podolog ; Fußpflege ; foot care
+haarentfern|waxing|\blaser ; beauty=hair_removal|waxing ; Haarentfernung ; hair removal
+wimpern|augenbrauen ; beauty=eyelash|eyebrow|brow ; Wimpern ; eyelashes
+solarium|braeunung|sonnenstudio ; beauty=tanning, leisure=tanning ; Solarium ; solarium
+senioren|aeltere menschen ; social_facility:for=senior, community_centre:for=senior, community_centre=senior ; für Senioren ; for older people
+jugendtreff|jugendzentrum|jugendhaus|jugendclub ; community_centre:for=juvenile, community_centre=youth ; für Jugendliche ; for young people
+obdachlos|wohnungslos ; social_facility:for=homeless ; für Obdachlose ; for homeless people
+gefluechtet|fluechtling|migrant|asyl ; social_facility:for=refugee|migrant|asylum ; für Geflüchtete ; for refugees
+behindert|behinderung|inklusiv ; social_facility:for=disab|handicap, wheelchair=^designated ; für Menschen mit Behinderung ; for people with disabilities
+drogen|\bsucht ; social_facility:for=drug|addict|alcohol, healthcare:counselling=addict ; Suchthilfe ; addiction help
+# --- museums by what they show, sports the map names in English
+eisenbahn ; museum=railway|train ; Eisenbahnmuseum ; railway museum
+technik(?:museum)?\b ; museum=technology|transport|science ; Technikmuseum ; museum of technology
+kunstmuseum|kunsthalle ; museum=^art|modern_art|contemporary ; Kunstmuseum ; art museum
+naturkunde ; museum=nature|natural_history ; Naturkundemuseum ; natural history museum
+heimatmuseum|heimatstube ; museum=local|folk ; Heimatmuseum ; local history museum
+freilichtmuseum ; museum=open_air ; Freilichtmuseum ; open-air museum
+automuseum|oldtimermuseum ; museum=car|automobile|transport ; Automuseum ; car museum
+wing.?(?:tsun|chun) ; sport=wing_?(?:tsun|chun) ; Wing Tsun ; Wing Tsun
+tai.?chi ; sport=tai_?chi ; Tai-Chi ; tai chi
+qi.?gong ; sport=qi_?gong ; Qigong ; qigong
+thaibox|muay ; sport=muay_?thai ; Thaiboxen ; Muay Thai
+kickbox ; sport=kick_?boxing ; Kickboxen ; kickboxing
+windsurf ; sport=windsurfing ; Windsurfen ; windsurfing
+kitesurf ; sport=kite_?surfing ; Kitesurfen ; kitesurfing
+bogenschiess|bogensport ; sport=archery ; Bogenschießen ; archery
+waschanlage|autowaesche|waschstrasse ; car_wash, amenity=car_wash ; Waschanlage ; car wash
+lotto ; lottery, shop=lottery ; Lotto ; lottery
+geld ?wechsel|waehrung ; currency_exchange, amenity=bureau_de_change ; Geldwechsel ; currency exchange

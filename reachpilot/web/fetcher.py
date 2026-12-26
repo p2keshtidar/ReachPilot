@@ -29,6 +29,14 @@ class PageResult:
     heading: str = ""  # the title above the text
 
 
+# What providers put up where nobody has a website: such a page says nothing about the business, in up to ten languages.
+PARKED = re.compile(
+    r"domain (?:is now reserved|has been registered|is parked|is for sale|may be for sale)|buy this domain|this domain (?:is|has)|"
+    r"diese domain (?:wurde|ist|steht)|domain wurde (?:soeben )?(?:registriert|freigeschaltet|reserviert)|domain (?:kaufen|zu verkaufen)|"
+    r"hier entsteht (?:in k(?:ü|ue)rze )?eine neue (?:website|webseite|internetpr(?:ä|ae)senz|homepage)",
+    re.I,
+)
+
 # Embedded booking tools leave no words in the page text, yet they answer "does it already have online booking?"
 BOOKING = {
     "foodbooking": "GloriaFood",
@@ -133,7 +141,8 @@ def heading_of(html: str) -> str:
 
 
 def start_url(website: str | None) -> str:
-    """'www.sole.de' becomes 'https://www.sole.de/'."""
+    """'www.sole.de' becomes 'https://www.sole.de/'. Of two addresses in one field on the map the first one counts."""
+    website = re.split(r"[;\s]+|,(?=http|www)", (website or "").strip())[0]
     if not website:
         return ""
     url = website if "://" in website else f"https://{website}"
@@ -149,6 +158,12 @@ def open_site(website: str, fetcher: "Fetcher") -> PageResult:
     pages = (fetcher.get(u) for u in tries) if host else iter(())
     first = next(pages, PageResult(start, ok=False, reason="keine Adresse"))
     return first if first.ok else next((p for p in pages if p.ok), first)
+
+
+def first_page(website: str | None, fetcher: "Fetcher") -> PageResult:
+    """The start page. If nobody answers at all, or with the certificate of somebody else, the other spellings of the address are tried."""
+    page = fetcher.get(start_url(website))
+    return page if page.ok or "ConnectError" not in (page.reason or "") else open_site(website or "", fetcher)
 
 
 def readable(r: httpx.Response) -> str:
@@ -232,7 +247,7 @@ class Fetcher:
             return known[1]
         page = self._load(url, patience)
         if page.ok:
-            if len(self._pages) > 600:  # enough for a few searches, not for a whole day
+            if len(self._pages) > 2000:  # enough for a few searches, not for a whole day
                 self._pages.clear()
             self._pages[url] = (self.now(), page)
         return page
@@ -256,4 +271,6 @@ class Fetcher:
             return PageResult(url, ok=False, reason=f"kein HTML ({ctype})")
         html = readable(r)[:MAX_BYTES]
         text, links = html_to_text(html, str(r.url))
+        if len(text) < 2500 and PARKED.search(text):
+            return PageResult(str(r.url), ok=False, reason="Unter dieser Adresse steht keine Website mehr")
         return PageResult(str(r.url), ok=True, text=text, links=links, about=about_line(html), heading=heading_of(html))

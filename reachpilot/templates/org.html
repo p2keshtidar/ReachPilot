@@ -31,11 +31,11 @@
     </div>
     {% endif %}
 
-    {% if o.fit and o.fit.criteria %}
+    {% if o.fit and (o.fit.criteria or o.fit.nice) %}
     <h2>{{ t('criteria') }}</h2>
     <div class="panel">
       {% if o.fit.reason %}<p class="first">{{ own(o.fit.reason) }}</p>{% endif %}
-      {{ parts.criteria(o.fit.criteria, t, own, quotes=True) }}
+      {{ parts.criteria(o.fit.criteria + (o.fit.nice or []), t, own, quotes=True) }}
     </div>
     {% endif %}
 

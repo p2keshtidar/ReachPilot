@@ -1,0 +1,270 @@
+# Short requests as people type them after choosing a goal, one or more for each of the 105 goals that search. Written on 25 December 2026 before
+# looking at any result. goal | sub-goal as chosen in the app (may be empty) | text | what every good match has to show: patterns on folded text,
+# separated by ; when several things are asked for. "-" means the kind of place and the town say it all. After three runs eleven patterns were
+# widened, because they called right matches wrong: "Schildkröten" for reptiles, "Flachdächer" for "Flachdach". After every match of a run had been
+# read by eye, 49 patterns were rewritten, most of them stricter, because they called wrong matches right: any "Beratung" for a consultant.
+firms-person-stelle-finden	Teilzeit	Buchhalterin Teilzeit in Kassel, gern Homeoffice	buchhalt|accounting|finanz
+firms-person-stelle-finden	Werkstudent	Werkstudent Informatik Frankfurt	informatik|software|\bit\b|entwickl|data|daten
+firms-person-stelle-finden	Minijob	Minijob als Kellner in Mainz am Wochenende	kellner|service|gastro|bedienung
+firms-person-stelle-finden	Ausbildung	Ausbildung Mechatroniker in Dortmund	mechatronik
+firms-person-stelle-finden	Praktikum	Pflichtpraktikum Marketing in Hamburg	marketing
+firms-person-stelle-finden		Ich bin Pflegefachkraft und suche eine Stelle in Mainz, ohne Nachtdienst	pflege
+firms-person-initiativ-bewerben	Im Handwerk	Zimmerer in Freiburg	zimmer|holzbau|"craft": "carpenter
+firms-person-initiativ-bewerben	In der Gastronomie	Koch in Leipzig, am liebsten vegane Küche	vegan
+firms-person-schnuppern-und-lernen	Schülerpraktikum	Schülerpraktikum beim Tierarzt in Bamberg	tier|veterin
+firms-person-kurs-oder-schule-finden	Sprachkurs	Spanisch für Anfänger in Freiburg	spanisch|spanish
+firms-person-kurs-oder-schule-finden	Musikunterricht	Geigenunterricht für Erwachsene in Kassel	geige|violin|streich
+firms-person-kurs-oder-schule-finden	Fahrschule	Motorradführerschein in Erfurt	motorrad|klasse a|zweirad
+firms-person-kurs-oder-schule-finden	Nachhilfe	mathe nachhilfe 10. klasse wiesbaden	mathe
+firms-person-kurs-oder-schule-finden	Tanzkurs	Salsa in Nürnberg	salsa|bachata
+firms-person-freiwilliges-jahr-machen	Soziales	FSJ im Kindergarten in Jena	kinder|kita
+firms-person-abschlussarbeit-in-einer-firma	IT und Daten	Masterarbeit über maschinelles Lernen in Darmstadt	maschinelle\w* lernen|machine learning|\bki\b|\bai\b|kuenstliche\w* intelligenz|artificial|data science
+firms-person-anwalt-finden	Arbeitsrecht	Kündigungsschutzklage in Köln	arbeitsrecht|kuendigungsschutz
+firms-person-anwalt-finden		Anwalt für Mietrecht in Bonn	mietrecht
+firms-person-anwalt-finden		türkischsprachiger Anwalt in Berlin für Scheidung	tuerk|turkish;familienrecht|scheidung
+firms-person-notar-finden		Notar in Erfurt für Wohnungskauf	notar
+firms-person-steuerberater-finden	Für Selbstständige	Steuerberater für Freiberufler in Bremen	freiberuf|selbst(st)?aendig|existenzgr
+firms-person-finanzierung-und-versicherung	Versicherung vergleichen	Berufsunfähigkeitsversicherung in Ulm	berufsunfaehig|versicher
+firms-person-gutachten-einholen	Schaden am Haus	Schimmel Gutachter in Hameln	schimmel|gutacht|sachverst
+firms-person-gutachten-einholen	Schaden am Auto	kfz gutachter nach unfall in essen	gutacht|sachverst
+firms-person-handwerker-finden	Elektriker	Wallbox installieren in Kassel	wallbox|ladestation|e-mobil|elektromobil|ladeinfra|ladesaeul
+firms-person-handwerker-finden	Klempner	Rohrbruch Notdienst Köln	notdienst|notfall|24
+firms-person-handwerker-finden	Heizung	Wärmepumpe einbauen in Bremen	waermepumpe
+firms-person-handwerker-finden	Maler	Fassade streichen in Koblenz	fassade
+firms-person-handwerker-finden	Dachdecker	Flachdach abdichten in Leipzig	flachd(ach|aech)|abdicht
+firms-person-handwerker-finden	Schreiner	Einbauschrank nach Maß in Stuttgart	einbauschr|einbaumoebel|schraenke|moebel nach mass|massmoebel
+firms-person-handwerker-finden	Fliesenleger	Mosaik im Bad verlegen Frankfurt	mosaik
+firms-person-handwerker-finden	Bodenleger	Parkett abschleifen in München	parkett
+firms-person-handwerker-finden	Fenster und Glas	Dachfenster tauschen in Hannover	dachfenster|velux|roto|fenster
+firms-person-handwerker-finden	Bauen und Mauern	Kellerabdichtung in Aachen	keller|abdicht|bautenschutz
+firms-person-handwerker-finden	Garten	Baum fällen in Kiel	baumfaell|baumpfleg|faellung
+firms-person-handwerker-finden	Schlüsseldienst	Tür zugefallen in Bochum	schluessel|tueroeffnung
+firms-person-handwerker-finden		Stuckateur in Stuttgart	stuck|gips|"craft": "plasterer
+firms-person-auto-oder-fahrrad-reparieren	Auto	BMW Werkstatt in Kassel	bmw
+firms-person-auto-oder-fahrrad-reparieren	Auto	oldtimer werkstatt mainz	oldtimer|klassiker|classic
+firms-person-auto-oder-fahrrad-reparieren	Fahrrad	E-Bike Reparatur in Münster	e-?bike|pedelec|elektrorad
+firms-person-gegenstaende-reparieren	Handy und Computer	iPhone Display kaputt in Halle	(handy|smartphone|iphone|display|geraete|apple).{0,40}(reparatur|repair|reparier)|(reparatur|repair).{0,40}(handy|smartphone|iphone|display)|displaytausch
+firms-person-gegenstaende-reparieren		Nähmaschine reparieren in Dresden	naehmaschin
+firms-person-gegenstaende-reparieren		Armbanduhr reparieren in Bonn	uhrmacher|uhren.{0,60}(reparatur|reparier|werkstatt|service|revision)|(reparatur|reparier|werkstatt).{0,60}uhr|"craft": "(watchmaker|clockmaker)
+firms-person-wohnung-oder-haus-finden	Mieten	3 Zimmer Wohnung mit Balkon in Potsdam	-
+firms-person-wohnung-oder-haus-finden	Kaufen	Eigentumswohnung in Offenbach	-
+firms-person-uebersetzung-oder-hilfe-bei-aemtern		Übersetzung Arabisch Deutsch beglaubigt Dortmund	arab
+firms-person-umziehen		Klaviertransport in Trier	klavier|piano|fluegel
+firms-person-haus-planen	Architekt	Architekt für Holzhaus in Gießen	holz
+firms-person-haus-planen	Energieberatung	Energieausweis für Altbau in Hildesheim	energieausweis|energieberat|energiepass|gebaeudeenerg
+firms-person-reinigung-finden	Fenster	Fensterputzer in Kiel	fenster|glasreinig
+firms-person-reinigung-finden	Kleidung und Teppiche	Teppich reinigen in Wuppertal	teppich
+firms-person-entruempeln-und-entsorgen	Haushalt auflösen	Wohnungsauflösung in Gera	aufloes|entruemp|umzug|umzue
+firms-person-entruempeln-und-entsorgen	Wertstoffe abgeben	Alte Farbe entsorgen in Erlangen	wertstoff|recycling|entsorg|schadstoff|problem(muell|abf)|"amenity": "recycling
+firms-person-etwas-leihen-oder-mieten	Auto oder Transporter	9 Sitzer mieten in Mainz	9-?sitz|neunsitz|kleinbus|transporter|bus
+firms-person-etwas-leihen-oder-mieten	Fahrrad oder Boot	Kanu mieten in Marburg	kanu|kajak|boot
+firms-person-etwas-leihen-oder-mieten	Werkzeug und Maschinen	Minibagger leihen in Hof	bagger|baumaschin|werkzeug|maschinen
+firms-person-energie-sparen-am-haus	Solaranlage	Balkonkraftwerk in Peine	solar|photovolt|pv|balkonkraft
+firms-person-haus-oder-wohnung-verkaufen		Reihenhaus verkaufen in Celle	immobil|makler
+firms-person-etwas-anfertigen-lassen	Schmuck	Trauringe selbst schmieden in Nürnberg	selb(st|er).{0,30}(schmied|mach|gestalt)|trauringkurs|schmiedekurs|ringe schmieden
+firms-person-etwas-anfertigen-lassen	Kleidung	Brautkleid nach Maß in Köln	braut|hochzeit
+firms-person-etwas-anfertigen-lassen	Aus Metall oder Stein	Geländer aus Edelstahl in Siegen	gelaender|edelstahl|metallbau|schlosser
+firms-person-praxis-finden	Hausarzt	Hausarzt in Frankfurt der Farsi spricht	farsi|persisch|persian
+firms-person-praxis-finden	Facharzt	Hautarzt in Darmstadt	haut|derma
+firms-person-praxis-finden		Kinderarzt in Offenbach	kinder|paediatr
+firms-person-praxis-finden	Facharzt	orthopäde wiesbaden	orthop
+firms-person-praxis-finden	Facharzt	Gynäkologin in Mannheim	gynae|frauen
+firms-person-praxis-finden	Zahnarzt	Zahnarzt für Angstpatienten in Mainz	angst|narkose|lachgas|daemmerschlaf|sedier
+firms-person-praxis-finden	Zahnarzt	Zahnspange für Erwachsene in Kassel	zahnspange|kieferorth|aligner|invisalign|orthodont
+firms-person-praxis-finden	Physiotherapie	Lymphdrainage in Leipzig	lymph
+firms-person-praxis-finden	Psychotherapie	Verhaltenstherapie für Jugendliche in Hamburg	verhaltens;jugend|kinder
+firms-person-praxis-finden	Hebamme	Hebamme in Dresden	hebamm|midwife|geburtshaus
+firms-person-praxis-finden	Tierarzt	Tierarzt für Reptilien in Frankfurt	reptil|schildkroet|echse|exot|gecko|schlange
+firms-person-friseur-oder-kosmetik-finden	Friseur	Friseur für Locken in Köln	\blockenpracht|\blocken\b(?! neue)|locki|curly|naturlock|lockenkopf|locken-|lockenschn|\w+locken\b
+firms-person-friseur-oder-kosmetik-finden	Friseur	afro friseur berlin	afro|braid|rasta
+firms-person-friseur-oder-kosmetik-finden		Barbershop in Hanau	barber|bart|herren
+firms-person-friseur-oder-kosmetik-finden	Kosmetik	Wimpernverlängerung in Göttingen	wimper|lash
+firms-person-friseur-oder-kosmetik-finden		Thai Massage in Augsburg	thai
+firms-person-betreuung-finden	Kita-Platz	Waldkindergarten in Worms	wald|natur
+firms-person-betreuung-finden	Kita-Platz	Montessori Kindergarten in Freiburg	montessori
+firms-person-betreuung-finden	Pflege für Angehörige	Pflegeheim für Demenz in Bonn	demen
+firms-person-beratungsstelle-finden	Schulden	Schuldnerberatung in Zwickau	schuld|insolvenz
+firms-person-beratungsstelle-finden	Sucht	Hilfe bei Spielsucht in Bremen	sucht
+firms-person-tier-versorgen	Tierpension	Katzenpension in Landshut	katze
+firms-person-tier-versorgen	Hundeschule	Welpenkurs in Oldenburg	hund|welpe
+firms-person-bestattung-regeln		islamische Bestattung in Duisburg	islam|muslim
+firms-person-wohnung-barrierefrei-machen	Bad umbauen	bodengleiche Dusche in Gera	dusche|bad|sanitaer
+firms-person-hobby-fuer-mein-kind-finden	Tanz und Bewegung	Ballett für 6-Jährige in Aalen	ballet|tanz
+firms-person-hobby-fuer-mein-kind-finden		Fußball für meinen Sohn in Hanau	fussball|sport|soccer|\bfc\b|\bsv\b|\btsv\b|\btv\b
+firms-person-hobby-fuer-mein-kind-finden	Schwimmen lernen	Schwimmkurs für Kinder in Paderborn	schwimm
+firms-person-ort-fuer-eine-feier	Hochzeit	Hochzeit im Schloss bei Heidelberg für 80 Gäste	schlosshotel|schloss ?restaurant|im schloss|schlosssaal|schlosshof|wasserschloss|auf der burg|burgkapelle|burghof|gutshof|herrenhaus|"historic": "(castle|manor)|"name": "(schloss|burg) 
+firms-person-ort-fuer-eine-feier	Geburtstag	Geburtstag auf der Kegelbahn in Dortmund	kegel|bowling
+firms-person-dienstleister-fuer-die-feier	Catering	persisches Catering in Frankfurt	persi|iran|orient
+firms-person-dienstleister-fuer-die-feier	Fotograf	Neugeborenen Fotograf in Weimar	neugebor|newborn|baby|familie
+firms-person-dienstleister-fuer-die-feier	Blumen	Brautstrauß in Regensburg	blume|flor|braut
+firms-person-reise-planen	Unterkunft	Hotel mit Pool in Lindau	pool|schwimmb|hallenbad
+firms-person-reise-planen	Unterkunft	Jugendherberge in Köln	jugendherb|hostel
+firms-person-reise-planen	Camping	Campingplatz mit Hund in Füssen	camping;hund
+firms-person-tisch-reservieren	Restaurant	italienisch	ital|pizz|trattoria|osteria|ristorante|pasta	Frankfurt am Main
+firms-person-tisch-reservieren	Restaurant	persiches Resturant	persi|iran	Frankfurt am Main
+firms-person-tisch-reservieren	Restaurant	vegan essen in Göttingen	vegan
+firms-person-tisch-reservieren	Restaurant	Restaurant mit Spielecke für Kinder in Bielefeld	spielecke|kinderecke|spielplatz|spielbereich|spielzimmer|kids_area(:indoor|:outdoor)?": "yes
+firms-person-tisch-reservieren	Frühstück und Kaffee	Brunch am Sonntag in Kassel	brunch|fruehstueck
+firms-person-tisch-reservieren	Bar	Cocktailbar in Mainz	cocktail|longdrink
+firms-person-tisch-reservieren	Bar	Irish Pub in Frankfurt	irish|irland
+firms-person-ausflug-planen	Kultur	Kino mit Originalfassung in Frankfurt	kino|film
+firms-person-ausflug-planen	Spiel und Spannung	Lasertag in Kassel	laser
+firms-person-ausflug-planen	Spiel und Spannung	minigolf marburg	minigolf|miniatur
+firms-person-ausflug-planen	Mit Kindern	Indoorspielplatz in Fulda	indoor|spielp|spielh|spielpark
+firms-person-sportangebot-finden	Yoga und Entspannung	Hot Yoga in Frankfurt	hot|bikram
+firms-person-sportangebot-finden	Kampfsport	Brazilian Jiu Jitsu in Mainz	jiu|bjj|grappling
+firms-person-sportangebot-finden		Tennis spielen in Offenbach	tennis
+firms-person-sportangebot-finden		Badminton in Kassel	badminton
+firms-person-sportangebot-finden	Fitnessstudio	Fitnessstudio nur für Frauen in Frankfurt	frauen|damen|lady|women
+firms-person-sportangebot-finden	Klettern	Bouldern in Karlsruhe	boulder|kletterhalle|kletterzentrum|kletterwand
+firms-person-geschaeft-finden	Kleidung	Brautmode in Dresden	braut|hochzeit|"(clothes|shop)": "(wedding|bridal)
+firms-person-geschaeft-finden		Angelgeschäft in Kiel	angel|fishing
+firms-person-geschaeft-finden		Asia Laden in Mannheim	asia|china|thai|viet|korea|japan
+firms-person-geschaeft-finden		persischer Supermarkt in Frankfurt	persi|iran|orient
+firms-person-geschaeft-finden	Regionales	Unverpackt Laden in Jena	unverpackt|bio|hofladen
+firms-person-geschaeft-finden	Bücher und Spiele	Comicladen in Hamburg	comic|manga
+firms-person-geschaeft-finden	Musikinstrumente	Klaviere kaufen in Braunschweig	klavier|piano|fluegel
+firms-person-geschenk-finden	Gutschein zum Genießen	Massage Gutschein in Passau	massage|wellness|gutschein
+firms-person-selbststaendig-machen	Gründungsberatung	Businessplan Hilfe in Dresden	gruend|businessplan|beratung
+firms-person-erste-kunden-finden	Als Künstler	Ich male Aquarelle und suche Cafés in Weimar, die sie zeigen	caf;ausstell|kunst|galerie|vernissage|bilder
+firms-person-verlag-oder-buehne-finden	Verlag	Kinderbuch Verlag in Berlin	kinder
+firms-person-verlag-oder-buehne-finden	Auftritt	Unsere Jazzband sucht Auftritte in Leipzig	jazz|live-?musik|live music|konzert
+firms-person-eigene-produkte-in-laeden-bringen	Honig, Marmelade, Lebensmittel	Ich imkere und suche Läden für meinen Honig in Görlitz	hofladen|\bbio|regional|wein|feinkost|unverpackt|honig|supermark|lebensmittel|"shop": "(farm|deli|supermarket|wine|organic|health_food)
+firms-person-kunst-ausstellen	In einer Galerie	Fotografien ausstellen in Husum	galerie|ausstell|foto|kunst
+firms-person-raum-zum-arbeiten-finden		Proberaum für Band in Halle	proberaum|musik|coworking|atelier
+firms-company-kunden-gewinnen	Gastronomie und Hotels	Wir verkaufen Tabak an Shisha Bars in Frankfurt	shisha|hookah
+firms-company-kunden-gewinnen		Wir verkaufen Kaffeemaschinen an italienische Restaurants in Mannheim	ital|pizz|trattoria|osteria|ristorante
+firms-company-kunden-gewinnen	Handwerksbetriebe	Software für Dachdecker in Kassel	dach|"craft": "roofer
+firms-company-kunden-gewinnen	Praxen	Praxissoftware für Kieferorthopäden in Köln	kieferorth
+firms-company-kunden-gewinnen	Vereine und Schulen	Sportgeräte für Turnvereine in Ulm	turnverein|turnen|turngemeinde|turnzentrum|\b(tsv|tv|sv|tsg|ssv|mtv)\b
+firms-company-haendler-und-vertriebspartner	Ladengeschäfte	Wir stellen Hundefutter her und suchen Zoohandlungen in Nürnberg	zoo|tier|hund|"shop": "pet
+firms-company-pilotkunden-finden		Wir suchen drei Bäckereien in Ulm, die unsere Schichtplanung testen	baeck|back|"shop": "bakery
+firms-company-dauerauftraege-gewinnen	Bei Praxen und Kanzleien	Wir reinigen Arztpraxen in Heilbronn	praxis|arzt|aerzt|dr\.
+firms-company-fuer-veranstalter-arbeiten	Technik und Bühne	Tontechnik für Clubs in Köln	club|theater|event|halle|bar
+firms-company-an-schulen-und-kommunen-verkaufen	Schulen und Kitas	Hochbeete für Grundschulen in Göttingen	grundschul|primarstuf|primary
+firms-company-mit-firmen-in-der-nachbarschaft-arbeiten		Büro neu in Fürth, Betriebe in der Nähe kennenlernen	-
+firms-company-foerdermittel-und-finanzierung-anbieten	Forschungszulage	Forschungszulage für Softwarefirmen in Berlin	software|digital|\bit\b|daten|data|informat
+firms-company-it-und-ki-einfuehren	KI und Automatisierung	KI für Maschinenbauer in Stuttgart	maschinenbau|anlagenbau|maschinenfabrik|werkzeugmaschine|sondermaschine|apparatebau|werkzeugbau
+firms-company-unternehmen-beraten	Qualität und Arbeitssicherheit	Arbeitsschutz für Baufirmen in Leipzig	bau|dach|tief|roh|ausbau
+firms-company-personal-und-weiterbildung-anbieten	Fachkräfte vermitteln	Wir vermitteln Elektriker nach Hannover	elektr
+firms-company-mehr-umsatz-fuer-firmen	Website und Werbung	Websites für Handwerker in Köln	handwerk|meister|install|\bbau|dach|maler|elektro|sanitaer|heizung|tischler|schreiner|klima|metallbau|"craft"
+firms-company-material-und-technik-liefern	An Baufirmen	Wir vermieten Bagger in Kassel	erd|tief|abbruch|bau|strass|kanal
+firms-company-ausschreibungen-finden	Bau und Handwerk	Malerarbeiten Kassel	maler|anstrich|lackier
+firms-company-ausschreibungen-finden	IT und Software	Webseiten für Behörden in Berlin	web|internet|portal|online|software|\bit\b
+firms-company-ausschreibungen-finden	Reinigung und Gebäude	Gebäudereinigung in Frankfurt	reinig
+firms-company-ausschreibungen-finden	Garten und Landschaft	Baumpflege in Hannover	baum|gruen|garten|landschaft
+firms-company-nachunternehmer-werden		Elektrobetrieb in Kassel sucht Aufträge als Nachunternehmer	elektr|bau
+firms-company-oeffentliche-auftraggeber		Büroreinigung für Behörden in Karlsruhe	amt|stadt|land|gericht|behoerd|rathaus|agentur|bund|finanz|polizei
+firms-company-investoren-finden		Seed Finanzierung für Pflegesoftware in Darmstadt	venture|startup|start-up|gruender|\bseed|beteiligungs|risikokapital|wagniskapital|business angel|private equity
+firms-company-foerdermittel-bekommen		Zuschuss für neue Halle in Siegen	foerder|zuschu|beratung
+firms-company-bankkredit		80.000 Euro für eine Maschine in Siegen	bank|sparkasse|kredit
+firms-company-nachfolge-oder-verkauf		Malerbetrieb in Aachen verkaufen	nachfolge|unternehmensverkauf|betriebsuebergabe|firmenverkauf|unternehmenskauf
+firms-company-anwalt-finden	Markenrecht	Marke anmelden in Leipzig	marken|gewerbl
+firms-company-steuerberater-finden	Lohnabrechnung	Lohnabrechnung Bau in Kiel	lohn
+firms-company-unternehmensberatung		Beratung für Druckerei in Jena	unternehmensberat|unternehmensentwicklung|wirtschaftsberat|managementberat|strategieberat|betriebsberat|organisationsberat|business consult|management consult
+firms-company-lieferanten-finden	Großhändler	Großhändler für Kaffee in Hamburg	kaffee|coffee
+firms-company-lieferanten-finden	Regionale Erzeuger	Bio Eier vom Hof bei Regensburg	\bbio|organic|oekolog|demeter|naturland;\beier\b|\beiern\b|huehner|\bei\b|\begg
+firms-company-dienstleister-finden	Software und IT	SAP Beratung in Stuttgart	\bsap\b
+firms-company-dienstleister-finden	Druck	Textildruck in Köln	textildruck|siebdruck|t-?shirt|textilvered|stick
+firms-company-dienstleister-finden	Transport	Kühltransporte in Bremen	kuehl|tempera|frisch|fresh
+firms-company-dienstleister-finden	Website und Werbung	Agentur für Instagram Werbung in Mainz	(instagram|social.media).{0,40}(werbung|marketing|\bads\b|anzeigen|kampagne|betreuung|management|agentur|strateg|content|beratung)|(marketing|werbung|betreuung|kampagnen|agentur|kommunikation|content).{0,40}(social.media|instagram)
+firms-company-raeume-finden	Laden oder Lager	Lagerhalle in Mannheim	gewerbe|lager|industrie
+firms-company-fahrzeuge-und-geraete-beschaffen	Firmenwagen	Tesla leasen in Frankfurt	tesla|elektro
+firms-company-firma-absichern		Cyberversicherung in Emden	versicher
+firms-company-unterkunft-fuer-mitarbeiter-finden		Monteurzimmer mit Küche in Emden	monteur|kueche|ferienwohn|apartment
+firms-company-partner-finden		Ich bin Hochzeitsfotografin in Trier und suche Floristen	flor|blume
+firms-company-forschungspartner-finden	Hochschulen und Institute	Batteriespeicher in Dresden	batter|stromspeicher|energiespeicher|energy storage|lithium
+firms-company-empfehlungspartner-gewinnen	Steuerberater und Kanzleien	Steuerberater in Bremen, die uns empfehlen	steuer
+firms-company-personal-ueber-partner-finden	Personalvermittler	Zeitarbeit Pflege in Hannover	pflege|medizin|care;zeitarbeit|personal|ueberlassung|vermittlung
+firms-company-nachwuchs-ueber-schulen-finden	Schulen	Berufsschulen in Suhl	beruf|schul
+firms-company-stellplaetze-finden	Automaten und Stationen	Platz für Snackautomat in Coburg	-
+firms-company-gemeinsame-aktion-vor-ort		Langer Samstag mit Läden in Görlitz	-
+firms-company-presse-erreichen	Radio	Radiosender in Gießen	\bradio|hoerfunk|rundfunk|\bfm\b
+firms-company-ort-fuer-eine-veranstaltung	Seminar	Tagungsraum für 100 Personen in Kassel	tagung|konferenz|seminar
+firms-company-ort-fuer-eine-veranstaltung	Weihnachtsfeier	Weihnachtsfeier mit Bowling in Kassel	bowling
+firms-company-vorteile-fuer-das-team-aushandeln	Sport und Gesundheit	Firmenfitness in Rosenheim	fitness|sport|studio
+firms-company-als-redner-gebucht-werden	In Bibliothek und Gemeindehaus	Vortrag über Schlaf in Ulm	biblio|buecherei|gemeind|buerger
+firms-company-etwas-gutes-tun	Einen Tag mithelfen	Teamtag im Tierheim in Trier	tierheim|tierschutz
+firms-group-sponsoren-finden	Für den Sport	Trikots für unsere Handballer in Hanau	-
+firms-group-spenden-und-stiftungen	Stiftungen	Stiftung für Kinderprojekte in Essen	stiftung;kinder|jugend
+firms-group-preise-fuer-eine-tombola		Tombola Preise in Melle	-
+firms-group-ausruestung-und-trikots	Für Musik und Theater	Noten und Instrumente für Schulorchester in Unna	musik|bank|sparkasse|noten
+firms-group-raum-finden	Regelmäßiges Treffen	Probenraum für Chor in Fulda	probenraum|proberaum|\bchor|raumvermiet|raeume (mieten|zur)|gemeindesaal|pfarrheim|gemeindehaus|pfarrsaal
+firms-group-raum-finden	Training	Turnhalle für Volleyball in Trier	halle|sport|turn
+firms-group-helfer-mit-gewerbe	Verpflegung	Bratwurst für 200 Leute in Speyer	cater|metzger|fleisch|partyservice|baeck|imbiss
+firms-group-besichtigung-oder-ausflug	Betrieb ansehen	Brauereibesichtigung in Bamberg	brauerei|brau
+firms-group-presse-erreichen		Lokalzeitung in Gießen	zeitung|anzeiger|allgemeine|presse|radio|kurier
+firms-group-flyer-und-plakate-auslegen		Plakate für Chorkonzert in Görlitz	-
+firms-group-andere-vereine-und-traeger	Vereine	Schachvereine in Bochum	schach
+firms-group-fachliche-hilfe	Vereinsrecht	Verein gründen in Rostock	verein
+firms-group-praktikumsplaetze-fuer-eine-klasse	Handwerk und Technik	24 Plätze für Klasse 9 in Suhl	-
+firms-group-referenten-und-workshops-holen		Vortrag über Medien und Kinder in Lingen	vortrag|vortraege|workshop|referent;medien|digital|kinder|eltern
+firms-group-mit-der-stadt-zusammenarbeiten		Brachfläche als Garten in Wittenberg	stadtverwaltung|rathaus|gemeindeverwaltung|buergerbuero|gruenflaeche|umweltamt|stadtplan|"amenity": "townhall
+people-person-ehrenamt-finden	Mit Tieren	Ehrenamt mit Katzen in Kassel	tier|katze
+people-person-gruppen-und-orte-finden		Strickgruppe in Leipzig	strick|haekel|handarbeit
+people-person-gruppen-und-orte-finden	Sportverein	Volleyball Verein in Heidelberg	volleyball;verein|\be\.? ?v\b|\b(tv|tsv|sv|tsg|djk|sg)\b|club
+people-company-vor-ort-sichtbar-werden		Flyer für Fahrradcheck in Worms auslegen	-
+people-group-hilfsangebot-bekannt-machen		Aushang für kostenlosen Deutschkurs in Worms	-
+# Second part, written on 26 December 2026 before its first run: opening hours, facts mappers note, typing errors, a little English.
+firms-person-praxis-finden	Zahnarzt	Zahnarzt samstags geöffnet in Berlin	samstag
+firms-person-praxis-finden	Hausarzt	Hausarzt mit Abendsprechstunde in Köln	1[89]:\d\d|2\d:\d\d|abend
+firms-person-praxis-finden	Facharzt	Hautarzt in Leipzig barrierefrei	hautarzt|hautaerzt|dermatolog;wheelchair": "yes|barrierefrei|rollstuhl
+firms-person-friseur-oder-kosmetik-finden	Friseur	Friseur montags offen in Köln	montag
+firms-person-friseur-oder-kosmetik-finden	Friseur	Barbershop in Essen	barber|barbier|herren
+firms-person-friseur-oder-kosmetik-finden		Piercing stechen lassen in Erfurt	piercing
+firms-person-tisch-reservieren	Restaurant	Restaurant mit Hund in Dresden	\bhund|dog": "(?!no)
+firms-person-tisch-reservieren	Restaurant	griechisch Sonntag Mittag Kassel	griech|greek;sonntag
+firms-person-tisch-reservieren	Restaurant	Restaurant mit Dachterrasse in Hamburg	dachterrasse|rooftop|roof
+firms-person-tisch-reservieren	Restaurant	glutenfrei essen in Bonn	gluten
+firms-person-tisch-reservieren	Restaurant	vietnamesisches restaurant mit lieferung in leipzig	vietnam;liefer|delivery": "(?!no)
+firms-person-tisch-reservieren	Restaurant	vegan restaurant in Berlin	vegan
+firms-person-tisch-reservieren	Frühstück und Kaffee	Café mit Spielecke in Mainz	kids_area(:indoor|:outdoor)?": "yes|spielecke|kinderecke|spielplatz|spielbereich
+firms-person-tisch-reservieren	Bar	Bar bis 2 Uhr geöffnet in Leipzig	[–-]0?[2-6]:\d\d|open end|2 uhr
+firms-person-tisch-reservieren	Bar	Shisha Bar Dortmund	shisha|hookah
+firms-person-reise-planen	Unterkunft	4 Sterne Hotel mit Sauna in Weimar	stars": "[45]|[45].?sterne|vier.sterne;saun
+firms-person-reise-planen	Unterkunft	Pension mit Frühstück in Passau	fruehstueck|breakfast
+firms-person-reise-planen	Camping	Campingplatz mit Strom in Passau	strom|power_supply
+firms-person-auto-oder-fahrrad-reparieren	Auto	Reifen wechseln in Kassel	reifen|tyres
+firms-person-auto-oder-fahrrad-reparieren	Auto	TÜV in Bielefeld	tuev|dekra|gtue|kues|hauptuntersuchung|inspection
+firms-person-auto-oder-fahrrad-reparieren	Fahrrad	Lastenrad Werkstatt Freiburg	lastenr|cargo
+firms-person-auto-oder-fahrrad-reparieren	Fahrrad	fahrad werkstat münster	fahrrad|bicycle|bike
+firms-person-sportangebot-finden	Fitnessstudio	Fitnessstudio 24 Stunden in Kassel	24/7|24 stunden|24h|rund um die uhr|24 std
+firms-person-sportangebot-finden	Kampfsport	Wing Tsun in Kassel	wing.?(tsun|chun)
+firms-person-sportangebot-finden	Schwimmen	Freibad in Göttingen	freibad|open_air|waldbad|naturbad
+firms-person-sportangebot-finden		Boule spielen in Freiburg	boule|petanque
+firms-person-kurs-oder-schule-finden	Tanzkurs	Tango tanzen lernen in Bremen	tango
+firms-person-geschaeft-finden		Wolle kaufen in Mainz	\bwolle\b|\bwoll-|strick|haekel|\bgarn|"shop": "wool
+firms-person-geschaeft-finden		Angelladen in Rostock	\bangel|fishing
+firms-person-geschaeft-finden	Kleidung	Arbeitsschuhe kaufen in Dortmund	arbeits(schuh|schutz|kleid)|workwear|sicherheitsschuh
+firms-person-etwas-leihen-oder-mieten	Fahrrad oder Boot	SUP ausleihen in Konstanz	\bsup\b|stand.?up
+firms-person-betreuung-finden	Kita-Platz	evangelische Kita in Siegen	evangel|protestant
+firms-person-ausflug-planen	Kultur	Eisenbahnmuseum in Nürnberg	eisenbahn|railway|\bbahn|\bdb\b
+firms-person-ausflug-planen		Planetarium in Bochum	planetari|sternwarte
+firms-person-ausflug-planen	Mit Kindern	Streichelzoo in Kassel	streichel|petting
+firms-person-anwalt-finden		Fachanwalt Verkehrsrecht Kassel	verkehrsrecht
+firms-person-anwalt-finden		Rechtsanwalt für Erbrecht in Hannover der Englisch spricht	erbrecht;englisch|english
+firms-person-handwerker-finden		Treppe renovieren in Bremen	trepp
+firms-person-handwerker-finden	Elektriker	Smart Home Elektriker in München	smart.?home|knx|gebaeudeautomat
+firms-person-reinigung-finden	Kleidung und Teppiche	chemische Reinigung in Mainz die samstags offen hat	samstag
+firms-person-praxis-finden	Zahnarzt	Zahnartz in Kassel	zahn|dent
+firms-person-praxis-finden	Facharzt	kinderazt in Mainz	kinder|paediat
+firms-person-praxis-finden	Zahnarzt	english speaking dentist in Frankfurt	english|englisch
+firms-person-ort-fuer-eine-feier	Kindergeburtstag	Kindergeburtstag mit Klettern in Kassel	kletterhalle|boulderhalle|kletterpark|kletterwald|kletterzentrum|boulder|(kindergeburtstag|kletter)[\s\S]{0,300}(kletter|geburtstag)
+firms-company-dienstleister-finden		Druckerei für Visitenkarten in Kassel	visitenkarte
+firms-company-kunden-gewinnen		Kassensysteme für Bäckereien in Fulda	baeck|bakery|backhaus|brot
+# Third part, the same day, again before the first run: several wishes at once.
+firms-person-tisch-reservieren	Restaurant	italienisches Resturant mit Terrasse sonntags offen in Bad Homburg	ital;\bterrasse|aussenplaetz|biergarten|outdoor_seating": "(?!no);sonntag
+firms-person-tisch-reservieren	Restaurant	Tisch am Samstagabend für 6 Personen mit Hund in Köln	\bhund|dog": "(?!no)|haustier;samstag
+firms-person-tisch-reservieren	Restaurant	indisch vegan mit Lieferung Mainz	indi;vegan;liefer|delivery": "(?!no)
+firms-person-tisch-reservieren	Restaurant	vegetarisches Restaurant mit Spielplatz in Karlsruhe	vegetar|vegan;spielplatz|spielecke|kids_area|playground
+firms-person-tisch-reservieren	Bar	Cocktailbar bis 2 Uhr geöffnet in Leipzig mit Live-Musik	cocktail|longdrink;live|konzert;[–-]0?[2-6]:\d\d
+firms-person-praxis-finden	Zahnarzt	Zahnarzt für Angstpatienten samstags geöffnet in Frankfurt	angst|narkose|lachgas|daemmerschlaf|sedier;samstag
+firms-person-praxis-finden	Zahnarzt	Zahnarzt mit Abendsprechstunde in Köln der Türkisch spricht	tuerk|turk|language:tr;1[89]:\d\d|2\d:\d\d
+firms-person-praxis-finden	Facharzt	russischsprachiger Kinderarzt in Berlin	russ;kinder|paediat
+firms-person-sportangebot-finden	Fitnessstudio	Fitnessstudio mit Sauna 24 Stunden geöffnet in Kassel	saun;24/7|24 stunden|24h
+firms-person-ausflug-planen	Mit Kindern	Zoo am Sonntag mit Hund in Frankfurt	\bhund|dog": "(?!no)|haustier;sonntag
+firms-person-geschaeft-finden		Bioladen mit Käsetheke in Marburg	\bbio|organic;kaese|cheese
+firms-person-reise-planen	Unterkunft	Ferienwohnung mit Pool und Hund in Lindau	innenpool|aussenpool|eigener pool|mit pool|\bpool\b|swimming_?pool|beheizt\w* .{0,20}pool|schwimmbad im haus|hauseigen\w* (schwimm|hallen);\bhund|dog": "(?!no)|haustier
+firms-person-reise-planen	Unterkunft	Hotel mit Frühstück und Parkplatz in Fulda	fruehstueck|breakfast;park
+firms-person-friseur-oder-kosmetik-finden	Friseur	Friseur ohne Termin in Hanau	ohne (termin|voranmeld|anmeld)|walk.?in
+firms-person-handwerker-finden	Elektriker	Elektriker Notdienst am Wochenende in Gießen	notdienst|notfall|24

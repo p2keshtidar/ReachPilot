@@ -1,29 +1,35 @@
-"""Many candidates, little reading time: the start pages of up to 90 organisations are skimmed in code, all at once.
+"""Many candidates, little reading time: the start pages of up to 160 organisations are skimmed in code, all at once.
 
 There are 200 lawyers around Bonn, and the ones nearby are not the ones for tenancy law. Whoever names what the user needs is read
 first; whoever shows what the user does not want goes last. No model is involved, so this takes seconds instead of minutes."""
 
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from itertools import zip_longest
+from urllib.parse import urlsplit
 
-from reachpilot.agent.fit import FILLER, by_code, is_absence, norm
+from reachpilot.agent.fit import is_absence, known_of, norm, stems_of
+from reachpilot.dedupe import registrable_domain
+from reachpilot.embed import fold
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
-from reachpilot.web.fetcher import Fetcher, start_url
+from reachpilot.times import is_time
+from reachpilot.told import told
+from reachpilot.web.fetcher import Fetcher, PageResult, first_page, start_url
 
 MOST = 160
-WORKERS = 24
-FAR = 0.5  # what a match at the edge of the area loses; a need counts 1, a wish 0.3
+WORKERS = 32
+FAR = 0.5  # what a match at the edge of the area loses; a need counts 1, a wish in the user's own words 0.3
 SECONDS = 25.0  # slow websites are not waited for
 ENOUGH = 0.85  # once this share has answered, the rest gets three more seconds
 
 
 def _names(criterion: str, body: str) -> bool:
     """All words that matter in the criterion are on the page, by their stem."""
-    stems = [w[:7] for w in norm(criterion).split() if len(w) > 3 and w not in FILLER]
-    return bool(stems) and all(re.search(rf"\b{re.escape(s)}", body) for s in stems)
+    stems = stems_of(criterion)
+    return bool(stems) and all(re.search(s, body) for s in stems)
 
 
 def wishes(profile: TargetProfile) -> list[str]:
@@ -33,46 +39,100 @@ def wishes(profile: TargetProfile) -> list[str]:
     return [w for w in dict.fromkeys([*profile.nice_to_have, *words]) if norm(w) not in known]
 
 
-def points(profile: TargetProfile, text: str) -> float:
-    """+1 for every need the page names, less for wishes, -1 for whatever contradicts a need."""
+def points(profile: TargetProfile, text: str, raw: dict | None = None) -> float:
+    """+1 for every need the page or the map names, less for wishes, -1 for whatever contradicts a need."""
     low, total = norm(text), 0.0
     for criterion in profile.must_have:
-        found = by_code(criterion, text)
+        found = known_of(criterion, text, raw or {})
         if found and found["verdict"] != "unknown":
             total += 1.0 if found["verdict"] == "yes" else -1.0
         elif not is_absence(criterion) and _names(criterion, low):
             total += 0.8
-    return total + sum(0.3 for wish in wishes(profile) if _names(wish, low))
+    own = {norm(w) for w in [*profile.own_wishes(), *profile.keywords]}  # what the goal adds for everybody only decides between neighbours
+    hits = [norm(wish) in own for wish in wishes(profile) if _names(wish, low) or (norm(wish) in own and told(wish, text))]
+    return total + min(0.6, 0.3 * sum(hits)) + min(0.1, 0.05 * (len(hits) - sum(hits)))
 
 
-def skim(
-    cands: list[Candidate], profile: TargetProfile, fetcher: Fetcher, seconds: float = SECONDS, seen: Callable | None = None
-) -> tuple[list[Candidate], int, int]:
-    """Same candidates, the promising ones first; plus how many pages were read and how many named something the user needs."""
-    if not (profile.must_have or wishes(profile)):
-        return cands, 0, 0
-    head, rest = cands[:MOST], cands[MOST:]
+DEEPER = 60  # start pages behind which the search looks once more
+FEW = 8  # with fewer proven matches than this it is worth it
+_WORTH_A_LOOK = re.compile(
+    r"leistung|angebot|service|team|ueber|praxis|kanzlei|anw(?:a|ae)lt|sprach|schwerpunkt|gebiet|behandlung|therapie|sortiment|marken|kurse|"
+    r"unterricht|zimmer|ausstattung|speise|menue|karte|info|faq|fragen|about|language|offer|arten\b|formen\b|themen|produkt|spezial|sprechzeit|oeffnungszeit"
+)
+_NO_PAGE = re.compile(r"\.(?:pdf|jpe?g|png|zip|docx?)$|^mailto|^tel|#|datenschutz|privacy|agb\b|warenkorb|cart|login", re.I)
+
+
+def _promising(page: PageResult, missing: list[str]) -> list[str]:
+    """Links that may lead to what is missing: those that name it, then pages about services and people."""
+    here, found = registrable_domain(page.url), []
+    for url, label in dict.fromkeys(page.links):
+        if _NO_PAGE.search(url) or registrable_domain(url) != here or url.rstrip("/") == page.url.rstrip("/"):
+            continue
+        words = f"{label} {re.sub(r'[-_/.]+', ' ', url.split('//')[-1].partition('/')[2])}"
+        found.append((2 if any(told(w, words) for w in missing) else bool(_WORTH_A_LOOK.search(fold(words))), url))
+    return [url for worth, url in sorted(found, key=lambda x: -x[0]) if worth][:3]
+
+
+def _each(urls: list[tuple[int, str]], fetcher: Fetcher, seconds: float, enough: float = 1.0) -> Iterator[tuple[int, str, PageResult]]:
+    """Every page as soon as it is there, until the time is over. Slow websites are not waited for once the share of 'enough' has answered."""
     pool = ThreadPoolExecutor(max_workers=WORKERS)
-    jobs = {pool.submit(fetcher.get, url): i for i, c in enumerate(head) if (url := start_url(c.website))}
-    value, read = dict.fromkeys(range(len(head)), 0.0), 0
-    until = time.monotonic() + seconds
-    open_, late = set(jobs), False
+
+    def load(url: str) -> PageResult:
+        return first_page(url, fetcher) if urlsplit(url).path == "/" else fetcher.get(url)
+
+    jobs = {pool.submit(load, url): (i, url) for i, url in urls}
+    until, open_, late = time.monotonic() + seconds, set(jobs), False
     while open_ and (left := until - time.monotonic()) > 0:
         now, open_ = wait(open_, timeout=min(left, 0.5), return_when=FIRST_COMPLETED)
         for job in now:
             page = job.result() if job.exception() is None else None
             if page and page.ok and page.text:
-                read += 1
-                value[jobs[job]] = points(profile, page.text)
-                if seen:
-                    seen(head[jobs[job]], value[jobs[job]] > 0)
-        if not late and len(open_) <= (1 - ENOUGH) * len(jobs):
+                yield *jobs[job], page
+        if not late and len(open_) <= (1 - enough) * len(jobs):
             until, late = min(until, time.monotonic() + min(3.0, seconds / 6)), True
     pool.shutdown(wait=False, cancel_futures=True)
 
-    def far(i: int) -> float:  # one more wish on the page does not make up for the whole way to the edge of the area
-        return FAR * min((head[i].distance_km or 0) / max(profile.radius_km, 1), 1.0)
 
-    order = sorted(range(len(head)), key=lambda i: (far(i) - value[i], i))
-    good = sum(v > 0 for v in value.values())
-    return [head[i] for i in order if value[i] >= 0] + rest + [head[i] for i in order if value[i] < 0], read, good
+def skim(
+    cands: list[Candidate], profile: TargetProfile, fetcher: Fetcher, seconds: float = SECONDS, seen: Callable | None = None
+) -> tuple[list[Candidate], int, int]:
+    """Same candidates, the promising ones first; plus how many start pages were read and how many places show something the user needs."""
+    if not (profile.must_have or wishes(profile)):
+        return cands, 0, 0
+    value = {i: points(profile, c.name, c.raw) if profile.must_have else 0.0 for i, c in enumerate(cands)}  # a name can be proof enough
+    shown = 0.8 if any(not is_absence(w) for w in profile.must_have) else 0.3  # one need is on the page, or at least one wish
+    sites = [(i, url) for i, c in enumerate(cands) if (url := start_url(c.website))]
+    text: dict[int, str] = {}
+    pages: dict[int, PageResult] = {}
+
+    def judge(i: int, more: str) -> None:
+        text[i] = f"{text.get(i, cands[i].name)}\n{more}"
+        value[i] = points(profile, text[i], cands[i].raw)
+        if seen:
+            seen(cands[i], value[i] >= shown)
+
+    for i, _, page in _each(sites[:MOST], fetcher, seconds, ENOUGH):
+        pages[i] = page
+        judge(i, page.text)
+
+    # "Farsi" seldom stands on the start page of a practice, but on the page about the team. If hardly anybody shows the need, these pages are
+    # read, and at the same time the start pages of places farther away.
+    needs = [w for w in profile.must_have if not is_absence(w) and not is_time(w) and not re.search(r"\d", w)]
+    missing = {i: [w for w in needs if not told(w, p.text)] for i, p in pages.items()}
+    if needs and sum(not m for m in missing.values()) < FEW:
+        closest = sorted((i for i, m in missing.items() if m), key=lambda i: (len(missing[i]), i))[:DEEPER]
+        links = [(i, url) for i in closest for url in _promising(pages[i], missing[i])]
+        both = [x for pair in zip_longest(links, sites[MOST : 2 * MOST]) for x in pair if x]
+        for i, url, page in _each(both, fetcher, min(seconds, 6.0)):
+            if i not in pages:
+                pages[i] = page
+                judge(i, page.text)
+            elif any(told(w, page.text) for w in missing.get(i, [])):
+                cands[i].raw["_pages"] = [*cands[i].raw.get("_pages", []), url]  # read again when the match is checked
+                judge(i, page.text)
+
+    def far(i: int) -> float:  # one more wish on the page does not make up for the whole way to the edge of the area
+        return FAR * min((cands[i].distance_km or 0) / max(profile.radius_km, 1), 2.0)
+
+    order = sorted(range(len(cands)), key=lambda i: (value[i] < 0, far(i) - value[i], i))  # what contradicts a need goes last
+    return [cands[i] for i in order], len(pages), sum(v >= shown for v in value.values())

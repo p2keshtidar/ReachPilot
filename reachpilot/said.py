@@ -8,6 +8,8 @@ from calendar import month_name
 from reachpilot.desk import MONTHS, STATE_NAMES
 from reachpilot.facts import in_english as fact_in_english
 from reachpilot.i18n import STRINGS
+from reachpilot.times import DAY_NAMES, SHAPE
+from reachpilot.times import in_english as time_in_english
 
 KINDS = {
     "Vollzeit": "full time",
@@ -115,6 +117,7 @@ _RULES = [
     (r"Im Angebot: (.*)", r"Offers: \1"),
     (r"Ausschluss: (.*)", r"Excluded: \1"),
     (r"Nicht erfüllt: (.*)", r"Not met: \1"),
+    (r"Nicht belegt: (.*)", r"Not shown: \1"),
     (r"Nicht überprüfbar: kein lesbarer Text gefunden", "Could not be checked: no readable text found"),
     (r"In deiner Region", "In your region"),
     (r"Außerhalb deiner Region", "Outside your region"),
@@ -161,7 +164,11 @@ _RULES = [
     (r"Abgebrochen: (.*)", r"Stopped: \1"),
     (r"Zielprofil: (.*)", r"Goal: \1"),
     (r"Gesucht wird: (.*)", r"Looking for: \1"),
+    (r"Auf der Karte stehen nur wenige\. Ich frage auch: (.*)", r"The map knows only a few. Also asking: \1"),
+    (r"In der Nähe zeigt die Karte das nirgends, bis (\d+) km aber (\d+)-mal", r"The map shows it nowhere nearby, but \2 times within \1 km"),
     (r"Küche laut Karte: (.*)", r"Kitchen according to the map: \1"),
+    (rf"((?:Karte|Website): (?:{'|'.join(DAY_NAMES)}|24 Stunden).*)", lambda m: time_in_english(m[1])),
+    (f"({SHAPE})", lambda m: time_in_english(m[1])),
     (r"(Karte: .*)", lambda m: fact_in_english(m[1])),
     (r"arbeitsagentur: (\d+) Treffer", r"Job board: \1 hits"),
     (r"arbeitnow: (\d+) Treffer", r"Arbeitnow: \1 hits"),
@@ -202,6 +209,7 @@ _RULES = [
     # what went wrong
     (r"Keine Website bekannt", "No website known"),
     (r"(.*)robots\.txt verbietet den Abruf", r"\1robots.txt does not allow reading it"),
+    (r"(.*)Unter dieser Adresse steht keine Website mehr", r"\1There is no website at this address any more"),
     (r"(.*)nicht erreichbar \((.*)\)", r"\1not reachable (\2)"),
     (r"Auswertung fehlgeschlagen: (.*)", r"Reading failed: \1"),
     (r"Nachricht konnte nicht geschrieben werden: (.*)", r"The message could not be written: \1"),
@@ -225,7 +233,7 @@ def _line(line: str) -> str:
     for pattern, english in _COMPILED:
         if m := pattern.fullmatch(line):
             found = english(m) if callable(english) else m.expand(english)
-            rest = re.fullmatch(r"(Not met: |Excluded: |Stopped: |The message could not be written: )(.+)", found)
+            rest = re.fullmatch(r"(Not met: |Not shown: |Excluded: |Stopped: |The message could not be written: )(.+)", found)
             return rest[1] + _line(rest[2]) if rest else found
     return line
 

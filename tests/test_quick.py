@@ -1,11 +1,14 @@
+import time
+
 import httpx
 import respx
 from sqlmodel import Session, select
 
+from reachpilot.agent.research import Reading
 from reachpilot.models import Campaign, Message, Organisation, Research
 from reachpilot.pipeline import polish, run_campaign
 from reachpilot.profile import TargetProfile, early_guess, named_fields
-from reachpilot.quick import plain_title, sort_by_words
+from reachpilot.quick import plain_title, read_each, sort_by_words
 from reachpilot.rag import add_document
 from reachpilot.sources.base import Candidate
 from reachpilot.writer import Letter
@@ -112,3 +115,17 @@ def test_on_battery_the_texts_stay_as_they_are(engine, monkeypatch):
         before = s.exec(select(Message)).one().body
         assert polish(s, cid, services) == 0 and s.exec(select(Message)).one().body == before
         assert "läuft auf Akku" in s.get(Campaign, cid).progress and s.get(Campaign, cid).status == "ready"
+
+
+def test_places_without_a_website_do_not_cut_the_others_off():
+    class Fetcher:
+        def known(self, website):
+            return None
+
+    def read(cand, until):
+        time.sleep(1.4 if cand.website else 0)
+        return Reading(reason="gelesen")
+
+    cands = [Candidate(name=f"Büro {n}", website="https://a.example" if n < 3 else "", source="x", source_url=str(n)) for n in range(15)]
+    answers = [job.result().reason for _, job in read_each(cands, read, Fetcher(), 4)]
+    assert answers == ["gelesen"] * 15

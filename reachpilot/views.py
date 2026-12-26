@@ -3,7 +3,7 @@
 import json
 import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from fastapi import HTTPException
 from sqlmodel import Session, func, select
@@ -12,6 +12,7 @@ from reachpilot.food import on_the_menu
 from reachpilot.hours import read
 from reachpilot.models import Campaign, Contact, Feedback, FitResult, Message, Organisation, Post, Research, Score, Track
 from reachpilot.occasions import headline, lines
+from reachpilot.profile import TargetProfile
 
 _TECHNICAL = re.compile(r"Inhaltlich ähnlich|In deiner Region|Kontaktadresse vorhanden|\d+ ?% deiner")  # true, but no help in a list
 
@@ -43,6 +44,15 @@ def _about(summary: str) -> str:
     """One sentence on who they are. Small models sometimes return a heading instead: "Facts about Trattoria Sole:"."""
     text = summary.strip()
     return "" if text.endswith(":") or text.startswith("Facts about") or len(text.split()) < 4 else text
+
+
+SEATS = re.compile(r"Platz für \d")
+
+
+def proof_of(checks: list[dict]) -> int:
+    """2: everything asked for is proven, 1: a part of it, 0: nothing. How many people fit in is seldom written anywhere, so it does not decide."""
+    asked = [k["verdict"] in ("yes", "likely") for k in checks if not SEATS.match(k["text"])]
+    return 2 if all(asked) else int(any(asked))
 
 
 def campaign_view(session: Session, campaign_id: int) -> dict:
@@ -97,11 +107,18 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
     for o in orgs:
         o["about"] = _about(o["facts"].get("summary", "")) or (o["fit"] or {}).get("reason", "")
         checks, km = (o["fit"] or {}).get("criteria", []), (o["place"] or {}).get("km")
+        o["proof"] = proof_of(checks)
         o["must"] = round(sum({"yes": 1.0, "likely": 0.7}.get(k["verdict"], 0.0) for k in checks) / len(checks), 2) if checks else 0.0
         o["wish"] = (o["fit"] or {}).get("wishes", 0.0)
         o["near"] = round(1 - min(km / max(radius, 1), 1.0), 2) if km is not None else 0.0
-    orgs.sort(key=lambda o: o["score"], reverse=True)
-    return {**camp.model_dump(mode="json", exclude={"csv_text"}), "profile": json.loads(camp.profile_json or "{}"), "organisations": orgs}
+    orgs.sort(key=lambda o: (o["proof"], o["score"]), reverse=True)  # first those that show what was asked for
+    checked = next((o["fit"]["criteria"] for o in orgs if (o["fit"] or {}).get("criteria")), [])
+    wanted = [k["text"] for k in checked if not SEATS.match(k["text"])]
+    whole, profile = camp.model_dump(mode="json", exclude={"csv_text"}), json.loads(camp.profile_json or "{}")
+    met = Counter(n["text"] for o in orgs for n in (o["fit"] or {}).get("nice", []))
+    own = TargetProfile.model_validate(profile).own_wishes() if "nice_to_have" in profile else []  # a posting plan has a profile of its own
+    wished = [{"text": w, "met": met[w]} for w in own if met[w] or camp.mode == "job_application"]  # "Homeoffice" in no posting is worth knowing too
+    return {**whole, "profile": profile, "organisations": orgs, "wanted": wanted, "wished": wished}
 
 
 def progress_of(session: Session, ids: list[int]) -> dict[int, dict[str, int]]:

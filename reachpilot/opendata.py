@@ -27,6 +27,7 @@ NOTICES = "https://oeffentlichevergabe.de/api/notice-exports"
 NOTICE_PAGE = "https://oeffentlichevergabe.de/ui/de/search/details?noticeId={id}"
 CORDIS = "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip"
 PROJECT_PAGE = "https://cordis.europa.eu/project/id/{id}"
+AGAIN = 600  # seconds until an archive that could not be loaded is asked for again
 MONTHS = 3  # how far back awards and calls are kept
 SCHEMA = """
 create table if not exists state (key text primary key, at real);
@@ -81,6 +82,7 @@ class OpenData:
     def __init__(self, client: httpx.Client, folder: Path, today: Callable[[], date] = date.today) -> None:
         self.client, self.file, self.today = client, folder / "open.db", today
         self._locks = {"notices": threading.Lock(), "projects": threading.Lock()}
+        self._failed = {"notices": 0.0, "projects": 0.0}
 
     def _open(self) -> sqlite3.Connection:
         self.file.parent.mkdir(parents=True, exist_ok=True)
@@ -123,15 +125,32 @@ class OpenData:
         return out
 
     def update(self, kind: str) -> bool:
-        """Loads what is missing. Two searches at the same time share one download."""
+        """Loads what is missing. Two searches at the same time share one download. Shortly after midnight the server has no archive for a while:
+        then the search goes on with what is there already and tries again some minutes later."""
         with self._locks[kind]:
-            todo = self.stale(kind)
+            todo, failed = self.stale(kind), None
+            if todo and self._has(kind) and time.time() - self._failed[kind] < AGAIN:
+                return False
             for step in todo:
-                if kind == "projects":
-                    self._projects(self._load(CORDIS))
-                else:
-                    self._notices(step, self._load(NOTICES, {"pubMonth": step, "format": "csv.zip"}))
+                try:
+                    if kind == "projects":
+                        self._projects(self._load(CORDIS))
+                    else:
+                        self._notices(step, self._load(NOTICES, {"pubMonth": step, "format": "csv.zip"}))
+                except (httpx.HTTPError, zipfile.BadZipFile) as e:
+                    failed, self._failed[kind] = e, time.time()
+                    log.warning("%s could not be loaded: %s", step, type(e).__name__)
+            if failed and not self._has(kind):
+                raise failed
             return bool(todo)
+
+    def _has(self, kind: str) -> bool:
+        if not self.file.exists():
+            return False
+        with self._open() as db:
+            keys = [k for (k,) in db.execute("select key from state")]
+        db.close()
+        return ("projects" in keys) if kind == "projects" else any(k != "projects" for k in keys)
 
     def _notices(self, month: str, archive: zipfile.ZipFile) -> None:
         notices = {(r["noticeIdentifier"], r["noticeVersion"]): r for r in _rows(archive, "notice.csv")}

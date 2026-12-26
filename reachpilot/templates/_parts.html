@@ -6,7 +6,7 @@
 
 {% macro contact(kind, value, t) %}{% if kind == 'phone' %}<a href="tel:{{ value|tel }}">{{ value }}</a>{% elif kind == 'form' %}<a href="{{ value|safe_url }}" rel="noopener">{{ t('form') }}</a>{% else %}{{ value }}{% endif %}{% endmacro %}
 
-{% macro criteria(items, t, own, quotes=False) %}<ul class="criteria">{% for k in items %}<li class="{{ k.verdict }}">{{ own(k.text) }}{% if quotes %}: {{ t(k.verdict) }}{% if k.evidence %}<br><span class="muted small">„{{ own(k.evidence) }}“</span>{% endif %}{% else %} <span class="sr">({{ t(k.verdict) }})</span>{% endif %}</li>{% endfor %}</ul>{% endmacro %}
+{% macro criteria(items, t, own, quotes=False) %}<ul class="criteria">{% for k in items %}<li class="{{ k.verdict }}">{{ own(k.text) }}{% if quotes %}: {{ t(k.verdict) }}{% if k.evidence %}<br><span class="muted small">„{{ own(k.evidence) }}“</span>{% endif %}{% else %} <span class="sr">({{ t(k.verdict) }})</span>{% if k.evidence and k.verdict != 'unknown' %} <span class="proof-of">{% if k.evidence.startswith(('Karte: ', 'Website: ')) %}{{ own(k.evidence) }}{% elif k.evidence|lower|trim == k.text|lower|trim %}{{ t('on_site') }}{% else %}„{{ k.evidence|truncate(80, False, ' …', 0) }}“{% endif %}</span>{% endif %}{% endif %}</li>{% endfor %}</ul>{% endmacro %}
 
 {% macro occasion(x, own) %}<p class="occasion"><strong>{{ own(x.lines[0]) }}</strong> {{ x.lines[1] }}{% if x.lines[2] %} <span class="muted">{{ own(x.lines[2]) }}</span>{% endif %}</p>{% endmacro %}
 

@@ -262,6 +262,45 @@ On the evening of 25 December a real user typed "persiches Resturant" for Frankf
 Persian on the map. Other real searches of that evening: Sushi in Leipzig 42 places, Indian food around Mainz 18, Ethiopian around Kassel 3 and one
 more at 39 km. One in three restaurants in the German map data (38%) has no kitchen noted; those are found only if the name gives it away.
 
+## Do the matches fit the request?
+
+The kitchens were no exception. Of 202 short requests for all 105 goals that search, the form dropped a word in 161: "Kinderarzt" became any doctor,
+"BMW Werkstatt" any garage, "Tennis" vanished. So the requests became a test. `eval/searches.tsv` holds 263 of them, written before their first run:
+one or more per goal, some with typing errors, some in English, 46 about opening hours and facts on the map, 15 with several wishes at once. Every
+line carries a pattern for what a good match has to show. `scripts/evaluate_searches.py` runs them as real searches, without a language model, and
+looks for the pattern in the ten matches the page shows first: in the name, in the entry on the map and on the pages of the website. A match more than
+50 km away from the town that was asked for counts as wrong, whatever it shows.
+
+| | Before (f4e9012) | Now |
+|---|---|---|
+| Matches shown first that show what was asked for | 1,286 of 2,551 (50 %) | 1,744 of 1,873 (93 %) |
+| Requests with at least eight of ten right | 92 of 259 (36 %) | 240 of 263 (91 %) |
+| Matches marked as proven that are right | not marked | 891 of 911 (98 %) |
+| Way to the first three matches, median | 2.6 km | 2.7 km |
+| Median time of a search | 6 s | 7 to 9 s |
+
+Both versions ran in the same night on the same laptop and with the same map file, half of the last run on battery. The old version was measured with
+the first, kinder patterns, so its true value is lower still. Four requests it could not run, because it needed the language model to read them.
+What the numbers do not say:
+
+- The patterns are from the author of the app. After three runs eleven of them were widened, because they called right matches wrong ("Schildkröten"
+  for reptiles). The run after that reached 95 %. Reading all of its 1,961 matches by eye found about a hundred wrong ones the patterns had let pass:
+  "berat" was enough for a business consultant, "sport" for a gymnastics club, and for a book-keeper in Kassel nobody had checked whether the job
+  was in Kassel. It was in Düsseldorf. So 49 patterns were rewritten, most of them stricter, the town became part of the test, and every
+  kind of error found that way is a line in `tests/test_fitting.py`.
+- The check looks at the app's own label too ("Karte: Hunde erlaubt"). Looked up again without it, 13 matches had no other proof. Nine were facts
+  from the map under an English name, four were not, and those four are taken off.
+- A word on a page is a sign, no guarantee. Whether the dentist is good with anxious patients, nobody has measured.
+- For 11 requests no place nearby shows the wish, for example hot yoga in Frankfurt or a removal firm for pianos in Trier. The app says so
+  instead of showing the nearest ones as if they fitted.
+
+Most errors on the way were not missing matches but false proofs. "Lockeres Team" proved "Locken", "Montag geschlossen" a castle ("Schloss"), "vor
+Hunderten von Jahren" a dog ("Hund"), "Autohaus Wollertz" sold wool, and "Folgt uns auf Instagram" made a shop an agency for social media.
+Reading the quotes of a run found them, the totals did not.
+
+The start page got better too. For the same 263 requests, typed without choosing a goal first, the first suggestion fits in 203 cases (before: 187), one of
+the first three in 241 (217), and only 4 lead nowhere (29). The older test sentences stay where they were (84 % and 90 % on `goals_unseen.tsv`).
+
 ## Who needs what a customer sells?
 
 `reachpilot/supplies.py` decides by contract code and title which winners of public contracts need one of 25 kinds of offers. The rules were

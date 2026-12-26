@@ -62,7 +62,7 @@ def _spans(text: str) -> list[Span] | None:
     out = []
     for h1, m1, h2, m2 in re.findall(_TIME, text):
         start, end = int(h1) * 60 + int(m1), int(h2) * 60 + int(m2)
-        if start >= MIDNIGHT or end > 2 * MIDNIGHT or int(m1) > 59 or int(m2) > 59:
+        if start >= MIDNIGHT or end > 2 * MIDNIGHT or int(m1) > 59 or int(m2) > 59 or start == end > 0:  # "12:00-12:00" is a slip
             return None
         out.append((start, end if end > start else end + MIDNIGHT))
     return sorted(out)

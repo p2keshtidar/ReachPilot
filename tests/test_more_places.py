@@ -185,7 +185,7 @@ def test_a_vague_word_leads_to_a_known_kind():
 def test_who_builds_a_solar_roof():
     assert instant_profile("Suche eine Autowerkstatt in Paderborn", "inquiry", "service").industries == ["Werkstatt"]
     p = instant_profile("Wer baut mir eine Solaranlage in Kassel aufs Dach", "inquiry", "service")
-    assert p.industries == ["Solartechnik"] and "electrician" in osm_filters(p.industries, [])[0]
+    assert p.industries == ["Solartechnik"] and "electrician" in " ".join(osm_filters(p.industries, []))
 
 
 def test_a_specialist_is_not_any_doctor():

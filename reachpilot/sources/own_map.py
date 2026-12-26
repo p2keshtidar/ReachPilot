@@ -22,6 +22,7 @@ from reachpilot.homepage import plain, split_name
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.arbeitnow import town_of
 from reachpilot.sources.base import Candidate
+from reachpilot.sources.exact import EXACT, is_other, is_strict
 from reachpilot.sources.kinds import NAMED, of_kind, osm_filters
 from reachpilot.sources.osm import OSMSource
 from reachpilot.sources.tiles import conditions, filter_of
@@ -78,6 +79,21 @@ def matches(rule: str, tags: dict[str, str]) -> bool:
     """The same questions the map server understands: ["shop"="bakery"], ["craft"~"^(tiler|floorer)$"], ["name"~"dach",i]."""
     tests = _tests(rule)
     return bool(tests) and all(k in tags and (not how or (tags[k] == v if how == "=" else v.search(tags[k]))) for k, how, v in tests)
+
+
+def kinds_on_map(kind: str, tags: dict[str, str]) -> bool:
+    """Whether the map files a place under this kind. What only its name suggests does not count here, nor what is merely possible."""
+    exact = EXACT.get(fold(kind))
+    return any(matches(rule, tags) for rule in (exact.sure if exact else osm_filters([kind], [])) if '"name"' not in rule)
+
+
+def named_so(kind: str, tags: dict[str, str]) -> bool:
+    """Whether the name of a place says that it is of this kind, and nothing speaks against it. Where others offer the same (~ in the table), the
+    names are only a guess: a piano shop may move pianos."""
+    exact = EXACT.get(fold(kind))
+    if not exact or not exact.alone or not tags.get("name") or is_other([kind], tags):
+        return False
+    return any('"name"' in r and matches(r, tags) for r in exact.rules)
 
 
 def _same_town(a: str, b: str) -> bool:
@@ -139,14 +155,24 @@ class OwnMap(OSMSource):
         first, *rest = re.split(r"[\s-]+", name, maxsplit=1)
         town = self._biggest(first) if rest and len(first) > 2 else None
         if town and town[2] >= 10_000:  # a district, or at least the town
-            near = self._ask("SELECT lat, lon FROM town WHERE name = ?", (rest[0],))
-            return min((p for p in near if km_between(*town[:2], *p) < 25), key=lambda p: km_between(*town[:2], *p), default=town[:2])
+            return self._district(town[:2], rest[0]) or town[:2]
         return None
 
     def is_town(self, name: str) -> bool:
         if self.client:
             return super().is_town(name)
         return self.position(name) is not None
+
+    def is_district(self, town: str, name: str) -> bool:
+        """'Neukölln' lies in Berlin, 'Notdienst' does not."""
+        middle = self._town(town)
+        return bool(middle and self._district(middle, name))
+
+    def _district(self, middle: Point, name: str) -> Point | None:
+        """The nearest one of this name: 'Nordend' is Nordend-West and not the one in the next town."""
+        start = re.sub(r"([%_\\])", r"\\\1", name)
+        near = self._ask("SELECT lat, lon FROM town WHERE name = ? OR name LIKE ? ESCAPE '\\'", (name, f"{start}-%"))
+        return min((p for p in near if km_between(*middle, *p) < 25), key=lambda p: km_between(*middle, *p), default=None)
 
     def _elements(self, region: str, profile: TargetProfile) -> tuple[float, float, list[dict]]:
         lat, lon = self._geocode(region)
@@ -157,18 +183,35 @@ class OwnMap(OSMSource):
             "WHERE s.south >= ? AND s.north <= ? AND s.west >= ? AND s.east <= ?",
             (lat - north, lat + north, lon - east, lon + east),
         )
-        rules, named = osm_filters(profile.industries, profile.keywords), of_kind(profile.industries, NAMED)
+        strict = [k for k in profile.industries if is_strict(k)]  # a canoe club is no canoe rental
+        others = [k for k in profile.industries if k not in strict]
+        rules, named = osm_filters(others, profile.keywords) if others or not strict else [], of_kind(profile.industries, NAMED)
+        by_kind = [(k, osm_filters([k], [])) for k in strict]
         by_name = filter_of([], named) if named else None
+        kinds = fold(" ".join(profile.industries))
+        no_dentist = bool(re.search(r"arzt|aerzt|praxis|loge\b", kinds)) and not re.search(r"zahn|kiefer|oral|dent", kinds)
         out = []
         for kind, number, y, x, raw in rows:
             tags = json.loads(raw)
-            if not any(matches(r, tags) for r in rules):
+            if no_dentist and tags.get("amenity") == "dentist":
+                continue
+            fits = any(matches(r, tags) for r in rules) or any(any(matches(r, tags) for r in rs) and not is_other([k], tags) for k, rs in by_kind)
+            if not fits:
                 sort = next(((k, tags[k]) for k in ("office", "amenity", "shop", "leisure", "tourism") if k in tags), None)
-                if not by_name or not sort or not by_name(sort[0], sort[1], tags["name"]):
+                if not by_name or not sort or not by_name(sort[0], sort[1], tags["name"]) or (not others and is_other(strict, tags)):
                     continue
             if km_between(lat, lon, y, x) <= km:
                 out.append({"type": kind, "id": number, "lat": y, "lon": x, "tags": tags})
         return lat, lon, out
+
+    def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
+        """The nearest ones, but whoever has on the map what was asked for comes along from anywhere in the area."""
+        found = super().search(profile, 10**6)
+        if len(found) <= limit or not profile.must_have:
+            return found[:limit]
+        from reachpilot.agent.fit import map_proof  # needs the profile, and the profile needs the names of the map
+
+        return sorted(found, key=lambda c: (-map_proof(profile, c), c.distance_km or 0))[:limit]
 
     def search_quick(self, profile: TargetProfile, limit: int, patience: float = 0) -> list[Candidate]:
         return self.search(profile, limit)

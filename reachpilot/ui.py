@@ -16,6 +16,7 @@ from markupsafe import Markup
 from sqlmodel import Session, select
 
 from reachpilot import watch
+from reachpilot.again import is_outdated
 from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepare_in_background, run_in_background
 from reachpilot.city import tile_at
 from reachpilot.concepts import BY_ID, TREE, WHO, get
@@ -39,6 +40,7 @@ from reachpilot.send.policy import advice, is_legal_person
 from reachpilot.services import user_agent
 from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing, suitable
 from reachpilot.sources.base import Candidate
+from reachpilot.spelling import mended
 from reachpilot.tour import centre_of, point_of
 from reachpilot.views import campaign_view, progress_of, radar
 from reachpilot.ways import GROUPS, for_many, for_match, ways
@@ -177,7 +179,7 @@ async def create(
     if mode not in MODES or not description.strip():
         chosen = {"concept": get(concept, mode).id, "description": description}
         return _index(request, session, 422, "Beschreibe bitte kurz, was du anbietest oder suchst.", chosen)
-    concept = micro_goal(description, get(concept, mode).id)  # "Kitaplatz" said more than the goal that was clicked
+    concept = micro_goal(mended(description), get(concept, mode).id)  # "Kitaplatz" said more than the goal that was clicked
     csv_text = ""
     if csv is not None and csv.filename:
         csv_text = (await csv.read()).decode("utf-8-sig", errors="replace")
@@ -225,6 +227,7 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
         "more": _unread(camp.progress) if camp.status != "running" else 0,
         "town": (town(request, hits) or {}) | {"part": True} if camp.status != "running" else None,
         "phones": len(has["phone"]) if camp.mode != "job_application" else 0,
+        "outdated": camp.status == "ready" and bool(hits) and is_outdated(view["profile"]),
         "letters": sum(1 for o in has["address"] if o["message"] and o["message"]["body"] and o["message"]["channel"] == "letter"),
     }
     return render(request, "campaign.html", c=view, page="campaign", step=2, **extra, **_look(camp))

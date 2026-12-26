@@ -530,7 +530,7 @@ button.chip small { color: var(--muted); font-weight: 400; }
 .post .actions { margin: .75rem 0 0; }
 
 @media (max-width: 1000px) {
-  .beside { grid-template-columns: 1fr; }
+  .beside { grid-template-columns: minmax(0, 1fr); }
   .beside { gap: 1rem; }
   .beside aside { position: static; order: -1; margin-top: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; align-items: start; }
   .beside aside > * { margin-top: 0 !important; }
@@ -876,3 +876,8 @@ body:has(#city) { overflow: hidden; height: 100svh; display: flex; flex-directio
 .supplies { border: 0; padding: 0; margin: 1.6rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .5rem; } .supplies legend { font: 700 1.35rem var(--display, var(--font)); padding: 0; } .supplies > p { grid-column: 1 / -1; margin: 0 0 .4rem; }
 .supply { display: grid; grid-template-columns: auto 2.6rem minmax(0, 1fr); gap: .7rem; align-items: center; margin: 0; padding: .7rem .9rem; border-radius: 12px; background: var(--surface); border: 2px solid transparent; cursor: pointer; font-weight: 600; } .supply:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .supply b { font-size: 1.35rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--accent); } .supply.thin b { color: var(--muted); } div.supply { grid-template-columns: 2.6rem minmax(0, 1fr); cursor: default; } .supply small { display: block; font-weight: 400; color: var(--muted); } .supply input { margin: 0; width: 1.1rem; height: 1.1rem; }
+
+/* what the app understood, and which matches show it */
+.proof-of { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; } .proof-of::before { content: "· "; }
+.understood { align-items: center; font-size: .95rem; } .understood .tag { font-size: .92rem; padding: .2rem .7rem; color: var(--ink); white-space: normal; } .understood .need { background: var(--accent-soft); font-weight: 600; } .understood .need::before { content: "✓ "; color: var(--accent); } .understood .wish::before { content: "+ "; color: var(--muted); } .understood form { margin: 0; }
+.proof { margin: .2rem 0 1rem; padding: .7rem 1rem; border-radius: 12px; background: var(--accent-soft); } .proof .quiet { padding: 0; color: var(--accent); font-weight: 600; } .proof a { margin-left: .8rem; } .proof.none { background: var(--surface); border: 2px solid var(--line, var(--muted)); }

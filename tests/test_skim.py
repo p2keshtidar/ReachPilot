@@ -5,8 +5,9 @@ import respx
 
 from reachpilot.agent.skim import points, skim
 from reachpilot.profile import TargetProfile
+from reachpilot.said import in_english
 from reachpilot.sources.base import Candidate
-from reachpilot.web.fetcher import Fetcher, start_url
+from reachpilot.web.fetcher import Fetcher, PageResult, start_url
 from reachpilot.writer import telling_quote
 
 LAW = TargetProfile(mode="inquiry", offer_summary="Mein Vermieter hat mir gekündigt", must_have=["Mietrecht"], nice_to_have=["Beratung am Abend"])
@@ -52,8 +53,9 @@ def test_contradictions_go_last_and_broken_sites_do_not_matter():
 
 def test_search_words_count_for_requests_but_not_for_sales():
     farm = TargetProfile(mode="inquiry", offer_summary="x", industries=["Hofladen"], keywords=["Bio-Milch", "Eier", "Hofladen"])
-    assert points(farm, "Hofladen mit Milch und Eiern") == 0.6 and points(farm, "Hofladen mit Spargel") == 0
-    assert points(farm.model_copy(update={"mode": "sales"}), "Hofladen mit Milch und Eiern") == 0
+    assert points(farm, "Hofladen mit Bio-Milch und Eiern") == 0.6 and points(farm, "Hofladen mit Spargel") == 0
+    assert points(farm, "Hofladen mit Milch und Eiern") == 0.3  # milk alone is no organic milk
+    assert points(farm.model_copy(update={"mode": "sales"}), "Hofladen mit Bio-Milch und Eiern") == 0
 
 
 def test_without_criteria_nothing_is_loaded():
@@ -81,3 +83,38 @@ def test_a_request_quotes_only_what_it_is_about():
     text = "Von der ersten Beratung bis zur erfolgreichen Durchsetzung Ihrer Ansprüche.\nWir beraten Mieter und Vermieter im Mietrecht seit 1990."
     assert "Mietrecht" in telling_quote(text, "Mietrecht", ["Anwalt"])
     assert telling_quote(text, "Ich brauche Beratung, bevor die Frist abläuft", ["Anwalt"], 2) == ""
+
+
+def test_what_stands_on_the_page_about_the_team_is_found_too():
+    """'Farsi' is seldom on the start page of a practice."""
+    pages = {
+        "https://eins.example/": (
+            "Willkommen in der Praxis Eins",
+            [("https://eins.example/team", "Unser Team"), ("https://eins.example/agb", "AGB")],
+        ),
+        "https://eins.example/team": ("Wir sprechen Deutsch und Persisch", []),
+        "https://zwei.example/": ("Willkommen in der Praxis Zwei", [("https://zwei.example/team", "Team"), ("https://anders.example/", "Partner")]),
+        "https://zwei.example/team": ("Wir sprechen Deutsch und Englisch", []),
+    }
+    asked = []
+
+    class Web:
+        def get(self, url, patience=15):
+            asked.append(url)
+            text, links = pages[url]
+            return PageResult(url, True, text, links)
+
+    cands = [Candidate(name=n, source="openstreetmap", source_url=n, website=f"https://{n}.example/", distance_km=1) for n in ("zwei", "eins")]
+    p = TargetProfile(mode="inquiry", offer_summary="Arzt", industries=["Arztpraxis"], must_have=["Farsi"])
+    found, read, good = skim(cands, p, Web())
+    assert [c.name for c in found] == ["eins", "zwei"] and found[0].raw["_pages"] == ["https://eins.example/team"]
+    assert (read, good) == (2, 1) and "https://eins.example/agb" not in asked and "https://anders.example/" not in asked
+
+
+@respx.mock
+def test_a_parked_domain_is_no_website():
+    respx.get("https://a.example/robots.txt").mock(return_value=httpx.Response(404))
+    page = "<p>This domain is now reserved. English Deutsch Español Nederlands</p>"
+    respx.get("https://a.example/").mock(return_value=httpx.Response(200, html=page))
+    found = fetcher().get("https://a.example/")
+    assert not found.ok and in_english(found.reason) == "There is no website at this address any more"

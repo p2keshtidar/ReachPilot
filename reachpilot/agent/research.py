@@ -13,7 +13,7 @@ from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
-from reachpilot.web.fetcher import Fetcher, PageResult, start_url
+from reachpilot.web.fetcher import Fetcher, PageResult, first_page, start_url
 
 PRIORITY = ("impressum", "imprint", "legal-notice", "legal notice", "legal")
 PRIORITY += ("kontakt", "contact", "karriere", "jobs", "career", "ueber-uns", "about", "team")
@@ -159,7 +159,7 @@ def read_pages(
     start = start_url(cand.website or cand.raw.get("job_url"))
     if not start:
         return Reading(reason="Keine Website bekannt")
-    home = fetcher.get(start)
+    home = first_page(start, fetcher)
     if not home.ok:
         return Reading(reason=f"Website: {home.reason}")
     pages = [home]
@@ -168,7 +168,8 @@ def read_pages(
     allowed = {u for u, _ in site_links}
 
     # pages about the user's own criteria first (e.g. "Reservierung"), then contact data; who sells needs the imprint most
-    choice = _topic_links(site_links, profile, 1)
+    proof = [u for u in cand.raw.get("_pages", []) if u in allowed][: max_pages - 1]  # where the skimming found what the user needs
+    choice = proof or _topic_links(site_links, profile, 1)
     known = [u for u in _heuristic_links(site_links, max_pages) if u not in choice]
     choice = [*known[:1], *choice, *known[1:]][: max_pages - 1] if profile.mode == "sales" else (choice + known)[: max_pages - 1]
     if llm and site_links and len(choice) < min(2, max_pages - 1):  # unusual page names: let the model choose

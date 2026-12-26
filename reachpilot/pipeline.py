@@ -13,14 +13,15 @@ import numpy as np
 from sqlmodel import Session, select
 
 from reachpilot.addresses import find_address, from_tags
-from reachpilot.agent.fit import Fit, check_fit, is_excluded, weight_of
+from reachpilot.agent.fit import Fit, check_fit, is_excluded, map_proof, weight_of
 from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, contacts_in, extract_facts, read_pages
 from reachpilot.agent.skim import skim
 from reachpilot.agent.triage import sort_titles, suggest_terms
-from reachpilot.concepts import get
+from reachpilot.concepts import get, usual_places
 from reachpilot.dedupe import SHARED_DOMAINS, all_keys, call_title, dedupe_key, merge_candidates, name_key, registrable_domain
 from reachpilot.desk import blocked_keys, note, set_due, set_state, track_of
 from reachpilot.embed import Embedder, fold
+from reachpilot.facts import knows
 from reachpilot.firm import Firm, sender_of
 from reachpilot.food import narrowed, on_the_menu
 from reachpilot.homepage import IMPRINT, find_homepage, spelled
@@ -32,7 +33,7 @@ from reachpilot.occasions import headline
 from reachpilot.path import person_of
 from reachpilot.people import decision_makers, hello
 from reachpilot.power import HINT, on_battery
-from reachpilot.profile import TargetProfile, build_profile
+from reachpilot.profile import READING, TargetProfile, build_profile
 from reachpilot.quick import (
     FEW,
     ORDER_SECONDS,
@@ -54,6 +55,7 @@ from reachpilot.send.policy import ALLOWED_EMAIL_BASIS, check_send, decide_chann
 from reachpilot.services import Services
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.csv_import import CSVSource
+from reachpilot.sources.exact import rules_of
 from reachpilot.web.fetcher import start_url
 from reachpilot.writer import write_message
 
@@ -63,6 +65,8 @@ WORTH_WRITING = 0.45  # fit value from which facts and a message are prepared ri
 ORDER = {"exact": 0, "related": 1, "different": 2}
 MAX_TITLES = 60  # titles the model reads per search, about 8 seconds per 10
 READERS = 6  # websites read at the same time
+RARE = 5  # with fewer places of a rare kind the search also asks the usual ones
+TRAVELS = 100  # km that a firm drives to a building site, if there is hardly any tender nearby
 NEARBY, FARTHEST = 10, 50  # km around a town. Who asks for less than ten wants something close by and gets nothing farther
 POOL = 400  # candidates taken from each source before the shortlist
 
@@ -225,6 +229,9 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         else:
             profile = build_profile(camp.description, camp.mode, services.llm)
             camp.profile_json = profile.model_dump_json()
+        if profile.reading < READING and not session.exec(select(Organisation.id).where(Organisation.campaign_id == camp.id)).first():
+            profile.reading = READING
+            camp.profile_json = profile.model_dump_json()
         _log(session, camp, f"Zielprofil: {profile.offer_summary}", progress)
         said = " , ".join([profile.offer_summary if camp.mode == "inquiry" else "", *profile.must_have, *profile.keywords, *profile.nice_to_have])
         if (kinds := narrowed(profile.industries, said, freely=camp.mode == "inquiry")) != profile.industries:
@@ -249,6 +256,12 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             _log(session, camp, f"{src.name}: {len(found)} Treffer", progress)
             if src.name == "openstreetmap" and len(found) < FEW and NEARBY <= profile.radius_km < FARTHEST:
                 found += _farther(session, camp, profile, find, found, progress)
+            elif hasattr(src, "file") and profile.radius_km < FARTHEST and any(knows(w) for w in profile.must_have):
+                found += _proven_farther(session, camp, profile, find, found, progress)
+            if src.name in ("ausschreibungen", "vergabe") and len(found) < RARE and NEARBY <= profile.radius_km < TRAVELS and not profile.supply:
+                found += _farther(session, camp, profile, find, found, progress, TRAVELS)
+            if src.name == "openstreetmap" and len(found) < RARE and (others := _others(camp, profile)):
+                found += _ask_others(session, camp, profile, others, find, found, progress)
             if profile.keywords and found and found[0].raw.get("occasion"):
                 found = sort_by_topic(profile.keywords, found, matcher)
                 _log(session, camp, f"{len(found)} davon passen zum Thema {', '.join(profile.keywords[:3])}", progress)
@@ -314,7 +327,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     sources = services.sources
     if fast:
         seconds = SEEK_SECONDS if any(c.raw.get("occasion") for c in new) else READ_SECONDS
-        if profile.supply:
+        if profile.supply and services.business:
             seconds = ORDER_SECONDS
         places = Places(new, services.sources, max(READ_SECONDS, seconds - 1.5))
         readings = read_each(new, lambda c, until: _read(c, profile, services, ask_model=False, until=until), services.fetcher, seconds)
@@ -443,13 +456,40 @@ def shortlist(cands: list[Candidate], profile: TargetProfile, services: Services
         occasion = c.raw.get("occasion")
         return occasion["strength"] if occasion else prefilter_score(profile, c, services.embedder)
 
-    order = {id(c): (c.source != "csv", not c.raw.get("names"), ORDER.get(c.match, 1), -worth(c)) for c in cands}
+    proven = {id(c): map_proof(profile, c) if c.source == "openstreetmap" and profile.must_have else 0 for c in cands}
+    order = {id(c): (c.source != "csv", not c.raw.get("names"), ORDER.get(c.match, 1), -proven[id(c)], -worth(c)) for c in cands}
     return merge_candidates(sorted(cands, key=lambda c: order[id(c)]))
 
 
-def _farther(session: Session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress) -> list[Candidate]:
+def _others(camp: Campaign, profile: TargetProfile) -> list[str]:
+    """The usual kinds of places of the goal, when somebody asked for a rarer one by name: a gym may have a court for badminton."""
+    plan = get(camp.concept, camp.mode)
+    rare = [i for i in profile.industries if rules_of(i)]
+    usual = [i for i in plan.industries or usual_places(camp.concept) if i not in profile.industries]
+    return usual if rare and len(rare) == len(profile.industries) and camp.mode == "inquiry" and len(rare) == 1 else []
+
+
+def _ask_others(
+    session: Session, camp: Campaign, profile: TargetProfile, others: list[str], find, have: list[Candidate], progress
+) -> list[Candidate]:
+    """Whoever offers it without being called so has to show it on the website: the rare kind becomes a need."""
+    thing, known = profile.industries[0], {c.source_url for c in have}
+    if thing not in profile.must_have:
+        profile.must_have = [*profile.must_have, thing]
+        camp.profile_json = profile.model_dump_json()
+    try:
+        more = [c for c in find(profile.model_copy(update={"industries": others}), POOL) if c.source_url not in known]
+    except Exception as e:  # the few that were found are still good
+        log.warning("other kinds not asked: %s", e)
+        return []
+    if more:
+        _log(session, camp, f"Auf der Karte stehen nur wenige. Ich frage auch: {', '.join(others)}", progress)
+    return more
+
+
+def _farther(session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress, most: int = 0) -> list[Candidate]:
     """The open map knows few tradespeople, and they drive to their customers. The nearer ones still come first."""
-    km = min(FARTHEST, max(25, 2 * profile.radius_km))
+    km = min(most or FARTHEST, max(25, 2 * profile.radius_km))
     known = {c.source_url for c in have}
     try:
         more = [c for c in find(profile.model_copy(update={"radius_km": km}), POOL) if c.source_url not in known]
@@ -458,6 +498,18 @@ def _farther(session: Session, camp: Campaign, profile: TargetProfile, find, hav
         return []
     if more:
         _log(session, camp, f"Wenig in der Nähe, deshalb auch bis {km} km gesucht ({len(more)} weitere)", progress)
+    return more
+
+
+def _proven_farther(session: Session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress) -> list[Candidate]:
+    """Nobody nearby has it, as far as the map knows: then the nearest ones that do have it are worth more than another forty that may not."""
+    if any(map_proof(profile, c) > 0 for c in have):
+        return []
+    known = {c.source_url for c in have}
+    wider = find(profile.model_copy(update={"radius_km": FARTHEST}), POOL)
+    more = [c for c in wider if c.source_url not in known and map_proof(profile, c) > 0][:RARE]
+    if more:
+        _log(session, camp, f"In der Nähe zeigt die Karte das nirgends, bis {FARTHEST} km aber {len(more)}-mal", progress)
     return more
 
 
@@ -546,9 +598,9 @@ def _check(
     session.commit()
     session.refresh(org)
     fit: Fit | None = None
-    if reading.text or cand.raw.get("occasion"):
+    if reading.text or cand.raw.get("occasion") or profile.must_have or cand.source == "openstreetmap":  # a bar without a website is one all the same
         try:
-            fit = check_fit(profile, cand, reading.text, None if fast else services.llm, matcher)
+            fit = check_fit(profile, cand, reading.text, services.llm if reading.text and not fast else None, matcher)
             if not fit.reason and (about := next((p.about for p in reading.pages if p.about), "")):
                 fit.reason = f"Über sich selbst: „{about.rstrip(' .')}“"
             if not fit.reason and (menu := on_the_menu(cand.raw)):
@@ -575,7 +627,7 @@ def _check(
     if fit and (fit.rejected or fit.value < WORTH_WRITING):
         return None
     unproven = fit is not None and any(c["verdict"] == "unknown" for c in fit.criteria)
-    return (fit.value * (UNPROVEN if unproven else 1.0) if fit else 0.0), org, cand, reading
+    return ((fit.value + fit.bonus) * (UNPROVEN if unproven else 1.0) if fit else 0.0), org, cand, reading
 
 
 def _read_all(cands: list[Candidate], profile: TargetProfile, services: Services) -> list[Future[Reading]]:
@@ -898,8 +950,9 @@ def write_up(session: Session, org_id: int, services: Services) -> None:
     rescore_campaign(session, camp.id)
 
 
-def _blend(base: float, reasons: list[str], fit_json: str | None, occasion: bool = False) -> tuple[float, list[str]]:
-    """occasion: a public fact proves the match, so how similar the website sounds to the offer hardly matters."""
+def _blend(base: float, reasons: list[str], fit_json: str | None, occasion: bool = False, on_map: bool = False) -> tuple[float, list[str]]:
+    """occasion, on_map: a public fact or the kind of place on the map proves the match, so how similar its name and website sound to the request
+    hardly matters. Otherwise "Shisha Lounge" 40 km away would stand in front of the shisha bar around the corner."""
     if fit_json is None:  # searched with an older version
         return base, reasons
     if not fit_json:
@@ -907,8 +960,8 @@ def _blend(base: float, reasons: list[str], fit_json: str | None, occasion: bool
     fit = Fit.model_validate_json(fit_json)
     if fit.rejected:
         return min(fit.value, 0.25), [fit.reason, *reasons]
-    share = 0.08 if occasion else 0.25
-    value = share * base + (1 - share) * fit.value
+    share = 0.08 if occasion or on_map else 0.25
+    value = min(share * base + (1 - share) * fit.value + fit.bonus, 1.0)
     if any(c["verdict"] == "unknown" for c in fit.criteria):
         value *= UNPROVEN
     return value, [r for r in [fit.reason] if r] + reasons
@@ -937,7 +990,8 @@ def rescore_campaign(session: Session, campaign_id: int) -> bool:
         if not applying:  # that a restaurant looks for staff matters to applicants only
             reasons = [r for r in reasons if r != "Sucht aktuell Personal"]
         fit = session.exec(select(FitResult).where(FitResult.organisation_id == org.id)).first()
-        value, reasons = _blend(value, reasons, fit.data_json if fit else None, '"occasion"' in org.raw_json)
+        on_map = org.source == "openstreetmap" and not fitted  # thumbs up and down say more than the map
+        value, reasons = _blend(value, reasons, fit.data_json if fit else None, '"occasion"' in org.raw_json, on_map)
         score.value, score.reasons_json = value, json.dumps(reasons, ensure_ascii=False)
         session.add(score)
     session.commit()

@@ -92,7 +92,7 @@ Mediterran | mediterranean italian greek spanish | |
 International | international fusion european | |
 Pizza | pizza italian_pizza pinsa | pizzen | pizz
 Burger | burger | hamburger | burger
-Steak | steak_house steak argentinian grill | steaks steakhaus steakhaeuser | steak
+Steak | steak_house steak argentinian grill | steaks steakhaus steakhaeuser steakhouse steakhouses | steak
 Fisch | fish seafood fish_and_chips | meeresfruechte | fischhaus fischrestaurant fischhalle
 Sushi | sushi | | sushi
 Ramen | ramen | | ramen
@@ -138,7 +138,7 @@ KITCHENS = _read(_TABLE)
 _BENT = re.compile(r"(?:(?<=isch|tsch|onal|rran)|(?<=ich|ish))e[rsnm]?$")
 _EATING = re.compile(  # places and words for food: 'persische Küche', 'italienisch essen'
     r"^(?:restaurant|lokal|gaststaett|gasthaus|gasthof|gastro|wirtshaus|wirtschaft|imbiss|cafe|bistro|kneipe|bar$|bars$|lieferdienst|lieferservice|"
-    r"bringdienst|kueche|essen|speise|spezialitaet|gericht|buffet|abendessen|mittag|dinner|lunch|takeaway|foodtruck|laden|laeden|haus)"
+    r"bringdienst|kueche|essen|speise|spezialitaet|gericht|buffet|catering|partyservice|abendessen|mittag|dinner|lunch|takeaway|foodtruck|laden|laeden|haus)"
 )
 _NO = ("kein", "keine", "keinen", "nicht", "ohne", "statt", "ausser")
 _GENDER = {"imbiss": "er", "lieferdienst": "er", "lieferservice": "er", "gaststaette": "e", "bar": "e", "kneipe": "e"}
@@ -168,6 +168,11 @@ def _which(word: str) -> Kitchen | None:
     return best[1] if best[0] >= 0.86 else None
 
 
+def is_food_word(word: str) -> bool:
+    """'italienisch' and 'Resturant' are used up once the search knows it is about an Italian restaurant."""
+    return any(_which(w) or _is_eating(w) for w in word.split())
+
+
 def kitchens_in(text: str, freely: bool = True) -> list[Kitchen]:
     """freely: the person wants to eat, so 'italienisch' alone is enough. Otherwise the word has to stand in front of a place:
     'Wir verkaufen Olivenöl an italienische Restaurants'."""
@@ -193,6 +198,10 @@ _DIETS = {"vegan": "veganes Essen", "vegetar": "vegetarisches Essen", "halal": "
 _DIETS |= {"glutenfrei": "glutenfreies Essen", "laktosefrei": "laktosefreies Essen"}
 
 
+def is_diet(word: str) -> bool:
+    return any(fold(word).startswith(stem) for stem in _DIETS)
+
+
 def diets_in(industries: list[str], text: str) -> list[str]:
     """'Einer von uns isst vegan' is a need, wherever it stands in the sentence. 'vegan oder vegetarisch' is one need."""
     found = [need for stem, need in _DIETS.items() if stem in fold(text)] if any(_place_in(i) for i in industries) else []
@@ -202,7 +211,7 @@ def diets_in(industries: list[str], text: str) -> list[str]:
 def _place_in(industry: str) -> str:
     """'Restaurant' of 'Persisches Restaurant', empty for a bakery."""
     last = re.split(r"[\s-]+", industry.strip())[-1]
-    return last if _is_eating(last) and not re.match(r"kueche|essen|speise|laden|haus$", fold(last)) else ""
+    return last if _is_eating(last) and not re.match(r"kueche|essen|speise|laden|haus$|catering|partyservice", fold(last)) else ""
 
 
 def kitchen_of(industry: str) -> Kitchen | None:
@@ -266,5 +275,9 @@ def on_the_menu(raw: dict, english: bool = False) -> str:
 
 def serves(criterion: str, raw: dict) -> str:
     """The proof on the map that a wish such as 'persische Küche' is met, in German. Empty if the map does not say so."""
-    wanted, values = kitchens_in(criterion), _values(raw)
-    return next((f"Karte: {on_the_menu(raw) or k.word}" for k in wanted if any(t in v for t in k.tags for v in values)), "")
+    menu, values = on_the_menu(raw), _values(raw)
+    met = next((k for k in kitchens_in(criterion) if any(t in v for t in k.tags for v in values)), None)
+    if not met:
+        return ""
+    word = met.word.lower() if met.describes else met.word
+    return f"Karte: {menu}" if word.lower() in menu.lower() else f"Karte: {', '.join(x for x in (word, menu) if x)}"

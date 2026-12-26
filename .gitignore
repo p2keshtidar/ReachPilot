@@ -9,6 +9,7 @@ __pycache__/
 build/
 data/user/
 data/business/
+data/evaluation/
 data/*.db
 
 # SQLite side files hold the same private data as the database itself

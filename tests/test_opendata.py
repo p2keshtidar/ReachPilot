@@ -160,6 +160,20 @@ def profile(**more) -> TargetProfile:
     return TargetProfile(**{"mode": "sales", "offer_summary": "Wir beraten Betriebe.", "regions": ["Kassel"], "radius_km": 30} | more)
 
 
+@respx.mock
+def test_a_broken_archive_does_not_stop_the_search(tmp_path):
+    this = f"{TODAY:%Y-%m}"
+    new = respx.get(NOTICES, params={"pubMonth": this}).mock(return_value=httpx.Response(200, text="not ready yet"))
+    old = respx.get(NOTICES).mock(return_value=httpx.Response(200, content=notices(ITEMS)))
+    store = OpenData(httpx.Client(), tmp_path)
+    assert store.update("notices") and old.called and new.call_count == 1
+    assert not store.update("notices") and new.call_count == 1 and store.stale("notices") == [this]  # asked again only after some minutes
+    empty = OpenData(httpx.Client(), tmp_path / "other")
+    old.mock(return_value=httpx.Response(200, text="not ready yet"))
+    with pytest.raises(zipfile.BadZipFile):
+        empty.update("notices")
+
+
 def test_the_last_version_of_a_notice_counts_and_archives_are_loaded_once(data):
     d, mock = data
     assert len(d.stale("notices")) == 3
@@ -195,6 +209,35 @@ def test_open_calls_are_found_by_their_title_and_drop_out_after_the_deadline(dat
     assert [(c.name, c.raw["occasion"]["until"]) for c in found] == [("Landkreis Kassel", soon)]  # the general code hides nothing
     fit = check_fit(profile(mode="inquiry", industries=["Maler"], offer_summary="Wir sind ein Malerbetrieb."), found[0], "", None)
     assert fit.reason == "Aus der Bekanntmachung: „Anstrich von sechs Gruppenräumen in den Sommerferien“" and fit.value > 0.6
+
+
+def test_hardly_any_tender_nearby_then_the_next_hundred_kilometres(tmp_path):
+    from reachpilot.db import init_db
+    from reachpilot.pipeline import run_campaign
+    from tests.test_pipeline import make_services
+
+    asked = []
+
+    class Tenders:
+        name = "ausschreibungen"
+
+        def search(self, wanted, limit):
+            asked.append(wanted.radius_km)
+            occasion = {"kind": "call", "title": "Malerarbeiten", "day": ago(2), "link": "x", "strength": 0.5}
+            far = Candidate(name="Stadt Beispiel", source="ausschreibungen", source_url="x", distance_km=70, raw={"occasion": occasion})
+            return [far] if wanted.radius_km >= 70 else []
+
+    services = make_services()
+    services.sources = {"ausschreibungen": Tenders()}
+    concept = "firms-company-ausschreibungen-finden--bau-und-handwerk"
+    wanted = profile(mode="inquiry", industries=["Maler"], radius_km=50, sources=["calls"], concept=concept)
+    with Session(init_db(f"sqlite:///{tmp_path}/x.db")) as s:
+        camp = Campaign(mode="inquiry", concept=concept, description="Malerarbeiten Kassel", profile_json=wanted.model_dump_json(), status="running")
+        s.add(camp)
+        s.commit()
+        run_campaign(s, camp.id, services)
+        s.refresh(camp)
+        assert asked == [50, 100] and "bis 100 km gesucht (1 weitere)" in camp.progress
 
 
 def test_research_projects_customers_and_partners(data):

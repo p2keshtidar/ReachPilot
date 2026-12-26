@@ -77,7 +77,7 @@ TITLES = {  # half of the notices carry a general code only, but the title names
     "Dachdecker": "dachdeck|dachabdicht|dachsanier|dacharbeit",
     "Fliesenleger": "fliesen",
     "Bodenleger": "bodenbelag|bodenbelaege|estrich|parkett",
-    "Glaser": "verglas|glaser",
+    "Glaser": "verglas|glaser|\\bglas|-glas",
     "Fensterbau": "fenster",
     "Schreiner": "tischler|schreiner|innentuer|holztuer",
     "Zimmerei": "zimmerer|zimmermann|holzbau|holzrahmen",
@@ -96,10 +96,16 @@ TITLES = {  # half of the notices carry a general code only, but the title names
 
 
 def in_trade(row, codes: list[str], industries: list[str]) -> bool:
-    if not codes or any(row["cpv"].startswith(c) for c in codes):
-        return True
-    words = "|".join(TITLES[i] for i in industries if i in TITLES)
-    return bool(words) and bool(re.search(words, fold(row["title"])))
+    if industries and not codes:  # "Maschinenbau" has no code here: then its name has to stand in the title or in the name of the winner
+        told = fold(f"{row['title']} {row['name']}")
+        return any(fold(i)[:9] in told for i in industries)
+    title, words = fold(row["title"]), "|".join(TITLES[i] for i in industries if i in TITLES)
+    mine = bool(words) and bool(re.search(words, title))
+    if mine or not codes or not any(row["cpv"].startswith(c) for c in codes):
+        return mine or not codes
+    # painting and glazing share a code: a title that names another trade decides
+    others = "|".join(v for k, v in TITLES.items() if k not in industries)
+    return any(i not in TITLES for i in industries) or not words or not re.search(others, title)
 
 
 def codes_for(industries: list[str], extra: list[str]) -> list[str]:

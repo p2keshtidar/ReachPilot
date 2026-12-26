@@ -140,4 +140,5 @@ def test_the_quick_map_can_ask_for_every_trade():
     from reachpilot.sources.kinds import INDUSTRY_NAMES, NAMED, of_kind, osm_filters, single_tags
 
     assert single_tags(osm_filters(["Dachdecker"], [])) == [("craft", "roofer"), ("craft", "tinsmith")]
-    assert all(single_tags(osm_filters([name], [])) or of_kind([name], NAMED) for name in INDUSTRY_NAMES)
+    left = [n for n in INDUSTRY_NAMES if not (single_tags(osm_filters([n], [])) or of_kind([n], NAMED))]
+    assert all('"name"' in f or f.count('["') > 1 for n in left for f in osm_filters([n], []))  # known by their name alone, or two marks at once

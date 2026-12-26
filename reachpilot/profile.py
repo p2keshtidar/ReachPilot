@@ -12,6 +12,8 @@ from reachpilot.food import diets_in, narrowed
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.models import MODES
 
+READING = 2  # raised when requests are understood so differently that old searches should be read again
+
 
 class TargetProfile(BaseModel):
     mode: str = "sales"
@@ -48,6 +50,7 @@ class TargetProfile(BaseModel):
     supply: SkipJsonSchema[str] = ""  # what a customer of ours sells: only winners of contracts that need it, see supplies.py
     trades: SkipJsonSchema[list[str]] = Field(default_factory=list)  # codes for public contracts, see concepts.py
     small_only: SkipJsonSchema[bool] = False  # no public bodies, no large groups
+    reading: SkipJsonSchema[int] = 0  # with which understanding of requests the search ran last, see again.py
 
     @property
     def from_map(self) -> bool:
@@ -57,6 +60,11 @@ class TargetProfile(BaseModel):
         """Everything a match has to fulfil, in a fixed order. Region is checked by the sources, not by the model."""
         kind = [f"Anstellungsart: {self.employment_type}"] if self.mode == "job_application" and self.employment_type and not self.from_map else []
         return kind + [m for m in self.must_have if m.strip()]
+
+    def own_wishes(self) -> list[str]:
+        """What would be nice in the user's own words, without what the goal adds for everybody."""
+        usual, low = {fold(n) for n in get(self.concept, self.mode).nice}, fold(self.offer_summary)
+        return [n for n in self.nice_to_have if n.strip() and (fold(n) not in usual or fold(n)[:6] in low)]
 
     def as_text(self) -> str:
         parts = [self.offer_summary, " ".join(self.keywords), " ".join(self.industries), " ".join(self.job_titles)]
@@ -224,6 +232,55 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Atelier": r"ateliers?",
     "Pension": r"pensionen|gaesteh(?:aus|aeus)\w*",
     "Bauernhof": r"bauernh\w*|landwirte?n?",
+    # the first seven letters of these names are words of their own: Fenster, Beratung, Unternehmen, schneiden
+    "Fensterbau": r"fensterbau\w*",
+    "Fotograf": r"fotograf(?:en|in|innen|s)?|fotostudio\w*",
+    "Energieberatung": r"energieberat\w*",
+    "Sportgeschäft": r"sportgesch\w*|sportl(?:a|ae)den",
+    "Reisebüro": r"reisebuero\w*",
+    "Gemeindezentrum": r"gemeindez\w*|gemeindeh(?:aus|aeus)\w*|buergerh(?:aus|aeus)\w*",
+    "Schneider": r"(?:mass|herren|damen|aenderungs)?schneider(?:ei|eien|in|innen|n|s)?",
+    "Schlüsseldienst": r"schluesseld\w*|schluesselnot\w*",
+    "Umzugsfirma": r"umzugs(?:f|unt|serv|untern)\w*|moebelpacker",
+    "Tierarzt": r"tier(?:arzt|aerzt)\w*|tierklinik\w*",
+    "Schwimmbad": r"schwimmb(?:ad|aed)\w*",
+    "Museum": r"muse(?:um|en|ums)",
+    "Unternehmensberatung": r"unternehmensberat\w*",
+    "Buchhandlung": r"buchhand\w*|buchl(?:a|ae)den",
+    "Hersteller": r"hersteller\w*|fabrik\w*|produzenten?",
+    "Druckerei": r"druckerei\w*",
+    "Personalvermittlung": r"personalverm\w*|zeitarbeit\w*|personaldienst\w*|personalbera\w*|jobvermittl\w*|headhunter\w*",
+    "Verein": r"vereinen?|verein",
+    "Fahrradladen": r"fahrrad(?:l|gesch|h(?:a|ae)nd|werkst)\w*",
+    "Tierpension": r"(?:tier|hunde|katzen)pension\w*",
+    "Hundesalon": r"hundesalon\w*|hundefriseur\w*",
+    "Wäscherei": r"waescherei\w*|textilreinigung\w*",
+    "Autovermietung": r"autovermiet\w*|mietwagen\w*|autoverleih\w*",
+    "Werkzeugverleih": r"werkzeugver(?:l|m)\w*",
+    "Fahrradverleih": r"fahrradver(?:l|m)\w*",
+    "Beratungsstelle": r"beratungsst\w*",
+    "Zoo": r"zoos?",
+    "Freizeitpark": r"freizeitp\w*|vergnuegungsp\w*",
+    "Escape-Room": r"escape\w*(?:[- ]rooms?)?",
+    "Kletterhalle": r"kletterh\w*|klettern|boulder\w*",
+    "Yogastudio": r"yoga\w*",
+    "Reitstall": r"reit(?:st|sch|unterricht|en|kurs)\w*|reiterh\w*|ponyh\w*",
+    "Möbelhaus": r"moebel(?:h|gesch|l)\w*",
+    "Modegeschäft": r"modegesch\w*|bekleidungsgesch\w*|boutiquen?|kleiderl(?:a|ae)den",
+    "Weinhandlung": r"weinhand\w*|weinl(?:a|ae)den",
+    "Spielzeugladen": r"spielzeugl\w*|spielwaren\w*",
+    "Musikgeschäft": r"musikgesch\w*|musikh(?:aus|aeus)\w*|musikalienh\w*",
+    "Baumarkt": r"baum(?:ark|aerk)t\w*",
+    "Schmiede": r"schmiede|schmieds?|(?:huf|kunst)schmied\w*",
+    "Töpferei": r"toepferei\w*|keramikwerkst\w*",
+    "Kartbahn": r"kart(?:bahn|fahren|cent)\w*",
+    "Hebamme": r"hebammen?",
+    "Elektriker": r"elektro?(?:iker|betrieb|firm|installat|meister|technik|handwerk)\w*|elektriker\w*",
+    "Blumenladen": r"blumenl(?:a|ae)den|blumengesch\w*|florist\w*",
+    "Sporthalle": r"(?:sport|turn|mehrzweck)halle\w*",
+    "Kirche": r"kirchen?",
+    "Zeitung": r"\w*zeitung(?:en)?|lokalblatt|tagesblatt",
+    "Radio": r"radio(?:s|sender\w*|stationen)?",
 }
 _TOWARDS = (
     r"\b(?:wer (?:baut|montiert|macht|installiert)|dass|bei|von|an|fuer|suchen?|sucht"
@@ -234,21 +291,25 @@ _THEIRS = r"(?:unser\w*|mein\w*|eigen\w*)\s+(?:\w+\s+)?"
 
 def _addressed(low: str) -> list[str]:
     """Kinds of businesses named as a target: 'bei Schreinereien', 'an Restaurants'. 'Unsere Bäckerei' is the user's own."""
-    from reachpilot.sources.kinds import INDUSTRY_NAMES  # the map source itself needs the profile
+    after = " | ".join(m[1] for m in re.finditer(rf"(?={_TOWARDS}((?:[\w-]+[\s,]*){{1,4}}))", low))
+    return _kinds(re.sub(rf"\b{_THEIRS}\w+", " ", after))
 
-    after = " | ".join(m[1] for m in re.finditer(rf"(?={_TOWARDS}((?:\w+[\s,]*){{1,4}}))", low))
-    after = re.sub(rf"\b{_THEIRS}\w+", " ", after)
-    return [n for n in INDUSTRY_NAMES if re.search(rf"\b(?:{_CALLED.get(n) or re.escape(fold(n)[:7]) + chr(92) + 'w*'})\b", after)]
+
+def _kinds(low: str) -> list[str]:
+    """In the order of the form, so that the same request always gives the same list."""
+    from reachpilot.named import kinds_in  # both need the names of the map source, and that needs the profile
+    from reachpilot.sources.kinds import INDUSTRY_NAMES
+
+    found = {name for name, _, _ in kinds_in(low)}
+    return [n for n in INDUSTRY_NAMES if n in found]
 
 
 def trades_in(text: str, plan: Concept) -> list[str]:
     """Kinds of businesses for a search in the open data: those addressed, the usual ones, or any named ('Wir vermitteln Elektriker').
     Who answers a call for offers is asked for their own trade: a painter who works for schools looks for painting jobs."""
-    from reachpilot.sources.kinds import INDUSTRY_NAMES
-
     low = fold(text)
     addressed = _addressed(low)
-    said = [n for n in INDUSTRY_NAMES if re.search(rf"\b(?:{_CALLED.get(n) or re.escape(fold(n)[:7]) + chr(92) + 'w*'})\b", low)]
+    said = _kinds(low)
     return [n for n in said if n not in addressed] if "calls" in plan.sources else addressed or plan.industries or said
 
 

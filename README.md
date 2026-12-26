@@ -17,8 +17,8 @@ data about public contracts and research projects.*
 
 | | |
 |---|---|
-| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 157 goals and 397 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
-| **See who fits, and why.** Up to 160 websites are skimmed, the 40 most promising ones are read and checked against your criteria, each with a quote. Ask all of them one question, such as "Do they open on Saturdays?", and the sentence that answers it stands at every match. A map without a map service shows where they are, and a circle on it sets the distance. Or swipe through the matches like cards: every answer teaches the ranking. | ![Results](docs/screenshot-results.png) |
+| **Say what you need** in everyday words. "Our tap is dripping" leads to *Find a tradesperson: plumber*. 157 goals and 402 micro goals for private persons, companies and clubs, or step by step through a tree. | ![Start page](docs/screenshot-goal.png) |
+| **See who fits, and why.** Every word of your request counts: "Zahnarzt für Angstpatienten samstags geöffnet" looks for dentists who treat anxious patients *and* open on Saturdays. Up to 160 websites are skimmed, the 40 most promising ones are read and checked against your criteria. Matches that show what you asked for come first, with the place where it stands; if none does, the app says so. Ask all of them one question, such as "Do they open on Saturdays?", and the sentence that answers it stands at every match. A map without a map service shows where they are, and a circle on it sets the distance. Or swipe through the matches like cards: every answer teaches the ranking. | ![Results](docs/screenshot-results.png) |
 | **Get in touch the right way.** Letter ready to print or as a Word file, call list with one organisation at a time, email, form text. The app says what German law allows for your case. | ![One match](docs/screenshot-organisation.png) |
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
 | **Compare what came back.** Several restaurants have answered? Prices per person are multiplied by your group, with the sum shown, the cheapest first. What is not certain is not added up. | ![Replies compared](docs/screenshot-answers.png) |
@@ -83,6 +83,13 @@ All of this is optional. ReachPilot works for private persons, clubs and compani
   learns in half a second is just as good (68 % on unseen sentences, Llama 3.1 8B 69 %) and 2,000 times faster. Only when it is unsure, Llama
   is asked too, and both together reach 80 % ([how this was measured](docs/eval.md), including the test that was too kind at first).
   Shrunk to 150 KB, the small model runs in the browser of the online demo.
+- **Every word counts.** A real user typed "persiches Resturant" and got the forty nearest restaurants. So each word of a request is now used up:
+  the town, the kind of place (240 exact ones, from orthodontist to bowling alley), and what is left over has to be shown by a match. Facts that
+  mappers note (terrace, dogs, stars, opening hours) count as proof, and so do other words for the same thing: a violin teacher answers "Geige".
+  Among equals the nearer one comes first, and "gern Homeoffice" is a bonus, not a condition. Tested with 263
+  real searches: 50 % of the matches shown first used to fit, now 93 % ([measurement](docs/eval.md)).
+- **Read what the test calls right.** The first version of that test said 95 %. Reading all 1,961 matches by eye found about a hundred wrong ones it
+  had let pass: a shop named "Autohaus Wollertz" for wool, a job in Düsseldorf for a book-keeper in Kassel. Now the test is stricter than before.
 - **Evidence or it does not count.** The language model (Llama 3.1 8B, local) judges each match against your criteria. Every verdict needs
   a quote that literally appears in the source, and code checks that. Unproven stays "unclear".
 - **Skim first, then read.** There are 200 lawyers around Bonn. Reading the eight nearest found none who names tenancy law. Skimming the
@@ -119,13 +126,14 @@ tick "Check thoroughly".
 
 1. **Describe.** The sentence leads to a goal, the goal brings its own questions, places and criteria. A language model turns your description
    into a form, you check it. The search does not start while a necessary detail such as the place is missing.
-2. **Find.** Public sources only: OpenStreetMap, public contracts and calls for offers, EU research projects, the job board of the
-   Bundesagentur für Arbeit (titles, and full texts for your must-haves), your own CSV. Duplicates are merged. The app knows more than 200
+2. **Find.** The words of the request decide which kinds of places are asked for, and which facts on the map. Public sources only: OpenStreetMap, public contracts and calls for offers, EU research projects, the job board of the
+   Bundesagentur für Arbeit (titles, and full texts for your must-haves), your own CSV. Duplicates are merged. The app knows more than 400
    kinds of places by name, from butcher to winery. The public map server is often busy, so the places are read from the map tiles
    meanwhile: with the server switched off, 162 dentists around Mainz stood there after 4.4 seconds, with it there are 166. For students every student job nearby is looked at and sorted by field of work,
    because no word of "DevOps" says "computer science".
 3. **Skim.** Start pages of up to 160 organisations are loaded side by side, respecting `robots.txt`. Code moves those to the front that name
-   what you need, and those to the end that show what you do not want.
+   what you need, and those to the end that show what you do not want. If fewer than eight name it, pages about team and services are read too,
+   and if the map knows nobody nearby who has it, the nearest ones within 50 km are added.
 4. **Read and check.** Homepage, pages about your criteria, contact and imprint. Each must-have criterion gets a verdict, with a quote where
    one was found.
 5. **Rank.** Criteria check plus a transparent rule score, plus a logistic regression that learns from your 👍/👎.
@@ -185,7 +193,7 @@ flowchart LR
   S --> OD[Open data archives<br/>contracts, calls, research]
   OD --> H[Find website<br/>proof: name and town]
   BA & OSM & CSV & H --> D[Merge]
-  D --> K[Skim up to 90 pages<br/>code only]
+  D --> K[Skim up to 160 pages<br/>code only]
   K --> C[Criteria check<br/>language model, quotes verified]
   C --> R[Ranking<br/>rules + learned model]
   R --> W[Writer<br/>grounded in your documents]
@@ -203,6 +211,9 @@ flowchart LR
 | `catalog.txt`, `concepts.py` | The tree of goals. New goals need no programming. |
 | `phrases.txt`, `intent.py`, `textmodel.py`, `agent/goals.py` | Finding the goal behind a sentence: small model and second opinion. |
 | `llm/` | One interface, four providers (Anthropic, OpenAI, Ollama, fake). JSON schema output, one repair attempt, cost meter. |
+| `named.py`, `kinds.txt`, `spelling.py` | What a request asks for, word by word: the kind of place, the town, and details that a match has to show. A new kind is one line of text. |
+| `told.py`, `same.txt`, `facts.txt`, `times.py`, `food.py` | Whether a website or the map shows it: other words for the same thing, 180 facts mappers note, opening hours, kitchens. |
+| `again.py` | An older search read with today's eyes: matches nobody has touched make way for those that fit. |
 | `sources/`, `dedupe.py`, `addresses.py` | Job boards, OpenStreetMap (`kinds.py`: words for places, `tiles.py`: places from map tiles), open data, CSV; same organisation or not; postal addresses. |
 | `ask_all.py` | One question to every match. The model only points at a line of the website, so no quote can be invented. |
 | `opendata.py`, `occasions.py`, `geo.py` | Archives of public contracts and research projects as a local index, the occasion in plain words, distances without a server. |
@@ -234,8 +245,9 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 1182 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 1669 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
+python scripts/evaluate_searches.py             # do the matches fit? 263 requests as real searches, needs the map file and the internet
 python scripts/evaluate_goals.py
 python scripts/evaluate_models.py gemma4:e4b     # which local language model suits this computer
 python scripts/evaluate_replies.py
@@ -255,6 +267,8 @@ Measurements of the goal finder, the reply reader, the skimming and the ranking 
 - For every second or third company from the open data no website is found. Then the letter goes to the official address.
 - OpenStreetMap knows many restaurants and few investors. What is not on the map is not found; your own CSV helps.
 - "No online booking" means that none was found on the pages read. A tool that is not known yet can be missed.
+- A place is called proven if the map or its website says so. Both can be out of date, and many small places have no website: those stay
+  "not shown", even if they would fit.
 - Many postings on the job board have no employer website. ReachPilot then links you to the posting instead of guessing an address.
 - Texts and sources are German. The interface is also in English.
 

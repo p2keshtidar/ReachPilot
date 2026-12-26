@@ -4,6 +4,7 @@ import re
 
 from reachpilot.embed import fold
 from reachpilot.food import rules
+from reachpilot.sources.exact import EXACT, rules_of
 
 # folded keyword -> Overpass tag filters
 INDUSTRY_TAGS: dict[str, list[str]] = {
@@ -696,11 +697,12 @@ INDUSTRY_NAMES = (
     "Psychiater",
     "Kieferorthopäde",
 )
+INDUSTRY_NAMES += tuple(e.name for e in EXACT.values() if e.name not in INDUSTRY_NAMES)
 
 
 def is_known_industry(name: str) -> bool:
     words = fold(name).replace("/", " ").replace("-", " ").split()
-    return any(_matches(w, key) for w in words for key in INDUSTRY_TAGS)
+    return bool(rules_of(name)) or any(_matches(w, key) for w in words for key in INDUSTRY_TAGS)
 
 
 def _matches(word: str, key: str) -> bool:
@@ -711,12 +713,12 @@ def _matches(word: str, key: str) -> bool:
 
 def of_kind[T](industries: list[str], table: dict[str, T]) -> list[T]:
     """What a table says about these kinds of business."""
-    words = [w for ind in industries if not rules(ind) for w in fold(ind).replace("/", " ").replace("-", " ").split()]
+    words = [w for ind in industries if not (rules(ind) or rules_of(ind)) for w in fold(ind).replace("/", " ").replace("-", " ").split()]
     return [entry for word in words for key, entry in table.items() if _matches(word, key)]
 
 
 def osm_filters(industries: list[str], keywords: list[str]) -> list[str]:
-    kitchens = [rule for ind in industries for rule in rules(ind)]  # "Persisches Restaurant" asks for less than "Restaurant"
+    kitchens = [rule for ind in industries for rule in rules(ind) or rules_of(ind)]  # "Persisches Restaurant" asks for less than "Restaurant"
     filters = list(dict.fromkeys([*kitchens, *(tag for tags in of_kind(industries, INDUSTRY_TAGS) for tag in tags)]))
     if not filters:  # unknown industry: search names of offices/shops/companies
         for kw in (industries or keywords)[:3]:
@@ -730,7 +732,9 @@ def single_tags(filters: list[str]) -> list[tuple[str, str]]:
     """The address search knows only one value at a time: 'craft ~ roofer|tinsmith' becomes two questions."""
     out: list[tuple[str, str]] = []
     for f in filters:
-        if m := re.fullmatch(r'\["([\w:]+)"(?:=|~)"\^?\(?([\w:|]+)\)?\$?"\]', f):
+        if m := re.fullmatch(r'\["([\w:]+)"(?:=|~)"\^?\(?([\w:|-]+)\)?\$?"\]', f):
+            out += [(m[1], v) for v in m[2].split("|")]
+        elif m := re.fullmatch(r'\["([\w:]+)"~"\(\^\|;\) \?\(([\w:|-]+)\) \?\(;\|\$\)",i\]', f):  # the kinds of exact.py
             out += [(m[1], v) for v in m[2].split("|")]
         elif f == '["shop"]':
             out += [("shop", v) for v in ("gift", "interior_decoration", "clothes", "books")]

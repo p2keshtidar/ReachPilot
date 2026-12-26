@@ -9,23 +9,28 @@ if (matches) {
   const dot = (row) => document.querySelector(`[data-dot="${row.id.slice(6)}"]`);
   let asked = null; // the matches the assistant talks about
   document.addEventListener("talk-only", (e) => { asked = e.detail && new Set(e.detail.map(String)); apply(); });
-  let quick = ""; // one of the chips above the list
+  const first = document.querySelector("[data-quick][aria-pressed=true]"); // what does not show the wishes stays out of sight at first
+  let quick = first?.dataset.quick || ""; // one of the chips above the list
   let reach = Infinity; // how far the circle on the radar has been pulled, in km
   const apply = () => (rows.forEach((row) => {
     row.hidden = !row.querySelector(".org").textContent.toLowerCase().includes(filter.value.toLowerCase()) || Boolean(state.value && row.dataset.state !== state.value)
       || Boolean(onlyOpen?.checked && row.querySelector("[data-week]")?.dataset.now !== "open")
-      || (quick === "best" ? row.dataset.score < 0.7 : quick === "fresh" ? row.dataset.state !== "open" : Boolean(quick) && !row.dataset.has.split(" ").includes(quick))
+      || (quick === "best" ? row.dataset.score < 0.7 : quick === "proven" ? row.dataset.proof < first.dataset.least : quick === "fresh" ? row.dataset.state !== "open" : Boolean(quick) && !row.dataset.has.split(" ").includes(quick))
       || Number(row.dataset.km) > reach || Boolean(asked && !asked.has(row.id.slice(6)));
     dot(row)?.toggleAttribute("hidden", row.hidden);
   }), window.city?.only(new Set(rows.filter((r) => !r.hidden).map((r) => r.id.slice(6)))));
   filter.addEventListener("input", apply);
   state.addEventListener("change", apply);
   const chips = [...document.querySelectorAll("[data-quick]")];
+  const all = document.querySelector("[data-show-all]"), words = [all?.textContent, all?.dataset.showAll]; // the sentence about the proof has a switch too
   chips.forEach((b) => b.addEventListener("click", () => {
     quick = quick === b.dataset.quick ? "" : b.dataset.quick;
     chips.forEach((x) => x.setAttribute("aria-pressed", x.dataset.quick === quick));
+    if (all) all.textContent = words[quick === "proven" ? 0 : 1];
     apply();
   }));
+  all?.addEventListener("click", () => first.click());
+  if (quick) apply();
   // One question to all of them: the answers arrive one by one and stand at their match, with the sentence from its website.
   const ask = document.querySelector("[data-ask]");
   ask?.addEventListener("submit", async (e) => {
@@ -111,7 +116,7 @@ if (matches) {
     said.querySelector("button").addEventListener("click", () => { now = pull(outer); knob.focus({ preventScroll: true }); });
   }
   const order = {
-    score: (a, b) => b.dataset.score - a.dataset.score,
+    score: (a, b) => b.dataset.proof - a.dataset.proof || b.dataset.score - a.dataset.score,
     km: (a, b) => a.dataset.km - b.dataset.km,
     name: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "de"),
   };
@@ -150,15 +155,15 @@ if (matches) {
   if (tune) {
     const sliders = [...tune.querySelectorAll("input")];
     const reset = tune.querySelector("button");
-    const first = new Map(rows.map((r, i) => [r, i + 1]));
+    const rank = new Map(rows.map((r, i) => [r, i + 1]));
     const weigh = () => {
       const value = (row) => sliders.reduce((sum, s) => sum + 0.45 * (s.value - 1) * row.dataset[s.name], Number(row.dataset.score));
-      const sorted = rows.toSorted((a, b) => value(b) - value(a) || first.get(a) - first.get(b));
+      const sorted = rows.toSorted((a, b) => b.dataset.proof - a.dataset.proof || value(b) - value(a) || rank.get(a) - rank.get(b));
       sort.value = "score";
       arrange(sorted);
       sorted.forEach((row, i) => {
         row.querySelector(".rank").textContent = i + 1;
-        row.classList.toggle("up", i + 1 < first.get(row));
+        row.classList.toggle("up", i + 1 < rank.get(row));
         const number = dot(row)?.querySelector("text");
         if (number) number.textContent = i + 1;
         window.city?.rank(row.id.slice(6), i + 1);

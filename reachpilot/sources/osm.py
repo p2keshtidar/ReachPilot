@@ -358,7 +358,8 @@ class OSMSource:
     def _elements(self, region: str, profile: TargetProfile) -> tuple[float, float, list[dict]]:
         lat, lon = self._geocode(region)
         radius_m = min(profile.radius_km, 50) * 1000
-        body = "".join(f"nwr{f}(around:{radius_m},{lat},{lon});" for f in osm_filters(profile.industries, profile.keywords))
+        rules = [f for f in osm_filters(profile.industries, profile.keywords) if "(?" not in f and "\\b" not in f]  # its patterns are simpler
+        body = "".join(f"nwr{f}(around:{radius_m},{lat},{lon});" for f in rules)
         query = f"[out:json][timeout:60];({body});out center tags;"
         return lat, lon, self._kept(query, lambda: self._overpass(query).json().get("elements", []))
 

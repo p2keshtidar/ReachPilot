@@ -458,7 +458,7 @@ def test_a_met_wish_ranks_higher():
     bank = Candidate(name="Bank", source="openstreetmap", source_url="u", match="exact")
     plain = check_fit(p, bank, "Konten und Kredite für alle.", judge())
     kind = check_fit(p, bank, "Mit unserem Sponsoring fördern wir Vereine in der Region.", judge())
-    assert kind.value > plain.value
+    assert kind.value + kind.bonus > plain.value and [n["text"] for n in kind.nice] == ["Sponsoring", "Vereine"]
     assert kind.reason == "Auf der Website: „Mit unserem Sponsoring fördern wir Vereine in der Region“"
     near, far = (bank.model_copy(update={"distance_km": km}) for km in (1.0, 24.0))
     assert check_fit(p, near, "Konten", judge()).value > check_fit(p, far, "Konten", judge()).value

@@ -254,15 +254,16 @@ class Places:
 
 def read_each(cands: list[Candidate], read, fetcher, seconds: float = READ_SECONDS) -> Iterator[tuple[Candidate, Future[Reading]]]:
     """Every website as soon as it is read, so that the first match appears after a second and not with the slowest one.
-    When nearly all are through, the rest gets one more second and is then judged by the start page, which is known already."""
+    When nearly all are through, the rest gets one more second and is then judged by the start page, which is known already. Places without
+    a website are through at once and do not count: three translators with a page among fifteen would have been cut off after a second."""
     until = time.monotonic() + seconds
     pool = ThreadPoolExecutor(max_workers=READERS)
     jobs = {pool.submit(read, c, until): c for c in cands}
-    open_, late = set(jobs), False
+    open_, late, slow = set(jobs), False, sum(bool(c.website or c.raw.get("occasion")) for c in cands)
     while open_ and (left := until - time.monotonic()) > 0:
         now, open_ = wait(open_, timeout=min(left, 0.3), return_when=FIRST_COMPLETED)
         yield from ((jobs[job], job) for job in now)
-        if not late and len(open_) <= 0.2 * len(jobs):
+        if not late and len(open_) <= 0.2 * slow:
             until, late = min(until, time.monotonic() + (1 if seconds <= SEEK_SECONDS else seconds / 4)), True
     pool.shutdown(wait=False, cancel_futures=True)
     for job in open_:

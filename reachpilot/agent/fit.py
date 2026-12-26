@@ -9,14 +9,21 @@ from pydantic import BaseModel, Field
 from reachpilot.articles import SENTENCE
 from reachpilot.embed import Embedder, fold
 from reachpilot.employers import MOST_STAFF, PUBLIC_WISH, is_corporation, is_public_body, staff_in
-from reachpilot.facts import on_map
+from reachpilot.facts import denied, on_map
 from reachpilot.llm.base import LLMProvider
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import AGENCY_WISH, Candidate
+from reachpilot.times import is_time, open_then
+from reachpilot.told import forbidden, how_often, is_negated, told
 
 MIN_QUOTE = 4
 TAGS = ("cuisine", "description", "operator", "brand")  # OpenStreetMap facts worth reading
+ANYBODY = {"Einzelhandel", "Handwerk", "Verein"}  # kinds so general that belonging to them says nothing
 UNKNOWN_SHARE = 0.35  # an unproven criterion counts a little, a proven one fully
+ONCE = 0.75  # a need the website mentions a single time; a museum about railways names them again and again
+WAY = 0.35  # what the longest way takes off: half of it at the edge of the area
+OWN_WISH = 0.15  # what the wishes in the user's own words add: "am liebsten vegane Küche"
+USUAL_WISH = 0.05  # what is missing if nothing shows that is good to have for everybody
 
 
 class Check(BaseModel):
@@ -49,6 +56,8 @@ class Fit(BaseModel):
     reason: str = ""
     criteria: list[dict] = Field(default_factory=list)  # {text, verdict, evidence}
     wishes: float = 0.0  # share of the wishes found on the page
+    nice: list[dict] = Field(default_factory=list)  # wishes in the user's own words that are met, like criteria
+    bonus: float = 0.0  # what they add to the score. Nobody loses anything if nobody has it
 
 
 SYSTEM = """You check strictly whether an organisation or job posting fits what the user looks for.
@@ -92,25 +101,19 @@ def _one_word(criterion: str) -> str:
     return " ".join(words)
 
 
-def _keyword_quote(criterion: str, body: str) -> str:
-    """A one-word criterion such as 'Python' is looked up directly; returns the words around it."""
-    word = _one_word(criterion)
-    if len(word.split()) != 1 or len(word) < 2:
-        return ""
-    # "Terrasse" is also proven by "Sonnenterrasse", but "Java" not by "JavaScript"
-    stem = word[:-2] if len(word) >= 9 and word.endswith("en") else word  # "Hochzeiten" is also proven by "Ihre Hochzeit"
-    pattern = rf"\w*{re.escape(stem)}(?:en|[ns])?" if len(word) >= 7 else re.escape(word)
-    m = re.search(rf"(?<!\w)(?<!kein )(?<!keine )(?<!keinen )(?<!ohne ){pattern}(?!\w)", body, re.I)
-    if not m and word != criterion.split(":")[-1].strip():  # "vegan" from "veganes Essen": any ending
-        m = re.search(rf"(?<!\w)(?<!kein )(?<!keine )(?<!ohne ){re.escape(word)}(?:e[srnm]?)?(?!\w)", body, re.I)
-    if not m:
-        return ""
-    line_start, line_end = body.rfind("\n", 0, m.start()) + 1, body.find("\n", m.end())
-    line_end = len(body) if line_end < 0 else line_end
-    return body[max(line_start, m.start() - 60) : min(line_end, m.end() + 60)].strip()
-
-
 FILLER = {"kein", "keine", "keinen", "keiner", "ohne", "nicht", "eigene", "eigenes", "eigener", "online", "vorhanden", "haben", "noch"}
+
+
+_SMALL = set(
+    "fuer mit und oder der die das den dem des ein eine einen in im am an auf aus bei von vom zu zum zur bis ab als the for and with or of".split()
+)
+
+
+def stems_of(criterion: str) -> list[str]:
+    """Patterns for all words that matter: the beginning of long ones, the whole of short ones. 'Hot Yoga' is more than 'Yoga'."""
+    words = [w for w in norm(criterion).split() if w not in FILLER and w not in _SMALL and (len(w) > 1 or w.isdigit())]
+    # of a long word three quarters: "Wimpernverlaengerung" is more than "Wimpern"
+    return [rf"\b{re.escape(w[: max(7, len(w) * 3 // 4)])}" if len(w) > 3 else rf"\b{re.escape(w)}\b" for w in words]
 
 
 def is_absence(criterion: str) -> bool:
@@ -341,20 +344,78 @@ def by_code(criterion: str, body: str) -> dict | None:
         denied = re.search(rf"[^.!?\n]*\b(?:kein|keine|keinen|ohne)\s+{re.escape(word)}\b[^.!?\n]*", body, re.I)
         if denied:
             return {"verdict": "no", "evidence": denied.group(0).strip()[:200]}
-    direct = _keyword_quote(criterion, body)
+    direct = "" if is_absence(criterion) or len(word.split()) > 4 else told(_one_word(criterion), body) or told(word, body)
     if direct:
         return {"verdict": "yes", "evidence": direct}
+    if not is_absence(criterion) and len(word.split()) < 3 and (no := forbidden(word, body)):
+        return {"verdict": "no", "evidence": no}
     contrary = _online_quote(criterion, body) if is_absence(criterion) else ""
     return {"verdict": "no", "evidence": contrary} if contrary else None
 
 
-def _known(criterion: str, body: str, raw: dict) -> dict | None:
+_OF_WORK = re.compile(r"ohne \w*(?:nacht|schicht|wochenend|bereitschaft|rufbereit|reisetaetig|ueberstunden|akkord)")
+
+
+def _without_it(criterion: str, body: str) -> dict | None:
+    """'Ohne Nachtdienst': a posting that offers extra pay for night shifts says no, 'kein Nachtdienst' says yes, and most say nothing."""
+    if not _OF_WORK.match(fold(criterion)):
+        return None
+    thing = criterion.split(" ", 1)[1]
+    if there := told(thing, body):
+        return {"verdict": "no", "evidence": there}
+    free = re.search(rf"[^.!?\n]*\b(?:kein\w*|ohne)\s+(?:\w+\s+){{0,2}}{re.escape(fold(thing)[:7])}[^.!?\n]*", fold(body))
+    return {"verdict": "yes", "evidence": body[free.start() : free.end()].strip()[:200]} if free and len(fold(body)) == len(body) else None
+
+
+def map_proof(profile: TargetProfile, cand: Candidate) -> int:
+    """How many needs the map proves already, less those it denies: such a place is read first, however far away the others are."""
+    said = " ".join(str(cand.raw.get(k) or "") for k in ("description", "operator", "brand", "speciality", "note", "alt_name", "official_name"))
+    total = 0
+    for need in profile.must_have:
+        if is_absence(need):
+            continue
+        if when := open_then(need, cand.raw):
+            total += 1 if when["verdict"] == "yes" else -1
+        elif on_map(need, cand.raw) or (not re.search(r"\d", need) and told(need, f"{cand.name}\n{said}")):
+            total += 1
+        elif denied(need, cand.raw):
+            total -= 1
+    return total
+
+
+def known_of(criterion: str, body: str, raw: dict) -> dict | None:
     """What the website says in so many words, or else what the map says."""
+    if is_time(criterion):
+        return open_then(criterion, raw, body)
+    if work := _without_it(criterion, body):
+        return work
     found = by_code(criterion, body)
     if found and found["verdict"] == "yes" or is_absence(criterion):
         return found
-    told = on_map(criterion, raw)
-    return {"verdict": "yes", "evidence": told} if told else found
+    if fact := on_map(criterion, raw):
+        return {"verdict": "yes", "evidence": fact}
+    no = denied(criterion, raw)
+    return {"verdict": "no", "evidence": no} if no else found
+
+
+ELSEWHERE = 60.0  # kilometres assumed for a job from home whose employer sits in another town
+
+
+def way_to(cand: Candidate, profile: TargetProfile) -> float:
+    """How far away it is from the place somebody named."""
+    km = cand.distance_km if cand.distance_km is not None else (cand.raw.get("_place") or {}).get("km")
+    if km is None and profile.regions and cand.city and not any(fold(r).split()[0] in fold(cand.city) for r in profile.regions):
+        return ELSEWHERE if cand.raw.get("remote") or cand.title else 0.0
+    return km or 0.0
+
+
+def clearness(check: dict, name: str, body: str) -> float:
+    """1 if the map or the name of the place says it, less for a word that stands on the page once."""
+    if check["verdict"] != "yes" or not check["evidence"]:
+        return 1.0
+    if re.match(r"Karte: |Website: |\w+=", check["evidence"]) or norm(check["evidence"]) in norm(name) or told(check["text"], name):
+        return 1.0
+    return ONCE + (1 - ONCE) * min(how_often(check["text"].split(":")[-1], body) - 1, 4) / 4
 
 
 def _digest(body: str, wishes: list[str], limit: int = 5000) -> str:
@@ -378,22 +439,26 @@ def _sentences(body: str) -> list[str]:
 
 def judged_by_code(criteria: list[str], known: dict, body: str, matcher: Embedder | None) -> list[Check]:
     """For the quick search: a sentence with all words of the criterion proves it, a sentence with the same meaning makes it probable."""
-    out, told = [], _sentences(body)
+    out, lines = [], _sentences(body)
     for i, criterion in enumerate(criteria, 1):
-        if known[criterion] or is_absence(criterion) or not told:
+        if known[criterion] or is_absence(criterion) or not lines:
             continue
-        stems = [w[:7] for w in norm(criterion.split(":")[-1]).split() if len(w) > 3 and w not in FILLER]
-        proof = next((s for s in told if stems and all(re.search(rf"\b{re.escape(x)}", norm(s)) for x in stems)), "")
+        thing = criterion.split(":")[-1]
+        stems, words = stems_of(thing), [w for w in thing.split() if norm(w) and norm(w) not in _SMALL | FILLER]
+        proof = ""
+        if len(stems) > 1:  # of a single word the page has been asked already, and with more care
+            near = (s for s in lines if all(re.search(x, n := norm(s)) and not is_negated(n, x) for x in stems))
+            proof = next((s for s in near if all(told(w, s) for w in words)), "")
         if proof:
             out.append(Check(number=i, evidence=proof, verdict="yes"))
         elif matcher and len(stems) > 1:
             try:
-                vectors = matcher.embed([f"task: search result | query: {criterion}", *(f"title: none | text: {s}" for s in told[:80])])
+                vectors = matcher.embed([f"task: search result | query: {criterion}", *(f"title: none | text: {s}" for s in lines[:80])])
             except Exception:
                 continue
             close = vectors[1:] @ vectors[0]
             if close.max() >= _SURE:
-                known[criterion] = {"verdict": "likely", "evidence": told[int(close.argmax())][:200]}
+                known[criterion] = {"verdict": "likely", "evidence": lines[int(close.argmax())][:200]}
     return out
 
 
@@ -415,7 +480,7 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     agency = _agency(profile, body) if profile.mode == "job_application" else None
     if agency:
         return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {agency['text'][6:]}", criteria=[agency])
-    known = {c: _known(c, body, cand.raw) for c in criteria}
+    known = {c: known_of(c, body, cand.raw) for c in criteria}
     for hours in cand.raw.get("hours") or []:  # stated by the employer in a field of the job board, not in the text
         if f"Anstellungsart: {hours}" in known:
             known[f"Anstellungsart: {hours}"] = {"verdict": "yes", "evidence": f"Arbeitszeit laut Jobbörse: {hours}"}
@@ -462,33 +527,48 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     if cand.match:  # second opinion: titles sorted side by side, or the category on the map, which is hardly ever wrong
         trust = 1.0 if occasion else 0.8 if cand.source == "openstreetmap" else 0.5  # a public occasion is a fact, not an opinion
         relevance = trust * RELEVANCE[cand.match] + (1 - trust) * relevance
+    advert = profile.mode == "job_application" and not profile.from_map
     if result:
-        share = sum({"yes": 1.0, "likely": 0.7, "unknown": UNKNOWN_SHARE, "no": 0.0}[r["verdict"]] for r in result) / len(result)
+        clear = {r["text"]: 1.0 if advert or on_map(r["text"], cand.raw) else clearness(r, cand.name, body) for r in result if r["verdict"] == "yes"}
+        share = sum({"likely": 0.7, "unknown": UNKNOWN_SHARE, "no": 0.0}.get(r["verdict"], clear.get(r["text"], 1.0)) for r in result) / len(result)
         value = 0.6 * relevance + 0.4 * share
         if relevance < 0.4:  # criteria cannot rescue a different profession or industry
             value = min(value, 0.3)
     else:
         value = relevance
     rejected = any(r["verdict"] == "no" for r in result)
+    anybody = bool(profile.industries) and set(profile.industries) <= ANYBODY
+    if anybody and result and not rejected and not any(r["verdict"] in ("yes", "likely") for r in result):
+        lacking = ", ".join(r["text"] for r in result)  # "persische Lebensmittel" in just any shop: without a proof it is the locksmith next door
+        return Fit(value=0.1, rejected=True, reason=f"Nicht belegt: {lacking}", criteria=result)
     wanted = " ".join([profile.offer_summary, *profile.job_titles])
     seen = " ".join([cand.name, cand.title or "", cand.city, *profile.regions, *profile.industries, "das die ein in"])
     share_of_wishes = 0.0
     said = quote_known or _sentence(raw, wanted, seen)
     if occasion and norm(occasion["title"]) in norm(said):  # it stands above already
         said = ""
-    if profile.mode != "job_application" or profile.from_map:
-        if profile.nice_to_have and not rejected:  # wishes decide between matches that are otherwise equal
-            met = sum(bool(_keyword_quote(w, body) or on_map(w, cand.raw)) for w in profile.nice_to_have)
-            share_of_wishes = met / len(profile.nice_to_have)
-            value *= 0.8 + 0.2 * min(met / min(len(profile.nice_to_have), 2), 1.0)
+    own, nice = profile.own_wishes(), []
+    if own and not rejected:  # "am liebsten vegane Küche": whoever has it comes first, but nobody is left out
+        found = {w: known_of(w, body, cand.raw) or {} for w in own}
+        nice = [{"text": w} | f for w, f in found.items() if f.get("verdict") == "yes"]
+    if not advert:
+        usual = [w for w in profile.nice_to_have if w not in own]
+        if usual and not rejected:  # wishes decide between matches that are otherwise equal
+            met = sum((known_of(w, body, cand.raw) or {}).get("verdict") == "yes" for w in usual)
+            value *= 1 - USUAL_WISH * (1 - min(met / min(len(usual), 2), 1.0))
+            share_of_wishes = (met + len(nice)) / len(profile.nice_to_have)
         if occasion:  # nearness is part of its strength
             value *= weight_of(occasion)
-        elif cand.distance_km:
-            value *= 1 - 0.1 * min(cand.distance_km / max(profile.radius_km, 1), 1.0)
+        if not text and not occasion and not (cand.website or cand.phone or cand.email):
+            value *= 0.95  # the right kind of place, but nobody can ask there
+    if not occasion and (km := way_to(cand, profile)):  # somebody who names a town wants the nearest of all that fit
+        value *= 1 - WAY * km / (km + max(profile.radius_km, 1))
     return Fit(
         value=min(value, 0.25) if rejected else value,
         rejected=rejected,
         reason=said,
         criteria=result,
         wishes=round(share_of_wishes, 2),
+        nice=nice,
+        bonus=round(OWN_WISH * len(nice) / len(own), 3) if own else 0.0,
     )

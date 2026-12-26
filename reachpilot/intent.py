@@ -125,8 +125,141 @@ def notice(text: str) -> str:
     return ""
 
 
+# Who offers something, looks for work or plans something does not look for the place he names: "Software für Dachdecker", "Minijob als Kellner"
+_NO_VISIT = re.compile(
+    r"\b(?:"
+    + "|".join(
+        r"""(?:ver|an|be|ein)(?:kaufen?|biete\w*|liefer\w*) liefern herstell\w* stellen?\s(?:\w+\s){0,3}her vermitt\w* vertreib\w* vermiete\w* jobs?
+        (?:arbeits|teilzeit|vollzeit|neben)?stellen? \w*ausbildung\w* (?:pflicht|schueler)?praktik(?:um|a|ant\w*) minijob\w* werkstudent\w* bewerb\w*
+        kunden software auftraege? sponsor\w* spende\w* flyer plakate? mitglied\w* mitarbeiter\w* ausschreib\w* gruenden eroeffnen? partner\w*
+        haendler\w* masterarbeit bachelorarbeit ausstellen auftritt\w* auftreten ehrenamt\w* uebernehmen nachfolge\w* fsj bfd bufdi freiwillig\w*
+        team(?:tag|event)\w* ich\sbin wir\ssind ansprech\w* \w*zusammenarbeit\w* kooper\w* gewinnen organisier\w* bericht\w* verteil\w*
+        schliesst gemeinsam\w* zusammen machen(?!\slassen) handzettel treffen veranstaltung\w* unternehmen firmen auftraggeber""".split()
+    )
+    + r")\b"
+)
+_FAMILY_GOAL = {
+    "food": "tisch-reservieren",
+    "health": "praxis-finden",
+    "craft": "handwerker-finden",
+    "shop": "geschaeft-finden",
+    "course": "kurs-oder-schule-finden",
+    "school": "kurs-oder-schule-finden",
+    "sport": "sportangebot-finden",
+    "culture": "ausflug-planen",
+    "fun": "ausflug-planen",
+    "rental": "etwas-leihen-oder-mieten",
+    "stay": "reise-planen",
+    "pets": "tier-versorgen",
+    "social": "beratungsstelle-finden",
+}
+_OF_KIND = {
+    "Werkstatt": "firms-person-auto-oder-fahrrad-reparieren--auto",
+    "Fahrradladen": "firms-person-auto-oder-fahrrad-reparieren--fahrrad",
+    "Großhandel": "firms-company-lieferanten-finden",
+    "Hersteller": "firms-company-lieferanten-finden",
+    "Selfstorage": "firms-person-etwas-leihen-oder-mieten",
+    "Grillplatz": "firms-person-ausflug-planen",
+    "Hundewiese": "firms-person-ausflug-planen",
+    "Yachthafen": "firms-person-ausflug-planen",
+    "Friedhof": "firms-person-bestattung-regeln",
+    "Waschanlage": "firms-person-auto-oder-fahrrad-reparieren--auto",
+    "Touristinformation": "firms-person-reise-planen",
+    "Konsulat": "firms-person-uebersetzung-oder-hilfe-bei-aemtern",
+    "Gericht": "firms-person-uebersetzung-oder-hilfe-bei-aemtern",
+    "Lohnsteuerhilfe": "firms-person-steuerberater-finden",
+    **dict.fromkeys(
+        ["Tattoostudio", "Massagestudio", "Nagelstudio", "Wimpernstudio", "Sonnenstudio", "Barbershop", "Piercingstudio", "Permanent-Make-up"],
+        "firms-person-friseur-oder-kosmetik-finden",
+    ),
+    **dict.fromkeys(
+        ["Pflegedienst", "Tagespflege", "Seniorenheim", "Betreutes Wohnen", "Pflegeeinrichtung", "Hospiz"],
+        "firms-person-betreuung-finden--pflege-fuer-angehoerige",
+    ),
+}
+_PARTY = re.compile(r"\b(?:hochzeit|geburtstag|trauung|taufe|konfirmation|kommunion|jubilaeum|\w*feier|party)\b")
+_CARE = re.compile(r"kindergarten|kita|krippe|tagesmutter")
+_CHILD = re.compile(r"\b(?:kind|kinder|kindern|sohn|tochter|\d+-?jaehrige\w*)\b")
+
+
+def by_place(text: str) -> str:
+    """'Irish Pub in Frankfurt' or 'Stuckateur Stuttgart': who names a kind of place and offers nothing looks for one. The goal for it, or nothing."""
+    from reachpilot.food import kitchens_in  # both know the goals already
+    from reachpilot.named import family, kinds_in, split_compound
+
+    low = fold(text)
+    if _NO_VISIT.search(low) or len([w for w in _words(text) if w not in FILLER]) > 6 or (MANY & set(_words(text)) and "such" not in low):
+        return ""
+
+    def meant(at: int) -> bool:
+        return not re.search(r"\b(?:fuer|an|als|unsere?|meine?)\s+(?:\w+\s+){0,1}$", low[:at])
+
+    kinds = [k for k, a, _ in kinds_in(low) if meant(a) and k != "Verein"]
+    kinds = kinds or [h for m in re.finditer(r"[a-z0-9]+", low) for h in [_head(split_compound(m[0]))] if h and meant(m.start())]
+    if not kinds:
+        return micro_goal(text, "firms-person-tisch-reservieren--restaurant") if kitchens_in(text) else ""
+    kind, sort = kinds[0], family(kinds[0])
+    mending = bool(re.search(r"\breparier|\breparatur|kaputt|defekt|gesprungen", low))
+    if kind in _OF_KIND:
+        return _OF_KIND[kind]
+    if _CARE.search(fold(kind)):
+        return "firms-person-betreuung-finden--kita-platz"
+    usual = f"firms-person-{_FAMILY_GOAL.get(sort, '')}"
+    if mending and sort in ("shop", "craft") and kind not in ("Werkstatt", "Fahrradladen"):
+        usual = "firms-person-gegenstaende-reparieren"
+    if _CHILD.search(low) and sort in ("sport", "course", "fun") and kind != "Nachhilfe":
+        usual = "firms-person-hobby-fuer-mein-kind-finden"
+    if _PARTY.search(low) and sort in ("food", "stay", "culture", "fun", ""):
+        usual = "firms-person-ort-fuer-eine-feier"
+    named = [(not c.id.startswith(usual), c.industries.index(kind), n, c.id) for n, c in enumerate(TREE) if _seeks(c) and kind in c.industries]
+    if named and not (mending and named[0][0]):
+        return micro_goal(text, min(named)[3])
+    if sort == "health" and kind not in ("Arztpraxis", "Apotheke", "Krankenhaus", "Klinik"):
+        return f"{usual}--{'hausarzt' if kind == 'Hausarzt' else 'facharzt'}"
+    if sort == "food" and re.search(r"bar$|pub$|club$|biergarten", fold(kind)):
+        return f"{usual}--bar"
+    return micro_goal(text, usual if usual in GOALS else "firms-person-geschaeft-finden")  # a place that is known but belongs nowhere
+
+
+def _head(halves: tuple[str, str]) -> str:
+    from reachpilot.named import _heads
+
+    return _heads().get(halves[1], "") if halves[0] else ""
+
+
+def _begins_with_it(text: str) -> bool:
+    """'Kita mit langen Öffnungszeiten' looks for a day care centre, whatever else the words remind of."""
+    from reachpilot.named import kinds_in
+
+    low = fold(text)
+    return any(a <= 1 or not low[:a].strip(" ,.") for _, a, _ in kinds_in(low))
+
+
+def _seeks(c: Concept) -> bool:
+    return c.who == "person" and c.mode == "inquiry" and c.id.startswith("firms-")
+
+
 def find_goals(text: str, most: int = 4, meaning: Meaning | None = None) -> list[Hit]:
     """The best goals for a sentence. Empty if the sentence has nothing to do with any of them. meaning: the embedding model, if there is one."""
+    from reachpilot.spelling import mended  # knows the goals already
+
+    text = mended(text)
+    hits, place = _by_model(text, most, meaning), by_place(text)
+    if not place:
+        return hits
+    goal = place.split("--")[0]
+    same = next((h for h in hits if h.id.split("--")[0] == goal), None)
+    if same and "--" in same.id and "--" not in place:
+        place = same.id
+    others = [h for h in hits if h is not same]
+    if others and others[0].sure and not _begins_with_it(text):  # a whole sentence that clearly means something else
+        return [others[0], Hit(id=place, sure=False), *others[1:]][:most]
+    if same or not hits:
+        return [Hit(id=place, sure=True)]
+    return [Hit(id=place, sure=False), *(Hit(id=h.id, sure=False) for h in others)][:most]
+
+
+def _by_model(text: str, most: int, meaning: Meaning | None) -> list[Hit]:
     if not set(_words(text)) - FILLER - ONE - MANY:
         return []
     ranked, unsure, ahead = model().rank(text), UNSURE, SURE

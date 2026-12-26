@@ -670,6 +670,36 @@ STRINGS: dict[str, tuple[str, str]] = {
     ),
     "ask_before": ("Frühere Fragen", "Earlier questions"),
     "map_float": ("Karte", "Map"),
+    "empty_proof": (
+        "Keiner der %s geprüften Orte zeigt, was du suchst: %s. Sag genauer, was für ein Ort es sein soll, zum Beispiel Supermarkt statt Laden.",
+        "None of the %s places checked shows what you are looking for: %s. Say more exactly what kind of place it is, for example a supermarket.",
+    ),
+    "on_site": ("steht auf der Website", "stands on the website"),
+    "show_all": ("Alle %s zeigen", "Show all %s"),
+    "show_proven": ("Nur diese %s zeigen", "Show only these %s"),
+    "looked_for": ("Gesucht:", "Looking for:"),
+    "outdated": ("Diese Suche ist älter.", "This search is an older one."),
+    "outdated_help": (
+        "Damals hat die App nicht auf jedes Wort geachtet. Such noch einmal, dann stehen hier nur Treffer, die zu deinen Angaben passen. "
+        "Womit du schon etwas gemacht hast, das bleibt.",
+        "Back then the app did not pay attention to every word. Search again, and only matches that fit your request will stand here. "
+        "Whatever you have already worked with stays.",
+    ),
+    "outdated_go": ("Neu suchen", "Search again"),
+    "wish_help": ("%s Treffer zeigen das und stehen deshalb weiter oben", "%s matches show this and stand further up for it"),
+    "quick_proven": ("Passt zu deinen Angaben", "Shows what you asked for"),
+    "proof_all": (
+        "%s von %s Treffern zeigen, was du willst: %s. Bei den anderen steht dazu nichts auf Karte und Website.",
+        "%s of %s matches show what you want: %s. For the others, map and website say nothing about it.",
+    ),
+    "proof_some": (
+        "Kein Treffer zeigt alles. %s von %s zeigen einen Teil davon: %s.",
+        "No match shows everything. %s of %s show a part of it: %s.",
+    ),
+    "proof_none": (
+        "Bei keinem Treffer steht auf Karte oder Website etwas zu: %s. Frag nach, bevor du dich festlegst.",
+        "Neither map nor website of any match says anything about: %s. Ask before you decide.",
+    ),
     "quick_best": ("Passt sehr gut", "Fits very well"),
     "quick_phone": ("Mit Telefon", "With phone"),
     "quick_email": ("Mit E-Mail", "With email"),

@@ -79,10 +79,15 @@
 - Auto oder Fahrrad reparieren | Repair a car or bike > offers | ind=Werkstatt; words=Werkstatt, Reifen, TÜV, Panne; ex=Mein Auto braucht in Paderborn neue Bremsen und ich möchte vorher einen Preis wissen.
   * Auto | Car | ind=Werkstatt; words=Wagen, Motor, Bremsen, Bremse, Auspuff, Ölwechsel, Inspektion, Winterreifen
   * Fahrrad | Bicycle | ind=Fahrradladen; words=Rad, Ebike, Platten, Kette, Gangschaltung, E-Bike, Schlauch
-- Gegenstände reparieren | Repair things > offers | ind=Elektronikreparatur; nice=Reparatur; words=Reparatur, defekt, kaputt; ex=Das Display meines Handys ist in Halle gesprungen und ich möchte es reparieren lassen.
+- Gegenstände reparieren | Repair things > offers | ind=Elektronikreparatur; must=Reparatur; words=Reparatur, defekt, kaputt; ex=Das Display meines Handys ist in Halle gesprungen und ich möchte es reparieren lassen.
   * Handy und Computer | Phone and computer | ind=Elektronikreparatur; words=Smartphone, Handy, Laptop, Display, Akku, Tablet, PC
   * Schuhe | Shoes | ind=Schuhmacher; words=Schuhe, Sohle, Absatz, Stiefel, Schuster
   * Kleidung | Clothes | ind=Schneider; words=Hose, Kleid, kürzen, ändern, Reißverschluss, Naht, Änderungsschneiderei
+  * Schmuck und Uhren | Jewellery and watches | ind=Goldschmied, Uhrmacher; words=Uhr, Armbanduhr, Wanduhr, Ring, Ehering, Kette, Goldkette, Halskette, Armband, Ohrringe
+  * Möbel | Furniture | ind=Schreiner, Raumausstatter; words=Stuhl, Stühle, Tisch, Sofa, Sessel, Polster, Schrank, Kommode
+  * Taschen und Leder | Bags and leather | ind=Schuhmacher, Lederwaren; words=Handtasche, Tasche, Koffer, Rucksack, Gürtel, Lederjacke
+  * Hausgeräte | Household appliances | ind=Haushaltsgeräte, Elektronikreparatur; words=Waschmaschine, Spülmaschine, Geschirrspüler, Kaffeemaschine, Staubsauger, Toaster, Herd, Backofen, Kühlschrank, Trockner
+  * Musikinstrumente | Musical instruments | ind=Instrumentenbauer, Musikgeschäft; words=Geige, Gitarre, Klavier, Trompete, Saxophon, Klarinette, Flöte
 - Wohnung oder Haus finden | Find a flat or house > housing | ind=Immobilienmakler, Hausverwaltung; words=Miete, Umzug, WG; ex=Wir sind zu dritt und suchen in Potsdam vier Zimmer bis 1.600 Euro warm.
   * Mieten | Rent | ind=Immobilienmakler, Hausverwaltung; words=Mietwohnung, Kaltmiete, Warmmiete, rent
   * Kaufen | Buy | ind=Immobilienmakler; words=Eigentumswohnung, Hauskauf, Immobilie, buy
@@ -158,14 +163,14 @@
 - Ort für eine Feier | Place for a party > venue | nice=private Feiern, Nebenraum; words=Location, Raum, Saal; ex=Ich suche in Frankfurt einen Ort für meinen 50. Geburtstag mit 40 Personen.
   * Hochzeit | Wedding | ind=Eventlocation, Restaurant, Hotel; must=Hochzeiten; no=Friedhof, Feierhalle, Trauer; words=heiraten, Hochzeitsfeier, Silberhochzeit, Verlobung
   * Geburtstag | Birthday | ind=Restaurant, Cafe, Bar; words=Geburtstagsfeier, runder Geburtstag
-  * Kindergeburtstag | Children's party | ind=Cafe, Schwimmbad, Museum; words=Kinder feiern; nice=Kindergeburtstag
+  * Kindergeburtstag | Children's party | ind=Indoorspielplatz, Bowlingbahn, Kletterwald, Minigolf, Museum, Schwimmbad, Cafe; words=Kinder feiern; must=Kindergeburtstag
   * Trauerfeier | Funeral reception | ind=Restaurant, Cafe; words=Beerdigung, Leichenschmaus
 - Dienstleister für die Feier | Services for the party > offers | words=Hochzeit, Fest; ex=Wir heiraten im Juni in Weimar und suchen jemanden für 60 Gäste.
   * Catering | Catering | ind=Catering; words=Essen, Buffet, Partyservice, kocht; nice=Buffet, private Feiern
   * Fotograf | Photographer | ind=Fotograf; words=Fotos, Bilder, Hochzeitsfotograf; nice=Hochzeitsfotografie
   * Blumen | Flowers | ind=Blumenladen; words=Brautstrauß, Florist, Blumenschmuck
-- Reise planen | Plan a trip > venue | words=Urlaub; ex=Wir suchen im August für vier Personen eine Woche in Lindau.
-  * Unterkunft | Accommodation | ind=Hotel, Ferienwohnung, Jugendherberge; words=Hotel, Ferienwohnung, übernachten, Hostel
+- Reise planen | Plan a trip > venue | ind=Hotel, Ferienwohnung; words=Urlaub; ex=Wir suchen im August für vier Personen eine Woche in Lindau.
+  * Unterkunft | Accommodation | ind=Hotel, Ferienwohnung, Jugendherberge; words=Hotel, Pension, Gästehaus, Ferienwohnung, übernachten, Hostel
   * Camping | Camping | ind=Campingplatz; words=Zelt, Wohnmobil, Wohnwagen, Stellplatz
   * Reisebüro | Travel agency | ind=Reisebüro; words=Pauschalreise, Kreuzfahrt, Rundreise
 - Tisch reservieren | Book a table > venue | ind=Restaurant; nice=Reservierung; words=essen gehen, Abendessen, Tisch, Lokal; ex=Wir sind am Freitag zu sechst in Aachen und suchen einen Tisch, einer von uns isst vegan.
@@ -207,13 +212,13 @@
 - Verlag oder Bühne finden | Find a publisher or stage > partners | words=Buch, Autor, Auftritt; ex=Ich habe einen Kriminalroman geschrieben, der in Lübeck spielt.
   * Verlag | Publisher | ind=Verlag; words=Roman, Manuskript, Kinderbuch, veröffentlichen; nice=Manuskripte
   * Lesung | Reading | ind=Buchhandlung, Bibliothek; words=vorlesen, Gedichte; nice=Lesungen, Veranstaltungen
-  * Auftritt | Performance | ind=Theater, Bar, Club; words=Band, Konzert, auftreten, Bühne, Kabarett, Zauberer; nice=Live-Musik, Konzerte
+  * Auftritt | Performance | ind=Theater, Musikclub, Kulturzentrum, Bar, Club; words=Band, Konzert, auftreten, Bühne, Kabarett, Zauberer; nice=Live-Musik, Konzerte
 - Eigene Produkte in Läden bringen | Get your own products into shops > resellers | ind=Einzelhandel, Galerie; nice=regional, handgemacht, Kommission; words=selbst gemacht, Kommission, Handarbeit, verkaufen lassen; ex=Ich töpfere Tassen und Schalen und suche in Görlitz Läden, die sie verkaufen.
   * Schmuck und Kunsthandwerk | Jewellery and crafts | ind=Galerie, Blumenladen, Juwelier; words=Keramik, Schmuck, Kerzen, Seife
-  * Honig, Marmelade, Lebensmittel | Honey, jam, food | ind=Hofladen, Weinhandlung, Cafe; nice=regional; words=Honig, Marmelade, Likör, Imkerei
+  * Honig, Marmelade, Lebensmittel | Honey, jam, food | ind=Hofladen, Bioladen, Feinkostladen, Unverpacktladen, Weinhandlung, Supermarkt; nice=regional; words=Honig, Marmelade, Likör, Imkerei
   * Karten, Bücher, Drucke | Cards, books, prints | ind=Buchhandlung, Galerie; words=Postkarten, Kalender, Kinderbuch
 - Kunst ausstellen | Exhibit art > partners | ind=Galerie, Cafe, Bibliothek; nice=Ausstellung, Vernissage; words=Ausstellung, Bilder, Fotografien, Vernissage; ex=Ich male große Landschaften in Öl und möchte sie in Husum ausstellen.
-  * In einer Galerie | In a gallery | ind=Galerie, Museum; words=Galerist
+  * In einer Galerie | In a gallery | ind=Galerie, Kulturzentrum, Museum; words=Galerist
   * In Café, Praxis oder Bank | In a café, practice or bank | ind=Cafe, Arztpraxis, Bank; words=Wände, Wechselausstellung
 - Raum zum Arbeiten finden | Find a studio or workshop > housing | ind=Coworking, Galerie; nice=Atelier, Vermietung; words=Atelier, Proberaum, Werkstatt mieten, Studio; ex=Ich nähe Taschen und suche in Halle einen kleinen Raum mit Tageslicht, bis 250 Euro im Monat.
 
@@ -296,7 +301,7 @@
 - Nachunternehmer werden | Work as a subcontractor > clients | from=awards; small=no; cpv=45 71 50; role=Bauleitung, Einkauf; with=Arbeiten als Nachunternehmer; words=Subunternehmer, Unterauftrag, Nachunternehmer; ex=Wir sind ein Elektrobetrieb in Kassel mit acht Leuten und arbeiten gern als Nachunternehmer.
 - Öffentliche Auftraggeber | Public clients > customers | nice=Ausschreibungen, Vergabe; ind=Behörde; words=Kommune, Stadt; ex=Wir reinigen Büros und möchten in Karlsruhe für öffentliche Gebäude arbeiten.
 = Geld und Wachstum | Money and growth
-- Investoren finden | Find investors > investors | nice=Beteiligung, Portfolio, Startups; words=Kapital, Finanzierung, Startup, Venture Capital, Business Angel; ex=Wir entwickeln in Darmstadt eine Software für Pflegedienste und suchen 300.000 Euro für den Start.
+- Investoren finden | Find investors > investors | nice=Beteiligung, Portfolio, Startups; tip=Auf der Karte stehen nur wenige Investoren. Vollständigere Listen haben Business Angels Deutschland (business-angels.de), der High-Tech Gründerfonds (htgf.de) und die Förderbank deines Bundeslands. / The map knows only a few investors. Fuller lists: Business Angels Deutschland (business-angels.de), High-Tech Gründerfonds (htgf.de) and the development bank of your state.; words=Kapital, Finanzierung, Startup, Venture Capital, Business Angel; ex=Wir entwickeln in Darmstadt eine Software für Pflegedienste und suchen 300.000 Euro für den Start.
   * Risikokapital | Venture capital | ind=Investor; words=Wagniskapital, Seed, Finanzierungsrunde
   * Beteiligungsgesellschaft | Private equity | ind=Investor; must=Beteiligung; words=Anteile, beteiligen
   * Regionale Förderer | Regional funding | ind=Bank, Stiftung; words=Förderung, Fördermittel, Förderbank; nice=Förderung, Gründer
@@ -308,14 +313,14 @@
   * Vertragsrecht | Contract law | must=Vertragsrecht; words=AGB, Vertrag
   * Arbeitsrecht für Arbeitgeber | Employment law for employers | must=Arbeitsrecht
   * Gesellschaftsrecht | Corporate law | must=Gesellschaftsrecht; words=GmbH, Gründung
-  * Markenrecht | Trademark law | must=Markenrecht; words=Marke, Patent
+  * Markenrecht | Trademark law | ind=Anwalt, Patentanwalt; must=Markenrecht; words=Marke, Patent
   * Datenschutz | Data protection | must=Datenschutz; words=DSGVO
   * Inkasso | Debt collection | must=Inkasso; words=Forderung, Rechnung
 - Steuerberater finden | Find a tax adviser > advisor | nice=neue Mandanten; ind=Steuerberater; words=Buchhaltung; ex=Unser Betrieb in Kiel hat zwölf Angestellte und sucht jemanden für die Buchhaltung.
   * Laufende Buchhaltung | Bookkeeping | must=Buchhaltung
   * Lohnabrechnung | Payroll | must=Lohnbuchhaltung
   * Jahresabschluss | Annual accounts | must=Jahresabschluss
-- Unternehmensberatung | Business consulting > advisor | ind=Unternehmensberatung; ex=Unsere Druckerei in Jena verliert Kunden und braucht einen Blick von außen.
+- Unternehmensberatung | Business consulting > advisor | ind=Unternehmensberatung; must=Unternehmensberatung; ex=Unsere Druckerei in Jena verliert Kunden und braucht einen Blick von außen.
 = Einkauf und Dienstleister | Purchasing and services
 - Lieferanten finden | Find suppliers > suppliers | nice=Gastronomie, Wiederverkäufer, Lieferung; words=Zulieferer, Einkauf, Material; ex=Wir betreiben drei Cafés in Regensburg und suchen Lieferanten für Bio-Milch und Mehl.
   * Großhändler | Wholesalers | ind=Großhandel; words=große Mengen, größere Mengen, Mengenrabatt
@@ -422,7 +427,7 @@
   * Soziales und Gesundheit | Care and health | ind=Kita, Pflegeeinrichtung, Krankenhaus; words=Pflege
   * Büro, Handel, Medien | Office, shops, media | ind=Einzelhandel, Bank, Werbeagentur; words=Büro
 - Referenten und Workshops holen | Bring in speakers and workshops > offers | ind=Beratungsstelle, Hochschule, Verein; nice=Vorträge, Workshops, Schulungen; words=Referent, Referentin, Workshopleitung, Fortbildung; ex=Unser Elternkreis in Lingen sucht jemanden, der einen Abend über Medien und Kinder gestaltet.
-- Mit der Stadt zusammenarbeiten | Work with the town > partners | ind=Behörde; nice=Ehrenamt, Kultur, Jugend; words=Rathaus, Gemeinde, Stadtverwaltung, Zuschuss, Genehmigung; ex=Wir möchten in Wittenberg eine Brachfläche in einen Garten verwandeln und brauchen die Stadt dafür.
+- Mit der Stadt zusammenarbeiten | Work with the town > partners | ind=Rathaus; nice=Ehrenamt, Kultur, Jugend; words=Rathaus, Gemeinde, Stadtverwaltung, Zuschuss, Genehmigung; ex=Wir möchten in Wittenberg eine Brachfläche in einen Garten verwandeln und brauchen die Stadt dafür.
 
 @ people, person
 = Freunde und Gemeinschaft | Friends and community
