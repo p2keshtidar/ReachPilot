@@ -582,7 +582,7 @@ def write_message(
         documents = own = "\n".join(x for x in (profile.details, about) if x.strip())
     if profile.mode == "inquiry" or (profile.mode == "sales" and len(own.split()) < 8 and not proof):
         # the request or the offer itself is the message: with nothing else to go on, a model would only embellish it
-        answers = [d.split("? ", 1)[-1].strip() for d in profile.details.splitlines()]
+        answers = [re.sub(r"(?<![.!?])$", ".", d.split("? ", 1)[-1].strip()) for d in profile.details.splitlines() if d.strip()]
         wish = " ".join([for_recipient(profile.offer_summary, profile.mode), *answers]).strip()
         return finish(
             Letter(subject=f"{'Anfrage an' if profile.mode == 'inquiry' else 'Eine Idee für'} {cand.name}", body=wish),

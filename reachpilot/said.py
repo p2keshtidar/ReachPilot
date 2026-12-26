@@ -5,6 +5,7 @@ They are stored in German. Quotes, names and the user's own words stay as they a
 import re
 from calendar import month_name
 
+from reachpilot.choices import shown
 from reachpilot.desk import MONTHS, STATE_NAMES
 from reachpilot.facts import in_english as fact_in_english
 from reachpilot.i18n import STRINGS
@@ -235,7 +236,7 @@ def _line(line: str) -> str:
             found = english(m) if callable(english) else m.expand(english)
             rest = re.fullmatch(r"(Not met: |Not shown: |Excluded: |Stopped: |The message could not be written: )(.+)", found)
             return rest[1] + _line(rest[2]) if rest else found
-    return line
+    return shown(line, english=True)
 
 
 def in_english(text: str | None) -> str:
@@ -244,4 +245,4 @@ def in_english(text: str | None) -> str:
 
 def speaker(lang: str):
     """For the templates: own(text) gives the app's own sentences in the language of the page."""
-    return in_english if lang == "en" else lambda text: text or ""
+    return in_english if lang == "en" else lambda text: "\n".join(map(shown, (text or "").split("\n")))

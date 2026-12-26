@@ -1,0 +1,1625 @@
+# What each search asks before it starts. Everybody can add a line: no programming needed.
+# [goal]      the address of a goal without its first word, see catalog.txt: person-tisch-reservieren, or a sub-goal: person-tisch-reservieren--bar
+#             A sub-goal asks its own questions first and then those of its goal, unless it asks the same question itself.
+# question | how | answers separated by ;
+#   kind      which kinds of places are looked for (names from kinds.py and kinds.txt)
+#   all       every answer that is chosen has to be shown by a match        any     one of the chosen ones is enough
+#   nice      whoever shows it comes first, nobody is left out              not     must not be there
+#   time      day and time of day, checked against the opening hours        seats   for how many people
+#   note      in the user's own words, for the message
+# answer      what stands on the button. "Hund darf mit = Hund": what is looked for instead, if that is another word.
+#             "Minibagger > Baumaschinenverleih": who else has it. These places are looked for too, as long as nobody chooses the kind of place.
+# @name: ...  a list that is used more than once. The English words stand in fields_en.txt.
+
+@sprachen: Englisch; Türkisch; Arabisch; Russisch; Persisch; Polnisch; Ukrainisch; Französisch; Spanisch; Italienisch; Rumänisch; Griechisch; Vietnamesisch; Gebärdensprache
+@essen: vegan = veganes Essen; vegetarisch = vegetarisches Essen; halal = Essen halal; koscher = koscheres Essen; glutenfrei = glutenfreies Essen; laktosefrei = laktosefreies Essen
+@lokal: Terrasse; Biergarten > Biergarten; eigener Raum = separater Raum; Spielecke; Hochstuhl; Hund darf mit = Hund; barrierefrei; Parkplatz; Livemusik = Live-Musik; WLAN; Kartenzahlung; Lieferung; zum Mitnehmen
+@kuechen: Italienisch; Türkisch; Griechisch; Indisch; Asiatisch; Chinesisch; Japanisch; Thailändisch; Vietnamesisch; Persisch; Deutsch; Mexikanisch; Spanisch; Französisch; Arabisch; Koreanisch; Amerikanisch; Kroatisch; Libanesisch; Syrisch; Mediterran; Orientalisch; Portugiesisch; Afrikanisch; Afghanisch; Russisch; Georgisch; Polnisch; Ukrainisch; Argentinisch; Äthiopisch; Eritreisch; Marokkanisch; Pakistanisch; Ungarisch; Brasilianisch; Peruanisch; Kurdisch; Israelisch; Usbekisch; Nepalesisch; Indonesisch; Mongolisch; Karibisch; Irisch; Bayerisch; Schwäbisch; Österreichisch; Regional; International
+@gerichte: Pizza; Burger; Sushi; Döner; Steak; Fisch; Schnitzel; Tapas; Ramen; Nudel; Falafel; Hähnchen; Flammkuchen; Suppen; Poke; Crêpes; Waffel; Grill
+@feier: eigener Raum = separater Raum; Terrasse; Garten; Buffet; Übernachtung; Tanzfläche; Bühne; Beamer; Spielecke; barrierefrei; Parkplatz
+@marken: Audi; BMW; Citroën; Dacia; Fiat; Ford; Honda; Hyundai; Kia; Mazda; Mercedes; Mini; Nissan; Opel; Peugeot; Porsche; Renault; Seat; Skoda; Suzuki; Tesla; Toyota; Volkswagen; Volvo
+@anwalt: Fachanwalt; Erstberatung; Prozesskostenhilfe; Online-Beratung; barrierefrei
+@handwerk: Notdienst; Meisterbetrieb; Festpreis; Kostenvoranschlag
+@themen: künstliche Intelligenz; Energie; Medizintechnik; Biotechnologie; Mobilität; Werkstoffe; Robotik; Umwelttechnik; Wasserstoff; IT-Sicherheit; Software = Softwareentwicklung; Sensoren; Pharma
+@kunden: Hersteller; Maschinenbau; Handwerk; Bauunternehmen; Metallbau; Großhandel; Spedition; Druckerei; Pflegeeinrichtung; Hotel; Autohaus; Einzelhandel
+@gewinner: Handwerk; Bauunternehmen; Elektriker; Heizungsbau; Maler; Dachdecker; Metallbau; Gärtner; Reinigung; Spedition; Software; Ingenieurbüro; Hersteller
+@raum: barrierefrei; Küche; Beamer; Klavier; Bühne; WLAN; Parkplatz; kostenlos
+
+# --- a job ---------------------------------------------------------------------------------------------------------------------------------
+
+[person-stelle-finden]
+Was ist dir wichtig? | nice | Homeoffice; Quereinsteiger; unbefristet; Tarifvertrag; Einarbeitung; flexible Arbeitszeiten; Jobticket; Firmenwagen; Kinderbetreuung; Englisch als Arbeitssprache = English speaking
+Was soll nicht sein? | not | Nachtdienst; Schichtdienst; Wochenendarbeit; Reisetätigkeit; Rufbereitschaft; Zeitarbeit
+Was hast du gelernt, und was kannst du gut? | note
+Ab wann, und wie viele Stunden pro Woche? | note
+
+[person-stelle-finden--minijob]
+Was ist dir wichtig? | nice | Wochenende; abends; nachmittags; Ferienjob; Quereinsteiger; Trinkgeld; Einarbeitung; Mitarbeiterrabatt
+
+[person-stelle-finden--werkstudent]
+- Was hast du gelernt, und was kannst du gut?
+Was ist dir wichtig? | nice | Homeoffice; flexible Arbeitszeiten; Abschlussarbeit; Übernahme; Jobticket; Englisch als Arbeitssprache = English speaking
+Was studierst du, und in welchem Semester? | note
+
+[person-stelle-finden--praktikum]
+- Ab wann, und wie viele Stunden pro Woche?
+Was ist dir wichtig? | nice | Vergütung; Pflichtpraktikum; freiwilliges Praktikum; Homeoffice; Übernahme; Abschlussarbeit
+Von wann bis wann? | note
+
+[person-stelle-finden--ausbildung]
+- Ab wann, und wie viele Stunden pro Woche?
+Was ist dir wichtig? | nice | Übernahme; Prüfungsvorbereitung; duales Studium; Wohnheim; Jobticket; Hauptschulabschluss; Teilzeitausbildung
+Welchen Schulabschluss hast du, oder machst du gerade? | note
+
+[person-initiativ-bewerben]
+Was ist dir wichtig? | nice | sucht gerade Leute = wir suchen; Ausbildung; Teilzeit; Quereinsteiger; Familienbetrieb; Tarifvertrag
+Was hast du gelernt, und was hast du schon gemacht? | note
+Ab wann, und wie viele Stunden pro Woche? | note
+
+[person-initiativ-bewerben--im-handwerk]
+Bei welchen Betrieben? | kind | Schreiner; Zimmerei; Elektriker; Klempner; Heizungsbau; Maler; Dachdecker; Fliesenleger; Metallbau; Bauunternehmen; Gärtner; Werkstatt; Bäckerei; Metzgerei; Friseur; Schneider
+
+[person-initiativ-bewerben--in-der-pflege]
+Bei welchen Häusern? | kind | Krankenhaus; Seniorenheim; Pflegedienst; Tagespflege; Hospiz; Klinik; Reha; Arztpraxis; Betreutes Wohnen
+
+[person-initiativ-bewerben--in-der-gastronomie]
+Bei welchen Betrieben? | kind | Restaurant; Cafe; Hotel; Bar; Bäckerei; Konditorei; Catering; Biergarten; Eisdiele; Imbiss
+Was ist dir wichtig? | nice | vegane Küche; regionale Küche; Fine Dining; sucht gerade Leute = wir suchen; Ausbildung; Unterkunft
+
+[person-initiativ-bewerben--in-buero-und-it]
+Bei welchen Betrieben? | kind | Software; Werbeagentur; Ingenieurbüro; Architekt; Steuerberater; Anwalt; Webdesigner; Unternehmensberatung; Bank; Versicherung
+Was ist dir wichtig? | nice | Homeoffice; Teilzeit; Quereinsteiger; künstliche Intelligenz; sucht gerade Leute = wir suchen; Ausbildung
+
+[person-initiativ-bewerben--im-handel]
+Bei welchen Läden? | kind | Supermarkt; Drogerie; Modegeschäft; Baumarkt; Buchhandlung; Möbelhaus; Elektronikmarkt; Blumenladen; Apotheke; Bioladen; Zoohandlung; Fahrradladen
+
+[person-schnuppern-und-lernen]
+Wo möchtest du hineinschauen? | kind | Tierarzt; Kita; Krankenhaus; Werkstatt; Schreiner; Friseur; Software; Architekt; Zeitung; Apotheke; Theater; Restaurant; Gärtner; Bauernhof; Tierheim; Fotograf
+Was ist dir wichtig? | nice | Schülerpraktikum; Praktikum; Ausbildung; Girls Day; sucht gerade Leute = wir suchen
+Von wann bis wann? | note
+Wie alt bist du, und was interessiert dich? | note
+
+[person-kurs-oder-schule-finden]
+Welche Schule? | kind | Sprachschule; Musikschule; Fahrschule; Nachhilfe; Tanzschule; Volkshochschule; Kochschule; Schwimmschule; Segelschule; Surfschule; Töpferei; Weiterbildung
+Wie soll der Kurs sein? | all | Anfänger; Fortgeschrittene; Einzelunterricht; Onlinekurs; Abendkurs; Intensivkurs; Probestunde; Senioren
+An welchen Tagen passt es dir? | note
+
+[person-kurs-oder-schule-finden--sprachkurs]
+Welche Sprache? | any | Deutsch; Englisch; Spanisch; Französisch; Italienisch; Türkisch; Arabisch; Russisch; Polnisch; Portugiesisch; Griechisch; Chinesisch; Japanisch; Niederländisch; Persisch; Schwedisch
+Wie soll der Kurs sein? | all | Anfänger; Abendkurs; Intensivkurs; Einzelunterricht; Onlinekurs; Prüfungsvorbereitung; Integrationskurs; Bildungsurlaub; B2; C1
+
+[person-kurs-oder-schule-finden--musikunterricht]
+- Wie soll der Kurs sein?
+Welches Instrument? | any | Klavier; Gitarre; Geige; Schlagzeug; Gesang; Flöte; Cello; Saxophon; Trompete; Klarinette; Keyboard; Bass; Ukulele; Akkordeon
+Wie soll der Unterricht sein? | all | Kinder; Erwachsene; Einzelunterricht; Probestunde; Leihinstrument; Onlinekurs
+
+[person-kurs-oder-schule-finden--fahrschule]
+- Wie soll der Kurs sein?
+Welcher Führerschein? | any | Auto = Klasse B; Automatik; Motorrad; Roller = Klasse AM; Anhänger; Lkw = Klasse C; Bus = Klasse D; Mofa
+Was ist dir wichtig? | all | Ferienkurs = Intensivkurs; Englisch; Türkisch; Arabisch; Russisch; Fahrangst; Erste Hilfe; Auffrischung
+
+[person-kurs-oder-schule-finden--nachhilfe]
+- Wie soll der Kurs sein?
+Welches Fach? | any | Mathe; Deutsch; Englisch; Physik; Chemie; Französisch; Latein; Spanisch; Biologie; Informatik; Rechnungswesen
+Was ist dir wichtig? | all | Einzelunterricht; zu Hause = Unterricht zu Hause; Onlinekurs; Abitur; Grundschule; Ferienkurs; LRS; Dyskalkulie; Bildung und Teilhabe
+
+[person-kurs-oder-schule-finden--tanzkurs]
+- Wie soll der Kurs sein?
+Welcher Tanz? | any | Standardtanz; Salsa; Tango; Hip-Hop; Ballett; Discofox; Bachata; Zumba; Swing; Breakdance; Bauchtanz; Contemporary; Hochzeitstanz
+Was ist dir wichtig? | all | Anfänger; Kinder; Singles; Senioren; Einzelunterricht; Probestunde
+
+[person-freiwilliges-jahr-machen]
+Was suchst du? | nice | FSJ; Bundesfreiwilligendienst; Praktikum; Ehrenamt; Unterkunft
+Ab wann, und wie lange? | note
+Was machst du gern? | note
+
+[person-freiwilliges-jahr-machen--soziales]
+Wo? | kind | Krankenhaus; Seniorenheim; Kita; Schule; Förderschule; Jugendzentrum; Pflegedienst; Gemeindezentrum
+
+[person-freiwilliges-jahr-machen--kultur]
+Wo? | kind | Museum; Theater; Bibliothek; Kulturzentrum; Musikschule; Radio; Schloss
+
+[person-freiwilliges-jahr-machen--tiere-und-natur]
+Wo? | kind | Tierheim; Zoo; Tierpark; Bauernhof; Gärtner; Reitstall; Planetarium
+
+[person-abschlussarbeit-in-einer-firma]
+Welche Arbeit? | nice | Bachelorarbeit; Masterarbeit; Doktorarbeit; Praxissemester
+Welches Thema hast du im Kopf? | note
+Was studierst du, und wann soll es losgehen? | note
+
+[person-abschlussarbeit-in-einer-firma--technik-und-produktion]
+Bei wem? | kind | Hersteller; Maschinenbau; Ingenieurbüro; Forschungsinstitut
+Welches Gebiet? | nice | Automatisierung; Robotik; Werkstoffe; Energietechnik; Fahrzeugtechnik; Medizintechnik; Nachhaltigkeit; 3D-Druck
+
+[person-abschlussarbeit-in-einer-firma--it-und-daten]
+Bei wem? | kind | Software; Forschungsinstitut; Ingenieurbüro
+Welches Gebiet? | nice | maschinelles Lernen; Data Science; IT-Sicherheit; Webentwicklung; Cloud; App-Entwicklung; Embedded Systems; Bildverarbeitung
+
+[person-abschlussarbeit-in-einer-firma--wirtschaft-und-medien]
+Bei wem? | kind | Werbeagentur; Unternehmensberatung; Bank; Versicherung; Verlag; Hersteller
+Welches Gebiet? | nice | Marketing; E-Commerce; Controlling; Personalwesen; Nachhaltigkeit; Marktforschung; Digitalisierung
+
+# --- advice --------------------------------------------------------------------------------------------------------------------------------
+
+[person-anwalt-finden]
+Welches Rechtsgebiet? | any | Arbeitsrecht; Mietrecht; Familienrecht; Verkehrsrecht; Ausländerrecht; Erbrecht; Strafrecht; Sozialrecht; Medizinrecht; Versicherungsrecht; Baurecht; Insolvenzrecht; Steuerrecht; Vertragsrecht
+Was ist dir wichtig? | all | @anwalt
+Welche Sprache soll der Anwalt sprechen? | any | @sprachen
+Gibt es eine Frist? | note
+Worum geht es, in zwei Sätzen und ohne Namen? | note
+
+[person-anwalt-finden--arbeitsrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | Kündigung = Kündigungsschutzklage; Abfindung; Aufhebungsvertrag; Abmahnung; Arbeitszeugnis; Mobbing; Elternzeit; Schwerbehinderung; Betriebsrat
+
+[person-anwalt-finden--mietrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | Kündigung; Eigenbedarf; Mieterhöhung; Mietminderung; Nebenkosten; Räumungsklage; Wohnungseigentum = Wohnungseigentumsrecht; Schimmel
+
+[person-anwalt-finden--familienrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | Scheidung; Unterhalt; Sorgerecht; Ehevertrag; Zugewinn; Mediation; Adoption; Vaterschaft
+
+[person-anwalt-finden--verkehrsrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | Unfall = Verkehrsunfall; Bußgeld; Fahrverbot; MPU; Fahrerflucht; Autokauf; Schmerzensgeld
+
+[person-anwalt-finden--aufenthaltsrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | Aufenthaltserlaubnis; Einbürgerung; Asylrecht; Familiennachzug; Visum; Arbeitserlaubnis; Abschiebung
+
+[person-anwalt-finden--erbrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | Testament; Pflichtteil; Erbengemeinschaft; Erbschein; Schenkung; Vorsorgevollmacht; Testamentsvollstreckung
+
+[person-anwalt-finden--reise-und-kaufrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | Fluggastrechte; Reiserecht; Kaufvertrag; Widerruf; Gewährleistung; Autokauf; Inkasso
+
+[person-anwalt-finden--medizinrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | Behandlungsfehler; Schmerzensgeld; Geburtsschaden; Krankenversicherungsrecht; Berufsunfähigkeit; Patientenverfügung
+
+[person-anwalt-finden--strafrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | Pflichtverteidiger; Vorladung; Hausdurchsuchung; Untersuchungshaft; Betäubungsmittel; Jugendstrafrecht; Betrug; Nebenklage; Notdienst
+
+[person-notar-finden]
+Worum geht es? | all | Hauskauf = Immobilienkauf; Testament; Erbvertrag; Ehevertrag; Vorsorgevollmacht; Schenkung; Grundschuld; Beglaubigung; Firma gründen = Gesellschaftsrecht; Verein = Vereinsregister
+Welche Sprache? | any | @sprachen
+Was ist dir wichtig? | all | barrierefrei; Parkplatz
+Bis wann? | note
+
+[person-steuerberater-finden]
+Was ist dir wichtig? | all | digitale Buchhaltung; DATEV; barrierefrei; Parkplatz; Erstberatung
+Welche Sprache? | any | @sprachen
+Worum geht es genau? | note
+
+[person-steuerberater-finden--fuer-angestellte]
+Worum geht es? | all | Steuererklärung = Einkommensteuer; Vermietung; Rentner; Abfindung; Kapitalerträge; Erbschaftsteuer; internationales Steuerrecht; Kryptowährungen; Photovoltaik
+
+[person-steuerberater-finden--fuer-selbststaendige]
+Worum geht es? | all | Buchhaltung; Freiberufler; Existenzgründung; Kleinunternehmer; Umsatzsteuer; Jahresabschluss; Betriebsprüfung; Künstler; Heilberufe; E-Commerce
+
+[person-finanzierung-und-versicherung]
+Was ist dir wichtig? | all | unabhängige Beratung; Online-Beratung; barrierefrei
+Welche Sprache? | any | @sprachen
+Was ist deine Lage? | note
+
+[person-finanzierung-und-versicherung--baufinanzierung]
+Bei wem? | kind | Bank; Finanzberater
+Wofür? | all | Baufinanzierung; Anschlussfinanzierung; Umschuldung; Modernisierungskredit; KfW-Förderung; Forward-Darlehen; Neubau
+
+[person-finanzierung-und-versicherung--versicherung-vergleichen]
+Bei wem? | kind | Versicherung; Finanzberater
+Welche Versicherung? | all | Haftpflichtversicherung; Hausratversicherung; Kfz-Versicherung; Berufsunfähigkeitsversicherung; Rechtsschutzversicherung; Wohngebäudeversicherung; private Krankenversicherung; Zahnzusatzversicherung; Altersvorsorge; Tierversicherung; Risikolebensversicherung
+
+[person-gutachten-einholen]
+Was ist passiert, und wann? | note
+Wofür brauchst du das Gutachten? | note
+
+[person-gutachten-einholen--schaden-am-haus]
+Wen? | kind | Baugutachter; Ingenieurbüro; Architekt
+Was soll geprüft werden? | all | Schimmel > Baugutachter; Feuchtigkeit > Baugutachter; Risse > Baugutachter; Wasserschaden > Baugutachter; Bauabnahme > Baugutachter; Hauskauf = Hauskaufberatung > Baugutachter; Asbest > Baugutachter; Statik
+
+[person-gutachten-einholen--wert-einer-immobilie]
+- Was ist passiert, und wann?
+- Wofür brauchst du das Gutachten?
+Wen? | kind | Immobilienmakler; Baugutachter; Architekt
+Wofür? | all | Verkehrswert > Baugutachter; Erbschaft; Scheidung; Grundstück; Eigentumswohnung; kostenlose Bewertung
+Wo liegt es, wie groß und wie alt ist es? | note
+
+[person-gutachten-einholen--schaden-am-auto]
+Wen? | kind | Kfz-Gutachter; TÜV-Prüfstelle; Werkstatt
+Was soll geprüft werden? | all | Unfallgutachten > Kfz-Gutachter; Wertgutachten > Kfz-Gutachter; Oldtimer > Kfz-Gutachter; Motorrad > Kfz-Gutachter; Wohnmobil > Kfz-Gutachter; Leasingrückgabe > Kfz-Gutachter; vor Ort > Kfz-Gutachter
+
+# --- the home ------------------------------------------------------------------------------------------------------------------------------
+
+[person-handwerker-finden]
+Welcher Handwerker? | kind | Elektriker; Klempner; Heizungsbau; Maler; Dachdecker; Schreiner; Fliesenleger; Bodenleger; Glaser; Bauunternehmen; Gärtner; Schlüsseldienst; Stuckateur; Trockenbauer; Metallbau; Ofenbauer; Raumausstatter; Gerüstbau; Schornsteinfeger
+Was ist dir wichtig? | all | @handwerk
+Was genau soll gemacht werden, und wie groß ist es? | note
+Bis wann, und mit welchem Budget? | note
+
+[person-handwerker-finden--elektriker]
+Worum geht es? | all | Wallbox; Smart Home; Photovoltaik > Solartechnik; Altbau; Sicherungskasten; E-Check; Netzwerk; Sprechanlage; Satellitenanlage; Beleuchtung
+
+[person-handwerker-finden--klempner]
+Worum geht es? | all | Rohrbruch; Rohrreinigung; Badsanierung; bodengleiche Dusche; Toilette; Warmwasser; Leckortung; Gasinstallation
+
+[person-handwerker-finden--heizung]
+Worum geht es? | all | Wärmepumpe; Gasheizung; Pelletheizung; Fußbodenheizung; Wartung; Solarthermie; Klimaanlage; hydraulischer Abgleich
+
+[person-handwerker-finden--maler]
+Worum geht es? | all | Innenräume = Innenanstrich; Fassade; Tapezieren; Lackierarbeiten; Spachteltechnik; Schimmel; Wärmedämmung; Bodenbeläge
+
+[person-handwerker-finden--dachdecker]
+Worum geht es? | all | Flachdach; Dachfenster; Dachrinne; Dachsanierung; Dachdämmung; Sturmschaden; Gründach; Gaube; Schiefer; Photovoltaik > Solartechnik
+
+[person-handwerker-finden--schreiner]
+Worum geht es? | all | Einbauschrank; Küche; Tisch; Türen; Fenster; Treppe; Restaurierung; Dachausbau; Holzterrasse
+
+[person-handwerker-finden--fliesenleger]
+Worum geht es? | all | Bad; Küche; Mosaik; Naturstein; Balkon; Großformat; Fugen
+
+[person-handwerker-finden--bodenleger]
+Worum geht es? | all | Parkett; Laminat; Vinylboden; Teppichboden; Dielen abschleifen; Treppe; Kork; Linoleum
+
+[person-handwerker-finden--fenster-und-glas]
+Wen? | kind | Fensterbau; Glaser; Schreiner
+Worum geht es? | all | neue Fenster; Dachfenster > Dachdecker; Notverglasung; Haustür; Rollladen; Insektenschutz; Glasdusche; Spiegel; Einbruchschutz; Wintergarten
+
+[person-handwerker-finden--bauen-und-mauern]
+Wen? | kind | Bauunternehmen; Trockenbauer; Stuckateur; Abbruchunternehmen; Tiefbauunternehmen; Kellerabdichtung; Gerüstbau
+Worum geht es? | all | Anbau; Umbau; Kellerabdichtung > Kellerabdichtung; Trockenbau > Trockenbauer; Estrich > Bodenleger; Putzarbeiten > Stuckateur; Abbruch > Abbruchunternehmen; Garage; Betonarbeiten
+
+[person-handwerker-finden--garten]
+Wen? | kind | Gärtner; Baumpflege; Garten- und Landschaftsbau; Zaunbauer
+Worum geht es? | all | Baum fällen > Baumpflege; Hecke schneiden; Rollrasen > Garten- und Landschaftsbau; Pflasterarbeiten > Garten- und Landschaftsbau; Zaun > Zaunbauer; Teich > Garten- und Landschaftsbau; Gartenplanung > Garten- und Landschaftsbau; Bewässerung; Winterdienst; Gartenpflege
+
+[person-handwerker-finden--schluesseldienst]
+Worum geht es? | all | Türöffnung; Schloss tauschen = Schließzylinder; Autoöffnung; Schließanlage; Einbruchschutz; Schlüssel nachmachen; Tresor
+Was ist dir wichtig? | all | rund um die Uhr = Notdienst; Festpreis; Kartenzahlung
+
+[person-auto-oder-fahrrad-reparieren]
+Bis wann, und was darf es kosten? | note
+Was genau ist kaputt? | note
+
+[person-auto-oder-fahrrad-reparieren--auto]
+Welche Marke? | any | @marken
+Was steht an? | all | Inspektion; Reifen > Reifenhandel; TÜV > TÜV-Prüfstelle; Bremsen; Ölwechsel; Unfallschaden > Autolackierer; Lackierung > Autolackierer; Autoglas; Klimaservice; Getriebe; Auspuff; Abschleppen
+Was für ein Fahrzeug? | all | Elektroauto; Oldtimer; Wohnmobil; Motorrad > Motorradwerkstatt; Transporter
+
+[person-auto-oder-fahrrad-reparieren--fahrrad]
+Welches Rad? | any | E-Bike; Lastenrad; Rennrad; Mountainbike; Kinderfahrrad; Tandem; Liegerad
+Was ist dir wichtig? | all | Reparatur; gebraucht; Selbsthilfewerkstatt; Dienstrad = JobRad; Fahrradverleih; Ersatzteile
+Wann? | time
+
+[person-gegenstaende-reparieren]
+Was genau ist kaputt? | note
+Bis wann, und was darf es kosten? | note
+
+[person-gegenstaende-reparieren--handy-und-computer]
+Welches Gerät? | any | iPhone; Samsung; Tablet; Laptop; Computer; Macbook; Spielkonsole; Drucker; Fernseher; Kamera
+Was ist damit? | all | Displaytausch; Akkutausch; Wasserschaden; Datenrettung; Virenentfernung; Ladebuchse
+
+[person-gegenstaende-reparieren--schuhe]
+Was soll gemacht werden? | all | Sohlen; Absätze; Nähte; Schuhe weiten; Lederpflege; Orthopädie; Schlüssel nachmachen > Schlüsseldienst
+
+[person-gegenstaende-reparieren--kleidung]
+Was soll gemacht werden? | all | kürzen; Reißverschluss; enger machen; Leder; Brautkleid; Vorhänge; Maßanfertigung
+Wann? | time
+
+[person-gegenstaende-reparieren--schmuck-und-uhren]
+Wen? | kind | Goldschmied; Uhrmacher; Juwelier
+Was soll gemacht werden? | all | Armbanduhr; Batteriewechsel; Wanduhr; Kette; Ring ändern = Ringweite; Gravur; Perlen; Umarbeitung
+
+[person-gegenstaende-reparieren--moebel]
+Wen? | kind | Schreiner; Raumausstatter
+Was soll gemacht werden? | all | Sofa; Stühle; Polsterarbeiten; Antiquitäten = Restaurierung; Lackierarbeiten; Tisch
+
+[person-gegenstaende-reparieren--taschen-und-leder]
+Wen? | kind | Schuhmacher; Lederwaren; Sattlerei
+Was soll gemacht werden? | all | Handtasche; Koffer; Rucksack; Reißverschluss; Gürtel; Lederjacke
+
+[person-gegenstaende-reparieren--hausgeraete]
+Welches Gerät? | any | Waschmaschine; Geschirrspüler; Kaffeemaschine; Kühlschrank; Trockner; Herd; Staubsauger; Nähmaschine > Nähmaschinenladen
+Was ist dir wichtig? | all | vor Ort; Ersatzteile; Kostenvoranschlag
+
+[person-gegenstaende-reparieren--musikinstrumente]
+Welches Instrument? | any | Klavier; Gitarre; Geige; Cello; Saxophon; Klarinette; Trompete; Flöte; Akkordeon; Schlagzeug
+Was soll gemacht werden? | all | Klavier stimmen; Bogen neu beziehen = Bogenbezug; Saiten; Restaurierung
+
+[person-wohnung-oder-haus-finden]
+Bei wem? | kind | Immobilienmakler; Hausverwaltung
+Was wünschst du dir? | nice | Balkon; Garten; Aufzug; Garage; Einbauküche; barrierefrei; Neubau; Altbau; möbliert; provisionsfrei; Erdgeschoss; ruhige Lage
+Wie viele Zimmer, und für wen? | note
+Wie viel darf es kosten? | note
+Ab wann? | note
+
+[person-wohnung-oder-haus-finden--mieten]
+Was suchst du? | nice | Mietwohnung; Haus = Haus mieten; Apartment; Wohnen auf Zeit; Stellplatz; Neubau
+
+[person-wohnung-oder-haus-finden--kaufen]
+- Wie viel darf es kosten?
+Was suchst du? | nice | Eigentumswohnung; Einfamilienhaus; Reihenhaus; Doppelhaushälfte; Mehrfamilienhaus; Grundstück; Ferienhaus; Neubau; Kapitalanlage
+Wie viel darf es kosten, und ist die Finanzierung geklärt? | note
+
+[person-uebersetzung-oder-hilfe-bei-aemtern]
+Welche Sprache? | any | Englisch; Türkisch; Arabisch; Russisch; Ukrainisch; Persisch; Polnisch; Rumänisch; Spanisch; Französisch; Italienisch; Griechisch; Portugiesisch; Vietnamesisch; Chinesisch
+Was brauchst du? | all | beglaubigt; Dolmetscher; Urkunden; Führerschein; Zeugnisse; Verträge; Express; Technik = technische Übersetzung
+Um welches Dokument geht es, und wie viele Seiten hat es? | note
+Bis wann? | note
+
+[person-umziehen]
+Was brauchst du dazu? | all | Klaviertransport > Klaviertransport; Möbelmontage; Einlagerung > Selfstorage; Halteverbotszone; Entrümpelung > Entrümpelung; Umzugskartons; Fernumzug; Seniorenumzug; Festpreis; Küchenmontage
+Von wo nach wo, und welches Stockwerk? | note
+Wann, und wie viele Zimmer? | note
+
+[person-haus-planen]
+Was hast du vor? | note
+Wie groß ist es, und was darf es kosten? | note
+
+[person-haus-planen--architekt]
+Worum geht es? | all | Neubau; Umbau; Anbau; Dachausbau; Holzhaus; Passivhaus; Denkmalschutz; Innenarchitektur; Altbau; Garten = Landschaftsarchitektur; barrierefrei; Bauantrag
+
+[person-haus-planen--energieberatung]
+Worum geht es? | all | Energieausweis; Sanierungsfahrplan; Fördermittel; Wärmepumpe; Dämmung; Photovoltaik; Thermografie; Altbau
+
+[person-reinigung-finden]
+Wie groß ist es, und wie oft? | note
+Ab wann? | note
+
+[person-reinigung-finden--wohnung-und-treppenhaus]
+Was soll gereinigt werden? | all | Treppenhaus; Wohnung = Haushaltshilfe; Grundreinigung; Umzugsreinigung; Büro; Bauendreinigung; Teppich; Winterdienst
+
+[person-reinigung-finden--fenster]
+Was soll gereinigt werden? | all | Fensterreinigung > Fensterreinigung; Wintergarten > Fensterreinigung; Photovoltaik; Fassade; Jalousien
+
+[person-reinigung-finden--kleidung-und-teppiche]
+Wen? | kind | Chemische Reinigung; Wäscherei; Teppichreinigung
+Was soll gereinigt werden? | all | Teppich > Teppichreinigung; Leder; Brautkleid; Hemden; Bettdecken; Vorhänge; Polster
+Was ist dir wichtig? | all | Abholservice; Express; Änderungsschneiderei
+Wann? | time
+
+[person-entruempeln-und-entsorgen]
+Was ist dir wichtig? | all | Festpreis; besenrein; Wertanrechnung; kurzfristig; Express
+Wie viel ist es, und in welchem Stockwerk? | note
+Bis wann? | note
+
+[person-entruempeln-und-entsorgen--haushalt-aufloesen]
+Wen? | kind | Entrümpelung; Umzugsfirma; Secondhand
+Was soll weg? | all | Wohnungsauflösung > Entrümpelung; Keller > Entrümpelung; Dachboden > Entrümpelung; Garage > Entrümpelung; Messie-Wohnung > Entrümpelung; Sperrmüll > Entrümpelung; Antiquitäten > Antiquitätenladen
+
+[person-entruempeln-und-entsorgen--wertstoffe-abgeben]
+- Was ist dir wichtig?
+- Wie viel ist es, und in welchem Stockwerk?
+Was möchtest du abgeben? | all | Elektrogeräte; Sperrmüll; Farbe; Batterien; Bauschutt; Grünschnitt; Holz; Metall; Altglas; Altpapier; Kleidung; Altöl
+Wann? | time
+Wie viel ist es? | note
+
+[person-entruempeln-und-entsorgen--gutes-weitergeben]
+Wohin? | kind | Secondhand; Kleiderkammer; Tafel; Tierheim; Bibliothek
+Was möchtest du abgeben? | all | Kleidung; Möbel; Bücher; Spielzeug; Haushaltswaren; Elektrogeräte; Fahrräder
+Was ist dir wichtig? | all | Abholservice; barrierefrei
+Wann? | time
+
+[person-etwas-leihen-oder-mieten]
+Von wann bis wann? | note
+Wofür brauchst du es? | note
+
+[person-etwas-leihen-oder-mieten--auto-oder-transporter]
+Wen? | kind | Autovermietung; Carsharing; Wohnmobilvermietung; Autohaus
+Welches Fahrzeug? | any | Transporter; 9-Sitzer; Kleinwagen; Kombi; Cabrio; Wohnmobil; Anhänger; Elektroauto; Lkw; Hochzeitsauto
+Was ist dir wichtig? | all | Automatik; ohne Kaution; Einwegmiete; Kindersitz; Lieferung
+Wann holst du es ab? | time
+
+[person-etwas-leihen-oder-mieten--werkzeug-und-maschinen]
+Wen? | kind | Werkzeugverleih; Baumaschinenverleih; Baumarkt
+Was brauchst du? | any | Minibagger > Baumaschinenverleih; Bohrhammer; Betonmischer > Baumaschinenverleih; Rüttelplatte > Baumaschinenverleih; Schleifmaschine; Hochdruckreiniger; Gerüst > Gerüstbau; Hebebühne > Baumaschinenverleih; Häcksler > Baumaschinenverleih; Rasenmäher; Bautrockner > Bautrocknung; Anhänger
+Was ist dir wichtig? | all | Lieferung; Tagesmiete; Wochenende
+
+[person-etwas-leihen-oder-mieten--fahrrad-oder-boot]
+Wen? | kind | Fahrradverleih; Kanuverleih; Bootsverleih; Surfschule; Segelschule
+Was möchtest du leihen? | any | E-Bike; Lastenrad; Kinderfahrrad; Tandem; Mountainbike; Kanu > Kanuverleih; SUP > Kanuverleih; Tretboot; Motorboot; Segelboot > Segelschule; Ruderboot
+Wann? | time
+
+[person-energie-sparen-am-haus]
+Was ist dir wichtig? | all | Fördermittel; Festpreis; Altbau; Wartung
+Wie alt und wie groß ist das Haus? | note
+Was ist bisher eingebaut? | note
+
+[person-energie-sparen-am-haus--solaranlage]
+Wen? | kind | Solartechnik; Elektriker; Dachdecker
+Was möchtest du? | all | Photovoltaik > Solartechnik; Balkonkraftwerk > Solartechnik; Stromspeicher > Solartechnik; Solarthermie > Solartechnik, Heizungsbau; Wallbox; Mieterstrom > Solartechnik
+
+[person-energie-sparen-am-haus--waermepumpe]
+Was möchtest du? | all | Wärmepumpe; Erdwärme; Luft-Wasser-Wärmepumpe; Klimaanlage; Fußbodenheizung; hydraulischer Abgleich
+
+[person-energie-sparen-am-haus--daemmung-und-fenster]
+Wen? | kind | Dachdecker; Fensterbau; Maler; Stuckateur
+Was möchtest du? | all | Fassadendämmung; Dachdämmung; Kellerdeckendämmung; neue Fenster; Haustür; Einblasdämmung
+
+[person-energie-sparen-am-haus--wallbox]
+Was brauchst du? | all | Wallbox; Lastmanagement; Mehrfamilienhaus; Photovoltaik > Solartechnik; Stromspeicher > Solartechnik; Zählerschrank
+
+[person-haus-oder-wohnung-verkaufen]
+Was verkaufst du? | nice | Einfamilienhaus; Reihenhaus; Eigentumswohnung; Mehrfamilienhaus; Grundstück; Ferienhaus; Gewerbeimmobilie
+Was ist dir wichtig? | all | kostenlose Bewertung; diskreter Verkauf; Home Staging; Erbschaft; Scheidung; vermietet = Kapitalanlage
+Wo liegt es, wie groß und wie alt ist es? | note
+Bis wann möchtest du verkaufen? | note
+
+[person-etwas-anfertigen-lassen]
+Was genau, und in welchen Maßen? | note
+Bis wann, und was darf es kosten? | note
+
+[person-etwas-anfertigen-lassen--moebel]
+Was möchtest du? | all | Esstisch; Einbauschrank; Regal; Bett; Küche; Garderobe; Schreibtisch; Badmöbel; Gartenmöbel
+Woraus? | all | Eiche; Massivholz; Nussbaum; Altholz; Stahl = Metall; Glas
+
+[person-etwas-anfertigen-lassen--kleidung]
+Was möchtest du? | all | Maßanzug; Kleid; Brautkleid > Brautmodengeschäft; Kostüm; Hemd; Mantel; Vorhänge; Tracht
+
+[person-etwas-anfertigen-lassen--aus-metall-oder-stein]
+Wen? | kind | Metallbau; Steinmetz; Schmiede; Treppenbauer; Zaunbauer
+Was möchtest du? | all | Geländer; Tor; Treppe; Zaun; Vordach; Balkon; Küchenarbeitsplatte; Fensterbank; Grabstein
+Woraus? | all | Edelstahl; Stahl; Schmiedeeisen; Granit; Marmor; Sandstein
+
+[person-etwas-anfertigen-lassen--schmuck]
+Wen? | kind | Goldschmied; Juwelier; Schmuckkurs
+Was möchtest du? | all | Trauringe; Verlobungsring; Kette; Ohrringe; Umarbeitung; Gravur; selbst schmieden
+Woraus? | all | Gold; Silber; Platin; Diamant; recyceltes Gold
+
+[person-etwas-anfertigen-lassen--gedrucktes]
+Wen? | kind | Druckerei; Copyshop; Textildruck; Fotograf; Buchbinder
+Was möchtest du? | all | T-Shirts = Textildruck > Textildruck; Visitenkarten; Plakate; Einladungen; Aufkleber; Fotobuch; Flyer; Banner > Schilderhersteller; Tassen; Abschlussarbeit = Bindung > Copyshop, Buchbinder
+Was ist dir wichtig? | all | Express; kleine Auflage; Umweltpapier
+
+# --- health and care -----------------------------------------------------------------------------------------------------------------------
+
+[person-praxis-finden]
+Was für eine Praxis? | kind | Hausarzt; Zahnarzt; Kinderarzt; Frauenarzt; Hautarzt; Augenarzt; Orthopäde; HNO-Arzt; Physiotherapie; Psychotherapie; Hebamme; Tierarzt; Heilpraktiker; Osteopath; Ergotherapie; Logopädie
+Welche Sprache? | any | @sprachen
+Was ist dir wichtig? | all | neue Patienten; barrierefrei; Termin online; Videosprechstunde; Hausbesuch; Parkplatz
+Wann? | time
+Ab wann, und wie dringend ist es? | note
+
+[person-praxis-finden--hausarzt]
+Was brauchst du? | all | Impfung; Reiseimpfung; Vorsorgeuntersuchung; Diabetes > Diabetologe; Ultraschall; Akupunktur > Akupunktur; Ernährungsberatung
+
+[person-praxis-finden--facharzt]
+Welches Fach? | kind | Hautarzt; Frauenarzt; Augenarzt; Orthopäde; Kinderarzt; HNO-Arzt; Kardiologe; Neurologe; Urologe; Psychiater; Internist; Radiologe; Gastroenterologe; Lungenarzt; Rheumatologe; Allergologe; Chirurg; Diabetologe; Onkologe; Gefäßarzt
+
+[person-praxis-finden--zahnarzt]
+Welche Praxis? | kind | Zahnarzt; Kieferorthopäde; Kinderzahnarzt; Kieferchirurg
+Was brauchst du? | all | Angstpatienten; Zahnreinigung; Zahnimplantat; Bleaching; Vollnarkose; Wurzelbehandlung; Zahnersatz; Parodontitis; Invisalign > Kieferorthopäde; Notdienst
+
+[person-praxis-finden--physiotherapie]
+Welche Praxis? | kind | Physiotherapie; Osteopath; Ergotherapie; Logopädie; Chiropraktiker; Massagestudio; Reha; Fußpflege
+Was brauchst du? | all | Lymphdrainage; manuelle Therapie; Krankengymnastik; Beckenboden; Kinder = Bobath; Sport = Sportphysiotherapie; Kiefer = CMD; Fango; Rückenschule; Rehasport > Reha
+
+[person-praxis-finden--psychotherapie]
+Was brauchst du? | all | Verhaltenstherapie; Tiefenpsychologie; Jugendliche; Paartherapie; Trauma; ADHS; Depression; Gruppentherapie; Kassenzulassung; Selbstzahler
+Was ist dir wichtig? | all | Videosprechstunde; barrierefrei; Akutsprechstunde; freie Plätze
+
+[person-praxis-finden--hebamme]
+Was brauchst du? | all | Wochenbett; Geburtsvorbereitung; Rückbildung; Stillberatung; Akupunktur; Vorsorgeuntersuchung; Hausgeburt; Hausbesuch
+Wann ist der Geburtstermin? | note
+
+[person-praxis-finden--augenarzt-oder-optiker]
+Wen? | kind | Augenarzt; Optiker
+Was brauchst du? | all | Sehtest; Kontaktlinsen; Gleitsichtbrille; Kinderbrille; Sonnenbrille; Augenlasern; Grauer Star; Hausbesuch
+
+[person-praxis-finden--tierarzt]
+Welches Tier? | any | Hund; Katze; Reptilien; Vögel; Pferd; Kaninchen; Fische
+Was brauchst du? | all | Notdienst; Hausbesuch; Zahnbehandlung; Operation; Impfung; Ultraschall; Tierphysiotherapie
+
+[person-friseur-oder-kosmetik-finden]
+Was für ein Studio? | kind | Friseur; Barbershop; Kosmetikstudio; Nagelstudio; Massagestudio; Fußpflege; Wimpernstudio; Tattoostudio; Piercingstudio; Sonnenstudio; Perückenladen
+Was ist dir wichtig? | all | ohne Termin = Besuch ohne Termin; Termin online; barrierefrei; Kartenzahlung; Parkplatz; Naturkosmetik
+Wann? | time
+Was genau möchtest du, und was darf es kosten? | note
+
+[person-friseur-oder-kosmetik-finden--friseur]
+Welcher Salon? | kind | Friseur; Barbershop
+Was soll gemacht werden? | all | Damen; Herren; Kinder; Locken; Balayage; Färben; Haarverlängerung; Dauerwelle; Hochzeitsfrisur; afro; Bart
+
+[person-friseur-oder-kosmetik-finden--kosmetik]
+Welches Studio? | kind | Kosmetikstudio; Nagelstudio; Wimpernstudio; Massagestudio; Fußpflege; Permanent-Make-up; Tattoostudio; Piercingstudio; Sonnenstudio
+Was soll gemacht werden? | all | Gesichtsbehandlung; Gelnägel > Nagelstudio; Wimpernverlängerung > Wimpernstudio; Haarentfernung; Augenbrauen > Wimpernstudio; Thaimassage > Massagestudio; Hot Stone > Massagestudio; Microneedling; Schwangerschaftsmassage > Massagestudio; Brautmake-up > Friseur
+
+[person-betreuung-finden]
+Ab wann? | note
+Was sollen sie vorher wissen? | note
+
+[person-betreuung-finden--kita-platz]
+Was suchst du? | kind | Kita; Tagesmutter; Waldkindergarten
+Was ist dir wichtig? | all | unter 3 Jahren = Krippe; Ganztag; Montessori; Waldorf; evangelisch; katholisch; bilingual; inklusiv; Vorschule; Hort
+Wie alt ist dein Kind? | note
+
+[person-betreuung-finden--pflege-fuer-angehoerige]
+Was suchst du? | kind | Seniorenheim; Pflegedienst; Tagespflege; Betreutes Wohnen; Hospiz
+Was ist dir wichtig? | all | Demenz; Kurzzeitpflege; Verhinderungspflege; Palliativpflege; Einzelzimmer; Garten; Haustiere erlaubt = Haustiere; 24-Stunden-Betreuung; Grundpflege
+Welche Sprache? | any | @sprachen
+Welcher Pflegegrad, und was ist schwierig? | note
+
+[person-beratungsstelle-finden]
+Worum geht es? | any | Schuldnerberatung; Familienberatung; Suchtberatung; Pflegeberatung; Migrationsberatung; Erziehungsberatung; Schwangerschaftsberatung; Gewaltschutz; Sozialberatung; Wohnungslosenhilfe
+Was ist dir wichtig? | all | kostenlos; anonym; Online-Beratung; offene Sprechstunde; barrierefrei
+Welche Sprache? | any | @sprachen
+Wann? | time
+Was sollen sie vorher wissen, ohne Namen? | note
+
+[person-beratungsstelle-finden--schulden]
+- Worum geht es?
+Worum genau? | all | Schuldnerberatung; Privatinsolvenz; P-Konto = Pfändungsschutzkonto; Miete; Energieschulden = Stromsperre
+
+[person-beratungsstelle-finden--familie-und-trennung]
+- Worum geht es?
+Worum genau? | all | Familienberatung; Trennung; Erziehungsberatung; Paarberatung; Umgangsrecht; Alleinerziehende; Gewaltschutz
+
+[person-beratungsstelle-finden--sucht]
+- Worum geht es?
+Worum genau? | all | Suchtberatung; Alkohol; Spielsucht; Drogenberatung; Medikamente; Angehörige; Essstörung; Mediensucht
+
+[person-beratungsstelle-finden--pflege-und-alter]
+- Worum geht es?
+Worum genau? | all | Pflegeberatung; Demenz; Pflegegrad; Wohnberatung; Angehörige; Hausnotruf
+
+[person-beratungsstelle-finden--ankommen-in-deutschland]
+- Worum geht es?
+Worum genau? | all | Migrationsberatung; Asylberatung; Integrationskurs; Anerkennung von Zeugnissen = Anerkennungsberatung; Jugendmigrationsdienst; Dolmetscher
+
+[person-tier-versorgen]
+Was für ein Tier, wie alt und wie groß? | note
+Von wann bis wann? | note
+
+[person-tier-versorgen--hundeschule]
+- Von wann bis wann?
+Was möchtest du? | all | Welpenkurs; Junghunde; Einzeltraining; Agility; Leinenführigkeit; Hundeführerschein; Angsthund; Mantrailing; Hausbesuch
+An welchen Tagen passt es dir? | note
+
+[person-tier-versorgen--tierpension]
+Welches Tier? | any | Hund; Katze; Kaninchen; Vögel; Pferd
+Was ist dir wichtig? | all | Familienanschluss; Auslauf; Einzelzimmer; Abholservice; Tagesbetreuung; Medikamente
+
+[person-tier-versorgen--fellpflege]
+- Von wann bis wann?
+Was soll gemacht werden? | all | Scheren; Trimmen; Baden; Krallen schneiden; Katzen; große Hunde; Hausbesuch
+An welchen Tagen passt es dir? | note
+
+[person-tier-versorgen--futter-und-zubehoer]
+- Von wann bis wann?
+Wofür? | any | Hund; Katze; Aquaristik; Reptilien; Vögel; Nager; Pferd
+Was ist dir wichtig? | all | BARF; Bio; Lieferung; Beratung
+Wann? | time
+
+[person-bestattung-regeln]
+Was ist euch wichtig? | all | Erdbestattung; Feuerbestattung; Seebestattung; Waldbestattung; anonym; islamisch; Trauerredner; Überführung; Hausbesuch; Festpreis
+Welche Sprache? | any | @sprachen
+Was ist schon geregelt? | note
+
+[person-bestattung-regeln--vorsorge]
+Was ist euch wichtig? | all | Bestattungsvorsorge; Sterbegeldversicherung; Treuhandkonto; Patientenverfügung; Feuerbestattung; Seebestattung; Waldbestattung; Hausbesuch
+
+[person-bestattung-regeln--grabstein-und-grabpflege]
+- Was ist euch wichtig?
+Wen? | kind | Steinmetz; Gärtner
+Was braucht ihr? | all | Grabstein; Grabpflege; Urnengrab; Einfassung; Inschrift; Dauergrabpflege
+Auf welchem Friedhof? | note
+
+[person-wohnung-barrierefrei-machen]
+Worum geht es? | all | bodengleiche Dusche; Treppenlift > Sanitätshaus; Rampe > Sanitätshaus; Haltegriffe > Sanitätshaus; breitere Türen; Zuschuss der Pflegekasse > Sanitätshaus; Badewannentür
+Gibt es einen Pflegegrad, und was ist schwierig? | note
+Bis wann? | note
+
+[person-wohnung-barrierefrei-machen--bad-umbauen]
+Wen? | kind | Klempner; Fliesenleger; Badstudio
+
+[person-hobby-fuer-mein-kind-finden]
+Was soll es sein? | kind | Fußballverein; Turnverein; Tanzschule; Musikschule; Schwimmschule; Reitstall; Kletterhalle; Judo; Karate; Tennisverein; Handballverein; Schachverein; Pfadfinder; Jugendzentrum; Kochschule
+Was ist euch wichtig? | nice | Probestunde; Kinder; Ferienkurs; Bildung und Teilhabe; barrierefrei
+Wie alt ist dein Kind, und was macht es gern? | note
+An welchen Tagen passt es? | note
+
+[person-hobby-fuer-mein-kind-finden--musik]
+Was soll es sein? | kind | Musikschule; Musikverein
+Welches Instrument? | any | Klavier; Gitarre; Geige; Schlagzeug; Flöte; Gesang; Cello; Trompete; Keyboard; musikalische Früherziehung
+
+[person-hobby-fuer-mein-kind-finden--tanz-und-bewegung]
+Was soll es sein? | kind | Tanzschule; Turnverein; Kampfsportschule; Trampolinpark
+Welche Art? | any | Ballett; Hip-Hop; Kinderturnen > Turnverein; Jazz Dance; Breakdance; Kindertanz; Akrobatik > Turnverein
+
+[person-hobby-fuer-mein-kind-finden--schwimmen-lernen]
+Wo? | kind | Schwimmschule; Schwimmbad; Hallenbad
+Welcher Kurs? | all | Schwimmkurs > Schwimmschule; Seepferdchen > Schwimmschule; Babyschwimmen > Schwimmschule; Einzelunterricht > Schwimmschule; Ferienkurs > Schwimmschule
+
+[person-hobby-fuer-mein-kind-finden--reiten-und-tiere]
+Wo? | kind | Reitstall; Bauernhof; Tierheim; Tierpark
+Was soll es sein? | all | Reitunterricht; Ponyreiten; Voltigieren; Reiterferien; Kindergeburtstag
+
+# --- celebrating and free time -------------------------------------------------------------------------------------------------------------
+
+[person-ort-fuer-eine-feier]
+Wo möchtest du feiern? | kind | Restaurant; Eventlocation; Hotel; Schloss; Weingut; Bauernhof; Biergarten; Gemeindezentrum; Cafe; Bar; Kegelbahn; Grillplatz
+Für wie viele Gäste? | seats
+Was braucht ihr? | all | @feier
+Welches Essen? | all | @essen
+An welchem Tag, und wie lange? | note
+Welches Budget habt ihr? | note
+
+[person-ort-fuer-eine-feier--hochzeit]
+Wo möchtest du feiern? | kind | Schloss; Eventlocation; Weingut; Restaurant; Hotel; Bauernhof
+Was braucht ihr? | all | freie Trauung; standesamtliche Trauung; Garten; Terrasse; Übernachtung; Catering; Tanzfläche; eigener Raum = separater Raum; Feuerwerk; Spielecke; barrierefrei
+
+[person-ort-fuer-eine-feier--geburtstag]
+Wo möchtest du feiern? | kind | Restaurant; Cafe; Bar; Kegelbahn; Bowlingbahn; Eventlocation; Biergarten; Weinbar; Gemeindezentrum
+
+[person-ort-fuer-eine-feier--kindergeburtstag]
+- Für wie viele Gäste?
+Wo möchtet ihr feiern? | kind | Indoorspielplatz; Bowlingbahn; Kletterwald; Kletterhalle; Minigolf; Trampolinpark; Lasertag; Schwimmbad; Museum; Zoo; Kino; Bauernhof; Reitstall; Kochschule; Cafe
+Für wie viele Kinder? | seats
+Was braucht ihr? | all | Verpflegung; eigener Raum = separater Raum; Geburtstagstisch; Schatzsuche; barrierefrei; Parkplatz
+Wie alt wird dein Kind? | note
+
+[person-ort-fuer-eine-feier--trauerfeier]
+Wo? | kind | Restaurant; Cafe; Hotel; Gemeindezentrum
+Was braucht ihr? | all | separater Raum; Trauerfeier; Kuchen; Buffet; barrierefrei; Parkplatz
+
+[person-dienstleister-fuer-die-feier]
+Wen? | kind | Catering; Fotograf; Blumenladen; Konditorei; Festausstatter; Fotobox; Hüpfburgverleih; Veranstaltungstechnik; Eventagentur; Friseur; Food-Truck; Busunternehmen
+Wann und wo ist die Feier? | note
+Welches Budget habt ihr? | note
+
+[person-dienstleister-fuer-die-feier--catering]
+Welche Küche? | any | Italienisch; Türkisch; Griechisch; Indisch; Asiatisch; Persisch; Arabisch; Mexikanisch; Spanisch; Französisch; Mediterran; Orientalisch; Afrikanisch; Russisch; Deutsch; Regional; International
+Für wie viele Gäste? | seats
+Was braucht ihr? | all | Buffet; Fingerfood; Grillbuffet; Getränke; Geschirr; Servicepersonal; Kuchen
+Welches Essen? | all | @essen
+
+[person-dienstleister-fuer-die-feier--fotograf]
+Was soll fotografiert werden? | all | Hochzeit; Familie; Neugeborene; Geburtstag; Reportage; Schwangerschaft; Passfoto; Bewerbungsfoto
+Was ist dir wichtig? | all | Fotobox > Fotobox; Video; Drohne; Studio; Fotobuch; vor Ort
+
+[person-dienstleister-fuer-die-feier--blumen]
+Was brauchst du? | all | Brautstrauß; Tischdekoration; Autoschmuck; Trauerfloristik; Geburtstagsstrauß; Bio-Blumen; Blumenabo
+Was ist dir wichtig? | all | Lieferung; Kartenzahlung
+Wann? | time
+
+[person-reise-planen]
+Von wann bis wann? | note
+Wie viele Personen, und wie viele Zimmer? | note
+Was darf es kosten? | note
+
+[person-reise-planen--unterkunft]
+Welche Unterkunft? | kind | Hotel; Pension; Ferienwohnung; Hostel; Jugendherberge; Berghütte; Bauernhof
+Wie viele Sterne? | one | 2 Sterne; 3 Sterne; 4 Sterne; 5 Sterne
+Was ist dir wichtig? | all | Frühstück; Pool; Sauna; Wellness; Hund darf mit = Hund; Parkplatz; WLAN; barrierefrei; Klimaanlage; Balkon; Küche; Familienzimmer; Restaurant; Fahrradfreundlich; Wallbox
+
+[person-reise-planen--camping]
+- Wie viele Personen, und wie viele Zimmer?
+Welcher Platz? | kind | Campingplatz; Wohnmobilstellplatz
+Womit kommst du? | any | Zelt; Wohnmobil; Wohnwagen; Mietunterkunft = Mobilheim
+Was ist dir wichtig? | all | Strom; Dusche; Hund darf mit = Hund; am See = See; WLAN; Waschmaschine; Spielplatz; Pool; Restaurant; Dauercamping; barrierefrei; FKK
+Wie viele seid ihr, und wie viel Platz braucht ihr? | note
+
+[person-reise-planen--reisebuero]
+Welche Reise? | all | Kreuzfahrt; Last Minute; Pauschalreise; Rundreise; Gruppenreise; Städtereise; Fernreise; Wanderreise; Flug; Skiurlaub
+Wann? | time
+
+[person-tisch-reservieren]
+Welche Küche? | kind | @kuechen
+Oder ein bestimmtes Gericht? | kind | @gerichte
+Wann? | time
+Für wie viele Personen? | seats
+Was ist dir wichtig? | all | @lokal
+Welches Essen? | all | @essen
+An welchem Datum, und zu welchem Anlass? | note
+
+[person-tisch-reservieren--restaurant]
+Welche Küche? | kind | @kuechen
+Oder ein bestimmtes Gericht? | kind | @gerichte
+
+[person-tisch-reservieren--fruehstueck-und-kaffee]
+Wo? | kind | Cafe; Bäckerei; Konditorei; Eisdiele; Kaffeerösterei; Teeladen; Restaurant
+Was möchtest du? | all | Frühstück; Brunch; Buffet; Kuchen > Konditorei; Waffeln; Eis > Eisdiele; hausgemacht; Specialty Coffee > Kaffeerösterei
+
+[person-tisch-reservieren--bar]
+- Welches Essen?
+Wo? | kind | Bar; Kneipe; Biergarten; Weinbar; Irish Pub; Shisha-Bar; Club; Brauerei; Strandbar; Musikclub
+Was möchtest du? | all | Cocktails; Craft-Bier > Brauerei; Wein > Weinbar; Whisky; Gin; Livemusik = Live-Musik > Musikclub; Karaoke; Darts > Dart; Billard > Billard; Kicker; Fußball schauen; Quiz; Tanzen > Club; Außenplätze = Terrasse; Raucher; Nichtraucher; Snacks
+
+[person-ausflug-planen]
+Wohin? | kind | Museum; Zoo; Tierpark; Freizeitpark; Schwimmbad; Therme; Schloss; Planetarium; Theater; Kino; Kletterwald; Minigolf; Badesee; Weingut; Brauerei; Weihnachtsmarkt
+Was ist dir wichtig? | all | kostenlos; bei Regen = überdacht; Hund darf mit = Hund; barrierefrei; Parkplatz; Führung; Café = Cafe; Spielplatz
+Wann? | time
+An welchem Tag, und wie viele seid ihr? | note
+
+[person-ausflug-planen--mit-kindern]
+- Was ist dir wichtig?
+Wohin? | kind | Zoo; Tierpark; Freizeitpark; Indoorspielplatz; Spielplatz; Schwimmbad; Badesee; Kletterwald; Minigolf; Trampolinpark; Museum; Bauernhof; Planetarium; Eishalle; Kino
+Was ist euch wichtig? | all | kostenlos; Streichelzoo > Tierpark; Spielplatz > Spielplatz; bei Regen = überdacht > Indoorspielplatz; Wickeltisch; Hund darf mit = Hund; barrierefrei; Parkplatz; Picknick; Familienkarte
+Wie alt sind die Kinder? | note
+
+[person-ausflug-planen--kultur]
+Wohin? | kind | Museum; Theater; Kino; Galerie; Musikclub; Kulturzentrum; Schloss; Planetarium; Bibliothek
+Worum soll es gehen? | all | Kunst; Technik; Naturkunde; Eisenbahn; Geschichte; Autos = Automuseum; Freilichtmuseum; Kabarett; Oper; Konzert; Originalfassung
+Was ist dir wichtig? | all | Führung; kostenlos; barrierefrei; Audioguide; Kinder; Cafe
+
+[person-ausflug-planen--spiel-und-spannung]
+- Was ist dir wichtig?
+Was soll es sein? | kind | Escape-Room; Bowlingbahn; Kegelbahn; Lasertag; Minigolf; Kletterhalle; Kletterwald; Kartbahn; Trampolinpark; Paintball; Billard; Dart; Eishalle; Skatepark
+Für wie viele Personen? | seats
+Was ist euch wichtig? | all | Junggesellenabschied; Firmenfeier; Kindergeburtstag; Schwarzlicht; Essen und Trinken = Bistro; barrierefrei; Parkplatz
+
+[person-sportangebot-finden]
+Welcher Sport? | kind | Fitnessstudio; Yogastudio; Kletterhalle; Schwimmbad; Tennisverein; Fußballverein; Volleyballverein; Basketballverein; Handballverein; Badminton; Squash; Padel; Tischtennisverein; Boxclub; Karate; Judo; Tanzschule; Ruderclub; Golfplatz; Reitstall
+Was ist dir wichtig? | all | Anfänger; Probetraining; Senioren; Rehasport; barrierefrei; Kurse; Duschen
+Wann? | time
+Was möchtest du vorher wissen? | note
+
+[person-sportangebot-finden--fitnessstudio]
+Welches Studio? | kind | Fitnessstudio; Frauen-Fitness; CrossFit; Pilates; Reha
+Was ist dir wichtig? | all | nur für Frauen > Frauen-Fitness; Sauna; Kurse; Personal Training; Schwimmbad; Kinderbetreuung; Probetraining; Rehasport > Reha; monatlich kündbar; EMS; barrierefrei; Parkplatz
+
+[person-sportangebot-finden--yoga-und-entspannung]
+Was soll es sein? | kind | Yogastudio; Pilates; Hot-Yoga; Therme; Massagestudio
+Welche Art? | any | Hatha Yoga; Vinyasa; Yin Yoga; Ashtanga; Kundalini; Schwangerschaftsyoga; Kinderyoga; Meditation; autogenes Training; Tai-Chi > Kampfsportschule; Qigong > Kampfsportschule
+Was ist dir wichtig? | all | Anfänger; Probestunde; Onlinekurs; Krankenkasse zahlt = Präventionskurs; Englisch
+
+[person-sportangebot-finden--klettern]
+Was soll es sein? | kind | Kletterhalle; Kletterwald
+Was ist dir wichtig? | all | Bouldern; Kletterkurs; Kinder; Ausrüstung leihen; Kindergeburtstag; Außenbereich; Bistro
+
+[person-sportangebot-finden--reiten]
+Was möchtest du? | all | Reitunterricht; Ausritt; Anfänger; Dressur; Springen; Westernreiten; Pferd einstellen = Pensionsstall; Reiterferien; therapeutisches Reiten
+
+[person-sportangebot-finden--kampfsport]
+Was soll es sein? | kind | Boxclub; Karate; Judo; Taekwondo; Aikido; Jiu-Jitsu; Kung-Fu; Kampfsportschule
+Welche Art? | any | Kickboxen > Boxclub; Thaiboxen > Boxclub; Brazilian Jiu Jitsu > Jiu-Jitsu; MMA > Jiu-Jitsu; Wing Tsun > Kung-Fu; Krav Maga; Selbstverteidigung; Capoeira; Fechten
+Was ist dir wichtig? | all | Anfänger; Frauen; Kinder; Probetraining
+
+[person-sportangebot-finden--schwimmen]
+Wohin? | kind | Hallenbad; Freibad; Therme; Badesee; Schwimmschule; Sauna
+Was ist dir wichtig? | all | Schwimmkurs > Schwimmschule; Aquafitness; Sauna > Therme, Sauna; Rutsche; Babybecken = Planschbecken; Sprungturm > Freibad; FKK > Badesee, Therme; barrierefrei; Parkplatz
+
+[person-geschaeft-finden]
+Was für ein Geschäft? | kind | Supermarkt; Lebensmittelladen; Asialaden; Bioladen; Bäckerei; Metzgerei; Drogerie; Apotheke; Modegeschäft; Schuhgeschäft; Elektronikmarkt; Möbelhaus; Baumarkt; Buchhandlung; Spielzeugladen; Sportgeschäft; Fahrradladen; Blumenladen; Zoohandlung; Schreibwarenladen; Bastelladen; Optiker; Kiosk; Secondhand
+Lebensmittel aus welcher Küche? | any | türkisch > Supermarkt, Lebensmittelladen; arabisch > Supermarkt, Lebensmittelladen; persisch > Supermarkt, Lebensmittelladen; russisch > Supermarkt, Lebensmittelladen; polnisch > Supermarkt, Lebensmittelladen; italienisch > Feinkostladen, Lebensmittelladen; griechisch > Feinkostladen, Lebensmittelladen; spanisch > Feinkostladen, Lebensmittelladen; indisch > Asialaden, Lebensmittelladen; asiatisch > Asialaden, Lebensmittelladen; afrikanisch > Asialaden, Lebensmittelladen; koscher > Supermarkt, Lebensmittelladen; halal > Metzgerei, Supermarkt, Lebensmittelladen
+Was ist dir wichtig? | all | gebraucht > Secondhand; Bio > Bioladen, Supermarkt; unverpackt > Unverpacktladen, Bioladen; Lieferung; Beratung; barrierefrei; Parkplatz; Kartenzahlung
+Wann? | time
+Was genau suchst du, und was darf es kosten? | note
+
+[person-geschaeft-finden--moebel]
+- Lebensmittel aus welcher Küche?
+Was für ein Geschäft? | kind | Möbelhaus; Küchenstudio; Badstudio; Secondhand; Antiquitätenladen; Lampengeschäft; Raumausstatter
+Was suchst du? | all | Sofa; Bett; Matratze; Schrank; Tisch; Stühle; Regal; Gartenmöbel; Kindermöbel; Büromöbel; Lampen > Lampengeschäft
+
+[person-geschaeft-finden--kleidung]
+- Lebensmittel aus welcher Küche?
+Was für ein Geschäft? | kind | Modegeschäft; Schuhgeschäft; Secondhand; Brautmodengeschäft; Herrenausstatter; Berufsbekleidung; Trachtenladen; Outdoorladen; Dessousladen; Babyladen
+Was suchst du? | all | Damenmode; Herrenmode > Herrenausstatter; Kinderkleidung > Babyladen; Anzug > Herrenausstatter; Abendkleid > Brautmodengeschäft; Jeans; große Größen; faire Mode; Arbeitsschuhe > Berufsbekleidung, Schuhgeschäft; Wanderschuhe > Outdoorladen, Schuhgeschäft
+
+[person-geschaeft-finden--gebrauchtes]
+- Lebensmittel aus welcher Küche?
+Was suchst du? | all | Kleidung; Möbel; Bücher; Schallplatten > Plattenladen; Kinderkleidung; Spielzeug; Elektrogeräte; Fahrräder > Fahrradladen; Geschirr; Antiquitäten > Antiquitätenladen; Designermode
+Was ist dir wichtig? | all | Ankauf; Kommission; sozial = Sozialkaufhaus; Kartenzahlung
+
+[person-geschaeft-finden--regionales]
+- Lebensmittel aus welcher Küche?
+Wo? | kind | Hofladen; Bioladen; Wochenmarkt; Unverpacktladen; Käseladen; Metzgerei; Weingut; Imkerei; Gemüseladen; Fischgeschäft; Brennerei
+Was suchst du? | all | Eier; Milch; Gemüse > Gemüseladen, Wochenmarkt; Obst > Gemüseladen, Wochenmarkt; Kartoffeln; Fleisch > Metzgerei; Käse > Käseladen; Honig > Imkerei; Brot; Wein > Weingut; Spargel; Erdbeeren
+Was ist dir wichtig? | all | Bio > Bioladen; Automat; Abokiste > Bioladen; selbst pflücken; unverpackt > Unverpacktladen
+
+[person-geschaeft-finden--buecher-und-spiele]
+- Lebensmittel aus welcher Küche?
+Was für ein Geschäft? | kind | Buchhandlung; Spieleladen; Spielzeugladen; Comicladen; Videospielladen; Modellbauladen; Bibliothek
+Was suchst du? | all | Kinderbücher; Krimis; englische Bücher; Antiquariat; Brettspiele > Spieleladen; Sammelkarten > Spieleladen; Puzzle; Manga > Comicladen; Reiseführer; Schulbücher
+
+[person-geschaeft-finden--musikinstrumente]
+- Lebensmittel aus welcher Küche?
+Was für ein Geschäft? | kind | Musikgeschäft; Instrumentenbauer; Hifi-Geschäft; Plattenladen
+Was suchst du? | any | Klavier; Gitarre; Geige; Schlagzeug; Keyboard; Saxophon; Trompete; Flöte; Noten; Verstärker
+Was ist dir wichtig? | all | gebraucht; Mietinstrument; Reparatur; Beratung; Ankauf
+
+[person-geschaeft-finden--baumarkt]
+- Lebensmittel aus welcher Küche?
+Was für ein Geschäft? | kind | Baumarkt; Baufachhandel; Farbenfachgeschäft; Gartencenter; Sägewerk
+Was suchst du? | all | Holz; Farbe > Farbenfachgeschäft; Fliesen; Werkzeug; Sanitär; Pflanzen > Gartencenter; Bodenbeläge; Dämmstoffe > Baufachhandel; Tapeten > Farbenfachgeschäft; Holzzuschnitt
+Was ist dir wichtig? | all | Lieferung; Werkzeugverleih > Werkzeugverleih; barrierefrei; Kartenzahlung
+
+[person-geschaeft-finden--schmuck-und-uhren]
+- Lebensmittel aus welcher Küche?
+Was für ein Geschäft? | kind | Juwelier; Goldschmied; Uhrmacher; Goldankauf
+Was suchst du? | all | Trauringe > Goldschmied; Verlobungsring > Goldschmied; Uhren > Uhrmacher; Ohrringe; Kette; Perlen; Gravur; Goldankauf > Goldankauf; Batteriewechsel > Uhrmacher
+
+[person-geschenk-finden]
+Für wen, und zu welchem Anlass? | note
+Was darf es kosten? | note
+
+[person-geschenk-finden--gutschein-zum-geniessen]
+Was soll es sein? | kind | Restaurant; Massagestudio; Therme; Kosmetikstudio; Kochschule; Weingut; Theater; Kino; Hotel; Freizeitpark
+Was ist dir wichtig? | all | Gutschein; Massage > Massagestudio; Wellness > Therme, Massagestudio; Weinprobe > Weingut, Weinhandlung; Candle-Light-Dinner; Brunch > Cafe
+
+[person-geschenk-finden--etwas-besonderes]
+Wo? | kind | Juwelier; Goldschmied; Galerie; Geschenkeladen; Töpferei; Antiquitätenladen; Atelier; Parfümerie; Lederwaren
+Was soll es sein? | all | Handarbeit > Geschenkeladen; Gravur; Keramik > Töpferei; Bilder; Kerzen > Geschenkeladen; regional > Geschenkeladen; personalisiert > Geschenkeladen; Duft > Parfümerie
+
+[person-geschenk-finden--fuer-kinder]
+Wo? | kind | Spielzeugladen; Buchhandlung; Babyladen; Comicladen; Bastelladen; Musikgeschäft
+Was soll es sein? | all | Holzspielzeug; Kinderbücher; Lego; Kuscheltiere; Puppen; Basteln > Bastelladen; Brettspiele; Musikinstrumente > Musikgeschäft
+
+[person-geschenk-finden--blumen-oder-wein]
+Wo? | kind | Blumenladen; Weinhandlung; Weingut; Spirituosenladen; Feinkostladen; Süßwarenladen
+Was soll es sein? | all | Geburtstagsstrauß; Wein; Sekt; Whisky > Spirituosenladen; Pralinen > Süßwarenladen; Geschenkkorb > Feinkostladen; Lieferung; Topfpflanzen
+
+# --- one's own business --------------------------------------------------------------------------------------------------------------------
+
+[person-selbststaendig-machen]
+Was möchtest du machen? | note
+Wie weit bist du? | note
+
+[person-selbststaendig-machen--gruendungsberatung]
+Wobei brauchst du Hilfe? | all | Businessplan; Gründungszuschuss; Fördermittel; Finanzierung; Rechtsform; Franchise; Coaching; Unternehmensnachfolge
+
+[person-selbststaendig-machen--arbeitsplatz-im-coworking]
+Was brauchst du? | all | fester Schreibtisch; Tagesticket; Besprechungsraum; Geschäftsadresse; Telefonbox; rund um die Uhr = 24/7; Küche; barrierefrei; Parkplatz; Hund darf mit = Hund
+
+[person-erste-kunden-finden]
+Bei wem? | kind | Restaurant; Cafe; Hotel; Handwerk; Einzelhandel; Arztpraxis; Anwalt; Fitnessstudio; Friseur; Verein; Galerie; Kosmetikstudio
+Was ist ein guter Kunde für dich? | nice | sucht gerade Leute = wir suchen; Neueröffnung; Familienbetrieb; Onlineshop; regional
+Was bietest du an, und was kostet der erste Auftrag? | note
+Was kannst du schon zeigen? | note
+
+[person-erste-kunden-finden--als-kuenstler]
+- Was ist ein guter Kunde für dich?
+Bei wem? | kind | Galerie; Cafe; Hotel; Arztpraxis; Restaurant; Bank; Kulturzentrum; Bibliothek; Weingut
+Was ist ein guter Ort für dich? | nice | Ausstellung; Vernissage; Kunst; Live-Musik; Veranstaltungen
+
+[person-verlag-oder-buehne-finden]
+Worum geht es in deinem Werk? | note
+Was hast du schon veröffentlicht oder gespielt? | note
+
+[person-verlag-oder-buehne-finden--verlag]
+Was hast du geschrieben? | all | Roman; Krimi; Kinderbuch; Gedichte = Lyrik; Sachbuch; Regionales = Regionalverlag; Fantasy; Kochbuch; Comic; Hörbuch; Wissenschaft
+Was ist dir wichtig? | nice | Manuskripte; Selfpublishing; E-Book; Lektorat
+
+[person-verlag-oder-buehne-finden--lesung]
+Wo? | kind | Buchhandlung; Bibliothek; Cafe; Kulturzentrum; Gemeindezentrum; Museum; Schule; Weinhandlung
+Was passt zu dir? | nice | Lesungen; Veranstaltungen; Kinder; Krimi; Poetry Slam
+
+[person-verlag-oder-buehne-finden--auftritt]
+Wo? | kind | Theater; Musikclub; Kulturzentrum; Bar; Club; Kneipe; Cafe; Eventlocation; Biergarten; Kirche
+Was machst du? | nice | Jazz; Rock; Klassik; Singer-Songwriter; Kabarett; Zauberei; Comedy; Chor; DJ; Tanz; Poetry Slam
+
+[person-eigene-produkte-in-laeden-bringen]
+In welche Läden? | kind | Geschenkeladen; Einzelhandel; Galerie; Hofladen; Buchhandlung; Blumenladen; Modegeschäft; Museum; Touristinformation; Cafe
+Was ist ein guter Laden für dich? | nice | regional; handgemacht; Kommission; fair; nachhaltig; Bio
+Was kostet dein Produkt im Laden, und was bekommt der Händler? | note
+Wie viel kannst du liefern? | note
+
+[person-eigene-produkte-in-laeden-bringen--schmuck-und-kunsthandwerk]
+In welche Läden? | kind | Geschenkeladen; Galerie; Juwelier; Blumenladen; Modegeschäft; Töpferei; Museum; Touristinformation; Atelier
+
+[person-eigene-produkte-in-laeden-bringen--honig-marmelade-lebensmittel]
+In welche Läden? | kind | Hofladen; Bioladen; Feinkostladen; Unverpacktladen; Weinhandlung; Supermarkt; Käseladen; Teeladen; Metzgerei; Bäckerei; Touristinformation
+
+[person-eigene-produkte-in-laeden-bringen--karten-buecher-drucke]
+In welche Läden? | kind | Buchhandlung; Schreibwarenladen; Galerie; Museum; Geschenkeladen; Touristinformation; Comicladen; Cafe
+
+[person-kunst-ausstellen]
+Wo? | kind | Galerie; Kulturzentrum; Cafe; Bibliothek; Museum; Arztpraxis; Bank; Hotel; Rathaus; Atelier; Restaurant
+Was machst du? | nice | Malerei; Fotografie; Skulpturen; Keramik; Grafik; Textilkunst; Ausstellung; Vernissage
+Wie viele Werke, und wie groß? | note
+Ab wann, und wie lange? | note
+
+[person-raum-zum-arbeiten-finden]
+Was für ein Raum? | kind | Coworking; Atelier; Proberaum; Kulturzentrum; Tonstudio; Selfstorage; Galerie
+Was brauchst du? | all | Tageslicht > Atelier; Werkstatt > Atelier; Proberaum > Proberaum; rund um die Uhr = 24/7; Küche; Parkplatz; barrierefrei; Lager > Selfstorage
+Wie groß, und was darf es im Monat kosten? | note
+Ab wann? | note
+
+# --- companies: customers ------------------------------------------------------------------------------------------------------------------
+
+[company-kunden-gewinnen]
+Wen möchtet ihr gewinnen? | kind | Restaurant; Hotel; Arztpraxis; Zahnarzt; Anwalt; Steuerberater; Handwerk; Einzelhandel; Hersteller; Immobilienmakler; Autohaus; Fitnessstudio; Friseur; Verein; Schule; Pflegeeinrichtung
+Was hat ein idealer Kunde? | nice | Onlineshop; sucht gerade Leute = wir suchen; mehrere Standorte; Newsletter; Familienbetrieb; Bio; Nachhaltigkeit; Termin online
+Welches Problem löst euer Angebot? | note
+Was könnt ihr belegen, und was kostet der erste Schritt? | note
+
+[company-kunden-gewinnen--gastronomie-und-hotels]
+Wen möchtet ihr gewinnen? | kind | Restaurant; Cafe; Hotel; Bar; Bäckerei; Imbiss; Pizzeria; Biergarten; Eisdiele; Catering; Pension; Eventlocation; Shisha-Bar; Kneipe
+Was hat ein idealer Kunde? | nice | Reservierung; Terrasse; Lieferung; eigener Raum = separater Raum; Buffet; Bio; veganes Essen; Hochzeiten; sucht gerade Leute = wir suchen; Kartenzahlung
+
+[company-kunden-gewinnen--handwerksbetriebe]
+Wen möchtet ihr gewinnen? | kind | Elektriker; Klempner; Heizungsbau; Maler; Dachdecker; Schreiner; Zimmerei; Metallbau; Fliesenleger; Bauunternehmen; Gärtner; Solartechnik; Werkstatt; Gerüstbau; Stuckateur; Raumausstatter
+Was hat ein idealer Kunde? | nice | sucht gerade Leute = wir suchen; Ausbildung; Notdienst; Wärmepumpe; Photovoltaik; Meisterbetrieb; Wartung
+
+[company-kunden-gewinnen--praxen]
+Wen möchtet ihr gewinnen? | kind | Hausarzt; Zahnarzt; Kieferorthopäde; Hautarzt; Orthopäde; Frauenarzt; Augenarzt; Kinderarzt; Physiotherapie; Ergotherapie; Logopädie; Psychotherapie; Heilpraktiker; Tierarzt; Apotheke; Optiker; Hörakustiker
+Was hat ein idealer Kunde? | nice | Termin online; Videosprechstunde; neue Patienten; sucht gerade Leute = wir suchen; Prophylaxe; Selbstzahler; mehrere Standorte
+
+[company-kunden-gewinnen--kanzleien-und-bueros]
+Wen möchtet ihr gewinnen? | kind | Anwalt; Steuerberater; Notar; Architekt; Ingenieurbüro; Immobilienmakler; Hausverwaltung; Versicherung; Unternehmensberatung; Werbeagentur; Personalvermittlung
+Was hat ein idealer Kunde? | nice | digitale Buchhaltung; DATEV; sucht gerade Leute = wir suchen; mehrere Standorte; Online-Beratung; Gewerbeimmobilien
+
+[company-kunden-gewinnen--einzelhandel]
+Wen möchtet ihr gewinnen? | kind | Modegeschäft; Schuhgeschäft; Supermarkt; Bioladen; Buchhandlung; Spielzeugladen; Blumenladen; Juwelier; Möbelhaus; Sportgeschäft; Fahrradladen; Drogerie; Geschenkeladen; Weinhandlung; Zoohandlung; Elektronikmarkt
+Was hat ein idealer Kunde? | nice | Onlineshop; mehrere Standorte; Gutschein; Lieferung; Bio; fair; regional; sucht gerade Leute = wir suchen
+
+[company-kunden-gewinnen--hersteller]
+Wen möchtet ihr gewinnen? | kind | Hersteller; Maschinenbau; Metallbau; Druckerei; Brauerei; Sägewerk; Bauunternehmen; Großhandel
+Was hat ein idealer Kunde? | nice | Export; Automatisierung; ISO 9001; Sonderanfertigung; sucht gerade Leute = wir suchen; Nachhaltigkeit; Ausbildung
+
+[company-kunden-gewinnen--vereine-und-schulen]
+Wen möchtet ihr gewinnen? | kind | Sportverein; Turnverein; Fußballverein; Musikverein; Schule; Grundschule; Gymnasium; Kita; Musikschule; Volkshochschule; Jugendzentrum; Berufsschule
+Was hat ein idealer Kunde? | nice | Förderverein; Projekte; Ganztag; Vermietung; Jugendarbeit; Mensa
+
+[company-haendler-und-vertriebspartner]
+In welche Läden passt euer Produkt? | kind | Einzelhandel; Supermarkt; Bioladen; Feinkostladen; Geschenkeladen; Drogerie; Baumarkt; Zoohandlung; Sportgeschäft; Spielzeugladen; Großhandel; Hofladen; Apotheke; Möbelhaus; Elektronikmarkt; Modegeschäft
+Was hat ein idealer Händler? | nice | regionale Produkte; Bio; Onlineshop; mehrere Standorte; Manufaktur; fair; vegan
+Was verdient der Händler daran? | note
+Gibt es Muster, und wie schnell könnt ihr liefern? | note
+
+[company-haendler-und-vertriebspartner--ladengeschaefte]
+In welche Läden passt euer Produkt? | kind | Geschenkeladen; Bioladen; Feinkostladen; Supermarkt; Drogerie; Modegeschäft; Spielzeugladen; Buchhandlung; Zoohandlung; Sportgeschäft; Möbelhaus; Baumarkt; Apotheke; Hofladen; Unverpacktladen; Weinhandlung; Blumenladen; Elektronikmarkt; Haushaltswaren; Kosmetikstudio
+
+[company-haendler-und-vertriebspartner--grosshandel]
+Welche Händler? | kind | Großhandel; Baufachhandel; Lebensmittelladen; Getränkemarkt
+Was hat ein idealer Händler? | nice | Gastronomie; Außendienst; Onlineshop; Lager; Export; Bio; Handelsmarke
+
+[company-pilotkunden-finden]
+Was hat ein guter Pilotkunde? | nice | Digitalisierung; Innovation; sucht gerade Leute = wir suchen; mehrere Standorte; Onlineshop; Familienbetrieb
+Was testet der Pilotkunde, und wie lange? | note
+Was bekommt er dafür? | note
+
+[company-pilotkunden-finden--in-der-gastronomie]
+Wer soll testen? | kind | Restaurant; Cafe; Hotel; Bäckerei; Bar; Imbiss; Catering; Eisdiele; Biergarten
+
+[company-pilotkunden-finden--im-handwerk]
+Wer soll testen? | kind | Elektriker; Klempner; Heizungsbau; Maler; Dachdecker; Schreiner; Bauunternehmen; Metallbau; Werkstatt; Gärtner; Bäckerei; Metzgerei
+
+[company-pilotkunden-finden--in-der-industrie]
+Wer soll testen? | kind | Hersteller; Maschinenbau; Metallbau; Druckerei; Brauerei; Spedition; Großhandel
+
+[company-pilotkunden-finden--in-praxis-und-pflege]
+Wer soll testen? | kind | Hausarzt; Zahnarzt; Physiotherapie; Seniorenheim; Pflegedienst; Tagespflege; Krankenhaus; Apotheke; Tierarzt
+
+[company-pilotkunden-finden--in-schulen-und-bildung]
+Wer soll testen? | kind | Schule; Grundschule; Gymnasium; Berufsschule; Kita; Hochschule; Musikschule; Volkshochschule; Fahrschule; Sprachschule
+
+[company-dauerauftraege-gewinnen]
+Was ist ein guter Kunde? | nice | mehrere Standorte; Wartung; Service; rund um die Uhr = 24/7; sucht gerade Leute = wir suchen
+Welche Leistung, und wie oft? | note
+Was könnt ihr belegen (Referenzen, Nachweise, Preis)? | note
+
+[company-dauerauftraege-gewinnen--bei-hausverwaltungen]
+Bei wem? | kind | Hausverwaltung; Immobilienmakler; Betreutes Wohnen; Studentenwohnheim; Coworking
+
+[company-dauerauftraege-gewinnen--bei-hotels-und-gastronomie]
+Bei wem? | kind | Hotel; Restaurant; Pension; Hostel; Cafe; Bar; Catering; Fitnessstudio
+
+[company-dauerauftraege-gewinnen--bei-praxen-und-kanzleien]
+Bei wem? | kind | Arztpraxis; Zahnarzt; Physiotherapie; Tierarzt; Anwalt; Steuerberater; Notar; Architekt; Apotheke; Labor
+
+[company-dauerauftraege-gewinnen--bei-produktionsbetrieben]
+Bei wem? | kind | Hersteller; Maschinenbau; Metallbau; Druckerei; Brauerei; Spedition; Großhandel; Werkstatt
+
+[company-fuer-veranstalter-arbeiten]
+Für wen? | kind | Eventlocation; Hotel; Theater; Club; Musikclub; Kulturzentrum; Museum; Schloss; Eventagentur; Restaurant; Weingut; Gemeindezentrum
+Was findet dort statt? | nice | Hochzeiten; Tagungen; Konzerte; Messen; Firmenfeiern; Festivals; Theater; Märkte
+Was bringt ihr mit, und ab welchem Preis? | note
+Wie weit fahrt ihr? | note
+
+[company-an-schulen-und-kommunen-verkaufen]
+An wen? | kind | Schule; Grundschule; Gymnasium; Berufsschule; Förderschule; Kita; Hochschule; Rathaus; Bibliothek; Jugendzentrum; Museum; Schwimmbad
+Was passt gut? | nice | Förderverein; Projekte; Ausstattung; Ganztag; Digitalisierung; Umweltschule; Schulgarten; MINT
+Was kostet es, und wer hat es schon? | note
+Braucht ihr einen Termin im Haushalt oder eine Ausschreibung? | note
+
+[company-an-schulen-und-kommunen-verkaufen--hochschulen-und-institute]
+An wen? | kind | Hochschule; Forschungsinstitut; Labor; Studentenwohnheim; Bibliothek
+Was passt gut? | nice | Ausschreibungen; Labor; Projekte; Digitalisierung; Gründerzentrum; Drittmittel
+
+[company-an-schulen-und-kommunen-verkaufen--rathaus-und-aemter]
+An wen? | kind | Rathaus; Behörde; Feuerwehr; Polizei; Bibliothek; Schwimmbad; Friedhof; Wertstoffhof
+Was passt gut? | nice | Ausschreibungen; Digitalisierung; Bürgerservice; Klimaschutz; Stadtentwicklung; Sicherheit
+
+[company-mit-firmen-in-der-nachbarschaft-arbeiten]
+Wen möchtet ihr kennenlernen? | kind | Einzelhandel; Cafe; Handwerk; Restaurant; Software; Anwalt; Arztpraxis; Hersteller; Coworking; Bank; Friseur; Spedition
+Was passt zu euch? | nice | regional; Nachhaltigkeit; Vermietung; Lager; Ausbildung; Werkstatt
+Was bringt ihr mit? | note
+Wie soll es anfangen? | note
+
+[company-foerdermittel-und-finanzierung-anbieten]
+Woran arbeiten die Firmen? | nice | @themen
+Welche Ergebnisse könnt ihr belegen? | note
+Was kostet der erste Schritt? | note
+
+[company-foerdermittel-und-finanzierung-anbieten--investitionen-und-standorte]
+- Woran arbeiten die Firmen?
+Welche Firmen? | kind | @kunden
+Was planen sie gerade? | nice | Neubau; Erweiterung; neuer Standort; Investition; neue Maschinen; Photovoltaik; Digitalisierung
+
+[company-foerdermittel-und-finanzierung-anbieten--kredite-und-buergschaften]
+- Woran arbeiten die Firmen?
+Welche Firmen? | kind | @gewinner
+
+[company-it-und-ki-einfuehren]
+Bei wem? | kind | Hersteller; Handwerk; Großhandel; Spedition; Maschinenbau; Arztpraxis; Steuerberater; Hausverwaltung; Software
+Was passt zu eurem Angebot? | nice | Digitalisierung; ERP; Onlineshop; Automatisierung; sucht gerade Leute = wir suchen; mehrere Standorte; Cloud
+Welche Ergebnisse könnt ihr belegen? | note
+Was kostet der erste Schritt? | note
+
+[company-unternehmen-beraten]
+Wen? | kind | Hersteller; Maschinenbau; Handwerk; Großhandel; Spedition; Bauunternehmen; Einzelhandel; Pflegeeinrichtung
+Was passt zu eurem Angebot? | nice | ISO 9001; Nachhaltigkeit; Export; Energie; Arbeitssicherheit; sucht gerade Leute = wir suchen; Familienbetrieb; Digitalisierung
+Welche Ergebnisse könnt ihr belegen? | note
+Was kostet der erste Schritt? | note
+
+[company-unternehmen-beraten--ablaeufe-und-kosten]
+Wen? | kind | @kunden
+
+[company-unternehmen-beraten--nachhaltigkeit-und-energie]
+Wen? | kind | @kunden
+Was passt zu eurem Angebot? | nice | Nachhaltigkeit; Energie; Umwelt; ISO 14001; ISO 50001; Photovoltaik; Klimaneutralität; sucht gerade Leute = wir suchen; Familienbetrieb
+
+[company-unternehmen-beraten--neue-maerkte-und-export]
+- Was passt zu eurem Angebot?
+Woran arbeiten die Firmen? | nice | @themen
+
+[company-unternehmen-beraten--qualitaet-und-arbeitssicherheit]
+Wen? | kind | @gewinner
+
+[company-personal-und-weiterbildung-anbieten]
+Was passt zu eurem Angebot? | nice | sucht gerade Leute = wir suchen; Ausbildung; Karriere; Weiterbildung; mehrere Standorte
+Welche Fachkräfte oder Kurse bietet ihr an? | note
+Was kostet der erste Schritt? | note
+
+[company-personal-und-weiterbildung-anbieten--fachkraefte-vermitteln]
+Welche Firmen? | kind | @gewinner
+
+[company-personal-und-weiterbildung-anbieten--schulungen-und-akademie]
+Welche Firmen? | kind | @kunden
+
+[company-mehr-umsatz-fuer-firmen]
+Für wen? | kind | Hersteller; Handwerk; Einzelhandel; Restaurant; Hotel; Arztpraxis; Immobilienmakler; Autohaus; Fitnessstudio; Kosmetikstudio
+Was passt zu eurem Angebot? | nice | Onlineshop; Newsletter; sucht gerade Leute = wir suchen; Blog; Export; Messe; Referenzen
+Welche Ergebnisse könnt ihr belegen? | note
+Was kostet der erste Schritt? | note
+
+[company-material-und-technik-liefern]
+Was habt ihr auf Lager, und wie schnell liefert ihr? | note
+Welche Referenzen habt ihr? | note
+
+[company-material-und-technik-liefern--an-baufirmen]
+An wen? | kind | Bauunternehmen; Dachdecker; Elektriker; Heizungsbau; Klempner; Maler; Metallbau; Fensterbau; Gerüstbau; Gärtner; Handwerk
+
+[company-material-und-technik-liefern--an-labore-und-entwickler]
+Woran arbeiten sie? | nice | @themen; Batterien
+
+[company-ausschreibungen-finden]
+Womit arbeitet ihr? | kind | Bauunternehmen; Maler; Elektriker; Klempner; Heizungsbau; Dachdecker; Schreiner; Fensterbau; Bodenleger; Metallbau; Gerüstbau; Gärtner; Reinigung; Software; Architekt; Ingenieurbüro; Catering; Druckerei; Spedition; Unternehmensberatung
+Wofür arbeitet ihr gern? | nice | Schule; Kita; Krankenhaus; Rathaus; Sporthalle; Feuerwehr; Wohnungsbau; Straße; Schwimmbad; Rahmenvertrag
+Welche Nachweise habt ihr schon? | note
+Wie groß darf ein Auftrag höchstens sein? | note
+
+[company-ausschreibungen-finden--bau-und-handwerk]
+Womit arbeitet ihr? | kind | Bauunternehmen; Maler; Elektriker; Klempner; Heizungsbau; Dachdecker; Zimmerei; Schreiner; Fensterbau; Glaser; Bodenleger; Fliesenleger; Metallbau; Gerüstbau
+
+[company-ausschreibungen-finden--planung-und-gutachten]
+Womit arbeitet ihr? | kind | Architekt; Ingenieurbüro; Energieberatung
+Worum soll es gehen? | nice | Tragwerksplanung; Objektplanung; technische Ausrüstung; Brandschutz; Vermessung; Gutachten; Projektsteuerung; Bauleitplanung; Freianlagen
+
+[company-ausschreibungen-finden--it-und-software]
+- Womit arbeitet ihr?
+- Wofür arbeitet ihr gern?
+Worum soll es gehen? | nice | Software; Lizenzen; Support; Cloud; Server; Netzwerk; IT-Sicherheit; Hardware; SAP; Microsoft; Website; Migration
+
+[company-ausschreibungen-finden--beratung-und-forschung]
+- Womit arbeitet ihr?
+- Wofür arbeitet ihr gern?
+Worum soll es gehen? | nice | Studie; Evaluation; Marktforschung; Strategie; Klimaschutz; Projektmanagement; Gutachten; Öffentlichkeitsarbeit; Umfrage
+
+[company-ausschreibungen-finden--schulung-und-bildung]
+- Womit arbeitet ihr?
+- Wofür arbeitet ihr gern?
+Worum soll es gehen? | nice | Coaching; Ausbildung; Schulung; Integration; Fortbildung; Weiterbildung; Sprachkurs; Vorbereitung; Onlinekurs
+
+[company-ausschreibungen-finden--reinigung-und-gebaeude]
+Womit arbeitet ihr? | kind | Reinigung; Hausverwaltung
+Worum soll es gehen? | nice | Unterhaltsreinigung; Glasreinigung; Grundreinigung; Sonderreinigung; Winterdienst; Wartung; Entsorgung; Hausmeister
+
+[company-ausschreibungen-finden--garten-und-landschaft]
+- Womit arbeitet ihr?
+Worum soll es gehen? | nice | Baumpflege; Grünpflege; Pflasterarbeiten; Außenanlagen; Spielplatz; Friedhof; Holzernte; Winterdienst; Pflanzung
+
+[company-ausschreibungen-finden--lieferungen]
+- Womit arbeitet ihr?
+- Wofür arbeitet ihr gern?
+Worum soll es gehen? | nice | Möbel; Fahrzeuge; Feuerwehr; Hardware; Arzneimittel; Rettungsdienst; Schule; Leasing; Strom; Lebensmittel; Büromaterial
+
+[company-ausschreibungen-finden--transport-und-verkehr]
+- Womit arbeitet ihr?
+- Wofür arbeitet ihr gern?
+Worum soll es gehen? | nice | Busverkehr; Schülerbeförderung; Personenbeförderung; Fahrdienst; Linienverkehr; Post; Glasfaser
+
+[company-ausschreibungen-finden--werbung-druck-und-veranstaltung]
+- Womit arbeitet ihr?
+- Wofür arbeitet ihr gern?
+Worum soll es gehen? | nice | Druck; Veranstaltungen; Festival; Merchandise; Messebau; Kampagne; Gestaltung; Veranstaltungstechnik; Film; Website
+
+[company-ausschreibungen-finden--verpflegung]
+- Womit arbeitet ihr?
+- Wofür arbeitet ihr gern?
+Worum soll es gehen? | nice | Schule; Kita; Mittagessen; Lebensmittel; Catering; Getränke; Kantine; Unterkunft; Krankenhaus
+
+[company-ausschreibungen-finden--gesundheit-und-soziales]
+- Womit arbeitet ihr?
+- Wofür arbeitet ihr gern?
+Worum soll es gehen? | nice | Betreuung; Arbeitsmedizin; Unterkunft; Pflege; Beratung; Ganztag; Jugendhilfe; Schulbegleitung; Bewachung
+
+[company-nachunternehmer-werden]
+Wie viele Leute, und ab wann? | note
+Welche Nachweise habt ihr (Freistellung, Meister, Versicherung)? | note
+
+[company-oeffentliche-auftraggeber]
+Bei wem? | kind | Behörde; Rathaus; Schule; Hochschule; Krankenhaus; Feuerwehr; Polizei; Gericht; Bibliothek; Museum; Schwimmbad; Kita
+Was passt gut? | nice | Ausschreibungen; Vergabe; Beschaffung; Bauamt; Digitalisierung
+Welche Nachweise habt ihr schon? | note
+Wie groß darf ein Auftrag höchstens sein? | note
+
+# --- companies: money and help -------------------------------------------------------------------------------------------------------------
+
+[company-investoren-finden]
+Bei wem? | kind | Investor; Bank; Stiftung; Hochschule; Coworking
+Was passt zu euch? | nice | Startups; Seed; Beteiligung; Portfolio; Software; Gesundheit; Energie; Nachhaltigkeit; Industrie; Mittelstand; Business Angels
+Wie viel Geld braucht ihr, und wofür? | note
+Was habt ihr schon erreicht? | note
+
+[company-investoren-finden--regionale-foerderer]
+Bei wem? | kind | Bank; Stiftung; Investor; Coworking; Rathaus
+Was passt zu euch? | nice | Förderung; Gründer; Startups; Fördermittel; Bürgschaft; Innovation; Nachhaltigkeit
+
+[company-foerdermittel-bekommen]
+Bei wem? | kind | Unternehmensberatung; Steuerberater; Bank; Energieberatung
+Wofür? | all | Fördermittel; Investitionszuschuss; Digitalisierung; Forschungszulage; Energieeffizienz; Existenzgründung; Weiterbildung; Neubau; Maschinen
+Was habt ihr vor, und wann soll es losgehen? | note
+Wie viele Leute arbeiten bei euch? | note
+
+[company-bankkredit]
+Bei wem? | kind | Bank; Finanzberater
+Wofür? | all | Firmenkunden; Investitionskredit; Betriebsmittelkredit; Leasing; Förderkredit = KfW; Immobilienfinanzierung; Existenzgründung; Bürgschaft; Factoring
+Wie viel, und wofür genau? | note
+Welche Zahlen könnt ihr zeigen? | note
+
+[company-nachfolge-oder-verkauf]
+Bei wem? | kind | Unternehmensberatung; Steuerberater; Anwalt; Bank
+Wobei braucht ihr Hilfe? | all | Nachfolge; Unternehmensbewertung; Käufersuche = Unternehmensverkauf; Übergabe an die Familie = Familiennachfolge; Finanzierung
+Was für ein Betrieb ist es, und wie viele arbeiten dort? | note
+Bis wann? | note
+
+[company-anwalt-finden]
+Welches Rechtsgebiet? | any | Vertragsrecht; Arbeitsrecht; Gesellschaftsrecht; Markenrecht; Datenschutz; Inkasso; Baurecht; Steuerrecht; Insolvenzrecht; IT-Recht; Wettbewerbsrecht; Vergaberecht; Handelsrecht; Mietrecht = Gewerbemietrecht
+Was ist euch wichtig? | all | @anwalt
+Welche Sprache? | any | @sprachen
+Gibt es eine Frist? | note
+Worum geht es, in zwei Sätzen und ohne Namen? | note
+
+[company-anwalt-finden--vertragsrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | AGB; Kaufvertrag; Mietvertrag = Gewerbemietrecht; Werkvertrag; Kooperationsvertrag; Lizenzvertrag; Franchise
+
+[company-anwalt-finden--arbeitsrecht-fuer-arbeitgeber]
+- Welches Rechtsgebiet?
+Worum genau? | all | Kündigung; Arbeitsvertrag; Abmahnung; Aufhebungsvertrag; Betriebsrat; freie Mitarbeiter = Scheinselbstständigkeit; Betriebsübergang; Homeoffice
+
+[company-anwalt-finden--gesellschaftsrecht]
+- Welches Rechtsgebiet?
+Worum genau? | all | GmbH gründen = GmbH-Gründung; Gesellschaftsvertrag; Geschäftsführer; Unternehmenskauf; Umwandlung; Gesellschafterstreit; Beteiligung
+
+[company-anwalt-finden--markenrecht]
+- Welches Rechtsgebiet?
+Bei wem? | kind | Anwalt; Patentanwalt
+Worum genau? | all | Markenanmeldung; Abmahnung; Patentanmeldung > Patentanwalt; Designschutz; Urheberrecht; Domainrecht
+
+[company-anwalt-finden--datenschutz]
+- Welches Rechtsgebiet?
+Worum genau? | all | Datenschutzbeauftragter; DSGVO; Auftragsverarbeitung; Datenpanne; Schulung
+
+[company-anwalt-finden--inkasso]
+- Welches Rechtsgebiet?
+Worum genau? | all | Forderungsmanagement; Mahnverfahren; Zwangsvollstreckung; Insolvenzrecht; Auslandsinkasso
+
+[company-steuerberater-finden]
+Worum geht es? | all | Buchhaltung; Lohnbuchhaltung; Jahresabschluss; Existenzgründung; Umsatzsteuer; Betriebsprüfung; Nachfolge; internationales Steuerrecht; Wirtschaftsprüfung
+Für welche Branche? | nice | Handwerk; Gastronomie; Heilberufe; E-Commerce; Baulohn; Vereine; Landwirtschaft; Startups; Immobilien
+Was ist euch wichtig? | all | digitale Buchhaltung; DATEV; Lexware; Parkplatz; barrierefrei
+Wie viele Belege und Mitarbeiter habt ihr im Monat? | note
+
+[company-unternehmensberatung]
+Wobei braucht ihr Hilfe? | all | Strategie; Prozessoptimierung; Sanierung; Vertrieb; Digitalisierung; Personalentwicklung; Kostensenkung; Marketing; Nachfolge; Organisationsentwicklung
+Für welche Branche? | nice | Handwerk; Mittelstand; Gastronomie; Industrie; Handel; Gesundheitswesen; Startups
+Was läuft gerade nicht gut? | note
+Bis wann, und mit welchem Budget? | note
+
+[company-lieferanten-finden]
+Bei wem? | kind | Großhandel; Hersteller; Hofladen; Bauernhof; Brauerei; Weingut; Kaffeerösterei; Imkerei; Metzgerei; Bäckerei; Druckerei; Gärtner
+Was ist euch wichtig? | all | Bio; regional; Fairtrade; Lieferung; Zertifizierung
+Was genau braucht ihr, wie viel und wie oft? | note
+Bis wann? | note
+
+[company-lieferanten-finden--grosshaendler]
+Wofür? | all | Lebensmittel; Getränke > Getränkemarkt; Kaffee > Kaffeerösterei; Gastronomiebedarf; Obst und Gemüse; Fleisch > Metzgerei; Elektro; Sanitär; Baustoffe > Baufachhandel; Büromaterial; Verpackung; Reinigungsmittel; Textilien
+
+[company-lieferanten-finden--hersteller]
+Was soll hergestellt werden? | all | Metallteile = Metallverarbeitung > Metallbau, Maschinenbau; Kunststoffteile = Kunststoffverarbeitung; Drehteile > Metallbau, Maschinenbau; Möbel > Schreiner; Textilien; Verpackungen > Druckerei; Elektronik; Lebensmittel; Kosmetik; Holzprodukte > Schreiner, Sägewerk; Prototypen > Maschinenbau; Lohnfertigung > Metallbau, Maschinenbau
+
+[company-lieferanten-finden--regionale-erzeuger]
+Bei wem? | kind | Hofladen; Bauernhof; Weingut; Brauerei; Imkerei; Gärtner; Käseladen; Metzgerei; Brennerei
+Was braucht ihr? | all | Eier; Milch; Käse > Käseladen; Gemüse; Obst; Kartoffeln; Fleisch > Metzgerei; Honig > Imkerei; Wein > Weingut; Bier > Brauerei; Mehl; Kräuter > Gärtner
+
+[company-dienstleister-finden]
+Was genau braucht ihr? | note
+Bis wann, und mit welchem Budget? | note
+
+[company-dienstleister-finden--software-und-it]
+Wobei braucht ihr Hilfe? | all | IT-Support; SAP; Microsoft 365; Cloud; IT-Sicherheit; App-Entwicklung; Webentwicklung; Onlineshop; künstliche Intelligenz; ERP; Netzwerk; Datensicherung; Telefonanlage
+
+[company-dienstleister-finden--website-und-werbung]
+Bei wem? | kind | Werbeagentur; Webdesigner; Grafikdesigner; Fotograf; Druckerei; Schilderhersteller
+Was braucht ihr? | all | Website > Webdesigner; Instagram; SEO > Webdesigner; Google Ads; Logo > Grafikdesigner; Text; Video; Print = Printdesign > Grafikdesigner; Fahrzeugbeschriftung > Schilderhersteller; Onlineshop; Newsletter; Employer Branding
+
+[company-dienstleister-finden--druck]
+Bei wem? | kind | Druckerei; Copyshop; Textildruck; Schilderhersteller; Buchbinder
+Was soll gedruckt werden? | all | Visitenkarten; Flyer; Broschüren; Plakate; Etiketten; Verpackungen; Textildruck > Textildruck; Aufkleber; Banner > Schilderhersteller; Fahrzeugbeschriftung > Schilderhersteller; Kataloge
+Was ist euch wichtig? | all | Express; Umweltpapier; Lieferung; kleine Auflage
+
+[company-dienstleister-finden--reinigung]
+Was soll gereinigt werden? | all | Büroreinigung; Praxisreinigung; Treppenhaus; Fensterreinigung > Fensterreinigung; Industriereinigung; Bauendreinigung; Grundreinigung; Winterdienst; Teppich > Teppichreinigung
+Wie viele Quadratmeter, und wie oft? | note
+
+[company-dienstleister-finden--transport]
+Bei wem? | kind | Spedition; Kurierdienst; Umzugsfirma; Busunternehmen; Taxiunternehmen
+Was soll transportiert werden? | all | Paletten = Stückgut; Express; Kühltransporte; Schwertransport; Gefahrgut; Seefracht; Luftfracht; Umzug > Umzugsfirma; Möbel > Umzugsfirma; Lagerung; Dokumente > Kurierdienst
+Von wo nach wo, und wie oft? | note
+
+[company-dienstleister-finden--fotos]
+Was soll fotografiert werden? | all | Produktfotos; Mitarbeiterfotos = Businessportrait; Architektur; Veranstaltungen; Food = Foodfotografie; Imagefilm; Drohne; Social Media
+Was ist euch wichtig? | all | vor Ort; Studio; Express; Bildbearbeitung
+
+[company-raeume-finden]
+Wie groß, und was darf es im Monat kosten? | note
+Ab wann, und für wie viele Leute? | note
+
+[company-raeume-finden--buero]
+Wo? | kind | Coworking; Immobilienmakler; Hausverwaltung
+Was braucht ihr? | all | Büro; Besprechungsraum; Geschäftsadresse; möbliert; rund um die Uhr = 24/7; Küche; Parkplatz; barrierefrei; schnelles Internet; Klimaanlage
+
+[company-raeume-finden--laden-oder-lager]
+Was sucht ihr? | all | Ladenlokal; Lagerhalle; Büro; Praxis = Praxisräume; Gastronomie; Produktionshalle; Grundstück; Rampe; Parkplatz
+
+[company-fahrzeuge-und-geraete-beschaffen]
+Was genau, und wie viele? | note
+Ab wann, und für wie lange? | note
+
+[company-fahrzeuge-und-geraete-beschaffen--firmenwagen]
+Bei wem? | kind | Autohaus; Autovermietung; Gebrauchtwagenhändler
+Welche Marke? | any | @marken
+Was ist euch wichtig? | all | Leasing; Elektroauto; Transporter; Langzeitmiete; Gewerbekunden; Fahrzeugeinrichtung; gebraucht; Automatik
+
+[company-fahrzeuge-und-geraete-beschaffen--dienstraeder]
+Was ist euch wichtig? | all | JobRad; Leasing; E-Bike; Lastenrad; Werkstatt; vor Ort
+
+[company-fahrzeuge-und-geraete-beschaffen--maschinen-auf-zeit]
+Bei wem? | kind | Baumaschinenverleih; Werkzeugverleih; Landmaschinen; Festausstatter
+Was braucht ihr? | any | Minibagger > Baumaschinenverleih; Radlader > Baumaschinenverleih; Hebebühne > Baumaschinenverleih; Gabelstapler > Baumaschinenverleih; Stromerzeuger > Baumaschinenverleih; Bautrockner > Bautrocknung; Rüttelplatte > Baumaschinenverleih; Gerüst > Gerüstbau; Container; Anhänger
+Was ist euch wichtig? | all | Lieferung; Langzeitmiete; mit Fahrer; Notdienst
+
+[company-firma-absichern]
+Bei wem? | kind | Versicherung; Finanzberater
+Wogegen? | all | Betriebshaftpflicht; Cyberversicherung; Berufshaftpflicht; Firmenrechtsschutz; Inhaltsversicherung; Betriebsunterbrechung; Kfz-Flotte = Flottenversicherung; Gebäudeversicherung; betriebliche Altersvorsorge; D&O-Versicherung
+Was macht ihr, und wie viele seid ihr? | note
+Welche Versicherungen habt ihr schon? | note
+
+[company-unterkunft-fuer-mitarbeiter-finden]
+Welche Unterkunft? | kind | Monteurzimmer; Ferienwohnung; Pension; Hotel; Hostel
+Für wie viele Personen? | seats
+Was braucht ihr? | all | Küche; Einzelbetten; Parkplatz; WLAN; Waschmaschine; Frühstück; Langzeitmiete
+Von wann bis wann? | note
+Was darf es pro Nacht kosten? | note
+
+[company-partner-finden]
+Welche Firmen? | kind | Fotograf; Blumenladen; Eventlocation; Catering; Friseur; Hotel; Steuerberater; Anwalt; Werbeagentur; Software; Handwerk; Architekt; Fitnessstudio; Physiotherapie
+Was passt zu euch? | nice | Partner; Kooperation; regional; Hochzeiten; Nachhaltigkeit; Empfehlung; Netzwerk
+Was bringt ihr mit, und was hat der Partner davon? | note
+Wie soll es anfangen? | note
+
+[company-partner-finden--forschung-und-hochschule]
+- Was passt zu euch?
+Bei wem? | kind | Hochschule; Forschungsinstitut; Labor
+Welches Gebiet? | all | künstliche Intelligenz; Energie; Batteriespeicher; Medizintechnik; Werkstoffe; Robotik; Biotechnologie; Wasserstoff; Umwelttechnik; Mobilität; IT-Sicherheit
+
+[company-forschungspartner-finden]
+Was ist euer Ziel, und wie weit seid ihr? | note
+Welches Förderprogramm habt ihr im Blick? | note
+
+[company-forschungspartner-finden--hochschulen-und-institute]
+Bei wem? | kind | Hochschule; Forschungsinstitut; Labor
+Welches Gebiet? | all | künstliche Intelligenz; Energie; Batteriespeicher; Medizintechnik; Werkstoffe; Robotik; Biotechnologie; Wasserstoff; Umwelttechnik; Mobilität; IT-Sicherheit
+
+[company-empfehlungspartner-gewinnen]
+Wer soll euch empfehlen? | kind | Steuerberater; Bank; Anwalt; Notar; Unternehmensberatung; Coworking; Immobilienmakler; Architekt; Versicherung; Finanzberater; Hausverwaltung
+Was passt zu euch? | nice | Firmenkunden; Mittelstand; Unternehmen; Existenzgründung; Handwerk; Netzwerk; Startups
+Was hat der Partner davon? | note
+Wem soll er euch empfehlen? | note
+
+[company-personal-ueber-partner-finden]
+Wen sucht ihr, und ab wann? | note
+Was bietet ihr? | note
+
+[company-personal-ueber-partner-finden--personalvermittler]
+Für welchen Bereich? | all | Pflege; Handwerk; Büro = kaufmännisch; IT; Lager; Produktion; Gastronomie; Ingenieure; Ärzte; Führungskräfte; Fachkräfte aus dem Ausland = internationale Fachkräfte
+
+[company-personal-ueber-partner-finden--schulen-und-hochschulen]
+Bei wem? | kind | Hochschule; Berufsschule; Schule; Gymnasium; Volkshochschule; Weiterbildung
+Was passt zu euch? | nice | Karriereservice; Berufsorientierung; Jobbörse; Praktikum; Firmenkontaktmesse; duales Studium
+
+[company-nachwuchs-ueber-schulen-finden]
+Bei wem? | kind | Schule; Gymnasium; Berufsschule; Förderschule; Hochschule; Jugendzentrum
+Was bietet ihr an? | nice | Berufsorientierung; Praktikum; Berufsberatung; Betriebserkundung; Ausbildungsmesse; Girls Day; Projekte
+Welche Plätze habt ihr, und ab wann? | note
+Was erleben die Schüler bei euch? | note
+
+[company-nachwuchs-ueber-schulen-finden--schulen]
+Welche Schulen? | kind | Schule; Gymnasium; Berufsschule; Förderschule; Jugendzentrum
+
+[company-nachwuchs-ueber-schulen-finden--hochschulen]
+Welche Fächer passen zu euch? | nice | Elektrotechnik; Maschinenbau; Informatik; Wirtschaft; Bauingenieurwesen; Gestaltung; Soziale Arbeit; Pflege
+
+[company-stellplaetze-finden]
+Wo soll es stehen? | kind | Supermarkt; Hotel; Fitnessstudio; Einzelhandel; Tankstelle; Krankenhaus; Schwimmbad; Baumarkt; Kino; Hochschule; Campingplatz; Einkaufszentrum; Coworking
+Was hat ein guter Platz? | nice | Parkplatz; Eingangsbereich; rund um die Uhr = 24/7; Veranstaltungen; Familien; Selbstbedienung
+Wie viel Platz und Strom braucht ihr? | note
+Was bekommt der Partner dafür? | note
+
+[company-gemeinsame-aktion-vor-ort]
+Mit wem? | kind | Einzelhandel; Cafe; Restaurant; Blumenladen; Buchhandlung; Modegeschäft; Friseur; Galerie; Weinhandlung; Museum; Bäckerei; Kosmetikstudio
+Was passt zu euch? | nice | Stadtfest; regional; Veranstaltungen; Gutschein; Kundenkarte; Familienbetrieb
+Was habt ihr vor, und wann? | note
+Was kostet es, und was hat jeder davon? | note
+
+[company-presse-erreichen]
+Wen? | kind | Zeitung; Radio
+Was passt zu eurer Nachricht? | nice | Redaktion; Lokales; Wirtschaft; Kultur; Sport; Podcast; Veranstaltungstipps
+Was ist neu daran, und wann passiert es? | note
+Wen kann man dazu sprechen oder fotografieren? | note
+
+[company-ort-fuer-eine-veranstaltung]
+Wo? | kind | Eventlocation; Hotel; Restaurant; Coworking; Schloss; Weingut; Museum; Kegelbahn; Bowlingbahn; Biergarten; Brauerei; Theater
+Für wie viele Personen? | seats
+Was braucht ihr? | all | eigener Raum = separater Raum; Beamer; Catering; Übernachtung; Buffet; Terrasse; Bühne; Parkplatz; barrierefrei; WLAN
+Welches Essen? | all | @essen
+An welchem Tag, und wie lange? | note
+Welches Budget habt ihr? | note
+
+[company-ort-fuer-eine-veranstaltung--sommerfest]
+Wo? | kind | Biergarten; Eventlocation; Restaurant; Weingut; Brauerei; Bauernhof; Schloss; Grillplatz; Strandbar; Hotel
+Was braucht ihr? | all | Terrasse; Garten; Grillbuffet; Catering; Livemusik = Live-Musik; Spielecke; Bühne; überdacht; Parkplatz; barrierefrei
+
+[company-ort-fuer-eine-veranstaltung--weihnachtsfeier]
+Wo? | kind | Restaurant; Eventlocation; Hotel; Bowlingbahn; Kegelbahn; Brauerei; Weingut; Kochschule; Escape-Room; Bar; Schloss
+Was braucht ihr? | all | Weihnachtsfeier; eigener Raum = separater Raum; Buffet; Glühwein; Livemusik = Live-Musik; Kegelbahn > Kegelbahn; Bowling > Bowlingbahn; Übernachtung > Hotel; Parkplatz; barrierefrei
+
+[company-ort-fuer-eine-veranstaltung--seminar]
+Wo? | kind | Hotel; Coworking; Eventlocation; Gemeindezentrum; Schloss; Jugendherberge
+Was braucht ihr? | all | Tagungsraum; Beamer; WLAN; Übernachtung; Catering; Gruppenräume; Flipchart; Parkplatz; barrierefrei; Bahnhofsnähe
+
+[company-vorteile-fuer-das-team-aushandeln]
+Bei wem? | kind | Fitnessstudio; Yogastudio; Physiotherapie; Restaurant; Cafe; Sprachschule; Schwimmbad; Fahrradladen; Massagestudio; Kletterhalle
+Was passt zu euch? | nice | Firmenfitness; Firmenkunden; Mittagstisch; Gutschein; Präventionskurs
+Wie viele seid ihr? | note
+Was stellt ihr euch vor (Rabatt, Zuschuss, feste Zeiten)? | note
+
+[company-vorteile-fuer-das-team-aushandeln--mittagessen]
+Bei wem? | kind | Restaurant; Cafe; Bäckerei; Metzgerei; Catering; Imbiss; Bioladen
+Was ist euch wichtig? | all | Mittagstisch; Lieferung; veganes Essen; vegetarisches Essen; Essen halal; regional; Bio; zum Mitnehmen
+
+[company-vorteile-fuer-das-team-aushandeln--sprachen-und-kurse]
+Bei wem? | kind | Sprachschule; Volkshochschule; Weiterbildung
+Welcher Kurs? | any | Deutsch; Englisch; Spanisch; Französisch; Business English; Integrationskurs; Firmenkurse; Onlinekurs
+
+[company-als-redner-gebucht-werden]
+Bei wem? | kind | Hochschule; Bibliothek; Coworking; Volkshochschule; Gemeindezentrum; Hersteller; Krankenhaus; Schule; Kulturzentrum; Bank; Museum
+Was passt zu euch? | nice | Vorträge; Veranstaltungen; Workshops; Weiterbildung; Netzwerk; Gesundheit; Lesungen
+Worüber sprichst du, und wie lange? | note
+Was kostet es, und wo hast du schon gesprochen? | note
+
+[company-etwas-gutes-tun]
+Bei wem? | kind | Tierheim; Tafel; Seniorenheim; Kita; Jugendzentrum; Gemeindezentrum; Förderschule; Hospiz; Kleiderkammer; Verein; Stiftung
+Was passt zu euch? | nice | Ehrenamt; Spenden; Partner; Projekte; Patenschaft; Umwelt; Kinder
+Wie viele seid ihr, und an welchem Tag? | note
+Was könnt ihr mitbringen oder geben? | note
+
+# --- clubs and projects --------------------------------------------------------------------------------------------------------------------
+
+[group-sponsoren-finden]
+Wen fragt ihr? | kind | Bank; Autohaus; Versicherung; Supermarkt; Sportgeschäft; Apotheke; Handwerk; Brauerei; Fitnessstudio; Immobilienmakler; Hersteller; Restaurant; Bauunternehmen; Physiotherapie
+Was passt zu euch? | nice | Sponsoring; Vereine; Spenden; Sport; Jugend; Kultur; regional; Engagement
+Wofür genau ist das Geld oder die Sachspende? | note
+Was bekommt der Sponsor dafür? | note
+Bis wann braucht ihr eine Zusage? | note
+
+[group-spenden-und-stiftungen]
+Wen fragt ihr? | kind | Stiftung; Bank; Supermarkt; Einzelhandel; Hersteller; Apotheke; Drogerie; Baumarkt
+Was fördern sie? | nice | Kinder; Jugend; Bildung; Kultur; Umwelt; Soziales; Sport; Gesundheit; Integration; Tierschutz; Denkmalschutz; Senioren
+Wofür ist das Geld, und wie viel fehlt? | note
+Seid ihr gemeinnützig, und bis wann braucht ihr es? | note
+
+[group-preise-fuer-eine-tombola]
+Wen fragt ihr? | kind | Einzelhandel; Restaurant; Friseur; Buchhandlung; Spielzeugladen; Blumenladen; Bäckerei; Schwimmbad; Kino; Sportgeschäft; Weinhandlung; Kosmetikstudio; Zoo; Drogerie
+Was ist gut für euch? | nice | Gutschein; Vereine; Spenden; Engagement; regional
+Wann ist das Fest, und wie viele kommen? | note
+Wofür ist der Erlös? | note
+
+[group-ausruestung-und-trikots]
+Wen fragt ihr? | kind | Sportgeschäft; Autohaus; Bank; Handwerk; Versicherung; Physiotherapie; Textildruck; Musikgeschäft; Supermarkt; Fitnessstudio
+Was passt zu euch? | nice | Sponsoring; Vereine; Teamsport; Beflockung; Spenden; Jugend
+Was braucht ihr, wie viel und in welchen Größen? | note
+Was bekommt der Betrieb dafür? | note
+
+[group-raum-finden]
+Wo? | kind | Gemeindezentrum; Bibliothek; Kirche; Schule; Jugendzentrum; Seniorentreff; Mehrgenerationenhaus; Kulturzentrum; Restaurant; Eventlocation; Sporthalle; Coworking
+Für wie viele Personen? | seats
+Was braucht ihr? | all | @raum
+An welchen Tagen, und wie lange? | note
+Was könnt ihr zahlen? | note
+
+[group-raum-finden--fest-oder-konzert]
+Wo? | kind | Eventlocation; Kirche; Theater; Kulturzentrum; Gemeindezentrum; Schloss; Restaurant; Biergarten; Grillplatz; Musikclub
+Was braucht ihr? | all | Bühne; Tanzfläche; Tontechnik; Küche; Klavier; Außenbereich; barrierefrei; Parkplatz; kostenlos
+
+[group-raum-finden--training]
+Wo? | kind | Sporthalle; Schule; Fitnessstudio; Tanzschule; Schwimmbad; Kampfsportschule; Yogastudio; Skatepark
+Für welchen Sport? | nice | Volleyball; Basketball; Handball; Fußball; Badminton; Tischtennis; Turnen; Tanz; Kampfsport; Yoga; Rollstuhlsport
+Was braucht ihr? | nice | Vermietung; barrierefrei; Umkleide; Duschen; Parkplatz; Spiegel
+
+[group-helfer-mit-gewerbe]
+Wann und wo ist das Fest, und wie viele kommen? | note
+Welches Budget habt ihr? | note
+
+[group-helfer-mit-gewerbe--verpflegung]
+Wer? | kind | Catering; Metzgerei; Bäckerei; Food-Truck; Getränkemarkt; Eisdiele; Brauerei; Imbiss
+Für wie viele Personen? | seats
+Was braucht ihr? | all | Bratwurst > Metzgerei; Kuchen; Getränke > Getränkemarkt; Buffet; Grillbuffet > Metzgerei; Eis > Eisdiele; Kaffee > Cafe; Lieferung; Kommission
+Welches Essen? | all | @essen
+
+[group-helfer-mit-gewerbe--technik-und-druck]
+Wer? | kind | Druckerei; Veranstaltungstechnik; Festausstatter; Copyshop; Textildruck; Hüpfburgverleih; Schilderhersteller
+Was braucht ihr? | all | Plakate; Flyer; Banner > Schilderhersteller; Tontechnik > Veranstaltungstechnik; Lichttechnik > Veranstaltungstechnik; Bühne > Veranstaltungstechnik; Zelt > Festausstatter; Bierzeltgarnituren > Festausstatter; Toilettenwagen > Festausstatter; T-Shirts = Textildruck > Textildruck
+
+[group-besichtigung-oder-ausflug]
+Wohin? | kind | Museum; Brauerei; Bäckerei; Hofladen; Bauernhof; Hersteller; Zoo; Schloss; Planetarium; Weingut; Imkerei; Feuerwehr; Zeitung; Wertstoffhof
+Für wie viele Personen? | seats
+Was ist euch wichtig? | all | Führung; Kinder; barrierefrei; Verkostung; Workshops; Parkplatz; kostenlos; Museumspädagogik
+An welchem Tag? | note
+Wie alt sind die Teilnehmer? | note
+
+[group-besichtigung-oder-ausflug--betrieb-ansehen]
+Welcher Betrieb? | kind | Brauerei; Bäckerei; Hofladen; Bauernhof; Hersteller; Weingut; Imkerei; Kaffeerösterei; Brennerei; Zeitung; Radio; Feuerwehr; Wertstoffhof; Sägewerk; Käseladen
+Was ist euch wichtig? | all | Betriebsführung; Verkostung; Kinder; barrierefrei; Parkplatz; kostenlos
+
+[group-besichtigung-oder-ausflug--fahrt-mit-uebernachtung]
+Wohin? | kind | Jugendherberge; Hostel; Hotel; Campingplatz; Berghütte; Bauernhof
+Was ist euch wichtig? | all | Vollpension; Selbstversorgung = Küche; Gruppenräume; Lagerfeuer; Sportplatz; barrierefrei; Busparkplatz; Programm für Klassen = Klassenfahrt
+
+[group-presse-erreichen]
+Wen? | kind | Zeitung; Radio
+Was passt zu eurer Nachricht? | nice | Redaktion; Lokales; Vereine; Kultur; Sport; Veranstaltungstipps; Ehrenamt
+Was ist neu daran, und wann passiert es? | note
+Wen kann man dazu sprechen oder fotografieren? | note
+
+[group-flyer-und-plakate-auslegen]
+Wo sollen sie hängen? | kind | Cafe; Bäckerei; Bibliothek; Apotheke; Buchhandlung; Gemeindezentrum; Supermarkt; Arztpraxis; Friseur; Schule; Rathaus; Touristinformation; Kino; Schwimmbad; Bioladen
+Was hilft euch? | nice | Schwarzes Brett; Veranstaltungen; Kultur; Familien; Senioren
+Was steht darauf, und wie groß ist es? | note
+Von wann bis wann soll es hängen? | note
+
+[group-andere-vereine-und-traeger]
+Wen? | kind | Verein; Sportverein; Musikverein; Schule; Kita; Gemeindezentrum; Pflegeeinrichtung; Jugendzentrum; Kulturzentrum; Kirche; Stiftung; Pfadfinder; Tierheim
+Was passt zu euch? | nice | Projekte; Kooperation; Ehrenamt; Jugendarbeit; Integration; Veranstaltungen; Umwelt; Inklusion
+Was habt ihr zusammen vor? | note
+Was bringt ihr mit? | note
+
+[group-andere-vereine-und-traeger--vereine]
+Welche Vereine? | kind | Verein; Sportverein; Musikverein; Schützenverein; Kleingartenverein; Schachverein; Pfadfinder; Turnverein; Fußballverein
+
+[group-fachliche-hilfe]
+Worum geht es genau, und gibt es eine Frist? | note
+Wie groß ist euer Verein? | note
+
+[group-fachliche-hilfe--vereinsrecht]
+Worum genau? | all | Vereinsrecht; Vereinsgründung > Notar; Satzung; Gemeinnützigkeit > Steuerberater; Vorstandshaftung; Stiftungsrecht
+Was ist euch wichtig? | all | Erstberatung; kostenlos; Online-Beratung
+
+[group-fachliche-hilfe--steuern-im-verein]
+Worum genau? | all | Vereine; Gemeinnützigkeit; Spendenbescheinigung; Buchhaltung; Umsatzsteuer; Übungsleiterpauschale; Jahresabschluss
+
+[group-praktikumsplaetze-fuer-eine-klasse]
+Wo? | kind | Handwerk; Kita; Einzelhandel; Werkstatt; Krankenhaus; Seniorenheim; Bank; Software; Architekt; Apotheke; Hotel; Restaurant; Tierarzt; Zeitung; Hersteller
+Was passt gut? | nice | Praktikum; Schülerpraktikum; Ausbildung; Berufsorientierung; Girls Day
+Wie viele Plätze, und in welchen Wochen? | note
+Wie alt sind die Schüler? | note
+
+[group-referenten-und-workshops-holen]
+Wen? | kind | Beratungsstelle; Hochschule; Verein; Volkshochschule; Bibliothek; Polizei; Museum; Musikschule; Kampfsportschule; Feuerwehr
+Worüber? | all | Medien; Gewaltprävention; Ernährung; Klima; Erste Hilfe; Sucht; Finanzen; Integration; Gesundheit; Kunst; Technik; Demokratie
+Was braucht ihr? | nice | Vorträge; Workshops; Schulungen; Fortbildung; kostenlos
+Für wen, wie viele und an welchem Tag? | note
+Welches Budget habt ihr? | note
+
+[group-mit-der-stadt-zusammenarbeiten]
+Wen? | kind | Rathaus; Behörde; Bibliothek; Jugendzentrum; Polizei; Feuerwehr; Wertstoffhof
+Worum geht es? | nice | Grünflächen; Stadtplanung; Kultur; Jugend; Sport; Ehrenamt; Klimaschutz; Zuschüsse; Verkehr; Integration
+Was habt ihr vor, und wo genau? | note
+Was braucht ihr von der Stadt? | note
+
+# --- people --------------------------------------------------------------------------------------------------------------------------------
+
+[person-gruppen-und-orte-finden]
+Wo? | kind | Sportverein; Gemeindezentrum; Bibliothek; Kulturzentrum; Jugendzentrum; Seniorentreff; Mehrgenerationenhaus; Volkshochschule; Spieleladen; Cafe; Musikverein; Kleingartenverein; Kirchengemeinde; Kletterhalle
+Was machst du gern? | all | Stricken > Wollladen; Spieleabend > Spieleladen; Kochen; Singen = Chor > Musikverein; Wandern; Lesen = Lesekreis; Tanzen > Tanzschule; Sprachen = Sprachcafé; Gärtnern > Kleingartenverein; Reparieren = Repair Café; Musik > Musikverein; Schach > Schachverein; Fotografieren; Yoga > Yogastudio
+Was ist dir wichtig? | all | kostenlos; Senioren; Jugendliche; Frauen; Eltern; Anfänger; barrierefrei; queer
+Wann hast du Zeit? | time
+Was möchtest du vorher fragen? | note
+
+[person-gruppen-und-orte-finden--spielelaeden]
+Was machst du gern? | all | Spieleabend; Turniere; Brettspiele; Sammelkarten; Magic; Pokémon; Tabletop; Rollenspiel; Schach
+
+[person-gruppen-und-orte-finden--kreatives]
+Wo? | kind | Musikschule; Tanzschule; Musikverein; Volkshochschule; Atelier; Töpferei; Theater; Kulturzentrum
+Was machst du gern? | all | Singen = Chor > Musikverein; Malen = Malkurs > Atelier, Volkshochschule; Töpfern = Töpferkurs > Töpferei; Nähen = Nähkurs > Volkshochschule; Stricken > Wollladen; Theater spielen = Theatergruppe > Theater; Tanzen; Fotografieren = Fotokurs > Volkshochschule; Schreiben = Schreibwerkstatt > Bibliothek; Musik
+
+[person-gruppen-und-orte-finden--sportverein]
+- Was machst du gern?
+Welcher Sport? | kind | Fußballverein; Volleyballverein; Basketballverein; Handballverein; Tennisverein; Tischtennisverein; Badminton; Turnverein; Leichtathletik; Ruderclub; Schachverein; Bouleverein; Schützenverein; Hockeyverein; Sportverein
+Was ist dir wichtig? | nice | Anfänger; Probetraining; Freizeitgruppe; Frauen; Senioren; Eltern-Kind; barrierefrei
+
+[person-gruppen-und-orte-finden--selbsthilfe]
+- Was machst du gern?
+Wo? | kind | Gemeindezentrum; Beratungsstelle; Krankenhaus; Mehrgenerationenhaus
+Worum geht es? | any | Selbsthilfegruppe; Depression; Sucht = Suchtberatung; Krebs; Trauer; Angst; Demenz; Alleinerziehende; Diabetes
+
+[person-ehrenamt-finden]
+Wo? | kind | Tierheim; Tafel; Seniorenheim; Jugendzentrum; Gemeindezentrum; Kleiderkammer; Hospiz; Feuerwehr; Sportverein; Bibliothek; Museum; Stiftung; Beratungsstelle; Verein
+Was möchtest du tun? | nice | Ehrenamt; Vorlesen; Besuchsdienst; Hausaufgabenhilfe; Gassigehen; Fahrdienst; Kochen; Übersetzen; Naturschutz; Trainer
+Wie viel Zeit hast du, und an welchen Tagen? | note
+Was kannst du gut? | note
+
+[person-ehrenamt-finden--mit-tieren]
+Wo? | kind | Tierheim; Tierpark; Zoo; Bauernhof; Reitstall
+Was möchtest du tun? | nice | Gassigehen; Katzen; Hunde; Pferde; Wildtiere; Pflegestelle; Tierschutz; Ehrenamt
+
+[person-ehrenamt-finden--mit-kindern-und-jugendlichen]
+Wo? | kind | Jugendzentrum; Gemeindezentrum; Schule; Grundschule; Kita; Sportverein; Bibliothek; Pfadfinder; Förderschule
+Was möchtest du tun? | nice | Hausaufgabenhilfe; Vorlesen; Trainer; Patenschaft; Ferienbetreuung; Ehrenamt; Musik
+
+[person-ehrenamt-finden--mit-aelteren-menschen]
+Wo? | kind | Seniorenheim; Tagespflege; Seniorentreff; Hospiz; Pflegedienst; Mehrgenerationenhaus; Gemeindezentrum
+Was möchtest du tun? | nice | Besuchsdienst; Vorlesen; Spaziergang; Musik; Fahrdienst; Computerhilfe; Hospizbegleitung; Ehrenamt
+
+[person-ehrenamt-finden--umwelt-und-natur]
+Wo? | kind | Verein; Kleingartenverein; Tierpark; Gemeindezentrum; Bauernhof
+Was möchtest du tun? | nice | Naturschutz; Garten; Müll sammeln = Müllsammelaktion; Vogelschutz; Wald; Klimaschutz; Repair Café; Foodsharing
+
+[company-vor-ort-sichtbar-werden]
+Wo soll man euch sehen? | kind | Bibliothek; Gemeindezentrum; Cafe; Bäckerei; Apotheke; Arztpraxis; Friseur; Fitnessstudio; Supermarkt; Schule; Kita; Rathaus; Hotel; Touristinformation; Bioladen; Physiotherapie
+Was hilft euch? | nice | Schwarzes Brett; Aushang; Veranstaltungen; Familien; Senioren; Kultur
+Was steht auf dem Aushang, und wie groß ist er? | note
+Von wann bis wann soll er hängen? | note
+
+[group-hilfsangebot-bekannt-machen]
+Wo erreicht ihr die Menschen? | kind | Bibliothek; Gemeindezentrum; Apotheke; Arztpraxis; Kinderarzt; Kita; Schule; Beratungsstelle; Tafel; Kleiderkammer; Kirche; Rathaus; Supermarkt; Volkshochschule; Seniorentreff; Hausarzt
+Was hilft euch? | nice | Schwarzes Brett; Aushang; Beratung; Integration; Familien; Senioren
+Was steht auf dem Aushang, und wie groß ist er? | note
+Von wann bis wann soll er hängen? | note

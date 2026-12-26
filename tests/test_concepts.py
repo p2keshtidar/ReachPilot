@@ -15,6 +15,7 @@ from sqlmodel import Session, select
 
 from reachpilot.agent.fit import FitCheck, _digest
 from reachpilot.app import create_app
+from reachpilot.choices import questions_of
 from reachpilot.concepts import ALL, BY_ID, DEFAULT, TREE, WHO, get, load_tree, usual_places
 from reachpilot.db import init_db
 from reachpilot.i18n import translator
@@ -68,7 +69,8 @@ def test_every_goal_leads_to_a_result(tmp_path, concept):
     c = BY_ID[concept]
     with TestClient(create_app(Settings(_env_file=None, db_url="sqlite://", demo=True, data_dir=str(tmp_path), fetch_delay_s=0))) as client:
         page = client.post("/campaigns", data={"concept": concept, "description": c.example})
-        assert c.title[0] in page.text and c.area[0].split(",")[0] in page.text and all(q in page.text for q in c.questions)
+        exact = client.get(str(page.url).replace("/campaigns", "/api/campaigns")).json()["concept"]  # the example may name a sub-goal
+        assert c.title[0] in page.text and c.area[0].split(",")[0] in page.text and all(q.text in page.text for q in questions_of(exact))
         assert not c.tip[0] or c.tip[0][:30] in page.text
         form = {"offer_summary": c.example, "job_titles": "Python", "industries": "Restaurant", "regions": "Frankfurt am Main"}
         if c.mode == "audience":

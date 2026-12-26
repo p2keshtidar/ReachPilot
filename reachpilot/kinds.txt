@@ -64,6 +64,7 @@ Food-Truck | foodtruck*, food truck*, imbisswagen* | street_vendor=yes | food: f
 Weihnachtsmarkt | weihnachtsmarkt*, weihnachtsmaerkte* | xmas:feature=market | fun: weihnachtsmarkt
 Wochenmarkt | wochenmarkt*, wochenmaerkte*, bauernmarkt* | amenity=marketplace | fun: markt
 Hausarzt | hausarzt*, hausaerzt*, allgemeinarzt*, allgemeinmedizin* | healthcare:speciality=general|family_medicine; amenity=doctors | health: hausarzt|haus(ä|ae)rzt|allgemeinmed | urolog|orthop|neuro|psych|derma|hautarzt|augen|ophthal|frauen|gyn|\bhno\b|hals.nasen|otolar|kardio|cardio|radiolog|chirurg|surgery|zahn|dent|kinder|paediat|onkolog|physio|lunge|pneumo|pulmo|rheuma|venen|schmerz|gastro|allerg|labor|klinikum|bereitschaft|(ä|ae)sthet|brust|plastisch|ergother|logop|podolog|fu(ß|ss)pfl|heilprakt|naturheil|osteopath|chiropra|dialys|nephro|nieren|strahlen|betriebsarzt|arbeitsmed|occupational|notdienst|notfall|emergency|testzentrum|corona|covid|hebamme|midwife|massage|krankenhaus|krankengym|an(ä|ae)sthes|sportmed|patholog|hygien|akupunktur|homeopath|podiatr|speech|therapiezentrum|kosmet|krankenkasse|sanit(ä|ae)ts
+HNO-Arzt | hno*, hals-nasen*, hals nasen ohren arzt*, hals nasen ohren*, hals nasen*, ohrenarzt*, ohrenaerzt* | healthcare:speciality=otolaryngology | health: \bHNO\b|hals.nasen|ohren(arzt|(ä|ae)rzt)
 Internist | internist*, innere medizin | healthcare:speciality=internal | health: internist|innere medizin
 Chirurg | chirurg* | healthcare:speciality=surgery|trauma | health: chirurg
 Radiologe | radiolog*, +mrt, roentgen* | healthcare:speciality=radiology|diagnostic_radiology | health: radiolog|r(ö|oe)ntgen|\bMRT\b
@@ -122,7 +123,7 @@ Stoffladen | stoffladen*, stofflaeden, stoffe | shop=fabric; ?shop=sewing | shop
 Wollladen | wolle, wollladen*, strickwolle*, garn, garne, haekelgarn* | shop=wool; ?shop=sewing | shop: \bwoll(?!ert|en|ner|mann|weber|ny|schl)|maschen|strick(?!er\b)
 Fachgeschäft für Gewürze | gewuerz* | shop=spices | shop: gew(ü|ue)rz
 Käseladen | kaeseladen*, kaesegesch*, kaesetheke* | shop=cheese | shop: k(ä|ae)se
-Badstudio | badstudio*, badausstellung*, badezimmermoebel | shop=bathroom_furnishing | shop: \bbad(studio|ausstellung|haus)?\b|b(ä|ae)der
+Badstudio | badstudio*, badausstellung*, badezimmermoebel | shop=bathroom_furnishing | shop+office: badstudio|badausstell|bad.?design|badsanier|badeinricht|badambiente|badwerk|badwelt|b(ä|ae)der|(&|und|\+) ?bad\b|\bbad ?(&|und|\+)|\bbad (heizung|fliesen|sanit|k(ü|ue)che|ausstell)
 Gardinenladen | gardinen*, vorhaenge*, +rollos, +plissee* | shop=curtain|window_blind | shop: gardinen|vorh(ä|ae)ng|sonnenschutz|plissee
 Perückenladen | peruecke*, zweithaar* | shop=wigs | shop: per(ü|ue)cke|zweithaar
 Dessousladen | dessous*, unterwaesche*, +bh, +bhs, +bademode* | shop=clothes & clothes=underwear | shop: dessous|w(ä|ae)sche(?!rei)|lingerie|mieder

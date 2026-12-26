@@ -7,6 +7,7 @@ import json
 import logging
 import re
 import sqlite3
+from collections import defaultdict
 from collections.abc import Iterable
 from contextlib import closing
 from functools import lru_cache
@@ -25,7 +26,7 @@ from reachpilot.sources.base import Candidate
 from reachpilot.sources.exact import EXACT, is_other, is_strict
 from reachpilot.sources.kinds import NAMED, of_kind, osm_filters
 from reachpilot.sources.osm import OSMSource
-from reachpilot.sources.tiles import conditions, filter_of
+from reachpilot.sources.tiles import GROUPS, conditions
 
 log = logging.getLogger(__name__)
 STATES = set(
@@ -94,6 +95,63 @@ def named_so(kind: str, tags: dict[str, str]) -> bool:
     if not exact or not exact.alone or not tags.get("name") or is_other([kind], tags):
         return False
     return any('"name"' in r and matches(r, tags) for r in exact.rules)
+
+
+class Area:
+    """All places around a point, sorted by their tags: a hundred questions about them take hardly longer than one."""
+
+    def __init__(self, rows: list[tuple]) -> None:
+        self.rows = rows  # kind, number, latitude, longitude
+        self.tags: list[dict[str, str]] = [json.loads(row[4]) for row in rows]
+        self._sorted: dict[str, dict[str, list[int]]] = {}
+
+    SORTS = ("office", "amenity", "shop", "leisure", "tourism")
+
+    def _by(self, key: str) -> dict[str, list[int]]:
+        """The places with this tag under each of its values. 'office=lawyer' and the like stand together under ''."""
+        if key not in self._sorted:
+            table = defaultdict(list)
+            for i, tags in enumerate(self.tags):
+                value = tags.get(key) if key else next((f"{k}={tags[k]}" for k in self.SORTS if k in tags), None)
+                if value is not None:
+                    table[value].append(i)
+            self._sorted[key] = table
+        return self._sorted[key]
+
+    def _met(self, rule: str) -> set[int]:
+        (key, how, value), *rest = _tests(rule) or [("", "=", "-")]
+        first = (at for v, at in self._by(key).items() if not how or (v == value if how == "=" else value.search(v)))
+        return {
+            i
+            for at in first
+            for i in at
+            if all(k in self.tags[i] and (not h or (self.tags[i][k] == v if h == "=" else v.search(self.tags[i][k]))) for k, h, v in rest)
+        }
+
+    def _named(self, industries: list[str]) -> set[int]:
+        """Places whose tags say little, but whose name says it all."""
+        out = set()
+        for groups, pattern in of_kind(industries, NAMED):
+            name = re.compile(pattern, re.I)
+            for group in groups.split():
+                for value, at in self._by("").items():
+                    sort, _, kind = value.partition("=")
+                    if kind in GROUPS[group] and (sort == "office") == (group in ("office", "public")):
+                        out |= {i for i in at if name.search(self.tags[i]["name"])}
+        return out
+
+    def of(self, industries: list[str], keywords: list[str] = ()) -> set[int]:
+        """The places of these kinds."""
+        strict = [k for k in industries if is_strict(k)]  # a canoe club is no canoe rental
+        others = [k for k in industries if k not in strict]
+        out = {i for rule in (osm_filters(others, list(keywords)) if others or not strict else []) for i in self._met(rule)}
+        for kind in strict:
+            out |= {i for i in set().union(*map(self._met, osm_filters([kind], []))) if not is_other([kind], self.tags[i])}
+        out |= {i for i in self._named(industries) - out if others or not is_other(strict, self.tags[i])}
+        kinds = fold(" ".join(industries))
+        if re.search(r"arzt|aerzt|praxis|loge\b", kinds) and not re.search(r"zahn|kiefer|oral|dent", kinds):
+            out = {i for i in out if self.tags[i].get("amenity") != "dentist"}
+        return out
 
 
 def _same_town(a: str, b: str) -> bool:
@@ -176,33 +234,18 @@ class OwnMap(OSMSource):
 
     def _elements(self, region: str, profile: TargetProfile) -> tuple[float, float, list[dict]]:
         lat, lon = self._geocode(region)
-        km = min(profile.radius_km, 50)
+        area = Area(self._around(lat, lon, min(profile.radius_km, 50)))
+        found = sorted(area.of(profile.industries, profile.keywords))
+        return lat, lon, [dict(zip(("type", "id", "lat", "lon"), area.rows[i][:4], strict=True)) | {"tags": area.tags[i]} for i in found]
+
+    def _around(self, lat: float, lon: float, km: float) -> list[tuple]:
         north, east = km / 111, km / km_between(lat, lon, lat, lon + 1)
         rows = self._ask(
             "SELECT p.kind, p.number, p.lat, p.lon, p.tags FROM spot s JOIN place p ON p.id = s.id "
             "WHERE s.south >= ? AND s.north <= ? AND s.west >= ? AND s.east <= ?",
             (lat - north, lat + north, lon - east, lon + east),
         )
-        strict = [k for k in profile.industries if is_strict(k)]  # a canoe club is no canoe rental
-        others = [k for k in profile.industries if k not in strict]
-        rules, named = osm_filters(others, profile.keywords) if others or not strict else [], of_kind(profile.industries, NAMED)
-        by_kind = [(k, osm_filters([k], [])) for k in strict]
-        by_name = filter_of([], named) if named else None
-        kinds = fold(" ".join(profile.industries))
-        no_dentist = bool(re.search(r"arzt|aerzt|praxis|loge\b", kinds)) and not re.search(r"zahn|kiefer|oral|dent", kinds)
-        out = []
-        for kind, number, y, x, raw in rows:
-            tags = json.loads(raw)
-            if no_dentist and tags.get("amenity") == "dentist":
-                continue
-            fits = any(matches(r, tags) for r in rules) or any(any(matches(r, tags) for r in rs) and not is_other([k], tags) for k, rs in by_kind)
-            if not fits:
-                sort = next(((k, tags[k]) for k in ("office", "amenity", "shop", "leisure", "tourism") if k in tags), None)
-                if not by_name or not sort or not by_name(sort[0], sort[1], tags["name"]) or (not others and is_other(strict, tags)):
-                    continue
-            if km_between(lat, lon, y, x) <= km:
-                out.append({"type": kind, "id": number, "lat": y, "lon": x, "tags": tags})
-        return lat, lon, out
+        return [row for row in rows if km_between(lat, lon, row[2], row[3]) <= km]
 
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
         """The nearest ones, but whoever has on the map what was asked for comes along from anywhere in the area."""
@@ -218,6 +261,22 @@ class OwnMap(OSMSource):
 
     def count(self, profile: TargetProfile) -> int:
         return len(self.search(profile, 5000))
+
+    def tally(self, profile: TargetProfile, kinds: list[str], wishes: list[str]) -> dict:
+        """While somebody still fills in the form: how many places of every kind there are, how many of those that are looked for have on the map what
+        could be asked for, and how many of them everything that is asked for. What the map cannot know is left out."""
+        from reachpilot.agent.fit import proofs  # both need the names of the map
+        from reachpilot.facts import knows, on_map
+
+        rows = {row[:2]: row for region in profile.regions[:3] for row in self._around(*self._geocode(region), min(profile.radius_km, 50))}
+        area, needs = Area(list(rows.values())), profile.must_have
+        found = [area.tags[i] for i in area.of(profile.industries, profile.keywords)]
+        return {
+            "places": len(found),
+            "proven": sum(proofs(needs, tags["name"], tags) == len(needs) for tags in found) if needs else None,
+            "kinds": {k: len(area.of([k])) for k in kinds},
+            "wishes": {w: sum(bool(on_map(w, tags)) for tags in found) for w in wishes if knows(w)},
+        }
 
     def locate(self, cand: Candidate) -> str:
         return super().locate(cand) if self.client else ""

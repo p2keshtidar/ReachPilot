@@ -68,6 +68,9 @@ if (box) {
   const state = box.querySelector("[data-state]");
   const again = box.querySelector("[data-again]");
   const list = (name, sep = /[,;\n]/) => (form.elements[name]?.value || "").split(sep).map((x) => x.trim()).filter(Boolean);
+  const HOW = { industries: ["kind"], nice_to_have: ["nice"], must_have: ["any", "all", "one"] };
+  const picks = (name) => [...form.querySelectorAll(".asks[data-how] .choice input")].filter((x) => HOW[name]?.includes(x.closest(".asks").dataset.how));
+  const both = (name, sep) => [...picks(name).filter((x) => x.checked && x.value).map((x) => x.value), ...list(name, sep)];
   const load = async () => {
     state.textContent = text.wait;
     again.hidden = true;
@@ -76,8 +79,8 @@ if (box) {
     let r;
     try {
       r = await api("POST", box.dataset.assist, {
-        offer_summary: form.elements.offer_summary.value, job_titles: list("job_titles"), industries: list("industries"), regions: list("regions"),
-        must_have: list("must_have", /\n/), nice_to_have: list("nice_to_have"), keywords: list("keywords"),
+        offer_summary: form.elements.offer_summary.value, job_titles: list("job_titles"), industries: both("industries"), regions: list("regions"),
+        must_have: both("must_have", /\n/), nice_to_have: both("nice_to_have"), keywords: list("keywords"),
         employment_type: form.elements.employment_type?.value || "", radius_km: parseInt(form.elements.radius_km.value) || 25, details: form.elements.details.value,
       });
     } catch { state.textContent = text.failed; again.hidden = false; return; }
@@ -94,8 +97,9 @@ if (box) {
       const chip = Object.assign(document.createElement("button"), { type: "button", className: "chip", textContent: "+ " + s.value + " " });
       if (s.note) chip.append(Object.assign(document.createElement("small"), { textContent: s.note }));
       chip.addEventListener("click", () => {
-        const input = form.elements[s.field];
-        input.value = [...list(s.field), s.value].join(", ");
+        const button = picks(s.field).find((x) => x.value === s.value), input = button || form.elements[s.field];
+        if (button) button.checked = true;
+        else input.value = [...list(s.field), s.value].join(", ");
         input.dispatchEvent(new Event("input", { bubbles: true })); // the route above shows the new answer
         const near = chip.nextElementSibling || (chip.previousElementSibling?.matches("button") ? chip.previousElementSibling : again); // the keyboard stays where it is
         chip.remove();
@@ -112,11 +116,12 @@ if (box) {
 const counting = document.querySelector("form[data-places]");
 if (counting) {
   const split = (name) => (counting.elements[name]?.value || "").split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
+  const kinds = () => [...[...counting.querySelectorAll('.asks[data-how="kind"] input:checked')].map((x) => x.value), ...split("industries")];
   let timer, tries = 0;
   const ask = async () => {
     let r;
     try {
-      r = await api("POST", counting.dataset.places, { industries: split("industries"), regions: split("regions"),
+      r = await api("POST", counting.dataset.places, { industries: kinds(), regions: split("regions"),
         radius_km: Math.min(Math.max(parseInt(counting.elements.radius_km.value) || 50, 1), 200), small_only: !!counting.elements.small_only?.checked });
     } catch { return; }
     for (const out of counting.querySelectorAll("[data-many]")) {
@@ -126,7 +131,7 @@ if (counting) {
     if (Object.values(r).includes(null) && tries++ < 12) timer = setTimeout(ask, 1500); // the archives are still being loaded
   };
   counting.addEventListener("input", (e) => {
-    if (!["industries", "regions", "radius_km", "small_only"].includes(e.target.name)) return;
+    if (!["industries", "regions", "radius_km", "small_only"].includes(e.target.name) && !e.target.closest('.asks[data-how="kind"]')) return;
     clearTimeout(timer);
     timer = setTimeout(ask, 350);
   });

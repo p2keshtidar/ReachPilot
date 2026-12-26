@@ -369,16 +369,20 @@ def _without_it(criterion: str, body: str) -> dict | None:
 
 def map_proof(profile: TargetProfile, cand: Candidate) -> int:
     """How many needs the map proves already, less those it denies: such a place is read first, however far away the others are."""
-    said = " ".join(str(cand.raw.get(k) or "") for k in ("description", "operator", "brand", "speciality", "note", "alt_name", "official_name"))
+    return proofs(profile.must_have, cand.name, cand.raw)
+
+
+def proofs(needs: list[str], name: str, raw: dict) -> int:
+    said = " ".join(str(raw.get(k) or "") for k in ("description", "operator", "brand", "speciality", "note", "alt_name", "official_name"))
     total = 0
-    for need in profile.must_have:
+    for need in needs:
         if is_absence(need):
             continue
-        if when := open_then(need, cand.raw):
+        if when := open_then(need, raw):
             total += 1 if when["verdict"] == "yes" else -1
-        elif on_map(need, cand.raw) or (not re.search(r"\d", need) and told(need, f"{cand.name}\n{said}")):
+        elif on_map(need, raw) or (not re.search(r"\d", need) and told(need, f"{name}\n{said}")):
             total += 1
-        elif denied(need, cand.raw):
+        elif denied(need, raw):
             total -= 1
     return total
 

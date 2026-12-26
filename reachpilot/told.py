@@ -96,7 +96,7 @@ def _pattern(word: str) -> str:
     parts_of = [w for w in re.split(r"[\s-]+", word) if w]
     parts = [stem(w) for w in parts_of]
     if len(parts) > 1:
-        return r"(?<!\w)" + r"\w*[\s-]*".join(_either(p) + (r"(?!\w)" if len(p) < 3 else "") for p in parts)
+        return r"(?<!\w)" + r"\w*['’]?[\s-]*".join(_either(p) + (r"(?!\w)" if len(p) < 3 else "") for p in parts)  # "Girls' Day"
     root = parts[0]
     if not re.search(r"[a-z]", root):  # another script
         return re.escape(root)
@@ -220,6 +220,10 @@ def how_often(wish: str, text: str, most: int = 5) -> int:
 
 
 def _all_told(wish: str, text: str) -> Iterator[str]:
+    if " oder " in wish:  # "Türkisch oder Arabisch": one of them is enough
+        for part in wish.split(" oder "):
+            yield from _all_told(part, text)
+        return
     pattern, whole, passed = ways(wish), fold(text), 0
     castle = bool(_CASTLE.fullmatch(fold(wish)))
     for number, line in enumerate(text.splitlines()):

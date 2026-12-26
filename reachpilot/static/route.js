@@ -7,11 +7,16 @@ if (parts.length > 1) {
   const first = (text) => text.split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
   const several = (items) => (items.length > 1 ? `${items[0]} +${items.length - 1}` : items[0] || "");
   const picked = (name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((x) => x.value);
+  const lines = (name) => value(name).split("\n").map((x) => x.trim()).filter(Boolean);
+  // what is chosen in a part, in the words on the buttons
+  const chosen = (part) => [...form.querySelectorAll(`[data-part="${part}"] .asks :is(.choice input:checked, select)`)].filter((x) => x.value)
+    .map((x) => (x.matches("select") ? x.selectedOptions[0] : x.nextElementSibling.firstChild).textContent.trim());
+  const written = (part) => [...form.querySelectorAll(`[data-part="${part}"] input[name^="q-"]:is([type=text], [type=number])`)].map((x) => x.value.trim()).filter(Boolean);
   const ANSWERS = {
-    what: () => several(first(value("job_titles") || value("industries"))) || value("offer_summary"),
+    what: () => several([...chosen("what"), ...first(value("job_titles") || value("industries"))]) || value("offer_summary"),
     where: () => (value("regions") ? [several(first(value("regions"))), value("radius_km") && `${value("radius_km")} km`].filter(Boolean).join(", ") : form.dataset.open),
-    matter: () => several(value("must_have").split("\n").map((x) => x.trim()).filter(Boolean)) || form.dataset.open,
-    more: () => form.dataset.optional,
+    matter: () => several([...chosen("matter"), ...written("matter"), ...lines("must_have")]) || form.dataset.open,
+    more: () => several([...written("more"), ...lines("details")]) || form.dataset.optional,
     about: () => value("subject") || value("goal"),
     who: () => [value("audience"), several(picked("platforms"))].filter(Boolean).join(", "),
     facts: () => several(value("facts").split("\n").map((x) => x.trim()).filter(Boolean)) || form.dataset.open,
@@ -31,7 +36,7 @@ if (parts.length > 1) {
     return button;
   });
   const next = Object.assign(document.createElement("button"), { type: "button", className: "secondary" });
-  const actions = form.querySelector(":scope > .actions");
+  const actions = form.querySelector(":scope > .actions, :scope > .form-dock > .actions");
   let at = 0;
   const tell = () => stops.forEach((s, i) => { s.lastChild.textContent = ANSWERS[parts[i].dataset.part]?.() || "…"; s.setAttribute("aria-label", `${i + 1}/${parts.length} ${s.firstChild.textContent}: ${s.lastChild.textContent}`); });
   const go = (to, focus = false) => {
@@ -51,7 +56,7 @@ if (parts.length > 1) {
   const help = document.querySelector("[data-assist]");
   document.querySelectorAll("main > .notice").forEach((n) => parts[0].prepend(n)); // a tip about the first question
   if (help) parts[0].append(help); // the suggestions belong to the words they are about
-  form.querySelectorAll("[data-part] details.extra").forEach((d) => { d.open = true; d.classList.add("plain-extra"); });
+  form.querySelectorAll("[data-part] details.extra:not(.fine)").forEach((d) => { d.open = true; d.classList.add("plain-extra"); });
   form.addEventListener("input", tell);
   form.addEventListener("keydown", (e) => { // Enter leads to the next question; the search starts from the last one, or with the button
     if (e.key === "Enter" && e.target.matches("input:not([type=checkbox])") && at < parts.length - 1) { e.preventDefault(); go(at + 1, true); }
@@ -59,4 +64,40 @@ if (parts.length > 1) {
   form.addEventListener("invalid", (e) => { const i = parts.findIndex((p) => p.contains(e.target)); if (i >= 0 && i !== at) go(i); }, true);
   const wrong = parts.findIndex((p) => p.querySelector(".error, .need"));
   go(Math.max(wrong, 0));
+}
+
+// Another kind of job asks other questions: the page comes back with them, and with everything that stands in the form.
+const job = document.querySelector("select[data-goal]");
+job?.addEventListener("change", () => {
+  const to = job.selectedOptions[0].dataset.to;
+  if (!to) return;
+  job.form.append(Object.assign(document.createElement("input"), { type: "hidden", name: "to", value: to }));
+  job.form.action = job.dataset.goal;
+  job.form.submit();
+});
+
+// The number beside every choice: how many places there are, counted on the map of this computer after every change.
+const asking = document.querySelector("form[data-choices]");
+if (asking) {
+  const line = asking.querySelector("[data-tally]"), shown = (n) => n.toLocaleString(document.documentElement.lang);
+  let timer, last;
+  const count = async () => {
+    last?.abort();
+    last = new AbortController();
+    let r;
+    try {
+      const answer = await fetch(asking.dataset.choices, { method: "POST", body: new FormData(asking), signal: last.signal });
+      r = answer.ok ? await answer.json() : {};
+    } catch { return; } // a newer question is on its way
+    for (const pick of asking.querySelectorAll(".choice[data-word]")) {
+      const kind = pick.closest(".asks").dataset.how === "kind", n = (kind ? r.kinds : r.wishes)?.[pick.dataset.word];
+      pick.querySelector("small").textContent = n ? shown(n) : "";
+      pick.classList.toggle("nobody", kind && n === 0);
+    }
+    const text = line.dataset;
+    line.hidden = r.places === undefined;
+    if (!line.hidden) line.textContent = !r.places ? text.none : [text.some.replace("%s", shown(r.places)), r.proven === null ? "" : r.proven ? text.proven.replace("%s", shown(r.proven)) : text.unproven].filter(Boolean).join(" ");
+  };
+  asking.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(count, 350); });
+  count();
 }

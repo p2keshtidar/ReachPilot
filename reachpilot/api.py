@@ -11,6 +11,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Re
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
+from starlette.concurrency import run_in_threadpool
 
 from reachpilot.again import refresh
 from reachpilot.agent.assist import Assist, assist
@@ -19,6 +20,7 @@ from reachpilot.campaign import run as write_campaign
 from reachpilot.concepts import BY_ID
 from reachpilot.db import get_session
 from reachpilot.instant import instant_profile, town_in
+from reachpilot.intake import filled, tally
 from reachpilot.intent import find_goals, notice
 from reachpilot.models import (
     BlindRating,
@@ -257,6 +259,19 @@ def places(campaign_id: int, data: PlacesIn, request: Request, session: Session 
             except ValueError:  # an unknown town
                 out[key] = 0
     return out
+
+
+@router.post("/campaigns/{campaign_id}/choices")
+async def count_choices(campaign_id: int, request: Request, session: Session = Depends(get_session)) -> dict:
+    """The number beside every choice of the form, counted on the map of this computer: how many places of a kind there are, how many of those that
+    are looked for have a terrace, and how many have everything. The form comes as it stands, nothing is stored."""
+    camp, raw = session.get(Campaign, campaign_id), await request.form()
+    if camp is None or not camp.profile_json or camp.mode == "audience":
+        raise HTTPException(404)
+    before = TargetProfile.model_validate_json(camp.profile_json)
+    session.rollback()  # no open transaction while the map is read
+    now = filled(before, {name: [str(x) for x in raw.getlist(name)] for name in raw})
+    return await run_in_threadpool(tally, now, request.app.state.services.sources.get("openstreetmap"))
 
 
 @router.post("/campaigns/{campaign_id}/run", status_code=202)

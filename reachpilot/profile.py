@@ -51,6 +51,7 @@ class TargetProfile(BaseModel):
     trades: SkipJsonSchema[list[str]] = Field(default_factory=list)  # codes for public contracts, see concepts.py
     small_only: SkipJsonSchema[bool] = False  # no public bodies, no large groups
     reading: SkipJsonSchema[int] = 0  # with which understanding of requests the search ran last, see again.py
+    picked: SkipJsonSchema[list[str]] = Field(default_factory=list)  # wishes chosen in the form, see choices.py
 
     @property
     def from_map(self) -> bool:
@@ -62,8 +63,8 @@ class TargetProfile(BaseModel):
         return kind + [m for m in self.must_have if m.strip()]
 
     def own_wishes(self) -> list[str]:
-        """What would be nice in the user's own words, without what the goal adds for everybody."""
-        usual, low = {fold(n) for n in get(self.concept, self.mode).nice}, fold(self.offer_summary)
+        """What would be nice in the user's own words or chosen in the form, without what the goal adds for everybody."""
+        usual, low = {fold(n) for n in get(self.concept, self.mode).nice} - {fold(n) for n in self.picked}, fold(self.offer_summary)
         return [n for n in self.nice_to_have if n.strip() and (fold(n) not in usual or fold(n)[:6] in low)]
 
     def as_text(self) -> str:

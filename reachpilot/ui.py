@@ -14,10 +14,13 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import pass_context
 from markupsafe import Markup
 from sqlmodel import Session, select
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import FormData
 
 from reachpilot import watch
 from reachpilot.again import is_outdated
 from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepare_in_background, run_in_background
+from reachpilot.choices import OPEN_DAYS, OPEN_HOURS, defaults, in_english, moved, questions_of, state_of
 from reachpilot.city import tile_at
 from reachpilot.concepts import BY_ID, TREE, WHO, get
 from reachpilot.db import get_session
@@ -26,12 +29,13 @@ from reachpilot.firm import firms, sender_of
 from reachpilot.frames import picture_idea
 from reachpilot.hours import odd_days
 from reachpilot.i18n import translator
+from reachpilot.instant import instant_profile
+from reachpilot.intake import filled, is_sibling, items, number, siblings
 from reachpilot.intent import micro_goal
 from reachpilot.me import load_me
 from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Entry, Organisation, Post, Project
 from reachpilot.occasions import money
 from reachpilot.path import consent_of, plan
-from reachpilot.pipeline import PLACES
 from reachpilot.profile import TargetProfile, missing_fields
 from reachpilot.quotes import euros
 from reachpilot.rag import add_document, extract_text
@@ -41,6 +45,7 @@ from reachpilot.services import user_agent
 from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing, suitable
 from reachpilot.sources.base import Candidate
 from reachpilot.spelling import mended
+from reachpilot.times import in_english as time_in_english
 from reachpilot.tour import centre_of, point_of
 from reachpilot.views import campaign_view, progress_of, radar
 from reachpilot.ways import GROUPS, for_many, for_match, ways
@@ -188,7 +193,6 @@ async def create(
     session.commit()
     session.refresh(camp)
     from starlette.background import BackgroundTask
-    from starlette.concurrency import run_in_threadpool
 
     # most descriptions are clear enough for code: then the form is there with the very next page
     at_once = await run_in_threadpool(fill_at_once, request.app, camp.id)
@@ -292,8 +296,10 @@ def _look(camp: Campaign) -> dict:
     return {"k": concept, "door": concept.door, "who": WHO}
 
 
-def _intake(request: Request, session: Session, camp: Campaign, profile: TargetProfile | None = None, answers: dict | None = None, status: int = 200):
+def _intake(request: Request, session: Session, camp: Campaign, profile: TargetProfile | None = None, status: int = 200):
     profile = profile or TargetProfile.model_validate_json(camp.profile_json)
+    plan, english = get(camp.concept, camp.mode), language(request) == "en"
+    t = translator(language(request))
     return render(
         request,
         "intake.html",
@@ -303,21 +309,19 @@ def _intake(request: Request, session: Session, camp: Campaign, profile: TargetP
         **_look(camp),
         c=camp,
         p=profile,
-        questions=get(camp.concept, camp.mode).questions,
+        questions=questions_of(camp.concept, camp.mode),
+        w=lambda text: t(in_english(text) if english else text),
+        when=lambda time: time_in_english(f"{time} geöffnet").removeprefix("open ") if english else time,
+        state=state_of(profile),
+        siblings=siblings(plan),
+        usual=defaults(camp.concept, camp.mode),
+        days=OPEN_DAYS,
+        hours=OPEN_HOURS,
         has_docs=session.exec(select(Document)).first() is not None,
         senders=firms(session),
-        answers=answers or {},
         missing=missing_fields(profile, bool(camp.csv_text)),
         tried=status != 200,
     )
-
-
-def _items(value: str) -> list[str]:
-    return list(dict.fromkeys(x.strip() for x in re.split(r"[,;\n]", value) if x.strip()))
-
-
-def _number(value: str, low: int, high: int, default: int) -> int:
-    return min(max(int(value), low), high) if value.strip().isdigit() else default
 
 
 def _audience_page(request: Request, session: Session, camp: Campaign, brief: Brief | None = None, status: int = 200):
@@ -364,10 +368,10 @@ def _start_audience(request: Request, session: Session, camp: Campaign, form: di
             "tone": form.get("tone") if form.get("tone") in TONES else old.tone,
             "voice": "wir" if form.get("voice") == "wir" else "ich",
             "address": "du" if form.get("address") == "du" else "Sie",
-            "avoid": _items(form.get("avoid", "")),
+            "avoid": items(form.get("avoid", "")),
             "use_documents": "use_documents" in form,
-            "per_week": _number(form.get("per_week", ""), 1, 5, old.per_week),
-            "weeks": _number(form.get("weeks", ""), 1, 8, old.weeks),
+            "per_week": number(form.get("per_week", ""), 1, 5, old.per_week),
+            "weeks": number(form.get("weeks", ""), 1, 8, old.weeks),
             "start": form.get("start", ""),
             "event_date": form.get("event_date", "") if get(old.concept, "audience").plan == "event" else "",
         }
@@ -397,6 +401,35 @@ def switch(campaign_id: int, request: Request, to: str = Form(...), session: Ses
     return RedirectResponse(f"/campaigns/{camp.id}", status_code=303, background=BackgroundTask(draft_in_background, request.app, camp.id))
 
 
+def _given(raw: FormData) -> dict[str, list[str]]:
+    return {name: [str(x) for x in raw.getlist(name)] for name in raw}
+
+
+def _sender(session: Session, camp: Campaign, form: dict[str, str]) -> None:
+    if form.get("sender", "").isdigit():
+        camp.sender_id = int(form["sender"]) if int(form["sender"]) in {i for i, _ in firms(session)} else 0
+
+
+@router.post("/campaigns/{campaign_id}/goal")
+async def another_goal(campaign_id: int, request: Request, session: Session = Depends(get_session)):
+    """The same request with another sub-goal, and so with other questions. What stands in the form comes along."""
+    camp, raw = session.get(Campaign, campaign_id), await request.form()
+    to = str(raw.get("to", ""))
+    if camp is None or camp.mode == "audience" or not is_sibling(camp.concept, to):
+        raise HTTPException(404)
+    if camp.status != "intake":
+        raise HTTPException(409, "Diese Suche wurde schon gestartet.")
+    own_map = request.app.state.services.sources.get("openstreetmap")
+    is_town, is_district = getattr(own_map, "is_town", lambda name: True), getattr(own_map, "is_district", None)
+    profile = filled(TargetProfile.model_validate_json(camp.profile_json), _given(raw))
+    fresh = await run_in_threadpool(instant_profile, camp.description, camp.mode, to, is_town, is_district)
+    camp.profile_json, camp.concept = moved(profile, to, fresh).model_dump_json(), to
+    _sender(session, camp, {k: str(v) for k, v in raw.items()})
+    session.add(camp)
+    session.commit()
+    return RedirectResponse(f"/campaigns/{camp.id}", status_code=303)
+
+
 @router.post("/campaigns/{campaign_id}/start")
 async def start(campaign_id: int, request: Request, session: Session = Depends(get_session)):
     camp = session.get(Campaign, campaign_id)
@@ -408,36 +441,10 @@ async def start(campaign_id: int, request: Request, session: Session = Depends(g
     form = {k: str(v) for k, v in raw.items()}
     if camp.mode == "audience":
         return _start_audience(request, session, camp, form, [str(p) for p in raw.getlist("platforms")])
-    old = TargetProfile.model_validate_json(camp.profile_json)
-    answers = {k: v.strip() for k, v in form.items() if k.startswith("answer_") and v.strip()}
-    questions = get(camp.concept, camp.mode).questions
-    details = [f"{q} {answers[f'answer_{i}']}" for i, q in enumerate(questions) if f"answer_{i}" in answers]
-    if form.get("details", "").strip():
-        details.append(form["details"].strip())
-    lists = ("job_titles", "industries", "regions", "keywords", "exclusions", "nice_to_have", "roles_to_address")
-    where = [str(x) for x in raw.getlist("sources") if x in PLACES]
-    chosen = {"sources": where or ["map"], "small_only": "small_only" in form} if "where" in form else {}
-    profile = old.model_copy(
-        update={k: _items(form[k]) for k in lists if k in form}
-        | chosen
-        | {
-            "offer_summary": form.get("offer_summary", "").strip(),
-            "must_have": [x.strip(" -•") for x in form.get("must_have", "").splitlines() if x.strip(" -•")],
-            "employment_type": form.get("employment_type", ""),
-            "remote_ok": "remote_ok" in form,
-            "use_documents": "use_documents" in form,
-            "thorough": "thorough" in form,
-            "radius_km": _number(form.get("radius_km", ""), 1, 200, old.radius_km),
-            "max_results": _number(form.get("max_results", ""), 1, 120, old.max_results),
-            "max_drafts": _number(form.get("max_drafts", ""), 0, 50, old.max_drafts),
-            "details": "\n".join(details),
-        }
-    )
-    if form.get("sender", "").isdigit():
-        camp.sender_id = int(form["sender"]) if int(form["sender"]) in {i for i, _ in firms(session)} else 0
+    profile = filled(TargetProfile.model_validate_json(camp.profile_json), _given(raw))
+    _sender(session, camp, form)
     if missing_fields(profile, bool(camp.csv_text)):
-        shown = profile.model_copy(update={"details": form.get("details", "").strip()})
-        return _intake(request, session, camp, shown, answers, 422)
+        return _intake(request, session, camp, profile, 422)
     camp.profile_json, camp.status, camp.progress = profile.model_dump_json(), "running", ""
     session.add(camp)
     session.commit()

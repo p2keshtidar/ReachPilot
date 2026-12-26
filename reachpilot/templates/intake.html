@@ -7,6 +7,31 @@
 {{ need(key) }}
 {% if help %}<p class="hint">{{ t(help) }}</p>{% endif %}
 {% endmacro %}
+{% macro choice(q, c, chosen) %}<label class="choice" data-word="{{ c.word }}"><input type="{{ 'radio' if q.how == 'one' else 'checkbox' }}" name="{{ q.key }}" value="{{ c.word }}"{% if c.word in chosen %} checked{% endif %}><span>{{ w(c.label) }} <small></small></span></label>{% endmacro %}
+{% macro ask(q) %}{% set chosen = state.chosen.get(q.key, []) %}
+{% if q.how == 'note' %}
+<label class="field" for="{{ q.key }}">{{ w(q.text) }}</label>
+<input type="text" id="{{ q.key }}" name="{{ q.key }}" value="{{ chosen|join(' ') }}">
+{% elif q.how == 'seats' %}
+<label class="field" for="{{ q.key }}">{{ w(q.text) }}</label>
+<input type="number" class="few" id="{{ q.key }}" name="{{ q.key }}" min="1" max="99999" value="{{ chosen|join }}">
+{% elif q.how == 'time' %}
+<fieldset class="asks" data-how="time"><legend>{{ w(q.text) }} <small>{{ t('how_time') }}</small></legend>
+  <div class="pair even">{% for part, options in [('day', days), ('hour', hours)] %}{% set now = chosen[loop.index0] if chosen else '' %}
+    <select name="{{ q.key }}-{{ part }}" aria-label="{{ t('f_' ~ part) }}"><option value="">{{ t('f_' ~ part) }}: {{ t('f_any') }}</option>
+    {% if now and now not in options %}<option value="{{ now }}" selected>{{ when(now) }}</option>{% endif %}
+    {% for x in options %}<option value="{{ x }}"{% if x == now %} selected{% endif %}>{{ when(x) }}</option>{% endfor %}</select>{% endfor %}
+  </div>
+</fieldset>
+{% else %}
+{% set first = q.choices|selectattr('word', 'in', chosen)|list + q.choices|rejectattr('word', 'in', chosen)|list %}{% set most = 16 if first|length < 20 else 14 %}
+<fieldset class="asks" data-how="{{ q.how }}"><legend>{{ w(q.text) }}{% if q.how in ['any', 'all', 'nice', 'not'] %} <small>{{ t('how_' ~ q.how) }}</small>{% endif %}</legend>
+  <div class="choices">{% if q.how == 'one' %}<label class="choice"><input type="radio" name="{{ q.key }}" value=""{% if not chosen %} checked{% endif %}><span>{{ t('f_any') }}</span></label>{% endif %}
+    {% for c in first[:most] %}{{ choice(q, c, chosen) }}{% endfor %}</div>
+  {% if first|length > most %}<details class="more-choices"><summary>{{ t('f_rest') % (first|length - most) }}</summary><div class="choices">{% for c in first[most:] %}{{ choice(q, c, chosen) }}{% endfor %}</div></details>{% endif %}
+</fieldset>
+{% endif %}
+{% endmacro %}
 {% block title %}{{ t('intake_title') }} – ReachPilot{% endblock %}
 {% block hero %}<div class="hero">{{ parts.scene(static_version, k, k.title[1 if lang == 'en' else 0], place=p.regions[0] if p.regions else '', km=p.radius_km) }}</div>{% endblock %}
 {% block main %}
@@ -18,6 +43,8 @@
 {% set job = c.mode == 'job_application' and not p.from_map %}
 {% set places = ['calls'] if 'calls' in k.sources else ['map', 'awards', 'research'] if c.mode in ['sales', 'inquiry'] and k.who == 'company' else [] %}
 {% set open = p.sources|reject('equalto', 'map')|list %}
+{% set kinds = questions|selectattr('how', 'equalto', 'kind')|list %}
+{% set notes = questions|selectattr('how', 'equalto', 'note')|list %}
 <div class="panel assist"{% if open and 'map' not in p.sources %} hidden{% endif %} data-assist="/api/campaigns/{{ c.id }}/assist" aria-live="polite">
   <strong>{{ t('ai_title') }}</strong>
   <p class="muted small" data-state>{{ t('ai_wait') }}</p>
@@ -26,19 +53,23 @@
   <template data-text data-none="{{ t('ai_none') }}" data-done="{{ t('ai_help') }}" data-wait="{{ t('ai_wait') }}" data-failed="{{ t('ai_failed') }}"
     data-job_titles="{{ t('f_job_titles') }}" data-industries="{{ t('f_industries') }}" data-nice_to_have="{{ t('f_nice') }}"></template>
 </div>
-<form method="post" action="/campaigns/{{ c.id }}/start" class="intake"{% if places %} data-places="/api/campaigns/{{ c.id }}/places" data-one="{{ t('where_many') }}"{% endif %} data-next="{{ t('part_next') }}" data-open="{{ t('part_open') }}" data-optional="{{ t('part_optional') }}">
+<form method="post" action="/campaigns/{{ c.id }}/start" class="intake"{% if places %} data-places="/api/campaigns/{{ c.id }}/places" data-one="{{ t('where_many') }}"{% endif %} data-choices="/api/campaigns/{{ c.id }}/choices" data-next="{{ t('part_next') }}" data-open="{{ t('part_open') }}" data-optional="{{ t('part_optional') }}">
+  <button type="submit" class="sr" tabindex="-1" aria-hidden="true">{{ t('start') }}</button>{# Enter starts the search, not the first button with another goal #}
   <section class="part" data-part="what" data-title="{{ t('part_what') }}" data-ask="{{ t('ask_what') }}">
   <label class="field" for="offer_summary">{{ t('f_goal_job' if c.mode == 'job_application' else 'f_goal') }}</label>
   <textarea id="offer_summary" name="offer_summary" class="short">{{ p.offer_summary }}</textarea>
   {{ need('offer_summary') }}
+  {% if siblings|length > 1 and not job %}<fieldset class="asks goals"><legend>{{ t('f_exactly') }}</legend><div class="choices">
+    {% for s in siblings %}<button name="to" value="{{ s.id }}" formaction="/campaigns/{{ c.id }}/goal" formnovalidate class="goal-choice" aria-pressed="{{ 'true' if s.id == k.id else 'false' }}">{{ s.micro[1 if lang == 'en' else 0] }}</button>{% endfor %}
+  </div></fieldset>{% endif %}
   {% if senders and not job %}<label class="field" for="sender">{{ t('f_sender') }}</label>
   <select id="sender" name="sender"><option value="0">{{ t('f_sender_me') }}</option>{% for id, f in senders %}<option value="{{ id }}" {% if id == c.sender_id %}selected{% endif %}>{{ f.firm }}</option>{% endfor %}</select>{% endif %}
   {% if job %}
   {{ text('job_titles', 'f_job_titles', p.job_titles|join(', '), 'f_job_titles_help') }}
   <label class="field" for="employment_type">{{ t('f_employment') }}</label>
-  <select id="employment_type" name="employment_type">
-    <option value="">{{ t('f_any') }}</option>
-    {% for k in ['Werkstudent', 'Praktikum', 'Ausbildung', 'Vollzeit', 'Teilzeit', 'Minijob'] %}<option {% if p.employment_type == k %}selected{% endif %}>{{ k }}</option>{% endfor %}
+  <select id="employment_type" name="employment_type" data-goal="/campaigns/{{ c.id }}/goal">
+    <option value="" data-to="{{ k.id.split('--')[0] }}">{{ t('f_any') }}</option>
+    {% for kind in ['Werkstudent', 'Praktikum', 'Ausbildung', 'Vollzeit', 'Teilzeit', 'Minijob'] %}<option {% for s in siblings if s.employment == kind %}data-to="{{ s.id }}" {% endfor %}{% if p.employment_type == kind %}selected{% endif %}>{{ kind }}</option>{% endfor %}
   </select>
   {% else %}
   {% if places|length > 1 %}
@@ -46,7 +77,15 @@
     {% for x in places %}<label><input type="checkbox" name="sources" value="{{ x }}" {% if x in (p.sources or ['map']) %}checked{% endif %}><span><strong>{{ t('where_' ~ x) }}{% if x != 'map' %} <output data-many="{{ x }}"></output>{% endif %}</strong>{{ t('where_' ~ x ~ '_help') }}</span></label>{% endfor %}
   </fieldset>
   {% endif %}
-  {{ text('industries', 'f_trade' if places == ['calls'] else 'f_industries', p.industries|join(', '), 'f_trade_help' if open else 'f_industries_help') }}
+  {% if kinds %}
+  {% for q in kinds %}{{ ask(q) }}{% endfor %}
+  <label class="field" for="industries">{{ t('f_other_kinds') }}</label>
+  <input type="text" id="industries" name="industries" value="{{ state.kinds|join(', ') }}">
+  {{ need('industries') }}
+  <p class="hint">{{ t('f_other_help') }}{% if usual %} {{ t('f_usual') % (usual|join(', ')) }}{% endif %}</p>
+  {% else %}
+  {{ text('industries', 'f_trade' if places == ['calls'] else 'f_industries', state.kinds|join(', '), 'f_trade_help' if open else 'f_industries_help') }}
+  {% endif %}
   {% endif %}
   {% if open %}{{ text('keywords', 'f_topic', p.keywords|join(', '), 'f_topic_help') }}{% endif %}
   </section><section class="part" data-part="where" data-title="{{ t('part_where') }}" data-ask="{{ t('ask_where') }}">
@@ -58,30 +97,27 @@
   {% if places == ['calls'] %}<p class="hint"><output data-many="calls"></output> {{ t('where_calls') }}</p>{% endif %}
   {% if job %}<label class="check"><input type="checkbox" name="remote_ok" {% if p.remote_ok %}checked{% endif %}> {{ t('f_remote') }}</label>{% endif %}
   </section><section class="part" data-part="matter" data-title="{{ t('part_matter') }}" data-ask="{{ t('ask_matter') }}">
-  <label class="field" for="must_have">{{ t('f_must') }}</label>
-  <textarea id="must_have" name="must_have" class="short">{{ p.must_have|join('\n') }}</textarea>
+  {% set matters = questions|rejectattr('how', 'in', ['kind', 'note'])|list %}
+  {% for q in matters %}{{ ask(q) }}{% endfor %}
+  <label class="field" for="must_have">{{ t('f_must_else' if matters else 'f_must') }}</label>
+  <textarea id="must_have" name="must_have" class="short">{{ state.must|join('\n') }}</textarea>
   <p class="hint">{{ t('f_must_help') }}</p>
-  {% if questions %}
-  <h2>{{ t('f_questions') }}</h2>
-  {% for q in questions %}
-  <label class="field" for="answer_{{ loop.index0 }}">{{ t(q) }}</label>
-  <input type="text" id="answer_{{ loop.index0 }}" name="answer_{{ loop.index0 }}" value="{{ answers.get('answer_' ~ loop.index0, '') }}">
-  {% endfor %}
-  {% endif %}
-  </section><section class="part" data-part="more" data-title="{{ t('part_more') }}" data-ask="{{ t('ask_more') }}">
-  <details class="extra" {% if p.nice_to_have or p.exclusions or p.details or tried %}open{% endif %}><summary>{{ t('f_extra') }}</summary>
-  {{ text('nice_to_have', 'f_nice', p.nice_to_have|join(', ')) }}
-  {{ text('exclusions', 'f_exclusions', p.exclusions|join(', '), 'f_exclusions_help') }}
-  {% if not open %}{{ text('keywords', 'f_keywords', p.keywords|join(', ')) }}{% endif %}
+  </section><section class="part" data-part="more" data-title="{{ t('part_message' if notes else 'part_more') }}" data-ask="{{ t('ask_message' if notes else 'ask_more') }}">
+  {% if notes %}<p class="hint">{{ t('f_message_help') }}</p>{% for q in notes %}{{ ask(q) }}{% endfor %}{% endif %}
   <label class="field" for="details">{{ t('f_details') }}</label>
-  <textarea id="details" name="details" class="short">{{ p.details }}</textarea>
+  <textarea id="details" name="details" class="short">{{ state.details|join('\n') }}</textarea>
   {% if has_docs %}<label class="check"><input type="checkbox" name="use_documents" {% if p.use_documents %}checked{% endif %}> {{ t('b_docs') }}</label>{% endif %}
+  <details class="extra fine"{% if tried %} open{% endif %}><summary>{{ t('part_more') }}</summary>
+  {{ text('nice_to_have', 'f_nice', state.nice|join(', ')) }}
+  {{ text('exclusions', 'f_exclusions', state.no|join(', '), 'f_exclusions_help') }}
+  {% if not open %}{{ text('keywords', 'f_keywords', p.keywords|join(', ')) }}{% endif %}
   {{ text('max_results', 'f_max', p.max_results, 'f_max_help') }}
   {{ text('max_drafts', 'f_drafts', p.max_drafts, 'f_drafts_help') }}
   </details>
   {% if quick %}<label class="check"><input type="checkbox" name="thorough" {% if p.thorough %}checked{% endif %}> {{ t('thorough') }}</label>{% endif %}
   </section>
-  <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div>
+  <div class="form-dock"><p class="tally" data-tally role="status" data-some="{{ t('tally_some') }}" data-none="{{ t('tally_none') }}" data-proven="{{ t('tally_proven') }}" data-unproven="{{ t('tally_unproven') }}" hidden></p>
+  <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div></div>
 </form>
 {% endblock %}
 {% block scripts %}<script type="module" src="/static/route.js?v={{ static_version }}"></script>{% endblock %}

@@ -5,7 +5,7 @@ A wish for a kitchen narrows the search itself: whoever asks for a Persian resta
 import re
 from dataclasses import dataclass
 from difflib import SequenceMatcher
-from functools import lru_cache
+from functools import cached_property, lru_cache
 
 from reachpilot.embed import fold
 
@@ -119,11 +119,11 @@ class Kitchen:
     said: tuple[str, ...]
     names: tuple[str, ...]
 
-    @property
+    @cached_property
     def key(self) -> str:
         return fold(self.word)
 
-    @property
+    @cached_property
     def describes(self) -> bool:
         """'persisch' is a word that bends: persisches Restaurant, persische Küche. 'Sushi' does not."""
         return self.key != "fisch" and self.key.endswith(("isch", "deutsch", "regional", "mediterran", "international"))
@@ -273,11 +273,17 @@ def on_the_menu(raw: dict, english: bool = False) -> str:
     return ", ".join(w.lower() if fold(w).endswith(("isch", "tsch", "onal", "rran")) else w for w in words)
 
 
+@lru_cache(maxsize=2000)
+def _asked(criterion: str) -> tuple[Kitchen, ...]:
+    return tuple(kitchens_in(criterion))
+
+
 def serves(criterion: str, raw: dict) -> str:
     """The proof on the map that a wish such as 'persische Küche' is met, in German. Empty if the map does not say so."""
-    menu, values = on_the_menu(raw), _values(raw)
-    met = next((k for k in kitchens_in(criterion) if any(t in v for t in k.tags for v in values)), None)
+    kitchens = _asked(criterion)
+    values = _values(raw) if kitchens else []
+    met = next((k for k in kitchens if any(t in v for t in k.tags for v in values)), None)
     if not met:
         return ""
-    word = met.word.lower() if met.describes else met.word
+    menu, word = on_the_menu(raw), met.word.lower() if met.describes else met.word
     return f"Karte: {menu}" if word.lower() in menu.lower() else f"Karte: {', '.join(x for x in (word, menu) if x)}"

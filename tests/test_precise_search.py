@@ -206,7 +206,7 @@ def test_intake_flow(settings):
             "regions": "",
             "employment_type": "Werkstudent",
             "must_have": "Python",
-            "answer_0": "5.",
+            "q-was-hast-du-gelernt-und-wie-weit-bist-du": "5.",
         }
         r = client.post(url + "/start", data=form)
         assert r.status_code == 422 and "Diese Angabe brauche ich" in r.text and 'value="5."' in r.text
