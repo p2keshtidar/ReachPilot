@@ -37,6 +37,7 @@ from reachpilot.me import load_me
 from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Entry, Organisation, Post, Project
 from reachpilot.occasions import money
 from reachpilot.path import consent_of, plan
+from reachpilot.pictures import hello, picture, ready_for, world_of
 from reachpilot.profile import TargetProfile, missing_fields
 from reachpilot.quotes import euros
 from reachpilot.rag import add_document, extract_text
@@ -321,6 +322,10 @@ def _intake(request: Request, session: Session, camp: Campaign, profile: TargetP
         c=camp,
         p=profile,
         questions=questions_of(camp.concept, camp.mode),
+        world=world_of(camp.concept),
+        picture=picture,
+        hello=hello,
+        ready_for=ready_for,
         w=lambda text: t(in_english(text) if english else text),
         when=lambda time: time_in_english(f"{time} geöffnet").removeprefix("open ") if english else time,
         state=state_of(profile),

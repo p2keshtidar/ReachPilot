@@ -90,7 +90,8 @@ def test_everything_after_the_search_is_there(site):
 
 def test_the_town_and_the_route_run_without_a_server(site):
     form = (site / "form-3.html").read_text(encoding="utf-8")
-    assert "data-scene" in form and 'data-place="Frankfurt' in form and form.count("data-part=") == 4
+    assert "data-world" in form and "static/pictures.svg" in form and (site / "static/pictures.svg").exists()
+    assert 'data-place="Frankfurt' in form and form.count("data-part=") == 4
     assert (site / "static/scene.js").exists() and (site / "static/route.js").exists()
     head = form[: form.index("</head>")]
     assert (site / "static/travel.js").exists() and head.index("travel.js") < head.index("app.css")  # before the first paint

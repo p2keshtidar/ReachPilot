@@ -30,6 +30,9 @@ goes on listening: "only those within five kilometres", "what about parking?", "
 speaks on your own computer (Whisper and Piper, optional), and it never invents an answer: rules and a small model understand the sentence, the
 local language model is asked only when both are unsure, and everything said about a match is taken from what was found.
 
+**Every search asks in its own picture.** A restaurant is chosen at a laid table, a roofer sits on the roof of a house, a move is loaded into a truck. Tap into
+the picture or on the answers: guests take their seats, the sun moves with the hour, the radius grows around the town sign.
+
 **Your matches in the real town.** The list and the town belong together: rest on a match and the camera flies there. Name a town on the start page and the real one rises behind your sentence. Drag the sun down and the whole app turns to night. Or fly over the actual streets in 3D: houses, squares, rivers and heights from OpenStreetMap, drawn with WebGL and without a
 library. Street names run along their streets, churches have towers of sandstone, and one click turns the town into a map seen from straight
 above, north at the top, with house numbers. The houses of your matches glow, and a planned round of visits can be flown from the air. Where
@@ -239,6 +242,7 @@ flowchart LR
 | `spots.py`, `spots.json`, `scripts/train_spots.py` | Where a trade is missing: features from the map, learned weights, the Huff model, reasons. |
 | `train.py`, `static/train.js`, `static/voice.js` | Practising a conversation, the review by rules, hearing and speaking. |
 | `static/route.js` | The form as four stops. |
+| `pictures.py`, `pictures.txt`, `worlds.txt`, `ready.txt`, `static/world.js` | The picture above the questions, the little pictures on the answers and ready answers. Another word, place or world is one more line. |
 | `social.py`, `frames.py` | Posting plans made before (new ones are not offered), claim checks, hand-written question posts, picture ideas. |
 | `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
 | `projects.txt`, `projects.py` | Undertakings with several searches. |
@@ -299,6 +303,7 @@ This is not legal advice. Check the rules that apply to you before contacting pe
 |---|---|---|
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Businesses near a place | ODbL, © OpenStreetMap contributors |
 | [Bekanntmachungsservice](https://oeffentlichevergabe.de) of the federal government | Public contracts awarded, open calls | CC0 |
+| [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) | The little pictures on the answers | MIT, © Microsoft |
 | [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) | Houses, streets and names for the 3D town, and the places when the map server is busy | ODbL, © OpenStreetMap contributors |
 | [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api) | A second job board, searched on your computer | Free public interface, every match links back; ask the makers before commercial use |
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | The typeface of the headlines | SIL Open Font License 1.1 |

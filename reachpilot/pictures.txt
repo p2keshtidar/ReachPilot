@@ -1,0 +1,421 @@
+# The little picture on every answer of a form. Everybody can add a line: no programming needed.
+# picture: words separated by ;     "zahn*" = begins with it, "*schule" = ends with it, "*tier*" = has it inside. A word without a star has to be the whole answer.
+# When several words fit, the whole answer wins and then the longest word. The pictures are Fluent Emoji (MIT licence) by Microsoft; a new one is
+# added to static/pictures.svg with scripts/build_pictures.py.
+
+# --- food and drink
+spaghetti: italienisches restaurant; italienisch; nudel*
+stuffed-flatbread: türkisches restaurant; türkisch; döner*; imbiss
+green-salad: griechisches restaurant; griechisch; vegetarisch*; salat*; ernährung*; poke*
+curry-rice: indisches restaurant; indisch; nepalesisch*; pakistanisch*
+takeout-box: asiatisch*; asialaden; zum mitnehmen; mongolisch*
+dumpling: chinesisch*; georgisch*
+sushi: japanisch*; sushi*
+shrimp: thailändisch*
+steaming-bowl: vietnamesisch*; ramen*; suppen; koreanisch*; mittagstisch; mittagessen; vollpension; regionale küche
+cooked-rice: persisch*; afghanisch*; usbekisch*; indonesisch*
+pretzel: deutsch*; bayerisch*; schwäbisch*; österreichisch*
+taco: mexikanisch*
+shallow-pan-of-food: spanisch*; tapas; mediterran*; portugiesisch*
+croissant: französisch*; frühstück*; bäckerei; bäcker*
+falafel: arabisch*; syrisch*; falafel*; orientalisch*; israelisch*
+pot-of-food: marokkanisch*; afrikanisch*; äthiopisch*; eritreisch*; eintopf*
+hamburger: amerikanisch*; burger*
+cut-of-meat: argentinisch*; kroatisch*; steak*; metzgerei; brasilianisch*; schnitzel*
+flatbread: libanesisch*; kurdisch*; crêpes*
+bowl-with-spoon: russisch*; polnisch*; ukrainisch*; ungarisch*
+hot-pepper: peruanisch*
+coconut: karibisch*
+shamrock: irisch*; irish pub
+carrot: regional*; gemüse*; obst und gemüse; bio; ernährungsberatung; bio-*
+fork-and-knife-with-plate: international*; restaurant*; gastronomie*; kantine; mensa; verpflegung; food; essen und trinken; fine dining; candle-light-dinner; gastrono*
+pizza: pizz*; flammkuchen*
+fish: fisch*; karpf*
+poultry-leg: hähnchen*
+hot-dog: bratwurst*
+waffle: waffel*
+seedling: vegan*; topfpflanzen; pflanzung; seed; selbst pflücken
+crescent-moon: halal; essen halal; islamisch; nachtdienst; nachts
+star-of-david: koscher
+sheaf-of-rice: glutenfrei; mehl; landwirtschaft
+glass-of-milk: laktosefrei; milch
+hot-beverage: cafe; café; kaffee*; specialty coffee; bistro
+teapot: tee*
+birthday-cake: konditorei; geburtstag*; kindergeburtstag; geburtstagstisch
+shortcake: kuchen
+ice-cream: eis; eisdiele
+pancakes: brunch
+bento-box: buffet; catering; *buffet
+sandwich: fingerfood; snacks; kiosk
+meat-on-bone: grill*; barf
+cook: koch; kochen; kochschule; hausgemacht; ernährungskurs; selbstversorgung
+cooking: herd; küche; küchen*; einbauküche; gastronomiebedarf
+beer-mug: bier; biergarten; brauerei; kneipe; craft-bier
+wine-glass: wein*; verkostung
+cocktail-glass: bar; cocktails; gin
+tropical-drink: strandbar
+tumbler-glass: whisky; brennerei; spirituosenladen; alkohol
+clinking-glasses: sekt; neueröffnung; standesamtliche trauung; vernissage; empfang
+cup-with-straw: getränke*
+bottle-with-popping-cork: junggesellenabschied; jubiläum
+chocolate-bar: pralinen; süßwarenladen
+candy: süß*
+honey-pot: honig
+honeybee: imkerei
+cheese-wedge: käse*; feinkostladen
+egg: eier
+bread: brot
+potato: kartoffeln
+strawberry: erdbeeren
+leafy-green: spargel; kräuter; foodsharing; tafel; grünpflege
+red-apple: obst; gesundheit; lebensmittel*; abokiste
+basket: hofladen; geschenkkorb; picknick; wochenmarkt; regionales; regionale produkte
+cigarette: raucher
+no-smoking: nichtraucher
+fondue: glühwein
+
+# --- the place
+umbrella-on-ground: terrasse; außenplätze; außenbereich; sonnenterrasse
+door: eigener raum; separater raum; türen; haustür; gruppenräume; umkleide; breitere türen; türöffnung; eingangsbereich; ohne termin; offene sprechstunde; einzelzimmer
+playground-slide: spielplatz; spielecke; rutsche; indoorspielplatz
+baby-bottle: hochstuhl; tagesmutter; babyladen; unter 3 jahren
+dog: hund*; große hunde; welpenkurs; junghunde; gassigehen; hund darf mit
+service-dog: hundeführerschein; agility; mantrailing; leinenführigkeit; angsthund
+manual-wheelchair: barrierefrei*; rampe; rollstuhlsport; schwerbehinderung; wohnberatung
+p-button: parkplatz; stellplatz; busparkplatz; parken
+guitar: livemusik; live-musik; gitarre; musikclub; band; ukulele; rock; singer-songwriter; musikgeschäft
+wireless: wlan; schnelles internet; glasfaser; netzwerk
+credit-card: kartenzahlung; kundenkarte; bankkredit
+delivery-truck: lieferung; spedition; lkw; transporter; umzug*; fernumzug; logistik; umzugsfirma; abholservice
+package: umzugskartons; verpackung*; lager; lagerung; einlagerung; selfstorage; großhandel; pakete; paletten; express
+house-with-garden: garten; hausbesuch; einfamilienhaus; zu hause; mietunterkunft; ferienhaus; haus; homeoffice; unterricht zu hause; hausgeburt; familienanschluss
+house: neubau; immobilien*; wohnung; mietwohnung; hausverwaltung; hausmeister; wohngebäudeversicherung; gebäudeversicherung; baufinanzierung; grundschuld; hauskauf; home staging; baufi*; mietrecht; vermietung; miete; vermietet
+houses: reihenhaus; doppelhaushälfte; nachbar*; gemeindezentrum; wohnungseigentum; siedlung
+classical-building: altbau; museum; museumspädagogik; behörde; rathaus; notar; gericht; denkmalschutz; verwaltung; stiftung; geschichte; bürgerservice; öffentlich*; gesellschaftsrecht; kommun*; sanierung; freilichtmuseum
+office-building: mehrfamilienhaus; büro; firmenkunden; unternehmen; gewerbeimmobilie*; eigentumswohnung; apartment; mehrere standorte; mittelstand; betriebsführung; firma*; geschäftsadresse; aufhebung*; wohnungsbau
+elevator: aufzug; treppenlift
+wood: holz*; parkett; dielen abschleifen; laminat; schreiner; massivholz; kork; eiche; kiefer; nussbaum; zimmerei; sägewerk; altholz
+bathtub: bad; badsanierung; badstudio; badmöbel; badewannentür; sanitär
+shower: bodengleiche dusche; dusche*; duschen; glasdusche
+toilet: toilette; toilettenwagen
+roll-of-paper: tapeten; tapezieren; wickeltisch
+couch-and-lamp: möbel*; sofa; polster*; möbliert; raumausstatter; innenarchitektur; wohnen auf zeit; besenrein
+chair: stühle; tisch; esstisch; büromöbel; bierzeltgarnituren; fester schreibtisch; schreibtisch; außenmöbel
+bed: bett; bettdecken; matratze; hotel; pension; übernachtung; unterkunft; einzelbetten; hostel; monteurzimmer; familienzimmer; jugendherberge; schlafen; 2 sterne; kurzzeitpflege; wohnheim; studentenwohnheim
+star: 3 sterne; bewertungen; empfehlung; gegenseitige empfehlung
+glowing-star: 4 sterne; meisterbetrieb
+sparkles: 5 sterne; reinigung*; *reinigung; putzen; vor ort sauber; neuheiten; prophylaxe; bleaching; dauerhaft; feinreinigung
+file-cabinet: schrank; einbauschrank; regal; sicherungskasten; zählerschrank; betriebsmittel*; sekretariat
+fire: kaminofen; ofenbauer; heizungsbau; gasheizung; heizung*; lagerfeuer; pelletheizung; warmwasser; brandschutz; feuerbestattung; therme; energieschulden
+thermometer: wärmepumpe; luft-wasser-wärmepumpe; fußbodenheizung; hydraulischer abgleich; thermografie; erdwärme; klimaneutralität
+snowflake: klimaanlage; klimaservice; klima; kühltransporte; winterdienst; kühlschrank; eishalle
+sun: photovoltaik; solar*; balkonkraftwerk; tageslicht; sonnenstudio; mieterstrom
+high-voltage: strom; elektr*; wallbox; stromerzeuger; energie*; e-check
+light-bulb: beleuchtung; lampen*; lichttechnik; innovation; coaching; energieberatung; strategie; lampengeschäft; gründer*; startups; beratung; *beratung; ideen
+battery: batterie*; akkutausch; stromspeicher; batteriespeicher; ladebuchse
+electric-plug: elektrogeräte; haushaltsgeräte; elektroauto
+window: fenster*; dachfenster; neue fenster; wintergarten; glas*; notverglasung; rollladen; jalousien; balkon; fensterbank; vorhänge
+mirror: spiegel; badspiegel
+hut: dach*; gaube; holzhaus; berghütte; flachdach; gründach; holzterrasse; sturmschaden; schornsteinfeger; vordach; überdacht
+umbrella-with-rain-drops: bei regen; dachrinne; versicherung*; *versicherung; betriebshaftpflicht; berufshaftpflicht; vorsorge*
+brick: fliesen*; naturstein; mosaik; bauen; fassade; fassadendämmung; pflasterarbeiten; baustoffe; estrich; bauunternehmen; putzarbeiten; kellerabdichtung; anbau; granit; marmor; sandstein; großformat; fugen; risse; stuckateur; trockenbau*; keller; dämm*; wärmedämmung; einblasdämmung; kellerdeckendämmung; baufachhandel; einfassung; steinmetz; betonarbeiten; spachteltechnik
+construction: abbruch*; halteverbotszone; straße; bautrockner; bauleitplanung
+building-construction: baumaschinen*; minibagger; umbau; dachausbau; gerüst*; bauträger; tiefbau*; radlader; baulohn; bauendreinigung; hebebühne; baugutachter; bauamt; messebau; rüttelplatte; betonmischer
+construction-worker: handwerk; bauhelfer; monteure; arbeitssicherheit; berufsbekleidung; arbeitsschuhe
+triangular-ruler: architekt*; bauantrag; ingenieurbüro; ingenieure; vermessung; maßanfertigung; statik; tragwerksplanung; stadtplanung; projektsteuerung; freianlagen; objektplanung; passivhaus; sonderanfertigung; bauingenieurwesen; bauabnahme
+hammer-and-wrench: werkstatt; reparatur*; reparieren; wartung; service; möbelmontage; küchenmontage; selbsthilfewerkstatt; repair café; ersatzteile; restaurierung; gegenstände*; baumarkt; betriebs*technik; umarbeitung; instrumentenbauer; hersteller; aufbau
+toolbox: werkzeug*; schlosser; montage; modellbau*; ausrüstung leihen; technische ausrüstung; ausstattung
+hammer: bohrhammer; schmiede*; selbst schmieden
+wrench: klempner; rohr*; gasinstallation; getriebe; inspektion; bremsen
+droplet: wasserschaden; feuchtigkeit; leckortung; bewässerung
+microbe: schimmel*; asbest
+paintbrush: maler; innenräume; lackier*; malen; farbe*; farbenfachgeschäft; innenanstrich
+artist-palette: kunst*; malerei; atelier; design*; galerie; grafik*; künstler; illustration; gestaltung; bastel*; kultur*; ausstellung
+key: schlüsseldienst; schlüssel*; mieten; schließanlage; schloss tauschen; ohne kaution; mietvertrag; übergabe an die familie; autovermietung
+locked: einbruchschutz; tresor; datenschutz*; it-sicherheit; sicherheit; bewachung; dsgvo; cyberversicherung; untersuchungshaft; diskreter verkauf
+bell: sprechanlage; hausnotruf; vorladung
+satellite-antenna: satellitenanlage
+robot: smart home; robotik; künstliche intelligenz; automatisierung; maschinelles lernen
+deciduous-tree: baum*; waldbestattung; wald; waldkindergarten; bäume
+axe: holzernte; häcksler
+scissors: hecke schneiden; friseur; haar*; scheren; trimmen; schneider; krallen schneiden; änderungsschneiderei; kürzen; grünschnitt; dauerwelle
+four-leaf-clover: rollrasen; grünflächen; losverkauf
+duck: teich
+potted-plant: gärtner*; garten*; pflanzen; gartencenter; grünanlagen; blumenabo; schulgarten; außenanlagen; kleingartenverein; pflege der pflanzen
+tractor: rasenmäher; landmaschinen; bauernhof; hof
+bouquet: blumen*; brautstrauß; geburtstagsstrauß; trauerfloristik; tischdekoration; autoschmuck; festausstatter
+house-with-garden: zaun
+derelict-house: messie*; wohnungsauflösung; dachboden
+wastebasket: entrümpelung; entsorgung; sperrmüll; bauschutt; container; müll*
+recycling-symbol: recycl*; altpapier; altglas; umweltpapier; wertstoffhof; recyceltes gold; altöl; nachhaltig*; umwelt*; energieeffizienz; unverpackt*; gebraucht
+globe-showing-europe-africa: klimaschutz; umwelt; umweltschule; export; migration*; integration*; fernreise; rundreise; auslands*; interkult*; internationales steuerrecht; anerkennung von zeugnissen; geografie; fair; fairtrade
+broom: kehren; haushaltshilfe; grundreinigung; treppenhausreinigung
+soap: waschen; wäscherei; waschmaschine; trockner; spülen; drogerie
+ladder: treppe*; treppenhaus; treppenbauer
+magnifying-glass-tilted-left: gutachten; prüfung*; sehtest; marktforschung; betriebsprüfung; führung; evaluation; schatzsuche; energieausweis; sanierungsfahrplan; *gutachten; besichtigung*; betriebsbesichtigung; betriebserkundung; seo; käufersuche
+
+# --- vehicles and travel
+automobile: auto; autos; autohaus; kleinwagen; kombi; autoöffnung; automatik; firmenwagen; carsharing; gebrauchtwagenhändler; autokauf; fahrzeug*; kfz*; mit fahrer; fahrer; fahrdienst; fahrschule; fahrangst; taxi*; unfallgutachten; einwegmiete
+wheel: reifen
+oil-drum: ölwechsel
+dashing-away: auspuff
+collision: unfall*; geburtsschaden; behandlungsfehler; autoglas
+sport-utility-vehicle: cabrio; leasing*; geschäftswagen
+racing-car: kartbahn; oldtimer; motorsport
+pickup-truck: abschleppen; anhänger; ausrückfahrzeug
+minibus: wohnmobil*; 9-sitzer; wohnwagen; food-truck
+motorcycle: motorrad*
+motor-scooter: roller; mofa
+bus: bus*; schülerbeförderung; linienverkehr; personenbeförderung
+bicycle: fahrrad*; e-bike; rennrad; mountainbike; lastenrad; tandem; kinderfahrrad; liegerad; radfahren; radreise; jobrad; dienstrad; fahrräder
+fuel-pump: tankstelle
+clipboard: tüv*; kostenvoranschlag; erstberatung; angebot*; vorgespräch; umfrage; studie; zertifizierung; iso*; termin*
+receipt: festpreis; bußgeld; rechnungswesen; kassensystem; buchhaltung; datev; lexware; umsatzsteuer; steuer*; digitale buchhaltung; lohnbuchhaltung; einkommensteuer; mahnverfahren; nebenkosten; erbschaftsteuer; erp; spendenbescheinigung
+seat: kindersitz
+no-entry: fahrverbot; räumungsklage; mobbing; kündigung*; widerruf; abschiebung; ohne*
+airplane: flug*; reisebüro; pauschalreise; reisen; reiserecht; luftfracht; last minute
+passenger-ship: kreuzfahrt; seefracht
+sailboat: segel*; seebestattung; motorboot; bootsverleih
+canoe: kanu*; ruder*; sup; tretboot
+cityscape: städtereise; stadtentwicklung; stadtplan
+world-map: touristinformation; tourist*; routenplan; stadtplan; reiseführer; vor ort; versandweg
+luggage: koffer; gruppenreise; reisetätigkeit; reiseimpfung
+backpack: rucksack; wander*; ausflug; schülerpraktikum; outdoorladen; schulklassen; pfadfinder
+skis: ski*
+camping: camping*; dauercamping
+tent: zelt
+beach-with-umbrella: strand; ferien*; reiterferien; ferienkurs; ferienjob; bildungsurlaub; surfschule; am see; badesee; elternzeit
+hot-springs: wellness; sauna; hot-yoga
+person-swimming: pool; schwimm*; hallenbad; freibad; babyschwimmen; babybecken; baden; aquafitness; seepferdchen; sprungturm
+castle: schloss
+station: bahnhofsnähe
+locomotive: eisenbahn
+shushing-face: ruhig*; ruhige lage; anonym
+leaf-fluttering-in-wind: fkk
+
+# --- health and beauty
+stethoscope: hausarzt; arztpraxis; ärzte; internist; praxis; kinderarzt; akutsprechstunde; arbeitsmedizin; neue patienten; vorsorgeuntersuchung; kassenzulassung; selbstzahler; medizin*; gastroenterologe; rheumatologe; urologe; heilberufe; krankenkasse zahlt; krankenversicherungsrecht; private krankenversicherung
+tooth: zahn*; *zahnarzt; kiefer*; invisalign; parodontitis; wurzelbehandlung; angstpatienten; vollnarkose; oralchirurg*
+eye: augen*; optiker; grauer star; augenlasern; bildverarbeitung
+glasses: brille; gleitsichtbrille; kinderbrille; brillen*
+sunglasses: sonnenbrille
+diving-mask: kontaktlinsen
+ear: hno-arzt; hörakustiker; hören
+anatomical-heart: kardiologe; gefäßarzt
+lungs: lungenarzt
+brain: neurologe; psycho*; psychiater; verhaltenstherapie; tiefenpsychologie; adhs; trauma; demenz; angst; psychotherapie; depression; gruppentherapie; psychologie
+bone: orthopäde; chirurg; osteopath; chiropraktiker; rückenschule; orthopädie; physiotherapie; krankengymnastik; manuelle therapie; tierphysiotherapie
+hand-with-fingers-splayed: hautarzt; ergotherapie
+drop-of-blood: diabet*
+sneezing-face: allergologe
+x-ray: radiologe; ultraschall
+reminder-ribbon: onkologe; krebs
+pregnant-woman: frauenarzt; hebamme; schwangerschaft*; geburtsvorbereitung; rückbildung; beckenboden; wochenbett
+baby: baby*; neugeborene; stillberatung; vaterschaft; eltern-kind
+syringe: impfung*; microneedling
+pill: apotheke; arzneimittel; medikamente; pharma; drogen*; betäubungsmittel; sucht*
+hospital: krankenhaus; klinik; operation; reha; rehasport; gesundheitswesen; pflegeeinrichtung
+ambulance: rettungsdienst; notdienst; akut*
+adhesive-bandage: erste hilfe; grundpflege; schmerzensgeld; berufsunfähigkeit*
+crossed-fingers: hoffnung
+older-person: senior*; seniorenheim; pflegedienst; tagespflege; betreutes wohnen; altersvorsorge; betriebliche altersvorsorge; rentner; pflege; pflegegrad; altenpflege; zeitzeugen
+health-worker: pflege*; 24-stunden-betreuung; betreuung; verhinderungspflege; pflegeberatung; sanitätshaus; palliativpflege; zuschuss der pflegekasse
+dove: hospiz*; bestattung*; trauer*; urnengrab; grab*; erdbestattung; friedhof; dauergrabpflege; überführung; trauerfeier; sterbegeldversicherung; beileid
+candle: kerzen; trauerredner
+person-getting-massage: massage*; hot stone; thaimassage; lymphdrainage; fango; akupunktur; heilpraktiker
+person-getting-haircut: damen; hochzeitsfrisur; färben; balayage; locken; afro; perückenladen
+barber-pole: barbershop; bart; herren
+lipstick: kosmetik*; permanent-make-up; brautmake-up
+nail-polish: nagelstudio; gelnägel
+foot: fußpflege; füße
+lotion-bottle: gesichtsbehandlung; parfümerie; duft; naturkosmetik; pflegeprodukte
+feather: wimpern*; augenbrauen
+razor: haarentfernung; rasur
+pushpin: piercingstudio; aushang; schwarzes brett
+fountain-pen: tattoostudio; schreiben; vertrag*; unterschrift; verträge; schreibwarenladen; *vertrag; testament; beglaubig*
+person-in-lotus-position: yoga*; *yoga; meditation; vinyasa; ashtanga; kundalini; autogenes training; qigong; tai-chi; pilates; entspannung; präventionskurs; yogastudio
+speaking-head: logopädie; vortrag; vorträge; dolmetscher; poetry slam; vorlesen; sprachen; sprach*; lesung*; leserbrief; pressesprecher; lokales; gebärden*
+
+# --- family, learning, work
+heart-hands: familie*; familienkarte
+children-crossing: kinder*; kita; hort; schulbegleitung; ganztag; grundschule; kindertanz; jugendhilfe
+teddy-bear: spielzeug*; kinderbetreuung; kuscheltiere; puppen; kindermöbel; kindersachen; hüpfburgverleih; spielwaren
+boy: jugend*; jugendliche; jugendzentrum
+woman: frauen*; nur für frauen
+people-hugging: ehrenamt; soziale*; nachbarschaftshilfe; patenschaft; besuchsdienst; engagement; selbsthilfegruppe; sozial*; fsj; bundesfreiwilligendienst; inklusi*; hospizbegleitung; alleinerziehende; adoption; pflegestelle
+rainbow: queer; demokratie; montessori; waldorf
+graduation-cap: abschlussarbeit; bachelorarbeit; masterarbeit; doktorarbeit; praxissemester; hochschule; studier*; duales studium; abitur; gymnasium; studenten-wg; fortbildung; weiterbildung; ausbildung*; bildung*; volkshochschule; ausbildungsmesse; prüfungsvorbereitung; b2; c1; zeugnisse; berufsschule; schulung*; hauptschulabschluss; teilzeitausbildung; studium; fortgeschrittene; seminare; workshop*; kurse; fachanwalt; mint
+school: schule; *schule; förderschule; vorschule; programm für klassen
+teacher: einzelunterricht; nachhilfe; unterricht; einarbeitung; hausaufgabenhilfe; einzeltraining; kurs*; trainer; personal training; pädagog*; probestunde; anfänger; schulbegleitung
+books: bibliothek; buch*; bücher; kinderbuch*; kinderbücher; englische bücher; antiquariat; schulbücher; verlag; lesen; roman; sachbuch; krimi*; fantasy; lektorat; comic*; manga; gedichte; hörbuch; e-book; kochbuch; jahrbuch; selfpublishing; latein
+laptop: onlinekurs; laptop; macbook; online-*; informatik; software*; it; it-*; webentwicklung; webdesigner; website; onlineshop; app-entwicklung; digitalisierung; e-commerce; blog; microsoft*; sap; domainrecht; it-support; auftragsverarbeitung; google ads; terminbuchung
+desktop-computer: computer*; hardware; server; embedded systems; technik; bürotechnik; elektronik*
+bar-chart: statistik; bwl; wirtschaft*; controlling; data science; jahresabschluss; finanzen; portfolio; unternehmensberatung; mehr umsatz; investition*; kennzahlen; unternehmensbewertung; businessplan; vertrieb; verkauf; marketing; wiederverkauf
+input-numbers: mathe; dyskalkulie
+input-latin-letters: lrs; rechtschreibung; text; textarbeit; englisch als arbeitssprache; business english; schilderhersteller; inschrift; gravur
+telescope: planetarium; physik; geologie
+test-tube: chemie; labor; biotechnologie; forschung*; wissenschaft; forschungsinstitut; drittmittel
+dna: biologie; naturkunde; medizintechnik
+magnet: werkstoffe; metall*; stahl; edelstahl; metallbau; schmiedeeisen; geländer; tor; drehteile
+gear: maschinen*; industrie*; produktion*; maschinenbau; prozessoptimierung; neue maschinen; automat; lohnfertigung; produktentwicklung; kunststoffteile; zahnräder; fahrzeugtechnik; prototypen; schleifmaschine; projektmanagement
+factory: manufaktur; fertigung; produktionshalle; industriereinigung; handelsmarke; betrieb*
+printer: druck*; 3d-druck; plakate; flyer; broschüren; kataloge; etiketten; copyshop; aufkleber; visitenkarten; einladungen; büromaterial; druckerei; banner; print; kleine auflage
+satellite: sensoren
+alarm-clock: abendkurs; abends; schichtdienst; rufbereitschaft; flexible arbeitszeiten; kurzfristig; intensivkurs; gleitzeit; mittags; nachmittags; teilzeit; minijob; rund um die uhr; auffrischung; langzeitmiete
+stopwatch: probetraining; probetag; ems
+calendar: wochenende; wochenendarbeit; unbefristet; tagesmiete; monatlich kündbar; veranstaltung*; termin online; eventagentur; dauerkarte; reservierung
+ticket: jobticket; tagesticket; gutschein*; mitarbeiterrabatt; rabatt; eintritt*
+money-bag: vergütung; trinkgeld; provision; finanzberater; bank; kredit*; *kredit; finanzierung; förder*; fördermittel; zuschüsse; kfw-förderung; spenden; abfindung; pflichtteil; unterhalt; kapitalerträge; kapitalanlage; gründungszuschuss; investor; business angels; sponsoring; beteiligung; factoring; schuldnerberatung; insolvenzrecht; privatinsolvenz; bürgschaft; inkasso; umschuldung; anschlussfinanzierung; investitionszuschuss; forward-darlehen; zugewinn; wertanrechnung; ankauf; kostensenkung; p-konto; bildung und teilhabe; prozesskostenhilfe; übungsleiterpauschale; mietminderung; mieterhöhung; treuhandkonto; forschungszulage; ansparen; finanz*; kryptowährungen; forderungsmanagement; auslandsinkasso
+free-button: kostenlos*; provisionsfrei
+page-with-curl: tarifvertrag; arbeitszeugnis; arbeitsvertrag; aufhebungsvertrag; abmahnung; dokumente; urkunden; erbschein; visum; aufenthaltserlaubnis; arbeitserlaubnis; satzung; agb; notarvertrag; ehevertrag; patientenverfügung; vorsorgevollmacht; vollmacht; ausschreibungen; vergabe*; beschaffung; einbürgerung; manuskripte; referenzen; prüfbericht; lizenz*; ausweis; führerschein; asylrecht; ausländerrecht; asylberatung; familiennachzug; rahmenvertrag; eigentum*; rechtsform
+balance-scale: anwalt; *recht; jura; strafrecht; sozialrecht; erbrecht; rechtsschutzversicherung; mediation; pflichtverteidiger; nebenklage; betrug; gewährleistung; vorstandshaftung; d&o-versicherung; firmenrechtsschutz; betriebsübergang; zwangsvollstreckung; gesellschafterstreit; hausdurchsuchung; fluggastrechte; eigenbedarf; umwandlung; testamentsvollstreckung; unabhängige beratung; inkassorecht; rechtsberatung; verkehrsrecht; gemeinnützigkeit
+handshake: partner; kooperation*; nachfolge; unternehmensnachfolge; empfehlungen; familienbetrieb; familienunternehmen; personalvermittlung; betriebsrat; franchise; unternehmenskauf; geschäftsführer; vereinsgründung; kommission; vermittlung; versöhnung; kennenlernen; handel; projekte; wiedereinstieg
+broken-heart: scheidung; trennung; sorgerecht; umgangsrecht; paartherapie; paarberatung; erbengemeinschaft; familienrecht
+wrapped-gift: geschenke*; schenkung; erbschaft; erbvertrag; personalisiert; gutscheinkarte; tombola
+busts-in-silhouette: sucht gerade leute; zeitarbeit; personal*; führungskräfte; quereinsteiger; vereine; verein; ehemalige; vorstand; vereinsrecht; freizeitgruppe; coworking; employer branding; teamsport; erwachsene; karriere*; jobbörse; mitarbeiter*; freie mitarbeiter; organisationsentwicklung; fachkräfte aus dem ausland; berufs*; gewerbekunden; servicepersonal; förderverein; praktikum; pflichtpraktikum; freiwilliges praktikum; girls day; unternehmer; verbraucher; gesellig; außendienst; eltern; familien-wg; senioren-wg; angehörige; arbeitskräfte; firmenkontaktmesse
+rocket: existenzgründung; gmbh gründen; firma gründen; gründerzentrum; freiberufler; kleinunternehmer; neuer standort; erweiterung; kampagne; selbstständig*
+shopping-cart: supermarkt; einzelhandel; einkauf*; einkaufen; märkte; kaufvertrag; verkäufer; einkaufszentrum
+shopping-bags: modegeschäft; boutique; damenmode; laden*; ladenlokal; einzelh*
+convenience-store: ladenlokal; ladeneinrichtung
+megaphone: werbeagentur; social media; instagram; öffentlichkeitsarbeit; redaktion; werbung; merchandise; amtsblatt; newsletter; veranstaltungstipps; branchenverzeichnis
+newspaper: zeitung; gastbeitrag; presse*; reportage; medien; journal*
+radio: radio; podcast; telefonanlage
+telephone-receiver: telefonbox; support; anruf*
+video-camera: video; videosprechstunde; imagefilm; film*; kurzfilm; interview
+helicopter: drohne
+camera: foto*; kamera; bewerbungsfoto; passfoto; mitarbeiterfotos; produktfotos; bilder; bildbearbeitung; fotobox; fotografie; studio
+mobile-phone: handy; smartphone; iphone; samsung; displaytausch; tablet; telefon*
+floppy-disk: datenrettung; datensicherung; datenpanne
+cloud: cloud; hosting
+bug: virenentfernung; insektenschutz; schädling*
+television: fernseher
+video-game: spielkonsole; videospielladen; gaming
+film-projector: beamer; kino; vorführung
+bookmark-tabs: flipchart; pflegeberatungsbogen; berufsorientierung; berufsberatung; empfehlungsschreiben
+trade-mark: marken*; markenrecht; logo; urheberrecht; patent*; lizenzvertrag; designschutz; markenanmeldung
+postbox: post; sekretariatsservice; kurierdienst; briefe
+police-officer: polizei; gewaltschutz; gewaltprävention
+fire-engine: feuerwehr
+person-raising-hand: freiwillig*
+
+# --- free time
+ferris-wheel: freizeitpark; volksfest; stadtfest; straßenfest; schausteller
+lion: zoo; wildtiere
+deer: tierpark; streichelzoo
+circus-tent: festival*; zirkus; zauberei; messe; messen; eventlocation; eventausstattung
+performing-arts: theater*; kabarett; comedy; oper; bühne; rollenspiel; kostüm
+confetti-ball: party; firmenfeier*; feier*; weihnachtsfeier; stadtfeier
+christmas-tree: weihnachtsmarkt
+fireworks: feuerwerk
+mirror-ball: tanzfläche; club; disco*; dj; veranstaltungstechnik; schwarzlicht
+woman-dancing: tanz*; tanzen; tango; salsa; bachata; zumba; standardtanz; swing; flamenco; bauchtanz; contemporary; hip-hop; jazz dance; breakdance; hochzeitstanz
+ballet-shoes: ballett
+person-cartwheeling: turn*; kinderturnen; akrobatik; trampolinpark; turnverein; leichtathletik; voltigieren
+microphone: karaoke; gesang; singen; chor; proberaum; tonstudio; tontechnik
+musical-notes: musik*; konzert*; noten; jazz; musikalische früherziehung; klassik
+musical-keyboard: klavier*; keyboard; kirchenorgel
+violin: geige; cello; saiten; bass; bogen neu beziehen; leihinstrument; mietinstrument
+drum: schlagzeug
+saxophone: saxophon
+trumpet: trompete; musikverein
+flute: flöte; klarinette
+accordion: akkordeon
+speaker-high-volume: verstärker; hifi-geschäft
+optical-disk: schallplatten; plattenladen; vinyl*
+bullseye: dart; darts; schützenverein; lasertag; ideale kunden
+pool-8-ball: billard
+goal-net: hockeyverein; kicker
+soccer-ball: fußball*; sport; sportplatz; sporthalle; sportverein; ballsport
+basketball: basketball*
+volleyball: volleyball*
+person-playing-handball: handball*
+tennis: tennis*; squash; padel
+badminton: badminton
+ping-pong: tischtennis*
+bowling: bowling*; kegelbahn; bouleverein
+flag-in-hole: golfplatz; minigolf
+chess-pawn: schach*; brettspiele; tabletop
+game-die: spieleabend; spieleladen; spiele; quiz; spielsucht
+joker: kartenspiele; skat; doppelkopf; poker; sammelkarten; pokémon; magic
+puzzle-piece: puzzle; escape-room; lego
+boxing-glove: box*; kickboxen; thaiboxen; mma
+martial-arts-uniform: kampfsport*; karate; judo; jiu-jitsu; brazilian jiu jitsu; aikido; taekwondo; kung-fu; krav maga; wing tsun; capoeira; selbstverteidigung
+person-fencing: fechten
+person-lifting-weights: fitness*; frauen-fitness; crossfit; firmenfitness
+running-shoe: laufen; sportgeschäft; schuh*; sohlen; schuhe weiten; spaziergang; auslauf
+hiking-boot: wandern; wanderschuhe
+person-climbing: kletter*; klettern; bouldern
+skateboard: skatepark
+horse: pferd*; pony*; reit*; reitstall; ausritt; dressur; springen; westernreiten; therapeutisches reiten; sattlerei
+water-pistol: paintball
+wedding: hochzeit*; freie trauung; brautmodengeschäft; brautkleid
+ring: trauringe; juwelier; goldschmied; schmuck*; ring ändern; verlobungsring; ohrringe; kette; gold; silber; goldankauf; platin
+gem-stone: diamant; perlen
+watch: uhr*; armbanduhr; batteriewechsel; uhrmacher
+mantelpiece-clock: wanduhr; antiquitäten*
+framed-picture: ausstellungen; bilderrahmen
+amphora: keramik; töpfer*
+moai: skulpturen; grabstein
+headphone: audioguide
+
+# --- animals
+cat: katze*
+rabbit: kaninchen; nager; kleintiere
+parrot: vögel; vogelschutz
+turtle: schildkröten; reptilien
+tropical-fish: aquaristik; fische
+paw-prints: tier*; zoohandlung; haustiere*; haustiere erlaubt; tierarzt; tierheim; tierversicherung; tierschutz
+herb: naturschutz
+
+# --- things
+t-shirt: t-shirts; beflockung; kleid*; kleidung; textil*; faire mode; secondhand; große größen; wäsche; kinderkleidung; kleiderkammer; stoffe
+dress: kleid; abendkleid; designermode; tracht*; dessousladen
+necktie: anzug; maßanzug; herrenausstatter; herrenmode
+running-shirt: trikots
+jeans: jeans
+coat: mantel; lederjacke; garderobe
+handbag: handtasche; leder*; lederwaren
+purse: geldbeutel; gürtel
+socks: strümpfe
+high-heeled-shoe: absätze
+sewing-needle: nähen; nähte; nähmaschine; enger machen; reißverschluss
+yarn: stricken; handarbeit; häkeln
+palms-up-together: handgemacht*; handgemachtes; spendenannahme
+label: preisschild; kundenbindung
+roller-skate: rollsport
+spoon: geschirr*; haushaltswaren
+bubbles: staubsauger; hochdruckreiniger; reinigungsmittel
+church: kirche*; evangelisch; katholisch
+prayer-beads: religion
+smiling-face-with-hearts: singles; partnersuche
+cigarette: shisha-bar
+
+# --- and the rest
+handshake: übernahme
+brain: mpu; essstörung
+automobile: fahrerflucht; garage; mobilität; verkehr
+house: verkehrswert; erdgeschoss; wohnung; mehrgenerationenhaus; wohnungslosenhilfe
+house-with-garden: grundstück; zaunbauer
+wood: bodenleger; bodenbeläge; vinylboden; linoleum
+brick: schiefer
+broom: teppich*
+t-shirt: hemd*
+electric-plug: lastmanagement
+teacup-without-handle: tassen
+seat: freie plätze
+speech-balloon: bilingual; übersetzen; beratungsstelle
+mobile-phone: mediensucht
+children-crossing: tagesbetreuung
+shower: haltegriffe
+film-projector: originalfassung; tagung*; besprechungsraum
+cut-of-meat: fleisch
+droplet: wasserstoff
+spiral-notepad: vorbereitung
+delivery-truck: schwertransport
+warning: gefahrgut
+package: lagerhalle
+shopping-cart: selbstbedienung; flohmarkt
+teacher: firmenkurse
+gear: gabelstapler
+baby-bottle: stillberatung
+leafy-green: bioladen

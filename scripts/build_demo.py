@@ -221,7 +221,7 @@ def static(html: str, lang: str, page: str) -> str:
 
     html = re.sub(r'\s*<a href="/settings[^"]*".*?</a>', "", html, flags=re.S)
     html = re.sub(r'(action="(/campaigns/\d+/start)")', r'\1 data-result="\2"', html)
-    html = re.sub(r'\b(href|src|action|data-assist|data-places|data-result)="(/[^"#]*)(#[^"]*)?"', link, html)
+    html = re.sub(r'\b(href|src|action|data-assist|data-places|data-pictures|data-result)="(/[^"#]*)(#[^"]*)?"', link, html)
     html = re.sub(r'\s*<a href="/train[^"]*".*?</a>', "", html, flags=re.S)  # needs the language model
     html = re.sub(r'"ask": "[^"]*"', '"ask": ""', html)
     html = re.sub(r'(<form class="spot-form") action="[^"]*"', r"\1", html)

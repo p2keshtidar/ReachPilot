@@ -318,7 +318,7 @@ def test_the_page_in_english(client):
     english = client.get(f"{page.url}?lang=en").text
     assert (
         "Which cuisine?" in english
-        and ">Persian <small>" in english
+        and "<em>Persian</em>" in english
         and ">at 19:00<" in english
         and "How many people" in english.replace("For how many people", "How many people")
     )
