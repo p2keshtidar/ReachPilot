@@ -8,10 +8,13 @@ from collections import Counter, defaultdict
 from fastapi import HTTPException
 from sqlmodel import Session, func, select
 
+from reachpilot.accounts import known_at
+from reachpilot.concepts import get
 from reachpilot.food import on_the_menu
 from reachpilot.hours import read
 from reachpilot.models import Campaign, Contact, Feedback, FitResult, Message, Organisation, Post, Research, Score, Track
 from reachpilot.occasions import headline, lines
+from reachpilot.path import linkedin_link, person_of
 from reachpilot.profile import TargetProfile
 
 _TECHNICAL = re.compile(r"Inhaltlich ähnlich|In deiner Region|Kontaktadresse vorhanden|\d+ ?% deiner")  # true, but no help in a list
@@ -64,7 +67,9 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
     def first(table: type, org_id: int):
         return next(iter(tables[table].get(org_id, [])), None)
 
-    found = list(session.exec(select(Organisation).where(Organisation.campaign_id == campaign_id)))
+    found = list(session.exec(select(Organisation).where(Organisation.campaign_id == campaign_id, Organisation.source != "find")))
+    known, concept = known_at(session, [(o.id, o.name, o.city) for o in found]), get(camp.concept, camp.mode)
+    firms = camp.mode != "job_application" and concept.who in ("company", "group")
     other = _elsewhere(session, campaign_id, found)
     orgs = []
     for org in found:
@@ -99,6 +104,8 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
                 "facts": json.loads(res.facts_json) if res else {},
                 "research_sources": json.loads(res.sources_json) if res else [],
                 "contacts": [c.model_dump() for c in tables[Contact].get(org.id, [])],
+                "knows": known[org.id],
+                "linkedin": linkedin_link(org.name, person_of(tables[Contact].get(org.id, [])), concept.roles) if firms else "",
                 "message": msg.model_dump(mode="json") if msg else None,
                 "feedback": thumbs[-1].label if thumbs else None,
             }
@@ -119,6 +126,22 @@ def campaign_view(session: Session, campaign_id: int) -> dict:
     own = TargetProfile.model_validate(profile).own_wishes() if "nice_to_have" in profile else []  # a posting plan has a profile of its own
     wished = [{"text": w, "met": met[w]} for w in own if met[w] or camp.mode == "job_application"]  # "Homeoffice" in no posting is worth knowing too
     return {**whole, "profile": profile, "organisations": orgs, "wanted": wanted, "wished": wished}
+
+
+def finds_of(session: Session, campaign_id: int, org_id: int | None = None) -> list[dict]:
+    """What the user found on other sites, newest first. Kept apart from the matches: letters, reports and the model never see these people."""
+    rows = session.exec(
+        select(Organisation, Track, Message)
+        .join(Track, Track.organisation_id == Organisation.id, isouter=True)
+        .join(Message, Message.organisation_id == Organisation.id, isouter=True)
+        .where(Organisation.campaign_id == campaign_id, Organisation.source == "find", *([Organisation.id == org_id] if org_id else []))
+        .order_by(Organisation.id.desc())
+    )
+    return [
+        {"id": o.id, "name": o.name, "firm": o.title, "url": o.source_url, "site": json.loads(o.raw_json).get("site", "")}
+        | {"track": t.state if t else "open", "due": t.due if t else "", "message": m.model_dump(mode="json") if m else None}
+        for o, t, m in rows
+    ]
 
 
 def progress_of(session: Session, ids: list[int]) -> dict[int, dict[str, int]]:

@@ -395,8 +395,11 @@ def feedback(org_id: int, data: FeedbackIn, session: Session = Depends(get_sessi
 
 @router.post("/orgs/{org_id}/draft")
 def draft(org_id: int, request: Request, session: Session = Depends(get_session)) -> dict:
-    if session.get(Organisation, org_id) is None:
+    org = session.get(Organisation, org_id)
+    if org is None:
         raise HTTPException(404)
+    if org.source == "find":  # often a private person: nothing about them goes to a language model
+        raise HTTPException(409, "Für eigene Funde schreibt die KI keine Texte.")
     write_up(session, org_id, request.app.state.services)
     return {"status": "ok"}
 

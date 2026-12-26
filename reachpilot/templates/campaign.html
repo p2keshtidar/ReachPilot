@@ -19,6 +19,8 @@
 
 {% if outdated %}<div class="notice again"><strong>{{ t('outdated') }}</strong>{{ t('outdated_help') }} <button type="button" class="go" data-api="/api/campaigns/{{ c.id }}/run">{{ t('outdated_go') }}</button></div>{% endif %}
 {% if elsewhere %}{{ parts.elsewhere(elsewhere, t, i, k.door == 'people', c.mode == 'sales') }}{% endif %}
+{{ parts.find_form(c, t, false) }}
+{{ parts.finds(finds, t) }}
 {% if c.status == 'running' and 'Prüfung fertig' not in c.progress %}
 {{ parts.stage(c, t) }}
 {% elif c.status in ['running', 'drafting'] %}
@@ -124,6 +126,7 @@
       {% if new_since and o.found > new_since %}<span class="tag fresh">{{ t('new') }}</span>{% endif %}
       {% if o.elsewhere %}<span class="tag partial">{{ t('elsewhere') }}: {{ t('track_' ~ o.elsewhere.state) }}</span>{% endif %}
       {% if o.fit and (o.fit.criteria or o.fit.nice) %}{{ parts.criteria(o.fit.criteria + (o.fit.nice or []), t, own) }}{% endif %}
+      {{ parts.knows(o.knows, t) }}
       {% if o.why %}<ul class="reasons">{% for r in o.why %}<li>{{ own(r) }}</li>{% endfor %}</ul>{% endif %}
       {% macro told(a) %}<p class="asked {{ a.verdict }}"><b>{{ t('ask_' ~ a.verdict) }}</b> <span class="muted">{{ a.question }}</span> <q>{{ a.quote }}</q> <a href="{{ a.url|safe_url }}" rel="noopener" target="_blank">{{ t('ask_source') }}</a></p>{% endmacro %}
       {% if o.asked %}{{ told(o.asked[0]) }}{% if o.asked|length > 1 %}<details class="asked-before"><summary>{{ t('ask_before') }}</summary>{% for a in o.asked[1:] %}{{ told(a) }}{% endfor %}</details>{% endif %}{% endif %}
@@ -132,7 +135,8 @@
     {% set by = {} %}{% for ct in o.contacts|reverse %}{% set _ = by.update({ct.kind: ct.value}) %}{% endfor %}
     <div class="reach-row">{% if by.phone %}<a class="reach-by" href="tel:{{ by.phone|tel }}" title="{{ by.phone }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.6 4.4-2.2 1.7a13 13 0 0 0 5.9 5.9l1.7-2.2 4.4 1.6v3A2.6 2.6 0 0 1 18.200 20 15.200 15.200 0 0 1 4 5.800 2.600 2.600 0 0 1 6.600 3Z"/></svg>{{ t('reach_call') }}</a>{% endif %}
       {% if o.website %}<a class="reach-by" href="{{ o.website|safe_url }}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c3 3 3 15 0 18-3-3-3-15 0-18ZM3.500 9h17M3.500 15h17"/></svg>{{ t('reach_site') }}</a>{% endif %}
-      {% if o.place and o.place.lat %}<a class="reach-by" href="https://www.openstreetmap.org/directions?to={{ o.place.lat }}%2C{{ o.place.lon }}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.600 7-11.500a7 7 0 0 0-14 0C5 14.400 12 21 12 21Zm0-9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z"/></svg>{{ t('reach_way') }}</a>{% endif %}</div>
+      {% if o.place and o.place.lat %}<a class="reach-by" href="https://www.openstreetmap.org/directions?to={{ o.place.lat }}%2C{{ o.place.lon }}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.600 7-11.500a7 7 0 0 0-14 0C5 14.400 12 21 12 21Zm0-9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z"/></svg>{{ t('reach_way') }}</a>{% endif %}
+      {% if o.linkedin %}<a class="reach-by" href="{{ o.linkedin|safe_url }}" rel="noopener noreferrer" target="_blank" title="{{ t('reach_linkedin_help') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.200 15.200 20.500 20.500"/></svg>{{ t('reach_linkedin') }}</a>{% endif %}</div>
     <div class="next">
       {% if o.message %}<span class="tag {{ o.message.status }}">{{ t(o.message.channel) }}: {{ t(o.message.status) }}</span>{% endif %}
       {% if o.research_status == 'partial' %}<span class="tag partial" title="{{ own(o.research_reason) }}">{{ t('partial') }}</span>{% endif %}

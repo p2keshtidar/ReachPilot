@@ -63,7 +63,8 @@ def _touched(session: Session, ids: list[int]) -> set[int]:
 def make_way(session: Session, campaign_id: int) -> int:
     """Removes the matches of a search that nobody has done anything with, and says how many."""
     ids = list(session.exec(select(Organisation.id).where(Organisation.campaign_id == campaign_id)))
-    gone = set(ids) - _touched(session, ids)
+    own = set(session.exec(select(Organisation.id).where(Organisation.campaign_id == campaign_id, Organisation.source == "find")))
+    gone = set(ids) - _touched(session, ids) - own
     for table in ABOUT_A_MATCH:
         for row in session.exec(select(table).where(table.organisation_id.in_(gone))):
             session.delete(row)

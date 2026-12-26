@@ -81,7 +81,7 @@
   <div><label class="field" for="doors-wo">{{ t('aud_place') }}</label><input type="text" id="doors-wo" value="{{ w.wo }}" maxlength="80"></div>
 </div>
 <ol class="door-list">{% for p in w.places %}
-<li data-url="{{ p.site.url }}" data-words="{{ p.pattern }}"><div><strong>{{ p.site.name }}</strong> <span class="tag">{{ t('doors_account_' ~ p.site.account) }}</span><p>{{ p.site.why[i] }}</p>
+<li data-url="{{ p.site.url }}" data-words="{{ p.pattern }}"><div><strong>{{ p.site.name }}</strong> <span class="tag{% if p.site.id in w.mine %} yours{% endif %}">{{ t('doors_account_mine' if p.site.id in w.mine else 'doors_account_' ~ p.site.account) }}</span><p>{{ p.site.why[i] }}</p>
   {% if not p.site.filled %}<p class="muted small" data-type{% if not p.words %} hidden{% endif %}>{{ t('doors_type') }} <span id="door-{{ loop.index }}" data-shown>{{ p.words }}</span> <button type="button" class="quiet" data-copy="#door-{{ loop.index }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button></p>{% endif %}</div>
   <a class="button {{ 'go' if loop.first and open else 'secondary' }}" href="{{ p.url|safe_url }}" rel="noopener noreferrer" target="_blank">{{ t('doors_open') }}<span class="sr"> {{ p.site.name }}</span></a></li>
 {% endfor %}</ol>
@@ -89,7 +89,25 @@
 <p class="prewrap way-text" id="door-text" lang="de">{{ w.text|gaps }}</p>
 <div class="actions"><button type="button" class="secondary" data-copy="#door-text" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div></details>{% endif %}
 {% if sells %}<p class="advice">{{ t('doors_law') }}</p>{% endif %}
+{% if not w.mine %}<p class="muted small"><a href="/settings#sites">{{ t('sites_go') }}</a></p>{% endif %}
 </details>{% endif %}{% endmacro %}
+
+{% macro find_form(c, t, open) %}<details class="panel find-form"{% if open %} open{% endif %}><summary><strong>{{ t('find_title') }}</strong></summary>
+<form data-json="/api/campaigns/{{ c.id }}/finds" data-open="/orgs/">
+  <p class="muted">{{ t('find_lead') }}</p>
+  <label class="field" for="find-url">{{ t('find_url') }}</label><input type="text" inputmode="url" id="find-url" name="url" required minlength="4" maxlength="2000" autocomplete="off" placeholder="https://">
+  <div class="pair even"><div><label class="field" for="find-name">{{ t('find_name') }}</label><input type="text" id="find-name" name="name" maxlength="120" autocomplete="off"></div>
+  <div><label class="field" for="find-firm">{{ t('find_firm') }}</label><input type="text" id="find-firm" name="firm" maxlength="120" autocomplete="off"></div></div>
+  <div class="pair flip-end"><div><label class="field" for="find-note">{{ t('find_note') }}</label><input type="text" id="find-note" name="note" maxlength="4000"></div>
+  <div><label class="field" for="find-due">{{ t('remind_on') }}</label><input type="date" id="find-due" name="due"></div></div>
+  <div class="actions last"><button class="go">{{ t('find_save') }}</button></div>
+</form></details>{% endmacro %}
+
+{% macro finds(items, t) %}{% if items %}<section class="finds"><h2>{{ t('finds_title') }} ({{ items|length }})</h2>
+<ul class="history">{% for f in items %}<li><span><a href="/orgs/{{ f.id }}">{{ f.name }}</a> <span class="muted small">{{ [f.firm, f.site if f.site != f.name else '']|select|join(', ') }}</span></span>
+  <span class="find-state">{% if f.due %}<span class="muted small">{{ t('remind_on') }} {{ f.due|day }}</span> {% endif %}<span class="tag">{{ t('track_' ~ f.track) }}</span></span></li>{% endfor %}</ul></section>{% endif %}{% endmacro %}
+
+{% macro knows(people, t) %}{% if people %}<p class="knows"><b>{{ t('knows') }}</b> {% for p in people[:3] %}{% if p.url %}<a href="{{ p.url|safe_url }}" rel="noopener noreferrer" target="_blank">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}{% if p.position %} <span class="muted">({{ p.position }})</span>{% endif %}{{ ', ' if not loop.last }}{% endfor %}{% if people|length > 3 %} <span class="muted">{{ t('knows_more')|format(people|length - 3) }}</span>{% endif %}</p>{% endif %}{% endmacro %}
 
 {% macro path(steps, o, consent, t) %}
 <p class="hint first">{{ t('path_intro') }}</p>
@@ -111,6 +129,7 @@
 {% elif s.text %}<p class="prewrap copy-text" id="path-{{ s.key }}-{{ o.id }}">{{ s.text }}</p>
 <button type="button" class="secondary" data-copy="#path-{{ s.key }}-{{ o.id }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button>{% if s.limit %} <span class="muted small">{{ t('path_length')|format(s.text|length, s.limit) }}</span>{% endif %}
 {% endif %}
+{% if s.key == 'find' and o.linkedin %} <a class="button secondary" href="{{ o.linkedin|safe_url }}" rel="noopener noreferrer" target="_blank">{{ t('reach_linkedin') }}</a>{% endif %}
 {% if s.key == 'offer' and consent %}<p class="muted small">{{ consent }}</p>{% endif %}
 {% if s.key == 'ask' and not consent %}
 <form data-json="/api/orgs/{{ o.id }}/consent" class="consent"><label class="field" for="consent-{{ o.id }}">{{ t('consent_words') }}</label>

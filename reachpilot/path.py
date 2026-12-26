@@ -7,6 +7,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import date, timedelta
+from urllib.parse import quote
 
 from sqlmodel import Session, select
 
@@ -56,6 +57,11 @@ def search_words(name: str, person: str, roles: list[str]) -> str:
     """To type into the search field of LinkedIn."""
     firm = " ".join(re.sub(r"\s+(?:g?GmbH|UG|AG|KG|SE|OHG|eG|e\.V\.|mbH)\b.*$", "", re.split(r"\s[-–]\s", name)[0]).split()[:4])
     return f"{with_titles(person).removeprefix('Dr. ')} {firm}" if person else f"{(roles or ['Geschäftsführung'])[0]} {firm}"
+
+
+def linkedin_link(name: str, person: str, roles: list[str]) -> str:
+    """Opens the search for people on LinkedIn with these words. The user clicks it, the app never does."""
+    return f"https://www.linkedin.com/search/results/people/?keywords={quote(search_words(name, person, roles), safe='')}"
 
 
 def _who(me: Me, concept: Concept) -> str:

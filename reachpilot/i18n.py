@@ -654,6 +654,75 @@ STRINGS: dict[str, tuple[str, str]] = {
         "und frag, ob du mehr schicken darfst.",
         "In Germany, advertising by message needs consent first, on LinkedIn and XING too. Introduce yourself and ask whether you may send more.",
     ),
+    "doors_account_mine": ("dein Konto", "your account"),
+    "sites_go": (
+        "Wo hast du schon ein Konto? Kreuz es an, dann stehen diese Seiten vorn.",
+        "Where do you have an account? Tick it, and these sites come first.",
+    ),
+    "sites_title": ("Meine Seiten", "My sites"),
+    "sites_help": (
+        "Kreuz an, wo du ein Konto hast. Diese Seiten stehen dann in jeder Suche vorn, zu der sie passen. ReachPilot fragt nie nach einem Passwort "
+        "und meldet sich nirgends für dich an.",
+        "Tick the sites where you have an account. They then come first in every search they fit. ReachPilot never asks for a password "
+        "and never signs in for you.",
+    ),
+    "known_title": ("Deine LinkedIn-Kontakte", "Your LinkedIn contacts"),
+    "known_help": (
+        "Lies deine Kontaktliste ein, dann siehst du bei jeder gefundenen Firma, wen du dort schon kennst. Die Liste bleibt auf diesem Rechner. "
+        "Gespeichert werden Name, Firma, Position und Profillink, aber keine E-Mail-Adressen.",
+        "Read in your list of contacts and see at every company found whom you already know there. The list stays on this computer. "
+        "Name, company, position and profile link are stored, but no email addresses.",
+    ),
+    "known_state": ("%s Kontakte, eingelesen am %s", "%s contacts, read in on %s"),
+    "known_file": ("Connections.csv oder die ZIP-Datei von LinkedIn", "Connections.csv or the ZIP file from LinkedIn"),
+    "known_read": ("Kontakte einlesen", "Read in contacts"),
+    "known_delete": ("Alle Kontakte löschen", "Delete all contacts"),
+    "known_how": ("So bekommst du die Datei", "How to get the file"),
+    "known_step_1": (
+        "Öffne auf LinkedIn die Einstellungen und dort unter Datenschutz den Punkt „Kopie Ihrer Daten anfordern“.",
+        "On LinkedIn open the settings, and under data privacy choose “Get a copy of your data”.",
+    ),
+    "known_step_2": (
+        "Wähle nur „Kontakte“ aus und fordere das Archiv an. LinkedIn schickt dir eine E-Mail, sobald es fertig ist.",
+        "Select only “Connections” and request the archive. LinkedIn sends you an email when it is ready.",
+    ),
+    "known_step_3": (
+        "Lade die Datei herunter und wähle sie hier aus. Neue Kontakte erscheinen erst nach dem nächsten Export.",
+        "Download the file and choose it here. New contacts appear only after the next export.",
+    ),
+    "knows": ("Du kennst dort:", "You know there:"),
+    "knows_more": ("und %s weitere", "and %s more"),
+    "knows_help": (
+        "Frag zuerst dort, ob dich jemand vorstellen kann. Der Stand ist der deines letzten LinkedIn-Exports.",
+        "Ask there first whether somebody can introduce you. This is as of your last LinkedIn export.",
+    ),
+    "reach_linkedin": ("Auf LinkedIn suchen", "Search on LinkedIn"),
+    "reach_linkedin_help": (
+        "Öffnet LinkedIn in deinem Browser und sucht dort, wer in dieser Firma entscheidet",
+        "Opens LinkedIn in your browser and looks for whoever decides at this company",
+    ),
+    "find_title": ("Jemanden gefunden? Hier eintragen", "Found somebody? Enter them here"),
+    "find_lead": (
+        "Füg den Link zum Profil oder zur Anzeige ein. Du bekommst einen Vorschlag für die erste Nachricht und auf Wunsch eine Erinnerung.",
+        "Paste the link to the profile or the ad. You get a suggestion for the first message and, if you like, a reminder.",
+    ),
+    "find_url": ("Link", "Link"),
+    "find_name": ("Name", "Name"),
+    "find_firm": ("Firma, falls es eine gibt", "Company, if there is one"),
+    "find_note": ("Notiz", "Note"),
+    "find_save": ("Fund eintragen", "Save"),
+    "finds_title": ("Deine Funde", "Your finds"),
+    "find_from": ("Gefunden auf", "Found on"),
+    "find_open": ("Auf %s öffnen", "Open on %s"),
+    "find_text_help": (
+        "Ersetze, was in Klammern steht. Kopier den Text dann in deine Nachricht, ReachPilot verschickt ihn nicht.",
+        "Replace what is in brackets. Then copy the text into your message, ReachPilot does not send it.",
+    ),
+    "find_private": (
+        "Dieser Eintrag bleibt auf deinem Rechner. Er geht an keine KI und steht in keinem Bericht.",
+        "This entry stays on your computer. It goes to no AI and appears in no report.",
+    ),
+    "find_delete": ("Fund löschen", "Delete this find"),
     "ways_beside": ("Mehr als Beiträge", "More than posts"),
     "ways_beside_lead": (
         "Ideen, die neben dem Plan Leute bringen. Markierte Stellen füllst du aus.",

@@ -206,8 +206,9 @@ document.getElementById("save-msg")?.addEventListener("click", async (e) => {
 document.querySelectorAll("form[data-json]").forEach((form) => form.addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
-    await api(form.dataset.method || "POST", form.dataset.json, Object.fromEntries(new FormData(form)));
-    if (form.dataset.done) toast(form.dataset.done); else location.reload();
+    const made = await api(form.dataset.method || "POST", form.dataset.json, Object.fromEntries(new FormData(form)));
+    if (form.dataset.open) location.href = form.dataset.open + made.id;
+    else if (form.dataset.done) toast(form.dataset.done); else location.reload();
   } catch (err) { toast(err.message, true); }
 }));
 

@@ -9,6 +9,8 @@
 <p class="lead">{% set far = '%g'|format(o.place.km)|replace('.', t('decimal')) ~ ' km' if o.place and o.place.km is not none else '' %}{{ [o.title or menu(o), o.city, far]|select|join(', ') }}{% if o.website %}{{ ', ' if o.title or o.city or far }}<a href="{{ o.website|safe_url }}" rel="noopener">{{ o.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a>{% endif %}</p>
 {% if o.elsewhere %}<div class="notice"><strong>{{ t('elsewhere') }}: {{ t('track_' ~ o.elsewhere.state) }}</strong><a href="/orgs/{{ o.elsewhere.org }}">{{ o.elsewhere.campaign|truncate(90, False, '…', 0) }}</a></div>{% endif %}
 
+{% if o.knows %}<div class="notice">{{ parts.knows(o.knows, t) }}{{ t('knows_help') }}</div>{% endif %}
+
 <div class="two">
   <section>
     <div class="panel status">

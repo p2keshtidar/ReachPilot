@@ -12,6 +12,7 @@ from statistics import median
 
 from sqlmodel import Session, select
 
+from reachpilot.concepts import get
 from reachpilot.desk import STATE_NAMES
 from reachpilot.models import Campaign, Contact, Entry, Organisation, Track
 from reachpilot.occasions import headline
@@ -138,6 +139,8 @@ def to_crm(session: Session, sender_id: int | None = None) -> str:
     ).all()
     for org, camp, track in rows:
         if sender_id is not None and camp.sender_id != sender_id:
+            continue
+        if org.source == "find" and get(camp.concept, camp.mode).who == "person":  # somebody met on a dating site is no customer
             continue
         contacts = list(session.exec(select(Contact).where(Contact.organisation_id == org.id).order_by(Contact.id)))
         first = {c.kind: c for c in reversed(contacts)}

@@ -128,7 +128,7 @@ class Entry(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     organisation_id: int = Field(foreign_key="organisation.id", index=True)
     created_at: datetime = Field(default_factory=_now)
-    kind: str  # state | note | call | reply | sent | step | consent | occasion
+    kind: str  # state | note | call | reply | sent | step | consent | occasion | found
     text: str = ""
 
 
@@ -144,6 +144,18 @@ class Blocked(SQLModel, table=True):
 class Setting(SQLModel, table=True):
     key: str = Field(primary_key=True)
     value: str = ""
+
+
+class Known(SQLModel, table=True):
+    """Somebody the user is connected with on LinkedIn, from their own export, see accounts.py."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str
+    company: str = ""
+    company_key: str = Field(default="", index=True)  # without the legal form, see dedupe.slug
+    position: str = ""
+    url: str = ""
+    connected: str = ""  # as it stands in the file
 
 
 class FitResult(SQLModel, table=True):
@@ -171,7 +183,7 @@ class BlindRating(SQLModel, table=True):
 class Message(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     organisation_id: int = Field(foreign_key="organisation.id", index=True)
-    channel: str  # email | form | call | letter | linkedin
+    channel: str  # email | form | call | letter | linkedin, direct for finds
     subject: str = ""
     body: str = ""
     call_script: str = ""

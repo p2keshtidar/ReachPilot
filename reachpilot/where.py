@@ -5,6 +5,7 @@ the search on that site with the words and the town filled in, and the first mes
 published."""
 
 import re
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -163,15 +164,17 @@ def searched(profile: TargetProfile) -> tuple[str, str]:
     return was, re.sub(r"\s*\(.*\)", "", (profile.regions or [""])[0]).strip()
 
 
-def places(profile: TargetProfile) -> list[Place]:
-    """The sites for this search, best first. A goal without a subject ("Partner für ein Hobby") leaves the words empty: then the user types them."""
+def places(profile: TargetProfile, first: Callable[[Site], bool] = lambda site: False) -> list[Place]:
+    """The sites for this search, best first. A goal without a subject ("Partner für ein Hobby") leaves the words empty: then the user types them.
+
+    first: which of them go to the front, because the user has an account there."""
     known, (was, town) = words_of(profile), searched(profile)
     out = []
     for name, own in search_of(profile.concept, profile.mode).sites:
         site, pattern = table().sites[name], _fill(own, known | {"was": "{was}"}) or "{was}"
         words = _fill(pattern, {"was": was})
         out.append(Place(site=site, pattern=pattern, words=words, url=link(site, words, town)))
-    return out
+    return sorted(out, key=lambda p: not first(p.site))
 
 
 def first_words(profile: TargetProfile) -> str:

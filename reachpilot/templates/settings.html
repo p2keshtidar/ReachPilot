@@ -14,6 +14,27 @@
   <div class="actions last"><button class="go">{{ t('save') }}</button></div>
 </form>
 
+<h2 id="sites">{{ t('sites_title') }}</h2>
+<form class="panel narrow" method="post" action="/settings/sites">
+  <p class="hint first">{{ t('sites_help') }}</p>
+  <div class="site-picks">{% for a in sites %}<label class="check"><input type="checkbox" name="site" value="{{ a.id }}"{% if a.id in mine %} checked{% endif %}> {{ a.name }}</label>{% endfor %}</div>
+  <div class="actions last"><button class="go">{{ t('save') }}</button>{% if saved == 'sites' %} <span role="status">{{ t('saved') }}</span>{% endif %}</div>
+</form>
+
+<h2 id="contacts">{{ t('known_title') }}</h2>
+<div class="panel narrow">
+  <p class="hint first">{{ t('known_help') }}</p>
+  {% if known.many %}<p role="status"><strong>{{ t('known_state')|format(known.many, known.since|day) }}</strong></p>{% endif %}
+  <form method="post" action="/settings/contacts" enctype="multipart/form-data">
+    <label class="field" for="contacts-file">{{ t('known_file') }}</label>
+    <input type="file" id="contacts-file" name="file" required accept=".csv,.zip">
+    {% if contacts_error %}<p class="error" role="alert">{{ own(contacts_error) }}</p>{% endif %}
+    <div class="actions last"><button class="go">{{ t('known_read') }}</button>
+      {% if known.many %}<button type="button" class="secondary" data-api="/api/known" data-method="DELETE" data-confirm="{{ t('delete_ask') }}">{{ t('known_delete') }}</button>{% endif %}</div>
+  </form>
+  <details class="known-how"><summary>{{ t("known_how") }}</summary><ol>{% for key in ['known_step_1', 'known_step_2', 'known_step_3'] %}<li>{{ t(key) }}</li>{% endfor %}</ol></details>
+</div>
+
 <h2>{{ t('ai_status') }}</h2>
 <div class="panel narrow ai" data-ai="settings" data-ok="{{ t('ai_ok') }}" data-off="{{ t('ai_off') }}">
   <p class="first"><strong data-ai-line>{{ t('ai_checking') }}</strong></p><p class="muted last" data-ai-help></p>

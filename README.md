@@ -68,6 +68,10 @@ parties, holidays, a new baby or dog and a death in the family are built in, and
 sites that fit and says why. ReachPilot does not read those sites: a click opens the search in your own browser, filled in where the site allows
 it, and a first message with gaps lies ready. Nothing is posted.
 
+**Your own accounts.** Tick the sites where you have an account, and they come first in every search they fit. Whoever you find there is entered
+with a link and a name, and gets a first message, a state and a reminder like any other match. Read in the contact list LinkedIn gives you, and
+every company found shows whom you already know there. No passwords, no reading along, and all of it stays on your computer.
+
 ### If you do it for a company
 
 All of this is optional. ReachPilot works for private persons, clubs and companies of any trade.
@@ -230,6 +234,7 @@ flowchart LR
 | `meaning.py`, `goals.npz`, `scripts/train_goals.py` | The goal of a sentence by its meaning: learned weights on top of a small embedding model. |
 | `audience.py`, `audiences.txt`, `campaign.py`, `ui_audience.py` | Who an offer fits, and a search for each audience. `campaign.py`: texts of campaigns made before. |
 | `where.py`, `where.txt` | The sites that fit each goal, the finished search links and the first message. |
+| `accounts.py`, `finds.py`, `ui_accounts.py` | Own accounts, the LinkedIn contact list, and people found on other sites. |
 | `ways.py`, `ways.txt` | 49 ways to approach somebody, chosen by what is known about a match. |
 | `spots.py`, `spots.json`, `scripts/train_spots.py` | Where a trade is missing: features from the map, learned weights, the Huff model, reasons. |
 | `train.py`, `static/train.js`, `static/voice.js` | Practising a conversation, the review by rules, hearing and speaking. |
@@ -247,7 +252,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 2827 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 2876 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_searches.py             # do the matches fit? 263 requests as real searches, needs the map file and the internet
 python scripts/evaluate_goals.py

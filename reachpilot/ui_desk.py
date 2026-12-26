@@ -37,6 +37,8 @@ def today(request: Request, session: Session = Depends(get_session)):
         if step := next((s for s in plan(session, x.org, x.campaign, me) if s.state == "now"), None) if next_step(session, x.org.id) else None:
             on_the_way[x.org.id] = step
         elif x.track.state == "contacted":
+            if x.org.source == "find":  # its own page has the words that fit
+                continue
             texts[x.org.id] = follow_up(session, x.org, "\n".join(me.signature))
             gone = ways_gone(session, x.org.id)
             other[x.org.id] = [w for w in for_match(session, x.org, x.campaign, me) if w.id not in gone][:3]
