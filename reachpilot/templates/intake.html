@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
+{% import "_worlds.html" as worlds %}
 {% macro need(key) %}{% if key in missing %}<p class="{{ 'error' if tried else 'hint need' }}"{% if tried %} role="alert"{% endif %}>{{ t('f_missing') }}</p>{% endif %}{% endmacro %}
 {% macro text(key, label, value, help='') %}
 <label class="field" for="{{ key }}">{{ t(label) }}</label>
@@ -7,18 +8,20 @@
 {{ need(key) }}
 {% if help %}<p class="hint">{{ t(help) }}</p>{% endif %}
 {% endmacro %}
-{% macro choice(q, c, chosen) %}<label class="choice" data-word="{{ c.word }}"><input type="{{ 'radio' if q.how == 'one' else 'checkbox' }}" name="{{ q.key }}" value="{{ c.word }}"{% if c.word in chosen %} checked{% endif %}><span>{{ w(c.label) }} <small></small></span></label>{% endmacro %}
+{% macro pic(name) %}<svg class="pic" aria-hidden="true"><use href="/static/pictures.svg?v={{ static_version }}#{{ name }}"/></svg>{% endmacro %}
+{% macro choice(q, c, chosen) %}{% set img, hi = picture(c, q.text), hello(c, q.text) %}{% set at = world.places(q.choices).get(c.word) %}<label class="choice" data-word="{{ c.word }}"{% if at %} data-at="{{ at|join(' ') }}"{% endif %}><input type="{{ 'radio' if q.how == 'one' else 'checkbox' }}" name="{{ q.key }}" value="{{ c.word }}"{% if c.word in chosen %} checked{% endif %}><span>{% if hi %}<b class="hi" aria-hidden="true" dir="auto">{{ hi }}</b>{% elif img %}{{ pic(img) }}{% endif %}<em>{{ w(c.label) }}</em> <small></small></span></label>{% endmacro %}
 {% macro ask(q) %}{% set chosen = state.chosen.get(q.key, []) %}
 {% if q.how == 'note' %}
 <label class="field" for="{{ q.key }}">{{ w(q.text) }}</label>
 <input type="text" id="{{ q.key }}" name="{{ q.key }}" value="{{ chosen|join(' ') }}">
+{% for r in ready_for(q.text) %}<div class="ready" data-for="{{ q.key }}"{% if r.many %} data-many{% endif %}{% if r.date %} data-date="{{ t('ready_date') }}"{% endif %} hidden>{% for a in r.answers %}<button type="button" value="{{ a[0] }}">{{ a[1 if lang == 'en' else 0] }}</button>{% endfor %}</div>{% endfor %}
 {% elif q.how == 'seats' %}
 <label class="field" for="{{ q.key }}">{{ w(q.text) }}</label>
-<input type="number" class="few" id="{{ q.key }}" name="{{ q.key }}" min="1" max="99999" value="{{ chosen|join }}">
+<input type="number" class="few" data-seats data-less="{{ t('seats_less') }}" data-more="{{ t('seats_more') }}" id="{{ q.key }}" name="{{ q.key }}" min="1" max="99999" value="{{ chosen|join }}">
 {% elif q.how == 'time' %}
 <fieldset class="asks" data-how="time"><legend>{{ w(q.text) }} <small>{{ t('how_time') }}</small></legend>
   <div class="pair even">{% for part, options in [('day', days), ('hour', hours)] %}{% set now = chosen[loop.index0] if chosen else '' %}
-    <select name="{{ q.key }}-{{ part }}" aria-label="{{ t('f_' ~ part) }}"><option value="">{{ t('f_' ~ part) }}: {{ t('f_any') }}</option>
+    <select name="{{ q.key }}-{{ part }}" data-dial="{{ part }}" aria-label="{{ t('f_' ~ part) }}"><option value="">{{ t('f_' ~ part) }}: {{ t('f_any') }}</option>
     {% if now and now not in options %}<option value="{{ now }}" selected>{{ when(now) }}</option>{% endif %}
     {% for x in options %}<option value="{{ x }}"{% if x == now %} selected{% endif %}>{{ when(x) }}</option>{% endfor %}</select>{% endfor %}
   </div>
@@ -33,7 +36,6 @@
 {% endif %}
 {% endmacro %}
 {% block title %}{{ t('intake_title') }} – ReachPilot{% endblock %}
-{% block hero %}<div class="hero">{{ parts.scene(static_version, k, k.title[1 if lang == 'en' else 0], place=p.regions[0] if p.regions else '', km=p.radius_km) }}</div>{% endblock %}
 {% block main %}
 {{ parts.way(k, who, t, 1 if lang == 'en' else 0) }}
 <h1 class="page">{{ t('intake_title') }}</h1>
@@ -55,6 +57,9 @@
 </div>
 <form method="post" action="/campaigns/{{ c.id }}/start" class="intake"{% if places %} data-places="/api/campaigns/{{ c.id }}/places" data-one="{{ t('where_many') }}"{% endif %} data-choices="/api/campaigns/{{ c.id }}/choices" data-next="{{ t('part_next') }}" data-open="{{ t('part_open') }}" data-optional="{{ t('part_optional') }}">
   <button type="submit" class="sr" tabindex="-1" aria-hidden="true">{{ t('start') }}</button>{# Enter starts the search, not the first button with another goal #}
+  <div class="world" data-world="{{ world.name }}" data-spots="{{ world.spots|map('join', ' ')|join(',') }}" data-place="{{ p.regions[0] if p.regions else '' }}" data-pictures="/static/pictures.svg?v={{ static_version }}" data-hint="{{ t('world_hint') }}" data-more="{{ t('world_more') }}" aria-hidden="true">
+    <svg class="drawing" viewBox="0 0 600 300">{{ worlds[world.name]() }}</svg><div class="things"></div><p class="world-rest"></p>
+  </div>
   <section class="part" data-part="what" data-title="{{ t('part_what') }}" data-ask="{{ t('ask_what') }}">
   <label class="field" for="offer_summary">{{ t('f_goal_job' if c.mode == 'job_application' else 'f_goal') }}</label>
   <textarea id="offer_summary" name="offer_summary" class="short">{{ p.offer_summary }}</textarea>
@@ -121,4 +126,4 @@
 </form>
 {% if elsewhere %}{{ parts.elsewhere(elsewhere, t, 1 if lang == 'en' else 0, False, c.mode == 'sales') }}{% endif %}
 {% endblock %}
-{% block scripts %}{% if elsewhere %}<script type="module" src="/static/where.js?v={{ static_version }}"></script>{% endif %}<script type="module" src="/static/route.js?v={{ static_version }}"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/world.js?v={{ static_version }}"></script>{% if elsewhere %}<script type="module" src="/static/where.js?v={{ static_version }}"></script>{% endif %}<script type="module" src="/static/route.js?v={{ static_version }}"></script>{% endblock %}

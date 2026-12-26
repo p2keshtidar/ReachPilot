@@ -10,7 +10,7 @@ if (parts.length > 1) {
   const lines = (name) => value(name).split("\n").map((x) => x.trim()).filter(Boolean);
   // what is chosen in a part, in the words on the buttons
   const chosen = (part) => [...form.querySelectorAll(`[data-part="${part}"] .asks :is(.choice input:checked, select)`)].filter((x) => x.value)
-    .map((x) => (x.matches("select") ? x.selectedOptions[0] : x.nextElementSibling.firstChild).textContent.trim());
+    .map((x) => (x.matches("select") ? x.selectedOptions[0] : x.nextElementSibling.querySelector("em") || x.nextElementSibling).textContent.trim());
   const written = (part) => [...form.querySelectorAll(`[data-part="${part}"] input[name^="q-"]:is([type=text], [type=number])`)].map((x) => x.value.trim()).filter(Boolean);
   const ANSWERS = {
     what: () => several([...chosen("what"), ...first(value("job_titles") || value("industries"))]) || value("offer_summary"),
@@ -48,7 +48,13 @@ if (parts.length > 1) {
     if (!next.hidden) next.textContent = `${form.dataset.next}: ${parts[at + 1].dataset.title}`;
     tell();
     if (window.scene) { window.scene.rest = parts[at].dataset.ask; window.scene.fly(window.scene.rest); }
-    if (focus) parts[at].querySelector("input:not([type=hidden], [type=checkbox]), textarea, select")?.focus({ preventScroll: true });
+    form.dispatchEvent(new CustomEvent("part", { detail: parts[at].dataset.part })); // the picture shows what this question is about
+    if (!focus) return;
+    if (matchMedia("(pointer: coarse)").matches) { // on a phone the keyboard would cover the answers: only the page moves
+      parts[at].tabIndex = -1;
+      parts[at].focus({ preventScroll: true });
+      if (route.getBoundingClientRect().top < 0) route.scrollIntoView({ block: "start" });
+    } else parts[at].querySelector("input:not([type=hidden], [type=checkbox], [type=range]), textarea, select:not([hidden])")?.focus({ preventScroll: true });
   };
   next.addEventListener("click", () => go(at + 1, true));
   actions.prepend(next);
@@ -94,6 +100,7 @@ if (asking) {
       pick.querySelector("small").textContent = n ? shown(n) : "";
       pick.classList.toggle("nobody", kind && n === 0);
     }
+    asking.dispatchEvent(new CustomEvent("counted"));
     const text = line.dataset;
     line.hidden = r.places === undefined;
     if (!line.hidden) line.textContent = !r.places ? text.none : [text.some.replace("%s", shown(r.places)), r.proven === null ? "" : r.proven ? text.proven.replace("%s", shown(r.proven)) : text.unproven].filter(Boolean).join(" ");
