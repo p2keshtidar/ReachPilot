@@ -1,7 +1,7 @@
 # ReachPilot
 
 **Say in one sentence whom you want to reach. ReachPilot finds the right firms, checks them against your needs, writes to them and
-reminds you to ask again. Or it plans posts and notices that reach many people at once.**
+reminds you to ask again. For people it names the sites where they really are and opens the search there, already filled in.**
 
 For people who need a plumber, a flat or a job, who want to make friends or find singers for their choir, for clubs, founders and companies. Everything runs on your
 own computer.
@@ -23,7 +23,7 @@ data about public contracts and research projects.*
 | **Paste the answer you got.** ReachPilot sees whether it is a yes, a no, an offer or a question, finds dates and prices, and drafts your reply. | ![Reading a reply](docs/screenshot-reply.png) |
 | **Compare what came back.** Several restaurants have answered? Prices per person are multiplied by your group, with the sum shown, the cheapest first. What is not certain is not added up. | ![Replies compared](docs/screenshot-answers.png) |
 | **Go there yourself.** The app reads opening hours from the open map, shows who is open right now and puts open doors first when you make calls. A round of visits gets an order that saves distance and avoids closed doors, on foot, by bicycle or by car, and a file for the phone. | ![A round of visits](docs/screenshot-tour.png) |
-| **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, which posts are planned, and what your standing searches found since yesterday. A page with numbers shows which way brings answers. | ![Today](docs/screenshot-today.png) |
+| **Forget nothing.** "Today" collects who has not answered yet, with a text to ask again, and what your standing searches found since yesterday. A page with numbers shows which way brings answers. | ![Today](docs/screenshot-today.png) |
 
 **Just talk to it.** Say "Unser Wasserhahn tropft" into the microphone. The assistant asks for the town, starts the search, reports what it found and
 goes on listening: "only those within five kilometres", "what about parking?", "write to the first three", "fly to the second". It hears and
@@ -64,8 +64,9 @@ it happened, with fillers, share of speech and words per minute.
 number of guests are entered once, and one page shows what is found and what is done. Weddings, moving house, starting a company, renovating,
 parties, holidays, a new baby or dog and a death in the family are built in, and a text file (`projects.txt`) takes more.
 
-For reaching many people it plans posts for social media, notices with tear-off strips, classified ads and profile texts: with a
-calendar, ideas for pictures, and buttons to make a text shorter, friendlier or more formal.
+**The right source for each search.** Singles are on dating sites, flatmates on WG-Gesucht, owners of companies on LinkedIn. Every goal names the
+sites that fit and says why. ReachPilot does not read those sites: a click opens the search in your own browser, filled in where the site allows
+it, and a first message with gaps lies ready. Nothing is posted.
 
 ### If you do it for a company
 
@@ -74,7 +75,7 @@ All of this is optional. ReachPilot works for private persons, clubs and compani
 | | |
 |---|---|
 | **Write when there is a reason.** Who has just won a public contract, who works in an EU research project, who asks for offers right now: official open data give every message a true first sentence instead of a cold one. | ![Companies with an occasion](docs/screenshot-occasions.png) |
-| **Set it up for a company in seconds.** Enter a web address. ReachPilot takes over address, offers and facts from there. Every offer becomes a search, or a posting plan made of good paragraphs from the company's own articles, word for word and with a link. | ![A company and its offers](docs/screenshot-company.png) |
+| **Set it up for a company in seconds.** Enter a web address. ReachPilot takes over address, offers and facts from there. Every offer becomes a search, on the map or on LinkedIn. | ![A company and its offers](docs/screenshot-company.png) |
 | **From a stranger to a conversation on LinkedIn**, one step at a time, two people a day: whom to look for, what to write, what is allowed at this point. An offer only after a documented yes. | ![The way over LinkedIn](docs/screenshot-linkedin.png) |
 
 ## What makes it interesting
@@ -227,12 +228,13 @@ flowchart LR
 | `city.py`, `static/city.js`, `static/city-worker.js` | Reads vector tiles without a library; triangles, shaders, camera and flight over the real town. |
 | `talk.py`, `orders.txt`, `ui_talk.py`, `voice.py`, `static/talk.js` | The assistant: what a sentence means, the conversation, hearing and speaking on this computer. |
 | `meaning.py`, `goals.npz`, `scripts/train_goals.py` | The goal of a sentence by its meaning: learned weights on top of a small embedding model. |
-| `audience.py`, `audiences.txt`, `campaign.py`, `ui_audience.py` | Who an offer fits, and a campaign with one text per audience and channel. |
+| `audience.py`, `audiences.txt`, `campaign.py`, `ui_audience.py` | Who an offer fits, and a search for each audience. `campaign.py`: texts of campaigns made before. |
+| `where.py`, `where.txt` | The sites that fit each goal, the finished search links and the first message. |
 | `ways.py`, `ways.txt` | 49 ways to approach somebody, chosen by what is known about a match. |
 | `spots.py`, `spots.json`, `scripts/train_spots.py` | Where a trade is missing: features from the map, learned weights, the Huff model, reasons. |
 | `train.py`, `static/train.js`, `static/voice.js` | Practising a conversation, the review by rules, hearing and speaking. |
 | `static/route.js` | The form as four stops. |
-| `social.py`, `frames.py` | Posting plans, claim checks, hand-written question posts, picture ideas. |
+| `social.py`, `frames.py` | Posting plans made before (new ones are not offered), claim checks, hand-written question posts, picture ideas. |
 | `articles.py` | Finds the sender's own articles about a topic and picks paragraphs that can be understood on their own. |
 | `projects.txt`, `projects.py` | Undertakings with several searches. |
 | `quotes.py` | Prices from replies side by side, for the whole group. |
@@ -245,7 +247,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 1669 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 2827 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_searches.py             # do the matches fit? 263 requests as real searches, needs the map file and the internet
 python scripts/evaluate_goals.py
@@ -260,7 +262,7 @@ Measurements of the goal finder, the reply reader, the skimming and the ranking 
 
 ## Known limits
 
-- ReachPilot does not look up private individuals, publish posts or send messages on social networks. You copy the text and read it first.
+- ReachPilot does not look up private individuals, publish posts, read social networks or send messages there. It opens the search, you look and write with your own account.
 - One user, no login: made for your own computer, not for a public server.
 - Messages from an 8B model need editing. Larger models write better.
 - Open data show who won a contract or joined a project, not who needs your offer. The occasion opens the conversation, no more.

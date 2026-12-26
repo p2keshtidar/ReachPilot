@@ -18,6 +18,7 @@
 {% endif %}
 
 {% if outdated %}<div class="notice again"><strong>{{ t('outdated') }}</strong>{{ t('outdated_help') }} <button type="button" class="go" data-api="/api/campaigns/{{ c.id }}/run">{{ t('outdated_go') }}</button></div>{% endif %}
+{% if elsewhere %}{{ parts.elsewhere(elsewhere, t, i, k.door == 'people', c.mode == 'sales') }}{% endif %}
 {% if c.status == 'running' and 'Prüfung fertig' not in c.progress %}
 {{ parts.stage(c, t) }}
 {% elif c.status in ['running', 'drafting'] %}
@@ -57,7 +58,6 @@
     {% if phones %}<a class="button secondary" href="/api/campaigns/{{ c.id }}/calls.csv">{{ t('call_list') }}</a>{% endif %}
     <button class="secondary" data-api="/api/campaigns/{{ c.id }}/run">{{ t('rerun') }}</button>
     <form method="post" action="/campaigns/{{ c.id }}/refine"><button class="secondary">{{ t('refine') }}</button></form>
-    <form method="post" action="/campaigns/{{ c.id }}/switch"><input type="hidden" name="to" value="audience"><button class="secondary">{{ t('to_social') }}</button></form>
     <a class="button secondary" href="/campaigns/{{ c.id }}/label">{{ t('label_title') }}</a>
   </div></details>
 </div>
@@ -164,4 +164,4 @@
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}{% if odd_days %}{{ parts.open_words(odd_days, t, static_version) }}{% endif %}<script type="module" src="/static/{{ 'live' if c.status == 'running' and 'Prüfung fertig' not in c.progress else 'results' }}.js?v={{ static_version }}"></script>{% if c.status != 'running' %}<script type="module" src="/static/deck.js?v={{ static_version }}"></script>{% endif %}{% endblock %}
+{% block scripts %}{% if elsewhere %}<script type="module" src="/static/where.js?v={{ static_version }}"></script>{% endif %}{% if odd_days %}{{ parts.open_words(odd_days, t, static_version) }}{% endif %}<script type="module" src="/static/{{ 'live' if c.status == 'running' and 'Prüfung fertig' not in c.progress else 'results' }}.js?v={{ static_version }}"></script>{% if c.status != 'running' %}<script type="module" src="/static/deck.js?v={{ static_version }}"></script>{% endif %}{% endblock %}

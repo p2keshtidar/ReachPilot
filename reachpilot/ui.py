@@ -50,6 +50,7 @@ from reachpilot.tour import centre_of, point_of
 from reachpilot.views import campaign_view, progress_of, radar
 from reachpilot.ways import GROUPS, for_many, for_match, ways
 from reachpilot.ways import done as done_ways
+from reachpilot.where import first_words, places, searched
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # after an update the browser must load the new scripts, not the ones it kept
@@ -217,6 +218,7 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
     fresh = [o for o in hits if o["track"] == "open"]
     has = {kind: [o for o in fresh if any(c["kind"] == kind for c in o["contacts"])] for kind in ("phone", "address")}
     extra = {
+        "elsewhere": _elsewhere(TargetProfile.model_validate_json(camp.profile_json)) if camp.profile_json else None,
         "new_since": new_since,
         "replies": len(
             set(
@@ -291,6 +293,12 @@ def _gaps(text: str) -> Markup:
 templates.env.filters["gaps"] = _gaps
 
 
+def _elsewhere(profile: TargetProfile) -> dict:
+    """The sites where these people or companies are, with the search filled in. The user opens them, the app does not."""
+    was, wo = searched(profile)
+    return {"places": places(profile), "was": was, "wo": wo, "text": first_words(profile)}
+
+
 def _look(camp: Campaign) -> dict:
     concept = get(camp.concept, camp.mode)
     return {"k": concept, "door": concept.door, "who": WHO}
@@ -321,6 +329,7 @@ def _intake(request: Request, session: Session, camp: Campaign, profile: TargetP
         senders=firms(session),
         missing=missing_fields(profile, bool(camp.csv_text)),
         tried=status != 200,
+        elsewhere=_elsewhere(profile) if plan.door == "people" else None,
     )
 
 
@@ -388,9 +397,9 @@ def _start_audience(request: Request, session: Session, camp: Campaign, form: di
 
 @router.post("/campaigns/{campaign_id}/switch")
 def switch(campaign_id: int, request: Request, to: str = Form(...), session: Session = Depends(get_session)):
-    """The same goal on the other way: from research to social media and back."""
+    """The same goal on the other way: from a posting plan of earlier days to a search."""
     old = session.get(Campaign, campaign_id)
-    if old is None or to not in ("audience", "sales", "inquiry") or to == old.mode:
+    if old is None or to not in ("sales", "inquiry") or to == old.mode:
         raise HTTPException(404)
     camp = Campaign(mode=to, concept=get("", to).id, description=old.description, status="drafting", sender_id=old.sender_id)
     session.add(camp)

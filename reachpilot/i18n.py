@@ -6,7 +6,6 @@ STRINGS: dict[str, tuple[str, str]] = {
         "ReachPilot finds the way, searches, checks and writes. You decide and send.",
     ),
     "start_title": ("Wen willst du erreichen?", "Who do you want to reach?"),
-    "to_social": ("Dazu Beiträge planen", "Plan posts for this"),
     "to_sales": ("Dazu passende Firmen suchen", "Find matching businesses"),
     "b_goal": ("Was möchtest du bekannt machen?", "What do you want to make known?"),
     "b_subject": ("Worum geht es, in ein bis vier Wörtern?", "What is it about, in one to four words?"),
@@ -66,8 +65,8 @@ STRINGS: dict[str, tuple[str, str]] = {
     ),
     "door_people": ("Ich will Menschen erreichen", "I want to reach people"),
     "door_people_hint": (
-        "Breit: Beiträge für soziale Medien, Termine und Aushänge vor Ort",
-        "Broad: posts for social media, events and local notices",
+        "Persönlich: die passenden Orte, Gruppen und Seiten finden und dort anschreiben",
+        "In person: find the right places, groups and sites, and write to people there",
     ),
     "concept_title": ("Was hast du vor?", "What are you planning?"),
     "find": ("Was suchst du, in einem Satz?", "What are you looking for, in one sentence?"),
@@ -99,10 +98,10 @@ STRINGS: dict[str, tuple[str, str]] = {
         'In immediate danger call <a href="tel:110">110</a>.',
     ),
     "notice_private": (
-        "<strong>Einzelne Privatpersonen sucht ReachPilot nicht.</strong>Es findet Firmen und öffentliche Stellen "
-        "und hilft dir, Menschen über Beiträge und Aushänge zu erreichen.",
-        "<strong>ReachPilot does not look up private individuals.</strong>It finds businesses and public bodies and helps you reach people "
-        "with posts and notices.",
+        "<strong>Einzelne Privatpersonen sucht ReachPilot nicht.</strong>Es findet Firmen, öffentliche Stellen und Treffpunkte "
+        "und zeigt dir, auf welchen Seiten sich Menschen selbst vorstellen.",
+        "<strong>ReachPilot does not look up private individuals.</strong>It finds businesses, public bodies and meeting places, and shows you "
+        "the sites where people introduce themselves.",
     ),
     "or_step": ("Oder Schritt für Schritt:", "Or step by step:"),
     "your_way": ("Dein Weg", "Your way"),
@@ -594,10 +593,13 @@ STRINGS: dict[str, tuple[str, str]] = {
     "aud_find": ("Zielgruppen finden", "Find audiences"),
     "aud_again": ("Noch einmal", "Again"),
     "aud_missing": (
-        "Wähle mindestens eine Gruppe aus. Für Firmen brauche ich auch einen Ort.",
-        "Choose at least one group. For businesses I also need a town.",
+        "Wähle mindestens eine Gruppe aus und nenne oben einen Ort.",
+        "Choose at least one group and name a town above.",
     ),
-    "aud_people": ("viele Leute auf einmal", "many people at once"),
+    "aud_people": (
+        "über Orte und Gruppen in der Nähe",
+        "through places and groups nearby",
+    ),
     "aud_firms": ("einzeln anschreiben", "written to one by one"),
     "aud_because": ("Passt, weil sie das suchen:", "Fits because they look for:"),
     "aud_where": ("Hier sind sie", "Where they are"),
@@ -607,30 +609,20 @@ STRINGS: dict[str, tuple[str, str]] = {
     "aud_moves": ("Das zählt für sie", "What counts for them"),
     "aud_avoid": ("Lieber nicht", "Better not"),
     "aud_hook": ("Erste Zeile", "First line"),
-    "aud_campaign": ("Eine Kampagne daraus machen", "Make a campaign of it"),
+    "aud_campaign": (
+        "Diese Gruppen suchen",
+        "Look for these groups",
+    ),
     "aud_campaign_lead": (
-        "Für die ausgewählten Gruppen entstehen Texte für mehrere Kanäle mit Zeitplan. Dazu sucht die App die Orte oder Firmen vor Ort. "
+        "Für jede ausgewählte Gruppe sucht die App die Orte oder Firmen in der Nähe und nennt die Seiten, auf denen diese Leute sind. "
         "Verschickt oder veröffentlicht wird nichts von selbst.",
-        "The chosen groups get texts for several channels with a schedule, and the app looks for the places or businesses nearby. "
+        "For each chosen group the app looks for the places or businesses nearby and names the sites where these people are. "
         "Nothing is sent or published by itself.",
     ),
-    "aud_facts": ("Was darf in den Texten stehen?", "What may the texts say?"),
-    "aud_facts_example": (
-        "Kuchen backen wir selbst.\nEs gibt einen Wickeltisch.\nGeöffnet Dienstag bis Sonntag.",
-        "Kuchen backen wir selbst.\nEs gibt einen Wickeltisch.\nGeöffnet Dienstag bis Sonntag.",
+    "aud_start": (
+        "Suche starten",
+        "Start the search",
     ),
-    "aud_facts_help": (
-        "Eine Aussage pro Zeile. Nur was hier oder oben steht, wird behauptet.",
-        "One statement per line. Only what is written here or above will be claimed.",
-    ),
-    "aud_step": ("Was sollen die Leute tun?", "What should people do?"),
-    "aud_step_example": ("Kommt einfach vorbei, Gaustraße 5", "Kommt einfach vorbei, Gaustraße 5"),
-    "aud_channels": ("Kanäle, höchstens vier", "Channels, four at most"),
-    "aud_no_place": (
-        "Mit einem Ort sucht die App auch, wo dein Aushang hängen kann.",
-        "With a town the app also looks for places to put up your notice.",
-    ),
-    "aud_start": ("Kampagne erstellen", "Create the campaign"),
     "aud_ways": ("Andere Wege, um Leute zu erreichen", "Other ways to reach people"),
     "aud_known": ("%s Gruppen kennt die App", "The app knows %s groups"),
     "aud_link": ("Du hast etwas anzubieten, aber für wen?", "You have something to offer, but for whom?"),
@@ -640,6 +632,27 @@ STRINGS: dict[str, tuple[str, str]] = {
     "ways_lead": (
         "Ausgesucht nach dem, was über diesen Treffer bekannt ist. Markierte Stellen füllst du direkt im Text aus.",
         "Chosen by what is known about this match. Fill in the marked places right in the text.",
+    ),
+    "doors_title": ("Hier findest du die richtigen Leute", "Here you find the right people"),
+    "doors_also": ("Auch hier suchen:", "Look here too:"),
+    "doors_lead": (
+        "Diese Seiten passen zu deiner Suche. Ein Klick öffnet sie in deinem Browser, dort suchst und schreibst du mit deinem eigenen Konto. "
+        "ReachPilot liest dort nicht mit und veröffentlicht nichts.",
+        "These sites fit your search. A click opens them in your browser, where you search and write with your own account. "
+        "ReachPilot does not read along there and publishes nothing.",
+    ),
+    "doors_was": ("Suchwörter", "Search words"),
+    "doors_was_empty": ("Wonach suchst du?", "What are you looking for?"),
+    "doors_type": ("Dort eingeben:", "Type this there:"),
+    "doors_open": ("Dort suchen", "Search there"),
+    "doors_text": ("Vorschlag für die erste Nachricht", "Suggestion for the first message"),
+    "doors_account_yes": ("Konto nötig", "account needed"),
+    "doors_account_no": ("ohne Konto", "no account"),
+    "doors_account_some": ("Suchen ohne Konto", "searching without an account"),
+    "doors_law": (
+        "Werbung per Nachricht ist auch auf LinkedIn und XING erst erlaubt, wenn die Person zugestimmt hat. Stell dich zuerst vor "
+        "und frag, ob du mehr schicken darfst.",
+        "In Germany, advertising by message needs consent first, on LinkedIn and XING too. Introduce yourself and ask whether you may send more.",
     ),
     "ways_beside": ("Mehr als Beiträge", "More than posts"),
     "ways_beside_lead": (
@@ -889,7 +902,10 @@ STRINGS: dict[str, tuple[str, str]] = {
     "firm_region": ("Wo sollen die Kunden sein?", "Where should the customers be?"),
     "firm_filter": ("Angebote filtern", "Filter offers"),
     "firm_find": ("Firmen finden", "Find companies"),
-    "firm_post": ("Beiträge planen", "Plan posts"),
+    "firm_post": (
+        "Über LinkedIn suchen",
+        "Look on LinkedIn",
+    ),
     "part_next": ("Weiter", "Next"),
     "part_what": ("Wen", "Whom"),
     "ask_what": ("Wen suchst du?", "Who are you looking for?"),
@@ -1240,6 +1256,25 @@ QUESTIONS = {
     "In welche Läden passt das Produkt?": "Which shops suit the product?",
     "Gibt es Muster?": "Are there samples?",
     "Was machst du gern?": "What do you like to do?",
+    "Für wen ist das Angebot?": "Who is the offer for?",
+    "Wann und wo findet es statt?": "When and where does it take place?",
+    "Was erwartet die Gäste?": "What awaits the guests?",
+    "Welche Aufgaben, und wie viele Stunden pro Woche?": "Which tasks, and how many hours a week?",
+    "Was macht die Stelle attraktiv?": "What makes the job attractive?",
+    "Was kannst du besonders gut?": "What are you particularly good at?",
+    "Ab wann, und wo möchtest du arbeiten?": "From when, and where would you like to work?",
+    "Wen sucht ihr genau?": "Who exactly are you looking for?",
+    "Was machen neue Leute beim ersten Mal?": "What do new people do the first time?",
+    "Was ist das Thema, in einem Satz?": "What is the topic, in one sentence?",
+    "Was kannst du dazu beitragen?": "What can you contribute to it?",
+    "Welches Problem löst euer Angebot?": "Which problem does your offer solve?",
+    "Woran erkennt ihr einen idealen Kunden?": "How do you recognise an ideal customer?",
+    "Wen oder was suchst du genau?": "Who or what exactly are you looking for?",
+    "Wann hast du Zeit?": "When do you have time?",
+    "Was ist dir bei einem Menschen wichtig?": "What matters to you in a person?",
+    "Wer kann teilnehmen?": "Who can take part?",
+    "Wie lange dauert es, und was bekommen die Teilnehmer?": "How long does it take, and what do participants get?",
+    "Wofür genau ist die Unterstützung?": "What exactly is the support for?",
     "An welchen Tagen hast du Zeit?": "On which days do you have time?",
 }
 

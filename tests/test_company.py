@@ -126,8 +126,8 @@ def test_from_the_website_to_a_filled_form(app):
     assert re.search(r'name="sources" value="research" checked', r.text) and "Forschungszulage: Kunden für Kompass" in app.get("/firm").text
     with Session(app.app.state.engine) as s:
         assert s.exec(select(Campaign)).one().sender_id == firm_id
-    posts = app.post(f"/firm/{firm_id}/start", data={"offer": 0, "way": "people"}).text
-    assert "Seit 2011 haben wir 140 Projekte begleitet." in posts and 'value="LinkedIn" checked' in posts
+    linked = app.post(f"/firm/{firm_id}/start", data={"offer": 0, "way": "people", "region": "Kassel"}).text
+    assert "Wir prüfen, welche Entwicklung gefördert wird." in linked and 'href="https://www.linkedin.com/search/results/people/' in linked
     data = app.get("/firm").text
     assert "Musterweg 5" in data
     offers = [{"name": "Nur dies", "concept": "gibt-es-nicht"}, {"name": " "}]

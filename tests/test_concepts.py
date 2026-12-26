@@ -5,7 +5,7 @@ import re
 import sqlite3
 import threading
 import time
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import httpx
@@ -31,9 +31,6 @@ from reachpilot.web.fetcher import Fetcher
 from reachpilot.writer import Letter, write_message
 from tests.test_pipeline import ListSource, make_services
 
-SOON = (date.today() + timedelta(days=30)).isoformat()
-
-
 GOALS = [c.id for c in TREE if not c.micro[0]]
 
 
@@ -45,8 +42,7 @@ def test_tree_is_complete():
     for c in TREE:
         assert set(c.industries) <= set(INDUSTRY_NAMES) and set(c.kinds) <= set(FORMATS) and set(c.platforms) <= set(PLATFORMS), c.id
         assert c.example and all(c.area) and all(c.title) and BY_ID[c.plan] in ALL, c.id
-        assert c.kinds if c.mode == "audience" else c.questions, c.id
-        assert c.mode == "audience" or c.plan == "job" or (c.ask and c.call), c.id
+        assert c.mode != "audience" and c.questions and (c.plan == "job" or (c.ask and c.call)), c.id  # nothing is published any more
 
 
 def test_micro_goals_inherit_and_sharpen():
@@ -73,12 +69,9 @@ def test_every_goal_leads_to_a_result(tmp_path, concept):
         assert c.title[0] in page.text and c.area[0].split(",")[0] in page.text and all(q.text in page.text for q in questions_of(exact))
         assert not c.tip[0] or c.tip[0][:30] in page.text
         form = {"offer_summary": c.example, "job_titles": "Python", "industries": "Restaurant", "regions": "Frankfurt am Main"}
-        if c.mode == "audience":
-            form = {"goal": c.example, "subject": "Kurse", "audience": "Leute", "platforms": (c.platforms or ["Facebook"])[0]}
-            form |= {"facts": "Es gibt drei neue Räume.", "event_date": SOON}
         result = client.post(f"{page.url}/start", data=form).text
-    assert ("data-post=" if c.mode == "audience" else 'class="rank"') in result
-    assert not c.single or result.count("data-post=") == 1
+    assert 'class="rank"' in result and "data-post=" not in result
+    assert 'id="doors"' in result and (c.door == "firms" or 'id="doors" open' in result)
 
 
 def test_start_page_holds_the_whole_tree(settings):

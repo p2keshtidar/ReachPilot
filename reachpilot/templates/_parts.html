@@ -73,6 +73,24 @@
 </div>
 {% endmacro %}
 
+{% macro elsewhere(w, t, i, open, sells=False) %}{% if w.places %}
+<details class="panel sites" id="doors"{% if open %} open{% endif %}><summary><strong>{{ t('doors_title' if open else 'doors_also') }}</strong> <span class="muted">{{ w.places|map(attribute='site.name')|join(', ') }}</span></summary>
+<p class="muted">{{ t('doors_lead') }}</p>
+<div class="pair even">
+  <div><label class="field" for="doors-was">{{ t('doors_was') }}</label><input type="text" id="doors-was" value="{{ w.was }}" maxlength="120" placeholder="{{ t('doors_was_empty') }}"></div>
+  <div><label class="field" for="doors-wo">{{ t('aud_place') }}</label><input type="text" id="doors-wo" value="{{ w.wo }}" maxlength="80"></div>
+</div>
+<ol class="door-list">{% for p in w.places %}
+<li data-url="{{ p.site.url }}" data-words="{{ p.pattern }}"><div><strong>{{ p.site.name }}</strong> <span class="tag">{{ t('doors_account_' ~ p.site.account) }}</span><p>{{ p.site.why[i] }}</p>
+  {% if not p.site.filled %}<p class="muted small" data-type{% if not p.words %} hidden{% endif %}>{{ t('doors_type') }} <span id="door-{{ loop.index }}" data-shown>{{ p.words }}</span> <button type="button" class="quiet" data-copy="#door-{{ loop.index }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button></p>{% endif %}</div>
+  <a class="button {{ 'go' if loop.first and open else 'secondary' }}" href="{{ p.url|safe_url }}" rel="noopener noreferrer" target="_blank">{{ t('doors_open') }}<span class="sr"> {{ p.site.name }}</span></a></li>
+{% endfor %}</ol>
+{% if w.text %}<details class="door-text"><summary>{{ t('doors_text') }}</summary>
+<p class="prewrap way-text" id="door-text" lang="de">{{ w.text|gaps }}</p>
+<div class="actions"><button type="button" class="secondary" data-copy="#door-text" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div></details>{% endif %}
+{% if sells %}<p class="advice">{{ t('doors_law') }}</p>{% endif %}
+</details>{% endif %}{% endmacro %}
+
 {% macro path(steps, o, consent, t) %}
 <p class="hint first">{{ t('path_intro') }}</p>
 <ol class="path">{% for s in steps %}

@@ -1,5 +1,6 @@
-"""Whom an offer can reach, and a campaign with a text of its own for every audience and channel."""
+"""Whom an offer can reach, the searches made of it, and the texts of campaigns made before."""
 
+import json
 import re
 from datetime import date
 from pathlib import Path
@@ -38,7 +39,7 @@ def test_the_catalogue_is_complete():
     for a in audiences():
         assert a.side in ("people", "firms") and a.you in ("du", "Sie") and len(a.needs) >= 6 and len(a.hooks) >= 2, a.id
         assert set(a.places) <= set(INDUSTRY_NAMES) and set(a.online) <= set(PLATFORMS), a.id
-        assert (BY_ID[a.goal].mode == "audience") == (a.side == "people"), a.id
+        assert (BY_ID[a.goal].door == "people") == (a.side == "people") and BY_ID[a.goal].mode != "audience", a.id
         assert all([*a.name, *a.when, *a.moves, *a.avoid]) and len(a.spots[0]) == len(a.spots[1]), a.id
         assert not re.search(r"\d", " ".join(a.hooks).replace("Ein", "")), a.id  # a hook claims nothing about the offer
         wrong = r"\b(?:Sie|Ihnen|Ihre?[nmr]?)\b" if a.you == "du" else r"\b(?:du|dir|dich|deine?[nmr]?|euch|eure?)\b"
@@ -122,15 +123,19 @@ def test_what_the_user_changed_stays(app):
         assert s.exec(select(Campaign)).one().status == "ready"
 
 
-def test_from_a_sentence_to_a_campaign(app):
+def test_from_a_sentence_to_searches(app):
     page = app.get("/audience", params={"text": "Wir eröffnen in Mainz ein Café mit Spielecke und Wickeltisch"}).text
     assert "Eltern mit kleinen Kindern" in page and 'value="Mainz"' in page and "Passt, weil sie das suchen:" in page
     assert app.post("/audience/start", data={"text": "Ein Café", "place": "Mainz"}).status_code == 422
-    assert app.post("/audience/start", data={"text": "Ein Kassensystem", "who": "gastronomie"}).status_code == 422  # businesses need a town
-    form = {"text": "Wir eröffnen ein Café mit Spielecke", "place": "Mainz", "who": ["junge-eltern", "gastronomie"], "facts": CAFE.facts}
-    done = app.post("/audience/start", data=form | {"platform": ["Instagram", "Aushang"]})
+    assert app.post("/audience/start", data={"text": "Ein Kassensystem", "who": "gastronomie"}).status_code == 422  # a search needs a town
+    form = {"text": "Wir eröffnen ein Café mit Spielecke", "place": "Mainz", "who": ["junge-eltern", "gastronomie"]}
+    done = app.post("/audience/start", data=form)
     assert "/projects/" in str(done.url) and "Eltern mit kleinen Kindern" in done.text and "Restaurants und Cafés" in done.text
-    assert "6 Texte für Instagram, Aushang" in done.text and "Orte für den Aushang" in done.text
+    with Session(app.app.state.engine) as s:
+        made = list(s.exec(select(Campaign).order_by(Campaign.id)))
+        assert [c.concept for c in made] == [PARENTS.goal, WHO["gastronomie"].goal] and s.exec(select(Post)).first() is None
+        assert json.loads(made[0].profile_json)["industries"] == PARENTS.places
+    assert 'id="doors" open' in app.get(f"/campaigns/{made[0].id}").text
     assert app.get("/audience?lang=en").text.count("tag") > 50 and 'href="/audience"' in app.get("/").text
 
 

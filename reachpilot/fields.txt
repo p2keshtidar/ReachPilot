@@ -1623,3 +1623,229 @@ Wo erreicht ihr die Menschen? | kind | Bibliothek; Gemeindezentrum; Apotheke; Ar
 Was hilft euch? | nice | Schwarzes Brett; Aushang; Beratung; Integration; Familien; Senioren
 Was steht auf dem Aushang, und wie groß ist er? | note
 Von wann bis wann soll er hängen? | note
+
+# --- people --------------------------------------------------------------------------------------------------------------------------------
+# What is chosen here also goes into the searches on other sites, see where.txt.
+
+[person-freunde-finden]
+Was wollt ihr zusammen machen? | nice | Kochen; Kino; Spieleabend; Wandern; Tanzen; Sport; Musik; Kultur; Handarbeit; Reisen
+Was sollen andere über dich wissen? | note
+
+[person-partner-fuer-ein-hobby]
+Welches Hobby? | nice | Laufen; Tennis; Klettern; Radfahren; Wandern; Schwimmen; Badminton; Tischtennis; Schach; Brettspiele; Gitarre; Gesang; Fotografie; Malen; Tanzen; Yoga
+Wie gut bist du darin, und wann hast du Zeit? | note
+
+[person-partner-fuer-ein-hobby--musik-machen]
+- Welches Hobby?
+Was spielst oder suchst du? | nice | Gitarre; Bass; Schlagzeug; Klavier; Gesang; Geige; Saxophon; Trompete; Chor; Band; Jazz; Rock
+
+[person-partner-fuer-ein-hobby--brettspiele-und-gaming]
+- Welches Hobby?
+Was willst du spielen? | nice | Brettspiele; Rollenspiel; Schach; Skat; Poker; Kartenspiele; Doppelkopf
+
+[person-reisepartner-finden]
+Was für eine Reise? | nice | Städtereise; Wandern; Strand; Rundreise; Radreise; Camping; Kreuzfahrt; Skifahren
+Wohin, wann und wie lange? | note
+
+[person-eigene-gruppe-gruenden]
+Was braucht ihr? | nice | eigener Raum = separater Raum; kostenlos; barrierefrei; Küche; Beamer; WLAN
+Worum geht es in der Gruppe, und wie oft trefft ihr euch? | note
+
+[person-nachbarn-kennenlernen]
+Was hast du vor? | nice | Kennenlernen; Grillen; Flohmarkt; Nachbarschaftshilfe; Straßenfest
+Was sollen die Nachbarn wissen? | note
+
+[person-tauschen-und-teilen]
+Was möchtest du tauschen oder teilen? | nice | Werkzeug; Bücher; Kleidung; Spielzeug; Garten; Lebensmittel; Fahrrad; Nachhilfe
+Was hast du, und was suchst du dafür? | note
+
+[person-zeitzeugen-und-erinnerungen-finden]
+Was suchst du? | nice | Zeitzeugen; Fotos; Briefe; Filme; Dokumente
+Um welchen Ort und welche Zeit geht es? | note
+
+[person-partner-fuers-leben-finden]
+Was machst du gern? | nice | Tanzen; Kochen; Wandern; Lesen; Musik; Sport; Kultur; Reisen; Radfahren; Tiere
+Was wünschst du dir? | note
+
+[person-mitbewohner-finden]
+Was für eine WG? | nice | Studenten-WG; Berufstätige; Familien-WG; Senioren-WG; möbliert; Haustiere; ruhig; gesellig
+Ab wann, wie groß und wie teuer? | note
+
+[person-nachmieter-finden]
+Was hat die Wohnung? | nice | Balkon; Einbauküche; Garten; Stellplatz; Aufzug; Haustiere; möbliert
+Wie groß, wie teuer, und ab wann? | note
+
+[person-hilfe-suchen-oder-anbieten]
+Wobei? | nice | Kinderbetreuung; Hunde; Katzen; Einkaufen; Putzen; Garten; Umzug; Nachhilfe; Fahrdienst; Computer
+Suchst du Hilfe, oder bietest du sie an? | note
+Wann und wie oft? | note
+
+[person-etwas-verkaufen-oder-suchen]
+Was ist es? | nice | Fahrrad; Möbel; Kleidung; Bücher; Handy; Computer; Kindersachen; Spielzeug; Musikinstrument; Werkzeug; Haushaltsgeräte; Schallplatten
+In welchem Zustand, und zu welchem Preis? | note
+
+[person-vermisstes-wiederfinden]
+Was wird vermisst? | nice | Schlüssel; Handy; Geldbeutel; Rucksack; Ausweis; Fahrrad; Schmuck; Brille
+Wo und wann zuletzt gesehen? | note
+
+[person-vermisstes-wiederfinden--entlaufenes-tier]
+- Was wird vermisst?
+Welches Tier? | nice | Katzen; Hunde; Vögel; Kaninchen; Schildkröten
+Woran erkennt man es? | note
+
+[person-von-arbeitgebern-gefunden-werden]
+In welchem Bereich? | nice | IT; Marketing; Vertrieb; Pflege; Technik; Verwaltung; Logistik; Gastronomie; Handwerk; Finanzen
+Was hast du gelernt, und was kannst du gut? | note
+
+[person-netzwerk-aufbauen]
+Mit wem möchtest du reden? | nice | Einkauf; Vertrieb; Marketing; IT; Personalwesen; Finanzen; Gründer; Forschung; Führungskräfte
+Worüber, und was bringst du mit? | note
+
+[person-unterricht-anbieten]
+Was unterrichtest du? | nice | Gitarre; Klavier; Gesang; Mathe; Deutsch; Englisch; Spanisch; Yoga; Nähen; Computer; Smartphone; Malen
+Für wen, und was kostet eine Stunde? | note
+
+[person-mitgruender-finden]
+Was soll die Person können? | nice | Softwareentwicklung; Vertrieb; Marketing; Design; Finanzen; Produktentwicklung; künstliche Intelligenz
+Wie weit ist die Idee? | note
+
+[person-fuer-ein-thema-bekannt-werden]
+Was kannst du anbieten? | nice | Gastbeitrag; Vortrag; Interview; Workshop; Podcast
+Was ist dein Thema, und was weißt du, das andere nicht wissen? | note
+
+[person-lerngruppe-finden]
+Welches Fach? | nice | Statistik; Mathe; BWL; Jura; Medizin; Informatik; Physik; Chemie; Deutsch; Englisch; Psychologie
+Für welche Prüfung, und wann? | note
+
+[person-publikum-fuer-meine-kunst-finden]
+Was machst du? | nice | Malerei; Fotografie; Keramik; Comics; Musik; Lesung; Kurzfilm; Skulpturen; Illustration
+Wo kann man deine Arbeiten sehen? | note
+
+[person-geld-fuer-mein-projekt-sammeln]
+Welcher Bereich? | nice | Kultur; Film; Musik; Bildung; Umwelt; Soziales; Sport; Technik
+Wie viel, wofür, und bis wann? | note
+
+[person-zu-etwas-einladen]
+Was ist es? | nice | Konzert; Lesung; Ausstellung; Flohmarkt; Workshop; Party; Theater
+Wann und wo findet es statt? | note
+
+[person-klassentreffen-organisieren]
+Wer kann helfen? | nice | Förderverein; Ehemalige; Sekretariat; Jahrbuch
+Welche Schule und welcher Jahrgang? | note
+
+[company-angebot-bekannt-machen]
+Wen wollt ihr erreichen? | nice | Familien; Senioren; Studierende; Berufstätige; Touristen; Kinder; Vereine; Unternehmen
+Was ist neu, und was hat der Partner davon? | note
+
+[company-kunden-ueber-linkedin-gewinnen]
+Welche Firmen? | kind | @kunden
+Was passt zu euch? | nice | Familienunternehmen; Mittelstand; Export; Nachhaltigkeit; Digitalisierung; Forschung; sucht gerade Leute = wir suchen
+Welches Problem löst ihr? | note
+
+[company-stammkunden-halten]
+Was wollt ihr zusammen machen? | nice | Gutscheine; Verkostung; Kundenkarte; Veranstaltung; Rabatt
+Wer sind eure Stammkunden? | note
+
+[company-aenderung-mitteilen]
+Wer soll es weitersagen? | nice | Lokales; Branchenverzeichnis; Newsletter; Amtsblatt; Stadtplan
+Was ändert sich, und ab wann? | note
+
+[company-weiterempfohlen-werden]
+Wie soll es laufen? | nice | gegenseitige Empfehlung = Empfehlungen; Provision; Gutscheine; Bewertungen
+Wer empfiehlt euch heute schon? | note
+
+[company-freie-termine-fuellen]
+Wen wollt ihr erreichen? | nice | Familien; Senioren; Studierende; Berufstätige; Touristen; Unternehmen
+Welche Termine sind frei? | note
+
+[company-vorbestellungen-sammeln]
+Wer passt dazu? | nice | Neuheiten; regionale Produkte; Geschenke; Handgemachtes; Veranstaltung
+Was kommt wann, und zu welchem Preis? | note
+
+[company-eigene-leserschaft-aufbauen]
+Was könnt ihr anbieten? | nice | Gastbeitrag; Interview; Podcast; Newsletter; Vortrag
+Worum geht es, und für wen? | note
+
+[company-offene-stelle-bekannt-machen]
+Wen sucht ihr? | nice | Verkauf; Koch; Elektriker; Pflege; Büro; IT; Lager; Fahrer; Reinigung; Service; Handwerk
+Wie viele Stunden, ab wann, und was zahlt ihr? | note
+
+[company-als-arbeitgeber-bekannt-werden]
+Was bietet ihr an? | nice | Praktikum; Ausbildung; Betriebsbesichtigung; Ferienjob; Duales Studium
+Was ist bei euch anders als anderswo? | note
+
+[company-ehemalige-zurueckholen]
+Wen sucht ihr? | nice | Rentner; Wiedereinstieg; Elternzeit; Teilzeit; Minijob
+Welche Stellen sind frei, und für wie viele Stunden? | note
+
+[company-fuer-ein-thema-bekannt-werden]
+Was könnt ihr anbieten? | nice | Gastbeitrag; Vortrag; Interview; Workshop; Podcast
+Was ist euer Thema, und welche Erfahrung habt ihr? | note
+
+[company-einblicke-in-den-betrieb]
+Was könnt ihr zeigen? | nice | Betriebsbesichtigung; Workshop; Praktikum; Vorführung
+Wie viele Leute, und an welchen Tagen? | note
+
+[company-meinungen-einholen]
+Wen wollt ihr fragen? | nice | Studierende; Familien; Senioren; Berufstätige; Unternehmen; Vereine
+Was wollt ihr wissen, und was bekommen die Leute dafür? | note
+
+[company-fehler-erklaeren-und-vertrauen-zurueckgewinnen]
+Wem wollt ihr es erklären? | nice | Lokales; Wirtschaft; Verbraucher; Leserbrief
+Was ist passiert, und was macht ihr jetzt anders? | note
+
+[company-veranstaltung-bewerben]
+Wen wollt ihr erreichen? | nice | Familien; Senioren; Studierende; Berufstätige; Unternehmen; Vereine
+Wann und wo findet es statt? | note
+
+[group-mitglieder-gewinnen]
+Wen sucht ihr? | nice | Kinder; Jugendliche; Studierende; Familien; Berufstätige; Senioren; Anfänger
+Was macht ihr, und wann trefft ihr euch? | note
+
+[group-helfer-finden]
+Wobei sollen sie helfen? | nice | Tiere; Kinder; Senioren; Fahrdienst; Büro; Veranstaltung; Umwelt; Vorstand; Handwerk
+Wann, und wie viele Stunden? | note
+
+[group-neue-gruppe-oder-verein-aufbauen]
+Was braucht ihr? | nice | eigener Raum = separater Raum; Beratung; Förderung; Ehrenamt; kostenlos
+Worum geht es, und wer macht schon mit? | note
+
+[group-projekt-in-der-nachbarschaft-starten]
+Was braucht ihr? | nice | eigener Raum = separater Raum; Werkzeug; Garten; Küche; Ehrenamt; Förderung
+Was habt ihr vor, und wo? | note
+
+[group-neue-leitung-oder-trainer-finden]
+Wen sucht ihr? | nice | Fußball; Volleyball; Turnen; Schwimmen; Tanzen; Chor; Musik; Theater; Jugendarbeit
+Wie viele Stunden, und was zahlt ihr? | note
+
+[group-spenden-sammeln]
+Welcher Bereich? | nice | Kinder; Jugend; Sport; Kultur; Umwelt; Soziales; Bildung; Tierschutz
+Wie viel, wofür, und bis wann? | note
+
+[group-unterschriften-sammeln]
+Welcher Bereich? | nice | Verkehr; Umwelt; Bildung; Soziales; Kultur; Tierschutz
+Was wollt ihr erreichen, und bis wann? | note
+
+[group-danke-sagen-und-berichten]
+Wer soll es erfahren? | nice | Lokales; Vereine; Amtsblatt; Newsletter
+Was habt ihr erreicht, und wer hat geholfen? | note
+
+[group-veranstaltung-bewerben]
+Wen wollt ihr erreichen? | nice | Familien; Kinder; Studierende; Senioren; Touristen; Vereine
+Wann und wo findet es statt? | note
+
+[group-auf-ein-thema-aufmerksam-machen]
+Welcher Bereich? | nice | Umwelt; Verkehr; Bildung; Soziales; Kultur; Tierschutz; Gesundheit
+Was sollen die Leute wissen oder tun? | note
+
+[group-teilnehmer-fuer-eine-studie]
+Wer kann mitmachen? | nice | Studierende; Senioren; Familien; Berufstätige; Eltern; Jugendliche
+Wie lange dauert es, und was bekommen sie? | note
+
+[group-zu-einer-aktion-aufrufen]
+Wer soll mitmachen? | nice | Schulklassen; Familien; Vereine; Studierende; Senioren; Unternehmen
+Wann, wo und wie lange? | note
+
+[group-jubilaeum-bekannt-machen]
+Wer soll es erfahren? | nice | Lokales; Vereine; Amtsblatt; Ehemalige
+Was wird gefeiert, und wann? | note
