@@ -37,14 +37,6 @@
 <section class="panel aud-go">
   <h2 class="first">{{ t('aud_campaign') }}</h2>
   <p class="muted">{{ t('aud_campaign_lead') }}</p>
-  <label class="field" for="aud-facts">{{ t('aud_facts') }}</label>
-  <textarea id="aud-facts" name="facts" rows="4" maxlength="3000" placeholder="{{ t('aud_facts_example') }}">{{ facts }}</textarea>
-  <p class="hint">{{ t('aud_facts_help') }}</p>
-  <label class="field" for="aud-step">{{ t('aud_step') }}</label>
-  <input type="text" id="aud-step" name="next_step" maxlength="200" placeholder="{{ t('aud_step_example') }}">
-  <fieldset class="aud-channels"><legend class="field">{{ t('aud_channels') }}</legend>
-  {% set usual = found[0].audience.online[:2] + ['Aushang'] %}{% for p in ['Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'X', 'Newsletter', 'Nachbarschaft', 'Aushang'] %}<label class="chip"><input type="checkbox" name="platform" value="{{ p }}"{% if p in usual %} checked{% endif %}> {{ p }}</label>{% endfor %}</fieldset>
-  {% if not place %}<p class="hint">{{ t('aud_no_place') }}</p>{% endif %}
   <div class="actions last"><button class="go">{{ t('aud_start') }}</button><a href="/ways">{{ t('aud_ways') }}</a></div>
 </section>
 </form>

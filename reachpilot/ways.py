@@ -106,6 +106,13 @@ def group_of(concept: Concept) -> str:
     return GROUP.get(concept.plan, "")
 
 
+def group_for_match(concept: Concept) -> str:
+    """A match of a people goal is a place or a group where these people are, so it is asked like a partner."""
+    if concept.door == "people":
+        return {"selling": "sell", "donate": "sponsor", "visible": "job", "dating": ""}.get(concept.plan, "partner")
+    return group_of(concept)
+
+
 def filled(text: str, known: dict[str, str]) -> str:
     """Every line whose word is not known is left out. After the greeting a sentence goes on in lower case, as German letters do."""
     out: list[str] = []
@@ -144,7 +151,7 @@ def done(session: Session, org_id: int) -> set[str]:
 def for_match(session: Session, org: Organisation, camp: Campaign, me: Me) -> list[Way]:
     """The ways that fit this match, best first, with everything filled in that is known. Those already gone come last."""
     concept, profile = get(camp.concept, camp.mode), json.loads(camp.profile_json or "{}")
-    group = group_of(concept)
+    group = group_for_match(concept)
     known, person, occasion = _facts(session, org)
     public = bool(_PUBLIC.search(org.name)) or bool({"Behörde", "Schule", "Hochschule", "Kita", "Krankenhaus"} & set(concept.industries))
     offer = for_recipient(profile.get("offer_summary", ""), camp.mode)

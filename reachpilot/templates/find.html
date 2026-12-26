@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% block title %}{{ o.name }} – ReachPilot{% endblock %}
+{% block hero %}<div class="hero">{{ parts.scene(static_version, k, o.name, k.industries|join(' ') or 'Wohnung') }}</div>{% endblock %}
+{% block main %}
+<p class="muted small"><a href="/campaigns/{{ c.id }}">← {{ t('results') }}</a></p>
+<h1 class="page">{{ o.name }}</h1>
+<p class="lead">{% if o.firm %}{{ o.firm }} · {% endif %}{{ t("find_from") }} {{ o.site }}</p>
+<div class="two">
+  <section>
+    <div class="actions first"><a class="button go" href="{{ o.url|safe_url }}" rel="noopener noreferrer" target="_blank">{{ t('find_open')|format(o.site) }}</a></div>
+    <div class="panel status">
+      <label class="field" for="track">{{ t('track') }}</label>
+      <select id="track" class="track" data-track="{{ o.id }}" data-value="{{ o.track }}" data-reload="1">{% for x in tracks %}<option value="{{ x }}" {% if x == o.track %}selected{% endif %}>{{ t('track_' ~ x) }}</option>{% endfor %}</select>
+      <label class="field" for="due">{{ t('remind_on') }}</label>
+      <input type="date" id="due" data-due="{{ o.id }}" value="{{ o.due }}">
+    </div>
+    <p class="muted small">{{ t('find_private') }}</p>
+    <button class="quiet" data-api="/api/orgs/{{ o.id }}" data-method="DELETE" data-go="/campaigns/{{ c.id }}" data-confirm="{{ t('delete_ask') }}">{{ t('find_delete') }}</button>
+  </section>
+  <section>
+    {% if m %}<h2 class="first">{{ t('message') }}</h2>
+    <div class="panel">
+      <p class="hint first">{{ t('find_text_help') }}</p>
+      <input type="hidden" id="subject" value="">
+      <label class="sr" for="body">{{ t('notice_text') }}</label>
+      <textarea id="body" class="tall" lang="de">{{ m.body }}</textarea>
+      <div class="actions">
+        <button class="go" data-copy="#body" data-done="{{ t('copied') }}">{{ t('copy') }}</button>
+        <button class="secondary" id="save-msg" data-id="{{ m.id }}" data-done="{{ t('saved') }}">{{ t('save') }}</button>
+        {% if o.track == 'open' %}<button class="secondary" data-api="/api/orgs/{{ o.id }}/track" data-method="PUT" data-body='{"state":"contacted"}'>{{ t('mark_sent') }}</button>{% endif %}
+      </div>
+      {% if c.mode == 'sales' %}<p class="advice">{{ t('doors_law') }}</p>{% endif %}
+    </div>{% endif %}
+
+    <h2>{{ t('history') }}</h2>
+    <form class="one-line" data-json="/api/orgs/{{ o.id }}/notes">
+      <label class="sr" for="note">{{ t('note_add') }}</label>
+      <div><input type="text" id="note" name="text" required maxlength="4000" placeholder="{{ t('note_hint') }}"><button class="secondary">{{ t('note_add') }}</button></div>
+    </form>
+    <ol class="timeline">
+      {% for e in entries %}<li class="{{ e.kind }}"><time datetime="{{ e.created_at.isoformat() }}">{{ e.created_at|local }}</time>
+        <span class="prewrap">{{ t('track') ~ ': ' if e.kind == 'state' }}{{ t('find_from') ~ ' ' ~ o.site if e.kind == 'found' else own(e.text) }}</span>
+        {% if e.kind == 'note' %}<button class="quiet" data-api="/api/entries/{{ e.id }}" data-method="DELETE" data-confirm="{{ t('delete_ask') }}">{{ t('delete') }}</button>{% endif %}</li>{% endfor %}
+    </ol>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/org.js?v={{ static_version }}"></script>{% endblock %}

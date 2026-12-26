@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import scripts.build_demo as build
+from reachpilot.where import table
 
 
 @pytest.fixture(scope="module")
@@ -27,9 +28,10 @@ def pages(site: Path):
 
 
 def test_every_link_leads_somewhere(site):
+    sites = tuple({re.match(r"https://[^/]+/", x.url)[0] for x in table().sites.values()})
     for page, html in pages(site).items():
         for url in re.findall(r'(?:href|src|action|data-assist|data-places|data-result)="([^"#]+)"', html):
-            known = url.startswith(("https://github.com/p2keshtidar", "tel:", "https://www.openstreetmap.org/", "https://open"))
+            known = url.startswith(("https://github.com/p2keshtidar", "tel:", "https://www.openstreetmap.org/", "https://open", *sites))
             assert known or (page.parent / url).exists(), f"{page.name}: {url}"
 
 
@@ -40,27 +42,24 @@ def test_scenarios_have_results_and_messages(site):
     assert "Marktfrisch" not in (site / "results-1.html").read_text(encoding="utf-8")  # the cashier job
 
 
+def test_nothing_in_the_demo_is_published(site):
+    assert not any("data-post=" in html for html in pages(site).values())
+    assert 'id="doors"' in (site / "results-2.html").read_text(encoding="utf-8") and (site / "static/where.js").exists()
+
+
 def test_only_invented_contacts(site):
     text = " ".join(pages(site).values())
     assert all(m.endswith(".example") for m in re.findall(r"[\w.+-]+@([\w.-]+\w)", text))
     assert "fonts.googleapis.com" not in text and "Keshtidar" not in text
 
 
-def test_posting_plan_is_part_of_the_demo(site):
-    plan = (site / "results-4.html").read_text(encoding="utf-8")
-    assert plan.count("data-post=") == 8 and "Instagram" in plan
-    assert (site / "posts-4.ics").read_text(encoding="utf-8").count("BEGIN:VEVENT") == 8
-    form = (site / "form-4.html").read_text(encoding="utf-8")
-    assert form.count(" checked>") == 2 and "Spielecke" in form
-
-
 def test_a_company_sets_itself_up_and_finds_occasions(site):
     firm = (site / "firm.html").read_text(encoding="utf-8")
-    assert "Malerbetrieb Buntwerk GmbH" in firm and 'action="form-5.html"' in firm
-    form = (site / "form-5.html").read_text(encoding="utf-8")
-    assert form.count('name="sources"') == 3 and form.count("checked") >= 2 and 'data-places="places-5.json"' in form
-    assert json.loads((site / "places-5.json").read_text(encoding="utf-8"))["awards"] >= 3
-    found = (site / "results-5.html").read_text(encoding="utf-8")
+    assert "Malerbetrieb Buntwerk GmbH" in firm and 'action="form-4.html"' in firm
+    form = (site / "form-4.html").read_text(encoding="utf-8")
+    assert form.count('name="sources"') == 3 and form.count("checked") >= 2 and 'data-places="places-4.json"' in form
+    assert json.loads((site / "places-4.json").read_text(encoding="utf-8"))["awards"] >= 3
+    found = (site / "results-4.html").read_text(encoding="utf-8")
     assert found.count('class="rank"') >= 3 and "Öffentlicher Auftrag über" in found
     match = (site / re.search(r'href="(match-\d+\.html)"', found)[1]).read_text(encoding="utf-8")
     assert "Vernetzen, ohne zu werben" in match and "cordis.europa.eu" not in match  # an invented project has no page there
@@ -89,13 +88,6 @@ def test_everything_after_the_search_is_there(site):
     assert 'class="radar"' in (site / "results-3.html").read_text(encoding="utf-8")
 
 
-def test_the_company_quotes_its_own_articles(site):
-    plan = (site / "results-6.html").read_text(encoding="utf-8")
-    assert plan.count("Fachwissen") >= 4 and "Im Frühling streichen Sie doch sicher am liebsten.“" in plan
-    assert "bekannt werden" not in (site / "posts-6.csv").read_text(encoding="utf-8")  # the aim is for ReachPilot, not for the readers
-    assert 'value="malerbetrieb-buntwerk.example"' in (site / "form-6.html").read_text(encoding="utf-8")
-
-
 def test_the_town_and_the_route_run_without_a_server(site):
     form = (site / "form-3.html").read_text(encoding="utf-8")
     assert "data-scene" in form and 'data-place="Frankfurt' in form and form.count("data-part=") == 4
@@ -105,7 +97,7 @@ def test_the_town_and_the_route_run_without_a_server(site):
 
 
 def test_every_match_has_its_building(site):
-    found = (site / "results-5.html").read_text(encoding="utf-8")
+    found = (site / "results-4.html").read_text(encoding="utf-8")
     assert found.count("data-lot=") == found.count('class="rank"') and 'data-lot="Holzbau Brandt GmbH ' in found
 
 

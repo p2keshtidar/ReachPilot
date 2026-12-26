@@ -119,5 +119,6 @@
   <div class="form-dock"><p class="tally" data-tally role="status" data-some="{{ t('tally_some') }}" data-none="{{ t('tally_none') }}" data-proven="{{ t('tally_proven') }}" data-unproven="{{ t('tally_unproven') }}" hidden></p>
   <div class="actions"><button class="go" type="submit">{{ t('start') }}</button></div></div>
 </form>
+{% if elsewhere %}{{ parts.elsewhere(elsewhere, t, 1 if lang == 'en' else 0, False, c.mode == 'sales') }}{% endif %}
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/route.js?v={{ static_version }}"></script>{% endblock %}
+{% block scripts %}{% if elsewhere %}<script type="module" src="/static/where.js?v={{ static_version }}"></script>{% endif %}<script type="module" src="/static/route.js?v={{ static_version }}"></script>{% endblock %}

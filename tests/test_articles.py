@@ -1,7 +1,7 @@
 """Posts from the sender's own articles: good paragraphs, word for word, and never something the text does not say."""
 
 import httpx
-from sqlmodel import Session, select
+from sqlmodel import select
 
 from reachpilot.articles import SENTENCE, alike, as_post, find_articles, passages
 from reachpilot.llm.fake import FakeLLM
@@ -106,22 +106,3 @@ def test_the_aim_stays_out_of_the_facts():
     assert told(goal) == "Wir prüfen, was gefördert wird." and "bekannt" not in facts_for(brief, "")
     assert [t.point for t in fact_topics(brief, facts_for(brief, ""))] == ["Seit 2011 am Markt tätig.", "Wir prüfen, was gefördert wird."]
     assert told("Meine Praxis soll bekannter werden.") == "Meine Praxis soll bekannter werden."  # nothing else is known
-
-
-def test_the_offer_of_a_company_brings_its_articles_along(tmp_path):
-    from fastapi.testclient import TestClient
-
-    from reachpilot.app import create_app
-    from reachpilot.settings import Settings
-    from tests.test_company import SITE as FIRM
-    from tests.test_company import fetcher as firm_fetcher
-    from tests.test_pipeline import make_services
-
-    services = make_services()
-    services.fetcher = firm_fetcher()
-    with TestClient(create_app(Settings(db_url=f"sqlite:///{tmp_path}/t.db", fetch_delay_s=0), services=services)) as client:
-        firm = client.post("/api/firms", json={"website": "kompass.example"}).json()["id"]
-        form = client.post(f"/firm/{firm}/start", data={"offer": 0, "way": "people"}).text
-        assert 'name="articles"' in form and 'value="kompass.example"' in form
-        with Session(client.app.state.engine) as s:
-            assert Brief.model_validate_json(s.exec(select(Campaign)).one().profile_json).page == f"{FIRM}leistungen/zulage"

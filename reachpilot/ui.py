@@ -18,6 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData
 
 from reachpilot import watch
+from reachpilot.accounts import contacts_state, is_mine, load_mine, possible
 from reachpilot.again import is_outdated
 from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepare_in_background, run_in_background
 from reachpilot.choices import OPEN_DAYS, OPEN_HOURS, defaults, in_english, moved, questions_of, state_of
@@ -47,9 +48,10 @@ from reachpilot.sources.base import Candidate
 from reachpilot.spelling import mended
 from reachpilot.times import in_english as time_in_english
 from reachpilot.tour import centre_of, point_of
-from reachpilot.views import campaign_view, progress_of, radar
+from reachpilot.views import campaign_view, finds_of, progress_of, radar
 from reachpilot.ways import GROUPS, for_many, for_match, ways
 from reachpilot.ways import done as done_ways
+from reachpilot.where import first_words, places, searched
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # after an update the browser must load the new scripts, not the ones it kept
@@ -217,6 +219,8 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
     fresh = [o for o in hits if o["track"] == "open"]
     has = {kind: [o for o in fresh if any(c["kind"] == kind for c in o["contacts"])] for kind in ("phone", "address")}
     extra = {
+        "finds": finds_of(session, campaign_id),
+        "elsewhere": _elsewhere(session, TargetProfile.model_validate_json(camp.profile_json)) if camp.profile_json else None,
         "new_since": new_since,
         "replies": len(
             set(
@@ -291,6 +295,13 @@ def _gaps(text: str) -> Markup:
 templates.env.filters["gaps"] = _gaps
 
 
+def _elsewhere(session: Session, profile: TargetProfile) -> dict:
+    """The sites where these people or companies are, with the search filled in. The user opens them, the app does not."""
+    (was, wo), mine = searched(profile), load_mine(session)
+    found = places(profile, lambda site: is_mine(site, mine))
+    return {"places": found, "mine": {p.site.id for p in found if is_mine(p.site, mine)}, "was": was, "wo": wo, "text": first_words(profile)}
+
+
 def _look(camp: Campaign) -> dict:
     concept = get(camp.concept, camp.mode)
     return {"k": concept, "door": concept.door, "who": WHO}
@@ -321,6 +332,7 @@ def _intake(request: Request, session: Session, camp: Campaign, profile: TargetP
         senders=firms(session),
         missing=missing_fields(profile, bool(camp.csv_text)),
         tried=status != 200,
+        elsewhere=_elsewhere(session, profile) if plan.door == "people" else None,
     )
 
 
@@ -388,9 +400,9 @@ def _start_audience(request: Request, session: Session, camp: Campaign, form: di
 
 @router.post("/campaigns/{campaign_id}/switch")
 def switch(campaign_id: int, request: Request, to: str = Form(...), session: Session = Depends(get_session)):
-    """The same goal on the other way: from research to social media and back."""
+    """The same goal on the other way: from a posting plan of earlier days to a search."""
     old = session.get(Campaign, campaign_id)
-    if old is None or to not in ("audience", "sales", "inquiry") or to == old.mode:
+    if old is None or to not in ("sales", "inquiry") or to == old.mode:
         raise HTTPException(404)
     camp = Campaign(mode=to, concept=get("", to).id, description=old.description, status="drafting", sender_id=old.sender_id)
     session.add(camp)
@@ -511,6 +523,10 @@ def org(org_id: int, request: Request, session: Session = Depends(get_session)):
     o = session.get(Organisation, org_id)
     if o is None:
         raise HTTPException(404)
+    if o.source == "find":
+        camp = session.get(Campaign, o.campaign_id)
+        find = finds_of(session, camp.id, org_id)[0]
+        return render(request, "find.html", o=find, c=camp, m=find["message"], entries=history(session, org_id), page="org", **_look(camp))
     view = campaign_view(session, o.campaign_id)
     data = next(x for x in view["organisations"] if x["id"] == org_id)
     data["campaign_id"] = o.campaign_id
@@ -568,7 +584,11 @@ async def upload(request: Request, file: UploadFile = File(...), attach: str = F
 
 
 @router.get("/settings", response_class=HTMLResponse)
-def settings_page(request: Request, session: Session = Depends(get_session)):
+def settings_page(request: Request, session: Session = Depends(get_session), saved: str = ""):
+    return show_settings(request, session, saved)
+
+
+def show_settings(request: Request, session: Session, saved: str = "", contacts_error: str = "") -> HTMLResponse:
     s = request.app.state.settings
     services = request.app.state.services
     shown: dict[str, Blocked] = {}
@@ -576,7 +596,12 @@ def settings_page(request: Request, session: Session = Depends(get_session)):
         shown.setdefault(b.name, b)  # an organisation is blocked by domain and by name
     extra = {
         "me": load_me(session, services.sender_name),
+        "sites": possible(),
+        "mine": load_mine(session),
+        "known": contacts_state(session),
+        "saved": saved,
+        "contacts_error": contacts_error,
         "blocked": list(shown.values()),
         "can_backup": ":memory:" not in s.db_url and s.db_url != "sqlite://",
     }
-    return render(request, "settings.html", page="settings", s=s, usage=services.llm.usage, ua=user_agent(s), **extra)
+    return render(request, "settings.html", 422 if contacts_error else 200, page="settings", s=s, usage=services.llm.usage, ua=user_agent(s), **extra)

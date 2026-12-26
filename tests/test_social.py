@@ -6,11 +6,12 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from reachpilot.api import draft_in_background
 from reachpilot.app import create_app
 from reachpilot.concepts import ALL
 from reachpilot.frames import frames
 from reachpilot.llm.fake import FakeLLM
-from reachpilot.models import Post
+from reachpilot.models import Campaign, Post
 from reachpilot.social import (
     GIVES,
     MAX_POSTS,
@@ -141,17 +142,16 @@ def test_whole_way_from_description_to_plan(settings):
         assert "Stimmt das so?" in client.post(url + "/switch", data={"to": "sales"}).text
 
 
-def test_sales_page_offers_the_way_to_social_media(settings):
+def test_no_search_turns_into_posts(settings):
     with TestClient(create_app(settings, services=make_services())) as client:
         cid = client.post("/api/campaigns", json={"mode": "sales", "description": "Software für Praxen"}).json()["id"]
         client.post(f"/api/campaigns/{cid}/run")
-        assert "Dazu Beiträge planen" in client.get(f"/campaigns/{cid}").text
-        r = client.post(f"/campaigns/{cid}/switch", data={"to": "audience"})
-        assert "Wen möchtest du erreichen?" in r.text and "Software für Praxen" in r.text
+        assert "/switch" not in client.get(f"/campaigns/{cid}").text
+        assert client.post(f"/campaigns/{cid}/switch", data={"to": "audience"}).status_code == 404
 
 
 @pytest.mark.parametrize("address", ["Sie", "du"])
-@pytest.mark.parametrize("concept", [c.id for c in ALL if c.mode == "audience"])
+@pytest.mark.parametrize("concept", [c.id for c in ALL if c.kinds])
 def test_ready_made_questions_are_clean(concept, address):
     texts = [x for kind in GIVES for x in frames(concept, kind, "Schwimmkurse für Kinder", address)]
     assert len(texts) >= 4 and len(set(texts)) == len(texts)
@@ -159,6 +159,17 @@ def test_ready_made_questions_are_clean(concept, address):
         assert "{" not in x and "?" in x and len(x) <= 400 and clumsy_sentences(x, address) == []
         assert bad_sentences(x, "Schwimmkurse für Kinder") == [], x
     assert not any("Stichwort" in x or "Thema " in x for x in frames(concept, "Frage", "", address))
+
+
+def old_plan(client, concept, text):
+    """Posting plans are not offered any more, those made before still work."""
+    with Session(client.app.state.engine) as s:
+        camp = Campaign(mode="audience", concept=concept, description=text, status="drafting")
+        s.add(camp)
+        s.commit()
+        number = camp.id
+    draft_in_background(client.app, number)
+    return client.get(f"/campaigns/{number}")
 
 
 def test_plan_never_repeats_a_question(settings):
@@ -169,7 +180,7 @@ def test_plan_never_repeats_a_question(settings):
         PostText: lambda u: PostText(text="Die Schwimmkurse finden im Hallenbad in Hanau statt, immer am Nachmittag."),
     }
     with TestClient(create_app(settings, services=services)) as client:
-        page = client.post("/campaigns", data={"concept": "topic", "description": "Wir geben Schwimmkurse in Hanau."})
+        page = old_plan(client, "topic", "Wir geben Schwimmkurse in Hanau.")
         assert 'value="Schwimmkurse"' in page.text
         form = {"goal": "Wir geben Schwimmkurse in Hanau.", "subject": "Schwimmkurse", "audience": "Eltern", "platforms": "Facebook"}
         client.post(f"{page.url}/start", data=form | {"weeks": "6", "facts": "Die Kurse sind im Hallenbad.\nDie Kurse sind am Nachmittag."})
@@ -195,7 +206,7 @@ def test_own_facts_stand_in_when_the_model_fails(settings):
     services = make_services()
     services.llm.builders[PostText] = lambda u: PostText(text="Studien zeigen, dass 90 Prozent begeistert sind.")
     with TestClient(create_app(settings, services=services)) as client:
-        page = client.post("/campaigns", data={"concept": "offer", "description": "Wir vermieten Zelte."})
+        page = old_plan(client, "offer", "Wir vermieten Zelte.")
         form = {"goal": "Wir vermieten Zelte.", "subject": "Zelte", "audience": "Vereine", "platforms": "Facebook", "weeks": "2"}
         plan = client.post(f"{page.url}/start", data=form | {"facts": "Ein Zelt kostet 40 Euro\nWir liefern in Trier", "next_step": "Ruf an!"}).text
     assert "Ein Zelt kostet 40 Euro. Wir liefern in Trier." in plan and "Ruf an!" in plan and "90 Prozent" not in plan

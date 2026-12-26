@@ -40,8 +40,8 @@ def test_error_messages_speak_the_language_of_the_page(settings):
 
 
 def test_every_error_message_is_known():
-    for name in ("api.py", "api_desk.py", "ui.py", "ui_desk.py"):
-        for text in re.findall(r'HTTPException\(\d+, "([^"]+)"', (ROOT / name).read_text(encoding="utf-8")):
+    for name in ("api.py", "api_desk.py", "ui.py", "ui_desk.py", "ui_accounts.py", "accounts.py", "finds.py"):
+        for text in re.findall(r'(?:HTTPException\(\d+, |ValueError\()"([^"]+)"', (ROOT / name).read_text(encoding="utf-8")):
             assert in_english(text) != text, text
 
 

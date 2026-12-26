@@ -34,6 +34,19 @@ _FIXED = {
     "Sammelfreigabe gibt es nur für Bewerbungen. Bei Akquise wird jede Nachricht einzeln freigegeben.": "Only applications can be approved together. "
     "For sales, every message is approved on its own.",
     "Diesen Treffer gibt es nicht mehr.": "This match no longer exists.",
+    "Für eigene Funde schreibt die KI keine Texte.": "The AI writes no texts for finds of your own.",
+    "Diese Suche gibt es nicht mehr.": "This search no longer exists.",
+    "Diesen Fund hast du schon eingetragen. Er steht unter „Deine Funde“.": "You have entered this find already. It is listed under “Your finds”.",
+    "Löschen lassen sich nur Funde, die du selbst eingetragen hast.": "Only finds you entered yourself can be deleted.",
+    "Das ist kein Link. Kopiere die ganze Adresse aus der Zeile oben im Browser.": "This is not a link. Copy the whole address from "
+    "the bar at the top of the browser.",
+    "In der ZIP-Datei fehlt Connections.csv. Wähle beim Export von LinkedIn „Kontakte“ aus.": "The ZIP file contains no Connections.csv. Choose "
+    "“Connections” when you export from LinkedIn.",
+    "Die Datei ist zu groß.": "The file is too large.",
+    "Diese ZIP-Datei lässt sich nicht öffnen.": "This ZIP file cannot be opened.",
+    "Das ist nicht die Kontaktliste von LinkedIn. Sie heißt Connections.csv und hat eine Spalte „Company“.": "This is not "
+    "the list of contacts from LinkedIn. It is called Connections.csv and has a column “Company”.",
+    "In dieser Datei steht kein einziger Kontakt.": "There is not a single contact in this file.",
     "Diesen Weg gibt es nicht.": "There is no such way.",
     "Diese Firma gibt es nicht mehr.": "This company no longer exists.",
     "Schreib auf, was genau gesagt wurde.": "Write down what exactly was said.",

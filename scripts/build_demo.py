@@ -57,19 +57,6 @@ SCENARIOS = [
         "description": "Ich suche ein Restaurant in Frankfurt für unsere Weihnachtsfeier mit 40 Personen.",
         "form": {"industries": "Restaurant", "must_have": "Platz für mindestens 40 Personen"},
     },
-    {
-        "mode": "audience",
-        "concept": "offer",
-        "title": {"de": "Bekannter werden", "en": "Become better known"},
-        "description": "Ich eröffne im März ein kleines Café mit Kinderecke in Mainz und möchte, dass Eltern in der Umgebung davon erfahren.",
-        "form": {
-            "subject": "Café mit Kinderecke",
-            "audience": "Eltern mit kleinen Kindern in Mainz",
-            "facts": "Kuchen backen wir selbst.\nEs gibt eine Spielecke und einen Wickeltisch.\nGeöffnet Dienstag bis Sonntag.",
-            "next_step": "Schreibt uns, was sich eure Kinder wünschen!",
-        },
-        "choices": {"platforms": ["Instagram", "Facebook"], "address": "du", "voice": "wir", "per_week": "2", "weeks": "2"},
-    },
     {  # an invented painter's business: its profile comes from its invented website, the companies from the invented open data
         "mode": "sales",
         "concept": "firms-company-nachunternehmer-werden",
@@ -80,17 +67,8 @@ SCENARIOS = [
         "form": {},
         "choices": {"where": "1", "sources": ["awards"]},
     },
-    {  # the same company on LinkedIn: good paragraphs of its own articles become posts
-        "mode": "audience",
-        "concept": "people-company-kunden-ueber-linkedin-gewinnen",
-        "title": {"de": "Beiträge aus eigenen Artikeln", "en": "Posts from your own articles"},
-        "description": "Der Malerbetrieb möchte mit Wissen über Fassaden auffallen.",
-        "website": "malerbetrieb-buntwerk.example",
-        "form": {},
-        "choices": {"platforms": ["LinkedIn"], "address": "Sie", "voice": "wir", "per_week": "2", "weeks": "3"},
-    },
 ]
-FIRM = len(SCENARIOS) - 1  # number of the example with the company, its posts follow
+FIRM = len(SCENARIOS)  # number of the example with the company
 
 
 def form_values(page: str) -> dict[str, str]:
@@ -99,22 +77,6 @@ def form_values(page: str) -> dict[str, str]:
     values |= {n: unescape(v) for n, v in re.findall(r'<textarea[^>]*name="(\w+)"[^>]*>(.*?)</textarea>', form, re.S)}
     chosen = re.search(r"<option selected>(\w+)</option>", form)
     return values | ({"employment_type": chosen.group(1)} if chosen else {})
-
-
-def choose(html: str, choices: dict) -> str:
-    """Show the choices of the recorded run in the form."""
-    html = re.sub(
-        r'(<input type="checkbox"[^>]*value="(\w+)"[^>]*?)\s*(?:checked)?>',
-        lambda m: m[1] + (" checked>" if m[2] in choices["platforms"] else ">"),
-        html,
-    )
-    for name in ("address", "voice"):
-        block = re.search(rf'<select id="{name}".*?</select>', html, re.S).group(0)
-        plain = block.replace("<option selected>", "<option >")
-        html = html.replace(block, plain.replace(f"<option >{choices[name]}<", f"<option selected>{choices[name]}<"))
-    for name in ("per_week", "weeks"):
-        html = re.sub(rf'(name="{name}"[^>]*value=")\d+', rf"\g<1>{choices[name]}", html)
-    return html
 
 
 def wait(client: TestClient, cid: int, done: tuple[str, ...]) -> dict:
@@ -132,8 +94,8 @@ def run_scenarios(client: TestClient) -> None:
     for s in SCENARIOS:
         if "website" in s:
             firm = firm or client.post("/api/firms", json={"website": s["website"]}).json()["id"]
-            way = "people" if s["mode"] == "audience" else "firms"
-            page = client.post(f"/firm/{firm}/start", data={"offer": s.get("offer", 0), "way": way, "region": "Frankfurt am Main", "radius": "50"})
+            asked = {"offer": s["offer"], "way": "firms", "region": "Frankfurt am Main", "radius": "50"}
+            page = client.post(f"/firm/{firm}/start", data=asked)
         else:
             page = client.post("/campaigns", data={"concept": s["concept"], "description": s["description"]})
         s["id"] = int(page.url.path.rsplit("/", 1)[1])
@@ -148,15 +110,6 @@ def run_scenarios(client: TestClient) -> None:
                 area = rf'(<textarea[^>]*name="{name}"[^>]*>).*?(</textarea>)'
                 html = re.sub(area, lambda m, v=value: m.group(1) + v + m.group(2), html, flags=re.S)
             s["intake"][lang] = html
-        if s["mode"] == "audience":
-            for lang in ("de", "en"):
-                s["intake"][lang] = choose(s["intake"][lang], s["choices"])
-            asked = s["values"] if "website" in s else {"goal": s["description"], "tone": "locker"} | s["form"]
-            client.post(f"/campaigns/{s['id']}/start", data=asked | s["choices"])
-            s["result"] = wait(client, s["id"], ("ready", "failed"))
-            if s["result"]["status"] == "failed":
-                raise SystemExit(f"Scenario audience failed:\n{s['result']['progress']}")
-            continue
         lists = ("job_titles", "industries", "regions", "nice_to_have", "keywords")
         now = {k: [x.strip() for x in s["values"].get(k, "").split(",") if x.strip()] for k in lists}
         now |= {"offer_summary": s["values"]["offer_summary"], "radius_km": int(s["values"]["radius_km"])}
@@ -236,7 +189,6 @@ FILES = [
     (r"/static/([^?]*)(?:\?.*)?", r"static/\1"),
     (r"/api/campaigns/(\d+)/calls\.csv", r"calls-\1.csv"),
     (r"/api/campaigns/(\d+)/matches\.csv", r"matches-\1.csv"),
-    (r"/api/campaigns/(\d+)/posts\.(\w+)", r"posts-\1.\2"),
     (r"/api/campaigns/(\d+)/assist", r"assist-\1.json"),
     (r"/api/campaigns/(\d+)/places", r"places-\1.json"),
     (r"/api/crm\.csv", "crm.csv"),
@@ -305,10 +257,6 @@ def write_site(client: TestClient, model: str) -> None:
     use_the_desk(client)
     for s in SCENARIOS:
         api = f"/api/campaigns/{s['id']}"
-        if s["mode"] == "audience":
-            for kind in ("ics", "csv"):
-                (DIST / f"posts-{s['id']}.{kind}").write_text(client.get(f"{api}/posts.{kind}").text, encoding="utf-8", newline="")
-            continue
         (DIST / f"assist-{s['id']}.json").write_text(json.dumps(s["assist"], ensure_ascii=False), encoding="utf-8")
         if "counts" in s:
             (DIST / f"places-{s['id']}.json").write_text(json.dumps(s["counts"]), encoding="utf-8")
@@ -330,9 +278,9 @@ def write_site(client: TestClient, model: str) -> None:
     templates.env.loader = ChoiceLoader([templates.env.loader, FileSystemLoader(SITE)])
     shown = [x | {"door": BY_ID[x["concept"]].door} for x in SCENARIOS]
     forms = {s["mode"]: f"form-{s['id']}.html" for s in SCENARIOS if "website" not in s}
-    forms |= {"company": f"form-{FIRM}.html", "posts": f"form-{FIRM + 1}.html"}
+    forms |= {"company": f"form-{FIRM}.html"}
     with_reason = [c.id for c in TREE if set(c.sources) - {"map"}]
-    modes = {c.id: "company" if c.id in with_reason else "posts" if c.plan == "selling" else c.mode for c in TREE}
+    modes = {c.id: "company" if c.id in with_reason or c.plan == "selling" else c.mode for c in TREE}
     goals = json.dumps({"pages": forms, "modes": modes}, separators=(",", ":"))
     for lang in ("de", "en"):
         out = DIST if lang == "de" else DIST / "en"
@@ -355,21 +303,17 @@ def write_site(client: TestClient, model: str) -> None:
         for s in SCENARIOS:
             progress = json.dumps(speaker(lang)(s["result"]["progress"]).splitlines(), ensure_ascii=False).replace("</", "<\\/")
             data = f'<script type="application/json" id="demo-progress">{progress}</script>'
-            if s["mode"] != "audience":  # the moving radar replays what this search really did
-                own = speaker(lang)
-                dots = [d | ({"reason": own(d["reason"])} if d.get("reason") else {}) for d in s["live"]["dots"]]
-                board = json.dumps(s["live"] | {"dots": dots}, ensure_ascii=False).replace("</", "<\\/")
-                view = {"id": s["id"], "profile": {"thorough": False}, "progress": ""}
-                stage = templates.env.get_template("_parts.html").module.stage(view, translator(lang))
-                data += f'<script type="application/json" id="demo-live">{board}</script><template id="demo-stage">{stage}</template>'
+            own = speaker(lang)  # the moving radar replays what this search really did
+            dots = [d | ({"reason": own(d["reason"])} if d.get("reason") else {}) for d in s["live"]["dots"]]
+            board = json.dumps(s["live"] | {"dots": dots}, ensure_ascii=False).replace("</", "<\\/")
+            view = {"id": s["id"], "profile": {"thorough": False}, "progress": ""}
+            stage = templates.env.get_template("_parts.html").module.stage(view, translator(lang))
+            data += f'<script type="application/json" id="demo-live">{board}</script><template id="demo-stage">{stage}</template>'
             pages[f"form-{s['id']}.html"] = s["intake"][lang].replace("</main>", f"{data}</main>")
             pages[f"results-{s['id']}.html"] = page(f"/campaigns/{s['id']}")
-            if s["mode"] == "audience":
-                continue
             ids = [o["id"] for o in s["result"]["organisations"]]
             pages[f"compare-{s['id']}.html"] = page("/compare?" + "&".join(f"id={i}" for i in ids) + "&all=1")
-            if s["mode"] != "audience":
-                pages[f"answers-{s['id']}.html"] = page(f"/campaigns/{s['id']}/answers")
+            pages[f"answers-{s['id']}.html"] = page(f"/campaigns/{s['id']}/answers")
             pages[f"tour-{s['id']}.html"] = page(f"/campaigns/{s['id']}/tour")
             pages[f"city-{s['id']}.html"] = page(f"/campaigns/{s['id']}/city")
             pages[f"letters-{s['id']}.html"] = page(f"/campaigns/{s['id']}/letters")

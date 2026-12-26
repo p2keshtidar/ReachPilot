@@ -1,4 +1,4 @@
-"""Working for a company: its profile, read from its own website, and one click from an offer to a search or a posting plan."""
+"""Working for a company: its profile, read from its own website, and one click from an offer to a search."""
 
 import re
 
@@ -15,7 +15,6 @@ from reachpilot.firm import Firm, Offer, firms, goals_that_sell, in_a_sentence, 
 from reachpilot.me import load_me
 from reachpilot.models import Campaign, Sender
 from reachpilot.profile import DEFAULT_RADIUS, TargetProfile, from_goal, trades_in
-from reachpilot.social import Brief
 from reachpilot.ui import language, render
 
 router = APIRouter()
@@ -165,7 +164,7 @@ def start_offer(
     radius: str = Form(""),
     session: Session = Depends(get_session),
 ):
-    """From an offer to a filled form: companies that may need it, or posts about it."""
+    """From an offer to a filled form: companies that may need it, on the map or on LinkedIn."""
     firm, place = _find(session, firm_id), " ".join(region.split())[:80]
     km = int(radius) if radius.isdigit() and 0 < int(radius) <= 200 else 0
     calls = _calls(firm, place or firm.city, km or 50) if way == "calls" else None
@@ -176,20 +175,8 @@ def start_offer(
         title = f"Ausschreibungen für {firm.short} im Raum {calls.regions[0]}"
         camp = Campaign(mode=calls.mode, concept=TENDERS, description=title, profile_json=calls.model_dump_json())
     elif way == "people":
-        facts = "\n".join([x for x in (item.pitch, *firm.facts[:6]) if x])
-        brief = Brief(
-            goal=f"{firm.short} soll für {item.name} bekannt werden. {item.pitch}".strip(),
-            subject=item.name if len(item.name.split()) <= 4 else "",
-            audience="Geschäftsführung mittelständischer Firmen",
-            facts=facts,
-            platforms=["LinkedIn"],
-            voice="wir",
-            next_step=f"Mehr dazu: {firm.website}" if firm.website else "",
-            articles=firm.website,
-            page=item.link,
-            concept=SOCIAL,
-        )
-        camp = Campaign(mode="audience", concept=SOCIAL, description=f"{item.name}: Beiträge für {firm.short}", profile_json=brief.model_dump_json())
+        mode, concept, profile = _search(firm, item.model_copy(update={"concept": SOCIAL}), place, km)
+        camp = Campaign(mode=mode, concept=concept, description=f"{item.name}: Kunden über LinkedIn für {firm.short}", profile_json=profile)
     else:
         mode, concept, profile = _search(firm, item, place, km)
         where = f" im Raum {place}" if place else ""

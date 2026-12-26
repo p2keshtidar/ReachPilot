@@ -54,7 +54,7 @@ def orders(request: Request, region: str = "", km: int = 50, error: str = "", se
         profile = TargetProfile.model_validate_json(camp.profile_json) if camp.profile_json and camp.mode == "sales" else None
         if not profile or not profile.supply:
             continue
-        days = list(session.exec(select(Organisation.found).where(Organisation.campaign_id == camp.id)))
+        days = list(session.exec(select(Organisation.found).where(Organisation.campaign_id == camp.id, Organisation.source != "find")))
         me = load_firm(session, camp.sender_id)
         new, name = sum(d > camp.delivered for d in days), me.firm if me else ""
         running.append({"c": camp, "firm": name, "all": len(days), "new": new, "last": camp.delivered[:10]})

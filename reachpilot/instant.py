@@ -34,7 +34,7 @@ from reachpilot.supplies import sold
 from reachpilot.times import times_in, without_times
 
 _PLACE = re.compile(
-    r"\b(?:in|aus|bei|um|Raum|nahe|nach|von)\s+((?:Bad |Sankt |St\. )?[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)*"
+    r"\b(?:in|aus|bei|um|Raum|nahe|nach|von)\s+((?:Bad |Sankt |St\. )?[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)*(?!\w)"
     r"(?: am Main| am Rhein| an der \w+| im Breisgau| \([^)]+\))?)"
 )
 _END = (
