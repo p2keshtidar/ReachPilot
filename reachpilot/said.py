@@ -225,6 +225,7 @@ _RULES = [
     (r"Keine Website bekannt", "No website known"),
     (r"(.*)robots\.txt verbietet den Abruf", r"\1robots.txt does not allow reading it"),
     (r"(.*)Unter dieser Adresse steht keine Website mehr", r"\1There is no website at this address any more"),
+    (r"(.*)Unter dieser Adresse steht gerade keine Website", r"\1There is no website at this address at the moment"),
     (r"(.*)nicht erreichbar \((.*)\)", r"\1not reachable (\2)"),
     (r"Auswertung fehlgeschlagen: (.*)", r"Reading failed: \1"),
     (r"Nachricht konnte nicht geschrieben werden: (.*)", r"The message could not be written: \1"),

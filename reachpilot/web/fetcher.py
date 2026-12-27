@@ -31,12 +31,17 @@ class PageResult:
     heading: str = ""  # the title above the text
 
 
-# What providers put up where nobody has a website: such a page says nothing about the business, in up to ten languages.
+# What providers put up where nobody has a website, and what a server says that has nothing to show or takes everybody for a robot. Such a page says
+# nothing about the business, in up to ten languages.
 PARKED = re.compile(
-    r"domain (?:is now reserved|has been registered|is parked|is for sale|may be for sale)|buy this domain|this domain (?:is|has)|"
-    r"diese domain (?:wurde|ist|steht)|domain wurde (?:soeben )?(?:registriert|freigeschaltet|reserviert)|domain (?:kaufen|zu verkaufen)|"
-    r"hier entsteht (?:in k(?:ü|ue)rze )?eine neue (?:website|webseite|internetpr(?:ä|ae)senz|homepage)",
-    re.I,
+    r"domain (?:name )?(?:is now reserved|has been registered|is parked|is managed by|(?:is|may be) (?:available )?for sale)|buy this domain|"
+    r"this domain (?:is|has)|diese domain (?:wurde|ist|steht)|domain wurde (?:soeben )?(?:registriert|freigeschaltet|reserviert)|"
+    r"domain (?:kaufen|zu verkaufen)|premium domain|^domain details page|das angebot von\s+\S+\s+wurde eingestellt|"
+    r"hier entsteht (?:in k(?:ü|ue)rze )?eine neue (?:website|webseite|(?:web|internet)-?pr(?:ä|ae)senz|homepage)|"
+    r"web server'?s default page|default web ?page|apache2? \w+ default page|welcome to nginx|what is plesk|^index of /|"
+    r"site is (?:currently not installed|temporarily unavailable)|wartungsmodus ist eingeschaltet|you.re not a (?:ro)?bot|checking your browser|"
+    r"(?:seite|internetpr(?:ä|ae)senz) ist (?:zur ?zeit|tempor(?:ä|ae)r) nicht erreichbar",
+    re.I | re.M,
 )
 
 # Embedded booking tools leave no words in the page text, yet they answer "does it already have online booking?"
@@ -131,12 +136,20 @@ def _unbroken(line: str) -> str:
         return line
 
 
+# "Wert ersetzen durch gemeinsame Seitenbeschreibung" stands on the websites of a whole federal state
+_NO_ABOUT = re.compile(
+    r"(?:das |unser )?(?:impressum|datenschutz)|wert ersetzen|(?:just another|eine weitere|noch eine) wordpress|lorem ipsum|"
+    r"(?:meta.?|website |seiten)(?:description|beschreibung)\b",
+    re.I,
+)
+
+
 def about_line(html: str) -> str:
     """The description a site gives to search engines: usually the best single sentence about a company."""
     for tag in _ABOUT.findall(html[:200_000]):
         m = re.search(r"\bcontent\s*=\s*(\"([^\"]*)\"|'([^']*)')", tag, re.I)
         line = " ".join(unescape(m[2] or m[3] or "").split()) if m else ""
-        if len(line.split()) >= 5 and not re.match(r"(?:das |unser )?(?:impressum|datenschutz)", line, re.I):
+        if len(line.split()) >= 5 and not _NO_ABOUT.match(line):
             return _without_signs(_unbroken(line)[:300])
     return ""
 
@@ -284,7 +297,7 @@ class Fetcher:
         html = readable(r)[:MAX_BYTES]
         text, links = html_to_text(html, str(r.url))
         if len(text) < 2500 and PARKED.search(text):
-            return PageResult(str(r.url), ok=False, reason="Unter dieser Adresse steht keine Website mehr")
+            return PageResult(str(r.url), ok=False, reason="Unter dieser Adresse steht gerade keine Website")
         if is_shared(str(r.url)) and not is_start(str(r.url)):
             text = _of_the_place(text, links, str(r.url))
         return PageResult(str(r.url), ok=True, text=text, links=links, about=about_line(html), heading=heading_of(html))

@@ -3,6 +3,7 @@
 import time
 
 import httpx
+import pytest
 import respx
 
 from reachpilot.agent.skim import _spread, points, skim
@@ -141,12 +142,23 @@ def test_what_somebody_wishes_from_an_employer_stands_on_the_page_about_jobs():
 
 
 @respx.mock
-def test_a_parked_domain_is_no_website():
+@pytest.mark.parametrize(
+    "page",
+    [
+        "This domain is now reserved. English Deutsch Español Nederlands",
+        "This domain name is managed by Dovendi. I am interested",
+        "Hier entsteht eine neue Internet-Präsenz.",
+        "Das Angebot von a.example wurde eingestellt. Ob Carport oder Garage: Wir helfen bei der Baugenehmigung",
+        "Web Server's Default Page. You see this page because there is no Web site at this address.",
+        "Die Internetpräsenz ist zur Zeit nicht erreichbar.",
+        "Making sure you're not a bot! Loading...",
+    ],
+)
+def test_a_parked_domain_is_no_website(page):
     respx.get("https://a.example/robots.txt").mock(return_value=httpx.Response(404))
-    page = "<p>This domain is now reserved. English Deutsch Español Nederlands</p>"
-    respx.get("https://a.example/").mock(return_value=httpx.Response(200, html=page))
+    respx.get("https://a.example/").mock(return_value=httpx.Response(200, html=f"<p>{page}</p>"))
     found = fetcher().get("https://a.example/")
-    assert not found.ok and in_english(found.reason) == "There is no website at this address any more"
+    assert not found.ok and in_english(found.reason) == "There is no website at this address at the moment"
 
 
 def test_every_website_is_visited_once_before_anybody_is_visited_twice():
