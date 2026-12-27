@@ -141,6 +141,20 @@ def test_what_somebody_wishes_from_an_employer_stands_on_the_page_about_jobs():
     assert sorted(asked) == ["https://eins.example/", "https://zwei.example/"]
 
 
+def test_the_second_house_of_a_chain_waits_unless_it_alone_shows_what_is_needed():
+    says = {"Eins": "Sauna", "Zwei": "Sauna", "Drei": "Zimmer", "Vier": "Zimmer"}  # Eins and Drei belong to somebody on the list
+
+    class Web:
+        def get(self, url, patience=15):
+            return PageResult(url, True, says[url.split("//")[1].split(".")[0].capitalize()], [])
+
+    cands = [Candidate(name=n, website=f"https://{n.lower()}.example", source="openstreetmap", source_url=n, distance_km=1) for n in says]
+    for c in cands:
+        c.raw["_again"] = c.name in ("Eins", "Drei")
+    found, _, _ = skim(cands, TargetProfile(mode="sales", offer_summary="Hotels", industries=["Hotel"], must_have=["Sauna"]), Web())
+    assert [c.name for c in found] == ["Zwei", "Eins", "Vier", "Drei"]
+
+
 @respx.mock
 @pytest.mark.parametrize(
     "page",

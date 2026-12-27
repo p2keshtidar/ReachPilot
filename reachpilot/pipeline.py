@@ -303,6 +303,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     pool = [c for c in shortlist(cands, profile, services) if not (all_keys(c) & existing)]
     with_reason = [c for c in pool if c.raw.get("occasion")]
     pool = [c for c in pool if not c.raw.get("occasion")]
+    if camp.mode == "sales" or profile.from_map:
+        pool = every_firm_once(pool)
     if len(pool) > limit and any(c.source == "openstreetmap" for c in pool):
         _log(session, camp, "Ich überfliege die Startseiten und suche nach dem, was dir wichtig ist", progress)
         pool, read, good = skim(
@@ -314,8 +316,6 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         )
         if read:
             _log(session, camp, f"{read} Startseiten überflogen, {good} davon nennen, was du brauchst", progress)
-    if camp.mode == "sales" or profile.from_map:
-        pool = every_firm_once(pool)
     pool = _in_turn(with_reason, pool)
     new = pool[: limit * 3 // 2] if profile.supply else pool[:limit]
     for cand in new:

@@ -22,6 +22,7 @@ from reachpilot.web.site import host, leads_to_the_same
 MOST = 160
 WORKERS = 32
 FAR = 0.5  # what a match at the edge of the area loses; a need counts 1, a wish in the user's own words 0.3
+AGAIN = 0.6  # another place of a firm that is on the list already stands behind everybody who shows as much and is no farther away
 SECONDS = 25.0  # slow websites are not waited for
 ENOUGH = 0.85  # once this share has answered, the rest gets three more seconds
 
@@ -156,5 +157,6 @@ def skim(
     def far(i: int) -> float:  # one more wish on the page does not make up for the whole way to the edge of the area
         return FAR * min((cands[i].distance_km or 0) / max(profile.radius_km, 1), 2.0)
 
-    order = sorted(range(len(cands)), key=lambda i: (value[i] < 0, far(i) - value[i], i))  # what contradicts a need goes last
+    again = [AGAIN * bool(c.raw.get("_again")) for c in cands]
+    order = sorted(range(len(cands)), key=lambda i: (value[i] < 0, far(i) + again[i] - value[i], i))  # what contradicts a need goes last
     return [cands[i] for i in order], len(pages), sum(v >= shown for v in value.values())

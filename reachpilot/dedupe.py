@@ -143,6 +143,7 @@ def every_firm_once(cands: list[Candidate]) -> list[Candidate]:
             _one_more(chain, c)
         if not known:
             (more if owned else first).append(new)
+            c.raw["_again"] = owned
     return [o.cand for o in [*first, *more]]
 
 
