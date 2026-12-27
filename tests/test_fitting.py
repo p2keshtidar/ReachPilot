@@ -269,6 +269,7 @@ def test_what_was_typed_into_the_form_stays_when_a_search_is_read_again():
     [
         ("Wandern", "Wanderverein Harz", "Beratung für Einwanderung"),
         ("Tennis", "Tennisclub im Park", "Tischtennis ab 18 Uhr"),
+        ("Kultur", "Verein für Kultur und Musik", "eine offene Unternehmenskultur"),
         ("IT", "Schulungen für IT und Technik", "It's all about you"),
         ("Laufen", "Lauftreff am Main", "Die Anmeldung ist laufend möglich"),
         ("Tanzen", "Tanzschule am Markt", "Umgang mit Substanzen"),

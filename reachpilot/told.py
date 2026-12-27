@@ -21,7 +21,7 @@ _FORBIDDEN = re.compile(
 # words that only contain the letters of another one
 _OTHER = re.compile(
     r"geschloss|beschloss|verschloss|schlosser|begreif|ergreif|greifen|kindergarten|hundert|verstrick|einander|javascript|biografi|biolog|"
-    r"tischtennis|kaffeepause|kaffeemaschin|kaffeetasse|bandbreit|bandage|bandscheib|suedafrika|(?:foto|bild|medien)nachweis"
+    r"(?:bank|unternehmens|firmen|arbeits|fuehrungs|fehler|lern)kultur|tischtennis|kaffeepause|kaffeemaschin|kaffeetasse|bandbreit|bandage|bandscheib|suedafrika|(?:foto|bild|medien)nachweis"
 )
 _BEFORE = re.compile(r"(?:ge|be|ver|er|ent|zer)$")  # "gegruendet" is no "Gruendung"
 _ALSO_VERBS = {"locken", "wolle", "reifen", "band"}  # "locken neue Kunden": as things they are written with a capital letter

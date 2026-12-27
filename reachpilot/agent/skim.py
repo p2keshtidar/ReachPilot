@@ -57,8 +57,10 @@ DEEPER = 60  # start pages behind which the search looks once more
 ROUNDS = ((8, 4.0), (3, 3.5))  # with fewer proven matches than this it is worth so many seconds more, and once again if there is hardly any
 _WORTH_A_LOOK = re.compile(
     r"leistung|angebot|service|team|ueber|praxis|kanzlei|anw(?:a|ae)lt|sprach|schwerpunkt|gebiet|behandlung|therapie|sortiment|marken|kurse|"
-    r"unterricht|zimmer|ausstattung|speise|menue|karte|info|faq|fragen|about|language|offer|arten\b|formen\b|themen|produkt|spezial|sprechzeit|oeffnungszeit"
+    r"unterricht|zimmer|ausstattung|speise|menue|karte|info|faq|fragen|about|language|offer|arten\b|formen\b|themen|produkt|spezial|sprechzeit|oeffnungszeit|"
+    r"unternehmen|historie|geschichte|qualitaet|zertifi|nachhaltig|standort"
 )
+_COUNTED = re.compile(r"^\d|\b\d+ (?:Personen|Gäste|Leute|Plätze|Sterne)\b")  # numbers are read off the map or in code; "ISO 9001" is a word
 _JOBS = re.compile(
     r"karriere|career|job|stellen|ausbildung|praktik|bewerb|mitarbeit|arbeite|team|student|studier|abschlussarbeit|freiwillig|fsj|bufdi|ehrenamt|ueber"
 )
@@ -126,7 +128,7 @@ def skim(
 
     # "Farsi" seldom stands on the start page of a practice, but on the page about the team, and "Quereinsteiger" on the one about jobs. If hardly
     # anybody shows what is asked for, these pages are read, and at the same time the start pages of places farther away.
-    asked = [w for w in [*profile.must_have, *profile.own_wishes()] if not is_absence(w) and not is_time(w) and not re.search(r"\d", w)]
+    asked = [w for w in [*profile.must_have, *profile.own_wishes()] if not (is_absence(w) or is_time(w) or _COUNTED.search(w))]
     worth, looked, more = _JOBS if profile.mode == "job_application" else _WORTH_A_LOOK, set(), sites[MOST:]
     for few, patience in ROUNDS if asked else ():
         missing = {i: [w for w in asked if not told(w, text[i])] for i in pages}

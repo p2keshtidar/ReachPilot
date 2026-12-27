@@ -314,8 +314,9 @@ runs the search for real, without a language model. Counted are the ten matches 
 |---|---|---|---|---|---|
 | Private persons looking for firms, first part, before the last changes | 159 | 230 of 230 | 383 of 1,107 (35 %) | 55 of 230 (24 %) | 8 s |
 | Goals about people (friends, hobby, volunteers, staff ...) | 151 | 323 of 323 | 58 of 141 (41 %) | 612 of 1,030 (59 %) | 11 s |
+| Clubs, and a part of the goals for companies | 134 | 473 of 473 | 149 of 280 (53 %) | 216 of 544 (40 %) | 10 s |
 
-A third sounds poor and is mostly the truth: hardly any lawyer in Kassel says on a website that Romanian is spoken. In 78 of the 112 searches with such an
+A third sounds poor and is mostly the truth: hardly any lawyer in Kassel says on a website that Romanian is spoken. In 113 of the 155 searches with such an
 answer at least one of the first ten shows it, and it stands first. For the others the app says that nobody shows it and opens a web search with exactly these
 words. What an employer offers stands on the page about jobs, so that page is read now: "Bachelorarbeit" in Stuttgart went from 1 to 6 of ten.
 
