@@ -237,7 +237,7 @@ sites=meetup ({wahl}), facebook-gruppen, google-maps
 [=wanted]
 was={wahl}
 sites=kleinanzeigen, facebook-gruppen, nebenan, meetup
-text=Hallo [Name],\ndeine Anzeige hat mich angesprochen, weil [Grund]. Ich bin [dein Vorname] und suche [was du suchst]. Hast du Lust, dass wir uns [Tag] auf einen Kaffee treffen?\nViele Grüße\n[dein Vorname]
+text=Hallo [Name],\ndeine Anzeige hat mich angesprochen, weil [Grund]. Ich bin [dein Vorname] und suche jemanden für {wahl|[was du vorhast]}. Hast du Lust, dass wir uns [Tag] auf einen Kaffee treffen?\nViele Grüße\n[dein Vorname]
 
 [=dating]
 was=Singles

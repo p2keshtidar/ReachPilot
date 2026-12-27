@@ -1,5 +1,7 @@
 """Skimming many start pages finds the few that name what the user needs."""
 
+import time
+
 import httpx
 import respx
 
@@ -106,6 +108,9 @@ def test_what_stands_on_the_page_about_the_team_is_found_too():
 
     cands = [Candidate(name=n, source="openstreetmap", source_url=n, website=f"https://{n}.example/", distance_km=1) for n in ("zwei", "eins")]
     p = TargetProfile(mode="inquiry", offer_summary="Arzt", industries=["Arztpraxis"], must_have=["Farsi"])
+    skim([c.model_copy(update={"raw": {}}) for c in cands], p, Web(), until=time.monotonic())
+    assert sorted(asked) == ["https://eins.example/", "https://zwei.example/"]  # the time is over: nobody looks behind the start pages
+    asked.clear()
     found, read, good = skim(cands, p, Web())
     assert [c.name for c in found] == ["eins", "zwei"] and found[0].raw["_pages"] == ["https://eins.example/team"]
     assert (read, good) == (2, 1) and "https://eins.example/agb" not in asked and "https://anders.example/" not in asked

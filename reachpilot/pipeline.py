@@ -69,6 +69,7 @@ RARE = 5  # with fewer places of a rare kind the search also asks the usual ones
 TRAVELS = 100  # km that a firm drives to a building site, if there is hardly any tender nearby
 NEARBY, FARTHEST = 10, 50  # km around a town. Who asks for less than ten wants something close by and gets nothing farther
 POOL = 400  # candidates taken from each source before the shortlist
+LOOKING = 11.0  # seconds after which a quick search stops looking behind start pages: reading and checking has to fit into twenty
 
 
 def _log(session: Session, camp: Campaign, line: str, progress: Callable[[str], None] | None) -> None:
@@ -241,7 +242,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     except Exception as e:
         raise _Abort(f"Zielprofil fehlgeschlagen: {e}") from e
 
-    limit = limit or profile.max_results
+    limit, began = limit or profile.max_results, time.monotonic()
     fast = services.quick and not profile.thorough
     board = services.live.start(camp.id)
     matcher = Hurry(services.matcher, 2.5) if fast and services.matcher else None
@@ -306,7 +307,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             pool,
             profile,
             services.fetcher,
-            **({"seconds": SKIM_SECONDS} if fast else {}),
+            **({"seconds": SKIM_SECONDS, "until": began + LOOKING} if fast else {}),
             seen=lambda c, good: board.mark(c, NAMES if good else READ),
         )
         if read:

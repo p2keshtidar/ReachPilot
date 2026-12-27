@@ -100,7 +100,7 @@ shower: bodengleiche dusche; dusche*; duschen; glasdusche
 toilet: toilette; toilettenwagen
 roll-of-paper: tapeten; tapezieren; wickeltisch
 couch-and-lamp: möbel*; sofa; polster*; möbliert; raumausstatter; innenarchitektur; wohnen auf zeit; besenrein
-chair: stühle; tisch; esstisch; büromöbel; bierzeltgarnituren; fester schreibtisch; schreibtisch; außenmöbel
+chair: stühle; tisch; esstisch; büromöbel; bierzeltgarnituren; fester schreibtisch; schreibtisch; außenmöbel; tischler
 bed: bett; bettdecken; matratze; hotel; pension; übernachtung; unterkunft; einzelbetten; hostel; monteurzimmer; familienzimmer; jugendherberge; schlafen; 2 sterne; kurzzeitpflege; wohnheim; studentenwohnheim
 star: 3 sterne; bewertungen; empfehlung; gegenseitige empfehlung
 glowing-star: 4 sterne; meisterbetrieb
@@ -126,14 +126,14 @@ triangular-ruler: architekt*; bauantrag; ingenieurbüro; ingenieure; vermessung;
 hammer-and-wrench: werkstatt; reparatur*; reparieren; wartung; service; möbelmontage; küchenmontage; selbsthilfewerkstatt; repair café; ersatzteile; restaurierung; gegenstände*; baumarkt; betriebs*technik; umarbeitung; instrumentenbauer; hersteller; aufbau
 toolbox: werkzeug*; schlosser; montage; modellbau*; ausrüstung leihen; technische ausrüstung; ausstattung
 hammer: bohrhammer; schmiede*; selbst schmieden
-wrench: klempner; rohr*; gasinstallation; getriebe; inspektion; bremsen
+wrench: klempner; rohr*; gasinstallation; getriebe; inspektion; bremsen; anlagenmechaniker
 droplet: wasserschaden; feuchtigkeit; leckortung; bewässerung
 microbe: schimmel*; asbest
 paintbrush: maler; innenräume; lackier*; malen; farbe*; farbenfachgeschäft; innenanstrich; zeichnen
 artist-palette: kunst*; malerei; atelier; design*; galerie; grafik*; künstler; illustration; gestaltung; bastel*; kultur*; ausstellung
 key: schlüsseldienst; schlüssel*; mieten; schließanlage; schloss tauschen; ohne kaution; mietvertrag; übergabe an die familie; autovermietung
 locked: einbruchschutz; tresor; datenschutz*; it-sicherheit; sicherheit; bewachung; dsgvo; cyberversicherung; untersuchungshaft; diskreter verkauf
-bell: sprechanlage; hausnotruf; vorladung
+bell: sprechanlage; hausnotruf; vorladung; hotelfachleute
 satellite-antenna: satellitenanlage
 robot: smart home; robotik; künstliche intelligenz; automatisierung; maschinelles lernen
 deciduous-tree: baum*; waldbestattung; wald; waldkindergarten; bäume
@@ -239,7 +239,7 @@ speaking-head: logopädie; vortrag; vorträge; dolmetscher; poetry slam; vorlese
 # --- family, learning, work
 heart-hands: familie*; familienkarte; menschen in not
 children-crossing: kinder*; kita; hort; schulbegleitung; ganztag; grundschule; kindertanz; jugendhilfe
-teddy-bear: spielzeug*; kinderbetreuung; kuscheltiere; puppen; kindermöbel; kindersachen; hüpfburgverleih; spielwaren; spielgruppe
+teddy-bear: spielzeug*; kinderbetreuung; kuscheltiere; puppen; kindermöbel; kindersachen; hüpfburgverleih; spielwaren; spielgruppe; erzieher
 boy: jugend*; jugendliche; jugendzentrum
 woman: frauen*; nur für frauen
 people-hugging: ehrenamt; soziale*; nachbarschaftshilfe; patenschaft; besuchsdienst; engagement; selbsthilfegruppe; sozial*; fsj; bundesfreiwilligendienst; inklusi*; hospizbegleitung; alleinerziehende; adoption; pflegestelle
@@ -248,16 +248,16 @@ graduation-cap: abschlussarbeit; bachelorarbeit; masterarbeit; doktorarbeit; pra
 school: schule; *schule; förderschule; vorschule; programm für klassen; schulweg
 teacher: einzelunterricht; nachhilfe; unterricht; einarbeitung; hausaufgabenhilfe; einzeltraining; kurs*; trainer; personal training; pädagog*; probestunde; anfänger; schulbegleitung
 books: bibliothek; buch*; bücher; kinderbuch*; kinderbücher; englische bücher; antiquariat; schulbücher; verlag; lesen; roman; sachbuch; krimi*; fantasy; lektorat; comic*; manga; gedichte; hörbuch; e-book; kochbuch; jahrbuch; selfpublishing; latein; hausaufgaben; lesekreis
-laptop: onlinekurs; laptop; macbook; online-*; informatik; software*; it; it-*; webentwicklung; webdesigner; website; onlineshop; app-entwicklung; digitalisierung; e-commerce; blog; microsoft*; sap; domainrecht; it-support; auftragsverarbeitung; google ads; terminbuchung; office; programmieren
+laptop: onlinekurs; laptop; macbook; online-*; informatik; software*; it; it-*; webentwicklung; webdesigner; website; onlineshop; app-entwicklung; digitalisierung; e-commerce; blog; microsoft*; sap; domainrecht; it-support; auftragsverarbeitung; google ads; terminbuchung; office; programmieren; fachinformatiker
 desktop-computer: computer*; hardware; server; embedded systems; technik; bürotechnik; elektronik*
-bar-chart: statistik; bwl; wirtschaft*; controlling; data science; jahresabschluss; finanzen; portfolio; unternehmensberatung; mehr umsatz; investition*; kennzahlen; unternehmensbewertung; businessplan; vertrieb; verkauf; marketing; wiederverkauf
+bar-chart: statistik; bwl; wirtschaft*; controlling; data science; jahresabschluss; finanzen; portfolio; unternehmensberatung; mehr umsatz; investition*; kennzahlen; unternehmensbewertung; businessplan; vertrieb; verkauf; marketing; wiederverkauf; kaufleute
 input-numbers: mathe; dyskalkulie
 input-latin-letters: lrs; rechtschreibung; text; textarbeit; englisch als arbeitssprache; business english; schilderhersteller; inschrift; gravur
 telescope: planetarium; physik; geologie
 test-tube: chemie; labor; biotechnologie; forschung*; wissenschaft; forschungsinstitut; drittmittel
 dna: biologie; naturkunde; medizintechnik
 magnet: werkstoffe; metall*; stahl; edelstahl; metallbau; schmiedeeisen; geländer; tor; drehteile
-gear: maschinen*; industrie*; produktion*; maschinenbau; prozessoptimierung; neue maschinen; automat; lohnfertigung; produktentwicklung; kunststoffteile; zahnräder; fahrzeugtechnik; prototypen; schleifmaschine; projektmanagement
+gear: maschinen*; industrie*; produktion*; maschinenbau; prozessoptimierung; neue maschinen; automat; lohnfertigung; produktentwicklung; kunststoffteile; zahnräder; fahrzeugtechnik; prototypen; schleifmaschine; projektmanagement; mechatroniker
 factory: manufaktur; fertigung; produktionshalle; industriereinigung; handelsmarke; betrieb*
 printer: druck*; 3d-druck; plakate; flyer; broschüren; kataloge; etiketten; copyshop; aufkleber; visitenkarten; einladungen; büromaterial; druckerei; banner; print; kleine auflage
 satellite: sensoren

@@ -1855,6 +1855,14 @@ Worum geht es, und für wen? | note | Worum es geht
 Wen sucht ihr? | nice | Verkauf; Koch; Elektriker; Pflege; Büro; IT; Lager; Fahrer; Reinigung; Service; Handwerk
 Wie viele Stunden, ab wann, und was zahlt ihr? | note | Stunden, Beginn und Lohn
 
+[company-offene-stelle-bekannt-machen--auszubildende]
+- Wen sucht ihr?
+Welcher Beruf? | nice | Elektroniker; Mechatroniker; Anlagenmechaniker; Tischler; Maler; Koch; Hotelfachleute = Hotelfach; Kaufleute = Kaufmann; Verkauf; Fachinformatiker; Pflege; Medizinische Fachangestellte; Erzieher; Friseur
+
+[company-offene-stelle-bekannt-machen--werkstudenten-und-praktikanten]
+- Wen sucht ihr?
+Welches Fach? | nice | Informatik; BWL; Maschinenbau; Elektrotechnik; Bauingenieurwesen; Architektur; Marketing; Design; Medien; Jura; Chemie; Soziale Arbeit; Psychologie
+
 [company-als-arbeitgeber-bekannt-werden]
 Was bietet ihr an? | about | Praktikum; Ausbildung; Betriebsbesichtigung; Ferienjob; Duales Studium | Das bieten wir an
 Was ist bei euch anders als anderswo? | note | Das ist bei uns anders

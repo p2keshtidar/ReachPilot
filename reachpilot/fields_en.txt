@@ -227,3 +227,5 @@ Bügeln = ironing; Fensterputzen = window cleaning; Schneeräumen = clearing sno
 am Wochenende = at the weekend; regelmäßig = regularly; Fotobearbeitung = photo editing; Programmieren = programming; Online-Banking = online banking; Geschäftsführung = management; Gründung = founding a company
 Gemeinschaftsgarten = community garden; Spielstraße = play street; Tauschring = swap circle; Lesekreis = book club; Küchengeräte = kitchen appliances
 same: Internet; Office
+Welcher Beruf? = Which profession?; Elektroniker = electronics technician; Mechatroniker = mechatronics technician; Anlagenmechaniker = plumbing and heating technician; Tischler = joiner; Hotelfachleute = hotel staff
+Kaufleute = office and sales clerks; Fachinformatiker = IT specialist; Medizinische Fachangestellte = medical assistant; Erzieher = nursery teacher

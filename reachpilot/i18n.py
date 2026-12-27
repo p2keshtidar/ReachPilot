@@ -123,7 +123,6 @@ STRINGS: dict[str, tuple[str, str]] = {
     "delete_ask": ("Wirklich löschen? Das lässt sich nicht rückgängig machen.", "Really delete? This cannot be undone."),
     "more": ("Weitere Möglichkeiten", "More options"),
     "filter": ("In den Treffern suchen", "Search the matches"),
-    "fit_ask": ("Passt?", "Fits?"),
     "track": ("Stand", "Progress"),
     "track_all": ("Alle Stände", "Any progress"),
     "track_open": ("offen", "open"),
@@ -240,8 +239,6 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Die besten zuerst. Für alle anderen schreibt die KI per Klick auf der Seite des Treffers.",
         "Best matches first. For all others the AI writes with one click on the page of the match.",
     ),
-    "f_questions": ("Rückfragen zu deiner Beschreibung", "Questions about your description"),
-    "f_extra": ("Mehr Angaben, wenn du magst", "More details, if you like"),
     "f_exactly": ("Worum geht es genau?", "What exactly is it about?"),
     "f_other_kinds": ("Andere", "Others"),
     "f_other_help": ("Mit Komma trennen.", "Separate with commas."),
@@ -1249,7 +1246,6 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Everything is in one file on this computer. The backup contains all searches, contacts, notes and the text of your documents.",
     ),
     "backup": ("Sicherung herunterladen", "Download a backup"),
-    "empty_campaigns": ("Noch keine Suche. Beschreib oben, wen du erreichen willst.", "No searches yet. Describe above who you want to reach."),
     "empty_results": ("Noch keine Ergebnisse.", "No results yet."),
 }
 

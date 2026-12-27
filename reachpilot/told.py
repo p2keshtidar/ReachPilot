@@ -21,7 +21,7 @@ _FORBIDDEN = re.compile(
 # words that only contain the letters of another one
 _OTHER = re.compile(
     r"geschloss|beschloss|verschloss|schlosser|begreif|ergreif|greifen|kindergarten|hundert|verstrick|einander|javascript|biografi|biolog|"
-    r"kaffeepause|kaffeemaschin|kaffeetasse|bandbreit|bandage|bandscheib|suedafrika|(?:foto|bild|medien)nachweis"
+    r"tischtennis|kaffeepause|kaffeemaschin|kaffeetasse|bandbreit|bandage|bandscheib|suedafrika|(?:foto|bild|medien)nachweis"
 )
 _BEFORE = re.compile(r"(?:ge|be|ver|er|ent|zer)$")  # "gegruendet" is no "Gruendung"
 _ALSO_VERBS = {"locken", "wolle", "reifen", "band"}  # "locken neue Kunden": as things they are written with a capital letter
@@ -45,7 +45,8 @@ _DRUNK = re.compile(r"\b(?:tassen?|auf ein\w*|bei ein\w*|gratis|kostenlos\w*|lec
 _DRUNK_TOO = re.compile(r"^(?:\W+(?:und|oder)?\s*(?:tee|kuchen|snacks|kaltgetraenke\w*)){0,2}\W+(?:kostenlos|gratis|inklusive|kuchen)")
 # what every website or a spoiled one says, whatever it is about: credits of pictures, tools for the blind, gambling
 _NO_CONTENT = re.compile(
-    r"cookie|personenbezogen|datenschutzerkl|nachfolgend gemeinsam|epilep|blitze und reduz|startguthaben|casino|sportwett|spielautomat|"
+    r"cookie|personenbezogen|data.mining|ausdruecklich vorbehalten|"
+    r"datenschutzerkl|nachfolgend gemeinsam|epilep|blitze und reduz|startguthaben|casino|sportwett|spielautomat|"
     r"\bphotos? by\b|low angle|stock.?foto|lizenzfrei|stock\.adobe|shutterstock|unsplash|pixabay|istock|freepik|pexels"
 )
 _OWN_NAMES = re.compile(  # languages as they call themselves: that is how the menu of a website looks, not a list of what somebody speaks

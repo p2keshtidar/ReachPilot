@@ -97,9 +97,15 @@ def _each(urls: list[tuple[int, str]], fetcher: Fetcher, seconds: float, enough:
 
 
 def skim(
-    cands: list[Candidate], profile: TargetProfile, fetcher: Fetcher, seconds: float = SECONDS, seen: Callable | None = None
+    cands: list[Candidate],
+    profile: TargetProfile,
+    fetcher: Fetcher,
+    seconds: float = SECONDS,
+    seen: Callable | None = None,
+    until: float | None = None,
 ) -> tuple[list[Candidate], int, int]:
-    """Same candidates, the promising ones first; plus how many start pages were read and how many places show something the user needs."""
+    """Same candidates, the promising ones first; plus how many start pages were read and how many places show something the user needs.
+    until: the moment (time.monotonic) after which nobody looks any deeper."""
     if not (profile.must_have or wishes(profile)):
         return cands, 0, 0
     value = {i: points(profile, c.name, c.raw) if profile.must_have else 0.0 for i, c in enumerate(cands)}  # a name can be proof enough
@@ -124,13 +130,14 @@ def skim(
     worth, looked, more = _JOBS if profile.mode == "job_application" else _WORTH_A_LOOK, set(), sites[MOST:]
     for few, patience in ROUNDS if asked else ():
         missing = {i: [w for w in asked if not told(w, text[i])] for i in pages}
-        if sum(not m for m in missing.values()) >= few:
+        left = until - time.monotonic() if until else patience
+        if sum(not m for m in missing.values()) >= few or left < 1:
             break
         closest = sorted((i for i, m in missing.items() if m and i not in looked), key=lambda i: (len(missing[i]), i))[:DEEPER]
         looked |= set(closest)
         links = [(i, url) for i in closest for url in _promising(pages[i], missing[i], worth)]
         both, more = [x for pair in zip_longest(links, more[:MOST]) for x in pair if x], more[MOST:]
-        for i, url, page in _each(both, fetcher, min(seconds, patience)):
+        for i, url, page in _each(both, fetcher, min(seconds, patience, left)):
             if i not in pages:
                 pages[i] = page
                 judge(i, page.text)
