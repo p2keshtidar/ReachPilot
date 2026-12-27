@@ -2,6 +2,7 @@
 wishes that got lost, and far places in front of near ones."""
 
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -93,10 +94,56 @@ from reachpilot.told import forbidden, told
         ("Rückenschmerzen", "Endlich rückenschmerzfrei leben", True),
         ("Pool", "Kostenloser Eintritt in das Hallenbad der Stadt", False),
         ("Schwimmkurs", "gleich neben dem Kinderschwimmbecken", False),
+        # half a word that says nothing alone
+        ("Onlinekurs", "Online-Terminbuchung", False),
+        ("Onlinekurs", "Deutsch als Online-Kurs", True),
+        ("Workshops", "Due to maintenance work", False),
+        ("Förderverein", "Schule mit Förderschwerpunkt", False),
+        ("Nähkurs", "ganz in der Nähe", False),
+        ("Nähkurs", "Nähkurse für Anfänger", True),
+        ("Grundschule", "aus diesem Grund", False),
+        # another word with the same beginning or end
+        ("Tagungen", "24 Stunden am Tag", False),
+        ("Tagungen", "Tagungsraum für 40", True),
+        ("Führungen", "Geschäftsführung: A. Beispiel", False),
+        ("Führungen", "Führungen für Gruppen", True),
+        ("Aktionen", "Redaktion", False),
+        ("Vereine", "Termine nach Vereinbarung", False),
+        ("Vereine", "Sportvereine", True),
+        ("Kuchen", "Küchen nach Maß", False),
+        ("Ford", "Förderung", False),
+        ("Ford", "Ford-Vertragswerkstatt", True),
+        ("Mini", "Minijob", False),
+        ("Text", "Textilien", False),
+        ("Kunst", "Fenster aus Kunststoff", False),
+        ("Deutsch", "in ganz Deutschland", False),
+        ("Frauen", "Ihre Ansprechpartnerin: Frau Beispiel", False),
+        ("Herren", "Herrenmode", True),
+        ("Reinigung", "Textilreinigung", True),  # "Text" is no "Textil", but this is a cleaner all the same
+        ("Reinigung", "Vereinigung der Freunde", False),
+        ("Aufzug", "Fahrstuhl vorhanden", True),
+        ("Stühle", "Fahrstuhl vorhanden", False),
+        ("Sucht", "Familie sucht Wohnung", False),
+        ("Sucht", "Hilfe bei Sucht", True),
+        ("Bad", "Stuttgart-Bad Cannstatt", False),  # this one broke the whole search
+        ("Bad", "Baden-Württemberg", False),
+        ("Bad", "Badsanierung aus einer Hand", True),
+        ("vor Ort", "Vorwort", False),
+        ("vor Ort", "Beratung vor Ort", True),
+        ("mit Fahrer", "wir fahren mit dem Rad", False),
+        ("Keyboard", "keyboard_arrow_down", False),
+        ("Messen", "Die Messe Frankfurt ist in zehn Minuten zu erreichen", False),
     ],
 )
 def test_words_that_only_look_like_the_wish(wish, page, yes):
     assert bool(told(wish, page)) == yes
+
+
+def test_every_look_alike_contains_what_it_is_mistaken_for():
+    lines = [x for x in Path("reachpilot/unlike.txt").read_text(encoding="utf-8").splitlines() if x.strip() and x[0] != "#"]
+    for line in lines:
+        looked_for, longer = ([w.strip() for w in half.split(",")] for half in line.split(":"))
+        assert all(any(x in piece for x in looked_for) for piece in longer), line
 
 
 def test_a_no_to_the_question_is_an_answer_too():

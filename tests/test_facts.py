@@ -57,6 +57,8 @@ def test_not_every_dancing_school_teaches_salsa():
     school = {"name": "Tanzschule Beispiel", "amenity": "dancing_school"}
     assert on_map("Tanzschule", school) == "Karte: Tanzschule" and on_map("Salsa", school) == ""
     assert on_map("Zahnspange", {"healthcare:speciality": "orthodontics"}) == "Karte: Kieferorthopäde"
+    lawyer = {"office": "lawyer"}
+    assert on_map("Anwalt", lawyer) == "Karte: Anwalt" and on_map("Fachanwalt", lawyer) == ""  # a title that only an exam gives
     assert asked("Salsa in Nürnberg", ["Tanzschule"], "Nürnberg").details == ["Salsa"]
 
 

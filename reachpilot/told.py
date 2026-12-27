@@ -10,7 +10,7 @@ from pathlib import Path
 
 from reachpilot.embed import fold
 
-_END = re.compile(r"(?:innen|ungen|erin|ern|en|er|es|em|in|e|n|s)$")
+_END = re.compile(r"(?:innen|erin|ern|en|er|es|em|in|e|n|s)$")
 _NOT = re.compile(r"\b(?:kein\w*|nicht(?! nur)|(?<!oder )ohne|weder|leider)\b(?:\W+\w+){0,3}\W*$")
 # "Hunde sind nicht erlaubt"
 _NOT_AFTER = re.compile(r"^(?:\W+\w+){0,4}?\W+(?:nicht (?!nur)\w+|verboten|untersagt|unerwuenscht|not allowed|not permitted)\b")
@@ -18,13 +18,8 @@ _FORBIDDEN = re.compile(
     r"^\w*(?:\W+\w+){0,6}?\W+(?:nicht (?:erlaubt|gestattet|zugelassen|moeglich|erwuenscht|willkommen|mitgebracht)|verboten|untersagt|"
     r"unerwuenscht|not allowed|not permitted)\b"
 )
-# words that only contain the letters of another one
-_OTHER = re.compile(
-    r"geschloss|beschloss|verschloss|schlosser|begreif|ergreif|greifen|kindergarten|hundert|verstrick|einander|javascript|biografi|biolog|"
-    r"(?:bank|unternehmens|firmen|arbeits|fuehrungs|fehler|lern)kultur|tischtennis|kaffeepause|kaffeemaschin|kaffeetasse|bandbreit|bandage|bandscheib|suedafrika|(?:foto|bild|medien)nachweis"
-)
 _BEFORE = re.compile(r"(?:ge|be|ver|er|ent|zer)$")  # "gegruendet" is no "Gruendung"
-_ALSO_VERBS = {"locken", "wolle", "reifen", "band"}  # "locken neue Kunden": as things they are written with a capital letter
+_ALSO_VERBS = {"locken", "wolle", "reifen", "band", "sucht"}  # "locken neue Kunden": as things they are written with a capital letter
 _CASTLE = re.compile(r"schloss|burg|schloesser|burgen")  # "zehn Minuten vom Schloss" is no feast in the castle: it has to be the place itself
 _CASTLE_ITSELF = re.compile(
     r"schloss(?:hotel|saal|hof|garten|restaurant|kapelle|keller|gut|cafe|gastronom)|(?:wasser|jagd)schloss|burg(?:hof|saal|hotel|restaurant|kapelle|"
@@ -41,9 +36,13 @@ _ELSEWHERE = re.compile(r"^(?:\W+\w+){0,2}?\W+(?:vorbei|entfernt|entfernung)\b|^
 _IN_A_TOWN = re.compile(r"^\W*in\s+(?!\w*(?:qualität|größe|regie|lage)\b)[A-ZÄÖÜ][a-zäöüß]{3,}")
 _PAST_IT = re.compile(r"\b(?:vorbei an|vorbei am|entlang|neben|hinter|gegenueber|eintritt\w* (?:in|ins|zum|fuer))\b[^.]{0,30}$")
 _PUBLIC = re.compile(r"(?:bad|pool|sauna|platz|bahn) in (?!\w*(?:qualität|größe|regie|lage)\b)[A-ZÄÖÜ][a-zäöüß]{3,}")
+_A_FAIR_NEARBY = re.compile(  # what a hotel near the fair says about its place
+    r"minuten|naehe|\bnahe\b|entfernt|erreich|bahnhof|flughafen|messegelaende|"
+    r"messe (?:frankfurt|hannover|koeln|leipzig|muenchen|stuttgart|nuernberg|duesseldorf|essen|berlin|hamburg|dortmund)|"
+    r"(?:frankfurter|hannover|koelner|leipziger|nuernberger|stuttgarter) messe"
+)
 _DRUNK = re.compile(r"\b(?:tassen?|auf ein\w*|bei ein\w*|gratis|kostenlos\w*|leckere\w*|heisse\w*)\s+(?:\w+\s+)?$")  # the coffee a guest gets
 _DRUNK_TOO = re.compile(r"^(?:\W+(?:und|oder)?\s*(?:tee|kuchen|snacks|kaltgetraenke\w*)){0,2}\W+(?:kostenlos|gratis|inklusive|kuchen)")
-# what every website or a spoiled one says, whatever it is about: credits of pictures, tools for the blind, gambling
 _FREE_OF = re.compile(r"(?:haustier|tier|hunde|katzen|auto)frei(?:e[nrsm]?)?")  # but "schmerzfrei" is what a cure for pain promises
 # "Darf ich meinen Hund mitbringen?" is no yes. The line below says it.
 _ASKED = re.compile(
@@ -57,8 +56,9 @@ _NO = re.compile(
     r"^\W*(?:klares )?(?:nein|leider|nicht(?! nur)|no)\b|"
     r"\b(?:leider (?:nicht|kein\w*)|nicht (?:erlaubt|gestattet|moeglich|geeignet)|kein\w*(?! problem))\b"
 )
+# what every website or a spoiled one says, whatever it is about: credits of pictures, tools for the blind, gambling
 _NO_CONTENT = re.compile(
-    r"cookie|personenbezogen|data.mining|ausdruecklich vorbehalten|"
+    r"cookie|inhalte entsperren|service akzeptieren|personenbezogen|data.mining|ausdruecklich vorbehalten|"
     r"datenschutzerkl|nachfolgend gemeinsam|epilep|blitze und reduz|startguthaben|casino|sportwett|spielautomat|"
     r"\bphotos? by\b|low angle|stock.?foto|lizenzfrei|stock\.adobe|shutterstock|unsplash|pixabay|istock|freepik|pexels"
 )
@@ -78,6 +78,16 @@ _WIDE_START = {
     "schwimm", "tanz", "musik", "fahr", "reit", "sprach", "koch", "sport", "mal", "kunst", "hunde", "kinder", "computer", "yoga", "tennis", "schreib",
 }  # fmt: skip
 _TEACHING = r"\w*[\s-]*(?:kurs|unterricht|stunde|lehr|schul|training|lern|coach)"
+# the first half of these says nothing alone: "Online-Buchung" is no online course and "jeden Abend" no evening class
+_EMPTY_START = set(
+    """abend morgen wochenend ferien einzel gruppen eltern kinder senioren firmen online probe schnell intensiv kompakt grund gesamt hoch haupt real
+    berufs volks foerder integration regional umwelt ruecken roll laden leih work gross super fach meister privat haus tier akutsprech naeh foto
+    toepfer schnupper gesicht wurzel selbsthilfe praevention floh kletter videosprech""".split()
+)
+_TEACH_END = set("unterricht kurs kurse kursus stunde stunden lehrer lehrerin trainer schule schulen studio studios".split())
+# their vowel stays as it is: "Kuchen" is baked in a "Küche", and "Gründer" stand in no "Grundbuch"
+_STIFF = set("kuch kuech ford hort druck fug fugen kraeut toepf naeh kuerz anfaeng gruend queer grund strom".split())
+_SMALL = set("wir mit ohne nur vor zum zur aus von fuer in im am an auf bei".split())  # "mit Fahrer" is not "wir fahren mit"
 _OPEN = 5  # shorter stems have to stand at the start of a word, or "Hot" would be found in every hotel
 
 
@@ -101,8 +111,19 @@ _BENT = {"aeu": "ae?u", "au": "ae?u", "ae": "ae?", "a": "ae?", "oe": "oe?", "o":
 
 def _either(root: str) -> str:
     """'buch' finds 'buecher' and 'baeum' finds 'baum': the last vowel may change."""
+    if root in _STIFF:
+        return re.escape(root)
     last = next(reversed(list(_VOWEL.finditer(root))), None)
     return f"{re.escape(root[: last.start()])}{_BENT[last[0]]}{re.escape(root[last.end() :])}" if last else re.escape(root)
+
+
+def _between(part: str, itself: bool) -> str:
+    """What may stand behind one part of a phrase: the end of the word, a hyphen or a space. Behind a small word nothing but the space."""
+    if itself:
+        return r"[\s-]*"
+    if len(part) < 3 or part in _SMALL:
+        return r"(?!\w)[\s-]*"
+    return r"['’]?[\s-]*" if len(part) == 3 else r"\w*['’]?[\s-]*"
 
 
 def _pattern(word: str) -> str:
@@ -112,9 +133,9 @@ def _pattern(word: str) -> str:
     parts_of = [w for w in re.split(r"[\s'’-]+", word) if w]
     itself = len(parts_of) > 1 and parts_of[0] in ("selbst", "selber")  # a sauce that is "selbstgemacht" is nothing to make oneself
     parts = [w if itself and not n else stem(w) for n, w in enumerate(parts_of)]
-    if len(parts) > 1:
-        between = r"[\s-]*" if itself else r"\w*['’]?[\s-]*"  # "Girls' Day"
-        return r"(?<!\w)" + between.join(_either(p) + (r"(?!\w)" if len(p) < 3 else "") for p in parts)
+    if len(parts) > 1:  # "Girls' Day", but "Vorwort" is not "vor Ort"
+        behind = [_between(p, itself) for p in parts_of[:-1]] + [r"(?!\w)" if len(parts[-1]) < 3 else ""]
+        return r"(?<!\w)" + "".join(_either(p) + b for p, b in zip(parts, behind, strict=True))
     root = parts[0]
     if not re.search(r"[a-z]", root):  # another script
         return re.escape(root)
@@ -135,35 +156,68 @@ def _bare(phrase: str) -> list[str]:
 
 @lru_cache(maxsize=2000)
 def ways(wish: str) -> re.Pattern:
-    """Every way to say it: the word itself, the first half of a compound, and the words of its group."""
-    from reachpilot.named import split_compound
+    """Every way to say it, as one pattern."""
+    wide = [w[1:] for w in _said(wish) if w[0] == "~"]
+    return re.compile("|".join(dict.fromkeys([*(_pattern(w) for w in _said(wish) if w[0] != "~"), *wide])))
+
+
+@lru_cache(maxsize=2000)
+def _said(wish: str) -> tuple[str, ...]:
+    """The word itself, the first half of a compound, and the words of its group. ~ before a pattern that is ready."""
+    from reachpilot.named import BRANDS, split_compound
 
     low = fold(wish).strip()
-    said, wide = [low], []
+    said, wide = [f"={low}" if low in BRANDS else low], []  # a "Ford" is no "Förderung", a "Mini" no "Minijob"
     if " " not in low:
         first, end = split_compound(low)
-        if first in _WIDE_START and end in _EMPTY_END:
+        if first in _WIDE_START and end in _TEACH_END:
             wide = [rf"(?<!\w){re.escape(first)}{_TEACHING}"]
-        elif end in _EMPTY_END and len(first) >= 4:
+        elif end in _EMPTY_END and len(first) >= 4 and first not in _EMPTY_START | _WIDE_START:
             said.append(first)
-    own = {stem(w) for w in said}
+    own = {stem(w.lstrip("=")) for w in said}
     for wishes, group in _groups():
         if any(stem(w.lstrip("=-")) in own for w in wishes):
-            said = [w for w in said if f"={w}" not in group and f"-{w}" not in group] + group  # "Hund" is not in "hundert"
+            said = [w for w in [*said, *group] if f"={w}" not in group and f"-{w}" not in group]  # "=hund": and not "hundert"
     if " " in low:
         words = [w for w in low.split() if len(w) > 2]
         said += [w for wishes, g in _groups() if any(_bare(x) == _bare(low) for x in wishes) for w in g]
-        if len(words) == 2:
+        if len(words) == 2 and words[0] not in _SMALL:  # "Was auf den Teller kommt, suchen wir selbst aus"
             said.append(f"{words[1]} {words[0]}")
     said = [w for w in said if w[0] != "-" and f"-{w}" not in said]
-    return re.compile("|".join(dict.fromkeys([*(_pattern(w) for w in said), *wide])))
+    return tuple(dict.fromkeys([*said, *(f"~{w}" for w in wide)]))
 
 
-def _other(word: str, wish: str) -> bool:
-    low = fold(wish)
+@lru_cache(maxsize=1)
+def _unlike() -> tuple[re.Pattern, dict[str, tuple[str, ...]]]:
+    """(longer pieces that mean something else, what they are mistaken for). A whole word starts with =."""
+    lines = (Path(__file__).parent / "unlike.txt").read_text(encoding="utf-8").splitlines()
+    looked_for: dict[str, tuple[str, ...]] = {}
+    for line in lines:
+        if line.strip() and line[0] != "#":
+            for_what = tuple(w.strip() for w in line.partition(":")[0].split(","))
+            for piece in filter(None, (w.strip() for w in line.partition(":")[2].split(","))):
+                looked_for[piece] = looked_for.get(piece, ()) + for_what
+    pieces = sorted((w for w in looked_for if w[0] != "="), key=len, reverse=True)
+    return re.compile(rf"(?=({'|'.join(map(re.escape, pieces))}))"), looked_for
+
+
+def _other(word: str, start: int, hit: str, wish: str) -> bool:
+    """Whether a longer piece of the word is meant than the one that was looked for. start: where the hit begins in the word. A 'Fahrstuhl' is no
+    'Stuhl', but it was looked for itself if somebody wants an 'Aufzug'."""
+    low, (pieces, looked_for) = fold(wish), _unlike()
     if "kindergarten" in word and low.startswith(("kita", "kindertag")):  # no garden, but what is asked for
         return False
-    return bool(_OTHER.search(word)) and not _OTHER.search(low)
+    if "_" in word:  # "keyboard_arrow_down" is the name of an icon
+        return True
+
+    def mistaken(piece: str) -> bool:
+        return any(x in hit or (len(hit) > 3 and hit in x) for x in looked_for[piece])
+
+    said = [w.lstrip("=") for w in _said(wish)]
+    if f"={word}" in looked_for and word not in said and mistaken(f"={word}"):
+        return True
+    longer = (m for m in pieces.finditer(word) if m.start() < start < m.end(1) or (m.start() == start and len(m[1]) > len(hit)))
+    return any(mistaken(m[1]) and not any(m[1] in w for w in said) for m in longer)
 
 
 def _in_a_menu(whole: str, at: int) -> bool:
@@ -209,6 +263,7 @@ class Found:
     line: str
     before: str
     begun: str  # the first half of the word, if the match starts inside it
+    hit: str
     word: str
     after: str
     own: str
@@ -217,7 +272,7 @@ class Found:
 
 def _means_something_else(wish: str, x: Found) -> bool:
     """The letters are there, but not the thing."""
-    if _NOT.search(x.before[-60:]) or _NOT_AFTER.search(x.after[:70]) or _other(x.word, wish) or _BEFORE.fullmatch(x.begun):
+    if _NOT.search(x.before[-60:]) or _NOT_AFTER.search(x.after[:70]) or _other(x.word, len(x.begun), x.hit, wish) or _BEFORE.fullmatch(x.begun):
         return True
     low = fold(wish)
     if low == "it" and not x.own.startswith("IT"):  # "It's all about visibility"
@@ -228,7 +283,11 @@ def _means_something_else(wish: str, x: Found) -> bool:
         return True  # "medien@beispiel.de" says nothing about media
     if low in _ALSO_VERBS and not x.begun and x.own[:1].islower() and x.line != x.line.lower():
         return True
-    if low == "bad" and re.match(r"\s+\w", x.after) and _is_a_town(f"{x.own} {x.behind.split()[0]}"):  # "Bad Vilbel"
+    if x.word == "baden" and re.match(r"[\s-]+(?:wue?rt|baden\b)", x.after):  # "Baden-Württemberg"
+        return True
+    if low == "bad" and x.word == "bad" and (spa := re.match(r"[\s-]+(\w+)", x.after)) and spa[1] in _spas():  # "Bad Vilbel"
+        return True
+    if low in ("messe", "messen") and _A_FAIR_NEARBY.search(f"{x.before[-60:]}{x.word}{x.after[:40]}"):
         return True
     if low in ("kaffee", "tee") and (_DRUNK.search(x.before) or _DRUNK_TOO.search(x.after)):
         return True
@@ -237,11 +296,12 @@ def _means_something_else(wish: str, x: Found) -> bool:
     return bool(_ELSEWHERE.search(x.after) or _IN_A_TOWN.search(x.behind) or _PAST_IT.search(x.before) or _PUBLIC.search(x.line))
 
 
-def _is_a_town(name: str) -> bool:
-    from reachpilot.named import _known_codes
+@lru_cache(maxsize=1)
+def _spas() -> frozenset[str]:
+    """What stands behind 'Bad' in the name of a town or a part of one."""
+    from reachpilot.geo import _codes
 
-    plain = re.sub(r"[^\w ]", "", name)
-    return plain.split()[-1][:1].isupper() and _known_codes(plain) > 0
+    return frozenset({re.split(r"\W", name[4:])[0] for name in _codes()[1] if name.startswith("bad ")} | {"cannstatt", "godesberg", "boll"})
 
 
 def _is_the_castle(word: str, before: str, its_name: bool) -> bool:
@@ -282,9 +342,9 @@ def _all_told(wish: str, text: str) -> Iterator[str]:
             before, rest = low[: m.start()], low[m.end() :]
             begun, ended = re.search(r"\w*$", before)[0], re.match(r"\w*", rest)[0]
             first = len(before.split())
-            at_word = first - 1 if begun else first
+            at_word = first - 1 if before and not before[-1].isspace() else first  # "Stuttgart-Bad Cannstatt" is two words, and this is in the first
             own = words[at_word].lstrip("\"'„“»«‚(-–•*#/") if at_word < len(words) else ""
-            found = Found(line, before, begun, begun + m[0] + ended, rest[len(ended) :], own, " ".join(words[at_word + 1 : at_word + 4]))
+            found = Found(line, before, begun, m[0], begun + m[0] + ended, rest[len(ended) :], own, " ".join(words[at_word + 1 : at_word + 4]))
             if _means_something_else(wish, found) or (castle and not _is_the_castle(found.word, before, number < 2)):
                 continue
             if _OWN_NAMES.fullmatch(found.word) and _in_a_menu(whole, at + m.start()):

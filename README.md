@@ -224,7 +224,7 @@ flowchart LR
 | `phrases.txt`, `intent.py`, `textmodel.py`, `agent/goals.py` | Finding the goal behind a sentence: small model and second opinion. |
 | `llm/` | One interface, four providers (Anthropic, OpenAI, Ollama, fake). JSON schema output, one repair attempt, cost meter. |
 | `named.py`, `kinds.txt`, `spelling.py` | What a request asks for, word by word: the kind of place, the town, and details that a match has to show. A new kind is one line of text. |
-| `told.py`, `same.txt`, `facts.txt`, `times.py`, `food.py` | Whether a website or the map shows it: other words for the same thing, 180 facts mappers note, opening hours, kitchens. |
+| `told.py`, `same.txt`, `unlike.txt`, `facts.txt`, `times.py`, `food.py` | Whether a website or the map shows it: other words for the same thing, words that only look like it, 180 facts mappers note, opening hours, kitchens. |
 | `fields.txt`, `choices.py`, `intake.py` | The questions of each search and what an answer does. A new question is one line of text. |
 | `again.py` | An older search read with today's eyes: matches nobody has touched make way for those that fit. |
 | `sources/`, `dedupe.py`, `addresses.py` | Job boards, OpenStreetMap (`kinds.py`: words for places, `tiles.py`: places from map tiles), open data, CSV; same organisation or not; postal addresses. |
