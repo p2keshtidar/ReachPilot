@@ -30,8 +30,11 @@ goes on listening: "only those within five kilometres", "what about parking?", "
 speaks on your own computer (Whisper and Piper, optional), and it never invents an answer: rules and a small model understand the sentence, the
 local language model is asked only when both are unsure, and everything said about a match is taken from what was found.
 
-**Every search asks in its own picture.** A restaurant is chosen at a laid table, a roofer sits on the roof of a house, a move is loaded into a truck. Tap into
-the picture or on the answers: guests take their seats, the sun moves with the hour, the radius grows around the town sign.
+**Every search asks its own questions, in its own picture.** A table asks for the kitchen, the hour and the number of guests, a lawyer for the field of law and
+the language, a hobby for the sport. What you have typed is chosen already, and a number beside many answers says how many places nearby have it. No answer is
+decoration: it says where to look, what a match has to show, what comes first, or it stands in the message ("Budget: 8.000 €"). A restaurant is chosen at a
+laid table, a roofer sits on the roof of a house, a move is loaded into a truck. Tap into the picture or on the answers: guests take their seats, the sun moves
+with the hour, the radius grows around the town sign.
 
 **Your matches in the real town.** The list and the town belong together: rest on a match and the camera flies there. Name a town on the start page and the real one rises behind your sentence. Drag the sun down and the whole app turns to night. Or fly over the actual streets in 3D: houses, squares, rivers and heights from OpenStreetMap, drawn with WebGL and without a
 library. Street names run along their streets, churches have towers of sandstone, and one click turns the town into a map seen from straight
@@ -141,7 +144,8 @@ tick "Check thoroughly".
    because no word of "DevOps" says "computer science".
 3. **Skim.** Start pages of up to 160 organisations are loaded side by side, respecting `robots.txt`. Code moves those to the front that name
    what you need, and those to the end that show what you do not want. If fewer than eight name it, pages about team and services are read too,
-   and if the map knows nobody nearby who has it, the nearest ones within 50 km are added.
+   and if the map knows nobody nearby who has it, the nearest ones within 50 km are added. For an application it is the page about jobs. Does nobody show it in the
+   end, the app says so and opens the directory where you can look for exactly this.
 4. **Read and check.** Homepage, pages about your criteria, contact and imprint. Each must-have criterion gets a verdict, with a quote where
    one was found.
 5. **Rank.** Criteria check plus a transparent rule score, plus a logistic regression that learns from your 👍/👎.
@@ -221,6 +225,7 @@ flowchart LR
 | `llm/` | One interface, four providers (Anthropic, OpenAI, Ollama, fake). JSON schema output, one repair attempt, cost meter. |
 | `named.py`, `kinds.txt`, `spelling.py` | What a request asks for, word by word: the kind of place, the town, and details that a match has to show. A new kind is one line of text. |
 | `told.py`, `same.txt`, `facts.txt`, `times.py`, `food.py` | Whether a website or the map shows it: other words for the same thing, 180 facts mappers note, opening hours, kitchens. |
+| `fields.txt`, `choices.py`, `intake.py` | The questions of each search and what an answer does. A new question is one line of text. |
 | `again.py` | An older search read with today's eyes: matches nobody has touched make way for those that fit. |
 | `sources/`, `dedupe.py`, `addresses.py` | Job boards, OpenStreetMap (`kinds.py`: words for places, `tiles.py`: places from map tiles), open data, CSV; same organisation or not; postal addresses. |
 | `ask_all.py` | One question to every match. The model only points at a line of the website, so no quote can be invented. |
@@ -259,6 +264,7 @@ flowchart LR
 pytest -q        # 2876 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_searches.py             # do the matches fit? 263 requests as real searches, needs the map file and the internet
+python scripts/evaluate_choices.py               # does every answer in the form act on the search?
 python scripts/evaluate_goals.py
 python scripts/evaluate_models.py gemma4:e4b     # which local language model suits this computer
 python scripts/evaluate_replies.py

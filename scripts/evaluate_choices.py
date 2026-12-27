@@ -1,13 +1,12 @@
 """Does every answer in the form act on the search? For every goal some buttons are pressed, then the search runs for real.
 
-python scripts/evaluate_choices.py [folder for database and results] [only goals that contain this, or 1/3 for the first third] [seed]
+python scripts/evaluate_choices.py [folder for database and results] [only goals that contain this] [1/3 for the first third of them] [seed]
 
 Needs the own map file (scripts/build_places.py) and the internet. No language model is asked and nothing is sent. Counted are the matches the page
 shows first: how many of them show what was chosen, on the map or with a quote from their website. Read the quotes in results.json as well."""
 
 import json
 import random
-import re
 import sys
 import time
 from pathlib import Path
@@ -69,27 +68,24 @@ def presses(plan: Concept, dice: random.Random) -> list[dict[str, list[str]]]:
 
 def main() -> None:
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else "data/evaluation")
-    only, seed = sys.argv[2] if len(sys.argv) > 2 else "", sys.argv[3] if len(sys.argv) > 3 else "1"
+    only, part, seed = (sys.argv[2:] + ["", "1/1", "1"][len(sys.argv[2:]) :])[:3]
+    this, parts = map(int, part.split("/"))
     folder.mkdir(parents=True, exist_ok=True)
     services = make_services(Settings(data_dir=str(folder), demo=False))
     services.sources["openstreetmap"] = OwnMap(Path("data/places.db"))
     skim_module.MOST = 80  # a search in the app looks at twice as many start pages
-    part = re.fullmatch(r"(\d)/(\d)", only)
     engine, results = init_db(f"sqlite:///{folder}/evaluation.db"), []
-    goals = [c for c in TREE if c.mode != "audience" and (c.mode != "job_application" or c.from_map)]
+    goals = [c for c in TREE if c.mode != "audience" and (c.mode != "job_application" or c.from_map) and only in c.id]
     with Session(engine) as s:
         for number, plan in enumerate(goals):
-            if number % int(part[2]) != int(part[1]) - 1 if part else only not in plan.id:
+            if number % parts != this - 1:
                 continue
             dice = random.Random(f"{seed} {plan.id}")
             for pressed in presses(plan, dice):
                 before = opened(plan, dice.choice(TOWNS))
-                given = {
-                    "offer_summary": [before.offer_summary],
-                    "industries": [", ".join(state_of(before).kinds)],
-                    "regions": before.regions,
-                    **pressed,
-                }
+                state = state_of(before)
+                given = {k: v for k, v in state.chosen.items() if v}  # what is ticked when the form opens
+                given |= {"offer_summary": [before.offer_summary], "industries": [", ".join(state.kinds)], "regions": before.regions, **pressed}
                 given |= {"nice_to_have": [", ".join(plan.nice)], "exclusions": [", ".join(plan.no)]}
                 profile = filled(before, given)
                 camp = Campaign(mode=plan.mode, concept=plan.id, description=before.offer_summary, status="running")

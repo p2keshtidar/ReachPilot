@@ -5,7 +5,7 @@ nice or what must not be. What somebody has typed already is chosen in the form,
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -18,7 +18,7 @@ from reachpilot.profile import DEFAULT_RADIUS, TargetProfile, from_goal
 from reachpilot.times import is_time, times_in
 from reachpilot.told import _EMPTY_END, stem, ways
 
-HOWS = ("kind", "any", "all", "one", "nice", "not", "time", "seats", "note")
+HOWS = ("kind", "any", "all", "one", "nice", "not", "about", "time", "seats", "note")
 MANY = 8  # from so many people on the size of a place counts; smaller groups fit in nearly everywhere and nobody writes about them
 OPEN_DAYS = ("montags", "dienstags", "mittwochs", "donnerstags", "freitags", "samstags", "sonntags", "am Wochenende")
 OPEN_HOURS = ("morgens", "mittags", "abends", "nachts", *(f"um {h} Uhr" for h in range(6, 24)), "rund um die Uhr")
@@ -36,10 +36,19 @@ class Question:
     text: str
     how: str
     choices: tuple[Choice, ...] = ()
+    said: str = ""  # what the message says before the answer: "Budget" before "8.000 €"
 
     @property
     def key(self) -> str:
         return f"q-{_slug(self.text)}"
+
+    def line(self, answer: str) -> str:
+        """How an answer in the user's own words stands in the message."""
+        return f"{self.said}: {answer}" if self.said else f"{self.text} {answer}"
+
+    def answer_in(self, lines: list[str]) -> str:
+        """The line with the answer, also from before the names existed: 'Was darf es kosten? 8.000 €'."""
+        return next((x for x in lines if x.startswith((self.line(""), f"{self.text} "))), "")
 
 
 @dataclass
@@ -81,10 +90,11 @@ def read(text: str) -> dict[str, Block]:
                 block.dropped.add(line[1:].strip())
             else:
                 question, how, *rest = (x.strip() for x in line.split(" | "))
+                said = rest.pop() if (how == "note" and rest) or (how == "about" and len(rest) > 1) else ""
                 choices = _choices(rest[0], lists) if rest else ()
                 if how == "kind":
                     choices = tuple(Choice(c.label, _KITCHEN.get(c.word, c.word)) for c in choices)
-                block.questions.append(Question(question, HOWS[HOWS.index(how)], choices))
+                block.questions.append(Question(question, HOWS[HOWS.index(how)], choices, said))
         except (KeyError, ValueError) as e:
             raise ValueError(f"fields.txt, Zeile {number}: {line[:80]!r} ({e})") from e
     return blocks
@@ -113,7 +123,7 @@ def questions_of(concept: str, mode: str = "") -> tuple[Question, ...]:
                 continue
             left = tuple(c for c in q.choices if c.word not in said)
             if left or not q.choices:
-                out.append(Question(q.text, q.how, left))
+                out.append(replace(q, choices=left))
     return tuple(sorted(out, key=lambda q: q.how == "note"))
 
 
@@ -181,6 +191,7 @@ class State:
     own: dict[str, str] = field(default_factory=dict)  # a choice -> how the request says it: Geige -> Geigenunterricht
     shown: str = ""  # what a match has to show because of the chosen kind of place, see _as_typed
     kinds: list[str] = field(default_factory=list)
+    brought: list[str] = field(default_factory=list)  # kinds of places that are there because of an answer: Tennis -> Tennisverein
     must: list[str] = field(default_factory=list)
     nice: list[str] = field(default_factory=list)
     no: list[str] = field(default_factory=list)
@@ -213,7 +224,7 @@ class State:
 _SEATS = re.compile(r"Platz für (\d+) Personen")
 _WHEN = re.compile(r"(?:((?:\w+tags)(?: und \w+tags)*|am Wochenende)\b)? ?(.*?) ?geöffnet")
 _MATTERS = ("Wichtig ist mir: ", "Wichtig ist uns: ")
-_WE_ARE = re.compile(r"Wir sind (?:zu )?(\d+)")
+_WE_ARE = re.compile(r"Wir sind (\d+) Personen")
 _OF_WORK = re.compile(r"nacht|schicht|wochenend|bereitschaft|reisetaetig|ueberstund|akkord")
 PROVIDES = {"offers", "advisor", "appointment", "venue", "housing", "suppliers", "places"}  # the match has what the user asks for
 
@@ -243,9 +254,13 @@ def _kinds_of(profile: TargetProfile, questions: tuple[Question, ...], out: Stat
             out.chosen |= {q.key: [c.word for c in q.choices if c.word in named] for q in asking}
             out.kinds, out.shown = [], demand
             return
+    if get(profile.concept, profile.mode).own_matter and usual <= {fold(k) for k in out.kinds}:
+        by_answers = {k for q in questions for c in q.choices if c.word in out.chosen.get(q.key, []) for k in c.kinds}
+        out.brought = [k for k in out.kinds if k in by_answers and fold(k) not in usual]
+        out.kinds = [k for k in out.kinds if k not in out.brought]
+    if asking and all(fold(k) in usual for k in out.kinds) and (len(out.kinds) == len(usual) or not any(k in offered for k in out.kinds)):
+        out.kinds = []  # "Restaurant" counts as long as nobody chooses a kitchen, and nobody has to take it away first
     out.chosen |= {q.key: out.take(q, out.kinds) for q in asking}
-    if asking and not any(out.chosen[q.key] for q in asking) and all(fold(k) in usual for k in out.kinds):
-        out.kinds = []  # "Restaurant" counts as long as nobody chooses a kitchen, and nobody has to delete it then
 
 
 def _also_typed(question: Question, profile: TargetProfile) -> list[str]:
@@ -286,14 +301,15 @@ def state_of(profile: TargetProfile) -> State:
             out.must.remove(when)
             m = _WHEN.fullmatch(when)
             found = [m[1] or "", m[2] or ""] if m else ["", ""]
-        elif q.how == "seats" and (seats := next((m for m in out.must if _SEATS.fullmatch(m)), "")):
-            out.must.remove(seats)
-            found = [_SEATS.fullmatch(seats)[1]]
-        line = next((x for x in out.details if x.startswith(f"{q.text} ")), "") if q.how in ("note", "seats") else ""
-        if line:
+        elif q.how == "seats":
+            for lines, form in ((out.details, _WE_ARE), (out.must, _SEATS)):
+                if line := next((x for x in lines if form.fullmatch(x)), ""):
+                    lines.remove(line)
+                    found = [form.fullmatch(line)[1]]
+        elif q.how in ("note", "about") and (line := q.answer_in(out.details)):
             out.details.remove(line)
-            answer = line.removeprefix(f"{q.text} ")
-            found = found or [m[1] if q.how == "seats" and (m := _WE_ARE.match(answer)) else answer]
+            answer = line.removeprefix(f"{q.text} ").removeprefix(q.line(""))
+            found = [answer] if q.how == "note" else [c.word for c in q.choices if c.label in answer.split(", ")]
         out.chosen[q.key] = found
     _kinds_of(profile, questions, out)
     out.must = [m for m in out.must if m not in _brought(profile.concept, profile.mode)]
@@ -348,7 +364,9 @@ class _Answers:
         chosen = [c for c in q.choices if c.word in self.given.get(q.key, [])]
         chosen = chosen[:1] if q.how == "one" else chosen
         words = [self.old.own.get(c.word, c.word) for c in chosen]  # the user's own words stay as they are
-        self.also += [k for c in chosen if c.word not in self.old.chosen.get(q.key, []) for k in c.kinds]
+        # elsewhere a typed word has found its places already
+        known = [] if get(self.profile.concept, self.profile.mode).own_matter else self.old.chosen.get(q.key, [])
+        self.also += [k for c in chosen if c.word not in known for k in c.kinds]
         if q.how == "kind":
             self.kinds += [c.word for c in chosen]
         elif q.how == "nice":  # "mit Balkon" stays a demand, although the form asks for it as a wish
@@ -371,19 +389,21 @@ class _Answers:
                 self.spoken += [f"am liebsten {when}"] if times_in(self.profile.offer_summary) != self.must[-1] else []
         elif q.how == "seats" and re.fullmatch(r"[1-9]\d{0,4}", many := self.one(q.key)):
             self.must += [f"Platz für {many} Personen"] if int(many) >= MANY else []
-            self.lines += [f"{q.text} Wir sind {many} Personen."] if many != "1" and not re.search(rf"\b{many}\b", self.request) else []
+            self.lines += [f"Wir sind {many} Personen"] if many != "1" and not re.search(rf"\b{many}\b", self.request) else []
+        elif q.how == "about" and chosen:
+            self.lines.append(q.line(", ".join(c.label for c in chosen)))
         elif q.how == "note" and (answer := " ".join(self.one(q.key).split())):
-            self.lines.append(f"{q.text} {answer}")
+            self.lines.append(q.line(answer))
 
     def places(self, questions: tuple[Question, ...]) -> list[str]:
         """The kinds of places to look for. Who changes nothing gets what was looked for before."""
         asking, typed = [q for q in questions if q.how == "kind"], self.profile.industries
         usual = defaults(self.profile.concept, self.profile.mode)
         same_kinds = {*self.kinds} == {w for q in asking for w in self.old.chosen[q.key]}
-        if {*typed} == ({*self.old.kinds} if asking else {*self.before.industries}) and same_kinds:
+        if {*typed} == {*self.old.kinds} and same_kinds:
             self.must += [self.old.shown] if self.old.shown else []
             anybody = self.also and {*self.before.industries} <= ANYBODY  # "türkisch" is no wish for a locksmith
-            return _both([] if anybody else self.before.industries, self.also)
+            return _both([] if anybody else [k for k in self.before.industries if k not in self.old.brought], self.also)
         if not asking:
             return typed
         if self.kinds and not typed:
@@ -402,7 +422,7 @@ def answered(profile: TargetProfile, given: Mapping[str, list[str]], before: Tar
     kinds, must = _with_others(found.places(questions), [*found.must, *_brought(profile.concept, profile.mode)])
     if profile.mode == "inquiry" and found.spoken:
         we = get(profile.concept, profile.mode).who in ("company", "group") or bool(re.search(r"\b(?:wir|uns)\b", found.request))
-        found.lines.append(f"{_MATTERS[we]}{', '.join(found.spoken)}.")
+        found.lines.append(f"{_MATTERS[we]}{', '.join(found.spoken)}")
     return profile.model_copy(
         update={
             "industries": kinds,
@@ -413,6 +433,14 @@ def answered(profile: TargetProfile, given: Mapping[str, list[str]], before: Tar
             "details": "\n".join([*found.lines, *([profile.details] if profile.details else [])]),
         }
     )
+
+
+def notes_of(profile: TargetProfile) -> tuple[list[str], list[str]]:
+    """What the message says besides the request: the answers from the form, and what somebody has written freely."""
+    named = tuple(q.line("") for q in questions_of(profile.concept, profile.mode) if q.said) + _MATTERS
+    lines = [x.strip() for x in profile.details.splitlines() if x.strip()]
+    answers = [x for x in lines if x.startswith(named) or _WE_ARE.fullmatch(x)]
+    return answers, [x for x in lines if x not in answers]
 
 
 def _with_others(kinds: list[str], must: list[str]) -> tuple[list[str], list[str]]:
@@ -443,7 +471,8 @@ def moved(profile: TargetProfile, to: str, fresh: TargetProfile | None) -> Targe
     )
     usual = defaults(to, profile.mode)
     possible = {c.word for q in questions_of(to, profile.mode) if q.how == "kind" for c in q.choices} | {*usual}
-    kept = [k for k in profile.industries if k in possible and k not in defaults(profile.concept, profile.mode)]
+    not_mine = {*defaults(profile.concept, profile.mode), *state_of(profile).brought}
+    kept = [k for k in profile.industries if k in possible and k not in not_mine]
     said = [k for k in fresh.industries if k in possible]  # "Restaurant mit Terrasse" says nothing about the bar somebody wants now
 
     def with_own(name: str) -> list[str]:
@@ -459,6 +488,7 @@ def moved(profile: TargetProfile, to: str, fresh: TargetProfile | None) -> Targe
             "nice_to_have": with_own("nice_to_have"),
             "exclusions": with_own("exclusions"),
             "keywords": profile.keywords or fresh.keywords,
+            "details": profile.details or fresh.details,
         }
         | from_goal(new)
     )

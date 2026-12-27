@@ -262,3 +262,22 @@ def test_what_was_typed_into_the_form_stays_when_a_search_is_read_again():
     old = TargetProfile(mode="inquiry", offer_summary="x", concept=concept, industries=["Biergarten"], regions=["Bingen"])
     new = read_again(camp, old.model_copy(update={"must_have": ["Terrasse", "Livemusik"]}), {})
     assert new.industries == ["Biergarten"] and new.must_have == ["Terrasse", "Livemusik"] and new.regions == ["Bingen"]
+
+
+@pytest.mark.parametrize(
+    ("hobby", "proof", "none"),
+    [
+        ("Wandern", "Wanderverein Harz", "Beratung für Einwanderung"),
+        ("Laufen", "Lauftreff am Main", "Die Anmeldung ist laufend möglich"),
+        ("Tanzen", "Tanzschule am Markt", "Umgang mit Substanzen"),
+        ("Chor", "Männerchor 1890", "Choreografie und Ballett"),
+        ("Singen", "Offenes Singen für alle", "Bad Kissingen"),
+        ("Angeln", "Angelverein Fulda", "Beschläge und Türangeln"),
+        ("Nähen", "Nähcafé am Dienstag", "in der Nähe des Bahnhofs"),
+        ("Reiten", "Reitverein Kassel", "auf den nächsten Seiten"),
+        ("Meisterbetrieb", "Buntwerk, Maler- und Lackierermeister", "Gespräch mit dem Bürgermeister"),
+        ("unverbindliches Angebot", "Rufen Sie uns kostenlos und unverbindlich an", "Unverbindliche Preisempfehlung"),
+    ],
+)
+def test_a_club_or_a_course_answers_a_hobby(hobby, proof, none):
+    assert told(hobby, proof) and not told(hobby, none)

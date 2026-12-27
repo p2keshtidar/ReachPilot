@@ -52,7 +52,7 @@ from reachpilot.tour import centre_of, point_of
 from reachpilot.views import campaign_view, finds_of, progress_of, radar
 from reachpilot.ways import GROUPS, for_many, for_match, ways
 from reachpilot.ways import done as done_ways
-from reachpilot.where import first_words, places, searched
+from reachpilot.where import first_words, places, searched, wider
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # after an update the browser must load the new scripts, not the ones it kept
@@ -222,6 +222,7 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
     extra = {
         "finds": finds_of(session, campaign_id),
         "elsewhere": _elsewhere(session, TargetProfile.model_validate_json(camp.profile_json)) if camp.profile_json else None,
+        "wider": wider(TargetProfile.model_validate_json(camp.profile_json)) if camp.profile_json and camp.mode != "job_application" else [],
         "new_since": new_since,
         "replies": len(
             set(

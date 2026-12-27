@@ -812,6 +812,8 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Bei keinem Treffer steht auf Karte oder Website etwas zu: %s. Frag nach, bevor du dich festlegst.",
         "Neither map nor website of any match says anything about: %s. Ask before you decide.",
     ),
+    "how_about": ("steht in der Nachricht und in den Suchen auf anderen Seiten", "goes into the message and into searches on other sites"),
+    "proof_wider": ("Hier kannst du genau danach weitersuchen:", "Look on for exactly this here:"),
     "quick_best": ("Passt sehr gut", "Fits very well"),
     "quick_phone": ("Mit Telefon", "With phone"),
     "quick_email": ("Mit E-Mail", "With email"),

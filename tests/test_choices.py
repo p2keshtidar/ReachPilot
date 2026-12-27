@@ -69,6 +69,20 @@ def test_the_table_fits_the_goals_and_is_complete_in_english():
     assert said == set(_english())
 
 
+def test_every_answer_in_own_words_has_a_name_in_the_message():
+    for c in SEARCHES:
+        said = [q.said for q in questions_of(c.id) if q.how == "note"]
+        assert all(said) and len(set(said)) == len(said), c.id  # "Budget: 8.000 €", and never twice the same name
+        assert not any(set(x) & set(":?!.") for x in said), c.id
+
+
+def test_an_answer_from_before_the_names_is_found_again():
+    p = profile("Anwalt in Köln", LAWYER).model_copy(update={"details": "Gibt es eine Frist? bis Montag\nIch habe schon einen Bescheid."})
+    s = state_of(p)
+    assert s.chosen["q-gibt-es-eine-frist"] == ["bis Montag"] and s.details == ["Ich habe schon einen Bescheid."]
+    assert filled(p, form(p, gibt_es_eine_frist=["bis Montag"])).details.splitlines()[0] == "Frist: bis Montag"
+
+
 def test_a_mistake_in_the_table_names_its_line():
     with pytest.raises(ValueError, match="Zeile 2"):
         read("[person-x]\nWas? | wie | dies; das")
@@ -139,11 +153,27 @@ def test_a_kitchen_takes_the_place_of_any_restaurant():
     assert after.industries == ["Persisches Restaurant", "Libanesisches Restaurant"]
 
 
+def test_the_usual_places_are_no_ticks_somebody_has_to_take_away():
+    friends = "people-person-freunde-finden"
+    p = profile("Freunde finden in Kassel", friends)
+    usual = ["Gemeindezentrum", "Sportverein", "Volkshochschule", "Spieleladen"]
+    assert p.industries == usual and state_of(p).kinds == [] and state_of(p).chosen["q-wo-triffst-du-gern-leute"] == []
+    assert filled(p, form(p)).industries == usual
+    assert filled(p, form(p, wo_triffst_du_gern_leute=["Kletterhalle"])).industries == ["Kletterhalle"]
+    assert filled(p, form(p, was_wollt_ihr_zusammen_machen=["Tanzen"])).industries == [*usual, "Tanzschule"]  # an answer brings its places along
+
+
+def test_a_hobby_has_to_be_shown_and_leads_to_its_clubs():
+    p = profile("Partner für ein Hobby in Kassel", "people-person-partner-fuer-ein-hobby")
+    after = filled(p, form(p, welches_hobby=["Tennis", "Schach"]))
+    assert after.must_have == ["Tennis oder Schach"] and after.industries[-2:] == ["Tennisverein", "Schachverein"]
+
+
 def test_one_of_several_languages_is_enough():
     p = profile("Anwalt in Köln", LAWYER)
     after = filled(p, form(p, welche_sprache_soll_der_anwalt_sprechen=["Türkisch", "Arabisch", "Persisch"], was_ist_dir_wichtig=["Fachanwalt"]))
     assert after.must_have == ["Fachanwalt", "Türkisch oder Arabisch oder Persisch"]
-    assert after.details == "Wichtig ist mir: Fachanwalt, Türkisch, Arabisch oder Persisch."
+    assert after.details == "Wichtig ist mir: Fachanwalt, Türkisch, Arabisch oder Persisch"
     assert told(after.must_have[1], "Wir sprechen Deutsch und Arabisch") and not told(after.must_have[1], "Wir sprechen Deutsch")
     again = state_of(after)
     assert again.chosen["q-welche-sprache-soll-der-anwalt-sprechen"] == ["Türkisch", "Arabisch", "Persisch"] and again.details == []
@@ -156,14 +186,14 @@ def test_time_people_and_notes():
     after = filled(p, given)
     assert after.must_have == ["freitags um 19 Uhr geöffnet", "Platz für 12 Personen"]
     assert after.details.splitlines() == [
-        "Für wie viele Personen? Wir sind 12 Personen.",
-        "An welchem Datum, und zu welchem Anlass? 12. März, Geburtstag",
-        "Wichtig ist mir: am liebsten freitags um 19 Uhr.",
+        "Wir sind 12 Personen",
+        "Datum und Anlass: 12. März, Geburtstag",
+        "Wichtig ist mir: am liebsten freitags um 19 Uhr",
     ]
     s = state_of(after)
     assert s.chosen["q-wann"] == ["freitags", "um 19 Uhr"] and s.chosen["q-fuer-wie-viele-personen"] == ["12"] and s.details == []
     few = filled(p, form(p, fuer_wie_viele_personen=["4"]))  # a table for four stands everywhere, so it is no demand
-    assert few.must_have == [] and few.details == "Für wie viele Personen? Wir sind 4 Personen."
+    assert few.must_have == [] and few.details == "Wir sind 4 Personen"
     assert filled(p, form(p, fuer_wie_viele_personen=["viele"], wann_hour=["irgendwann"])).must_have == []
 
 

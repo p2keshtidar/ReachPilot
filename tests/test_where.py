@@ -7,10 +7,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from reachpilot.app import create_app
+from reachpilot.choices import questions_of
 from reachpilot.concepts import BY_ID, TREE
 from reachpilot.instant import instant_profile, places_in
 from reachpilot.profile import TargetProfile
-from reachpilot.where import first_words, link, places, read, search_of, table, words_of
+from reachpilot.where import first_words, link, places, read, search_of, table, wider, words_of
 from tests.test_pipeline import make_services
 
 CAREER = re.compile(r"beruf|arbeitgeber|netzwerk|mitgruender|selbststaendig|bekannt-werden|spenden|kunden|projekt|kunst|thema|geld")
@@ -105,3 +106,47 @@ def test_advertising_on_linkedin_comes_with_the_law(app):
 def test_the_first_message_leaves_open_what_nobody_said():
     text = first_words(profile("Ich suche einen Mitbewohner in Marburg", "people-person-mitbewohner-finden"))
     assert "Marburg" in text and "[" in text
+
+
+def test_answers_from_the_form_fill_the_first_message():
+    flat = profile("Ich suche einen Mitbewohner in Marburg", "people-person-mitbewohner-finden")
+    text = first_words(flat.model_copy(update={"details": "Einzug, Größe und Miete: ab April, 16 m², 420 €"}))
+    assert "Bei uns wird eines frei. Einzug, Größe und Miete: ab April, 16 m², 420 €. Wir sind" in text and "[Preis]" not in text
+    love = profile("Partnerin in Mainz", "people-person-partner-fuers-leben-finden")
+    text = first_words(love.model_copy(update={"details": "Das wünsche ich mir: eine feste Beziehung", "picked": ["Tanzen", "Kino", "Lesen"]}))
+    assert "Ich selbst mag Tanzen, Kino und Lesen.\nDas wünsche ich mir: eine feste Beziehung.\nLiebe Grüße" in text
+    offer = profile("Wir beraten Firmen in Mainz", "people-company-kunden-ueber-linkedin-gewinnen")
+    text = first_words(offer.model_copy(update={"details": "Das lösen wir: hohe Kosten"}))
+    assert "vernetzen" in text and "Kosten" not in text  # a contact request that advertises needs consent
+
+
+def test_every_answer_named_in_a_first_message_exists():
+    known: dict[tuple[str, str], bool] = {}
+    for c in TREE:
+        said, text = {q.said for q in questions_of(c.id)} | {"wahl"}, search_of(c.id).text
+        for name, _ in re.findall(r"\{([^{}|]+)\|([^{}]*)\}", text):
+            known[text, name] = known.get((text, name), False) or name in said
+        assert not re.search(r"[{}|]", first_words(TargetProfile(mode=c.mode, concept=c.id, offer_summary="x"))), c.id
+    assert known and all(known.values()), [k for k, v in known.items() if not v]
+
+
+def test_a_thing_is_searched_under_its_own_name():
+    """The form offers 'Fahrrad' and looks for bicycle shops. Private buyers do not search for a shop."""
+    p = profile("Etwas verkaufen in Augsburg", "people-person-etwas-verkaufen-oder-suchen--verkaufen")
+    p.industries = ["Fahrradladen"]
+    assert places(p)[0].words == "suche Fahrrad" and "etwas, das ich abgeben möchte: Fahrrad." in first_words(p)
+
+
+def test_if_nobody_nearby_shows_it_the_web_is_asked_with_every_word():
+    p = profile("Anwalt für Mietrecht in Kassel, spricht Rumänisch, samstags geöffnet", "firms-person-anwalt-finden--mietrecht")
+    found = wider(p)
+    assert [x.site.id for x in found] == ["anwaltauskunft", "websuche", "google-maps"]
+    assert all(w in unquote(found[1].url) for w in ("Anwalt", "Rumänisch", "Mietrecht", "Kassel")) and "samstags" not in found[1].words
+
+
+def test_the_results_page_leads_on_if_no_match_shows_it(app):
+    c = BY_ID["firms-person-tisch-reservieren--restaurant"]
+    page = app.post("/campaigns", data={"concept": c.id, "description": "Restaurant in Frankfurt"})
+    form = {"offer_summary": "Restaurant", "industries": "Restaurant", "regions": "Frankfurt", "must_have": "koscheres Essen"}
+    done = app.post(f"{page.url}/start", data=form).text
+    assert "Hier kannst du genau danach weitersuchen" in done and "google.com/search?q=Restaurant%20koscheres%20Essen%20Frankfurt" in done

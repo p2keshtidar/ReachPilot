@@ -291,7 +291,7 @@ autoschmuck > brautauto, hochzeitsauto, autogesteck, hochzeitsfloristik
 bio-blumen > slowflower, slow flower, bioblumen, nachhaltige blumen, regionale blumen, saisonale blumen
 wanderreise > wanderreisen, aktivreisen, wanderurlaub, wandern
 fussball schauen > sky, fussball live, liveuebertragung, live-uebertragung, public viewing, bundesliga, sportsbar, =dazn
-tanzen > tanzflaeche, tanzabend, tanzveranstaltung, tanzkurs, =disco
+=tanzen > tanzflaeche, tanzabend, tanzveranstaltung, tanzkurs, =disco
 audioguide > audio-guide, audioguides, multimediaguide, mediaguide, app zum museum, museumsapp
 schwarzlicht > schwarzlicht, blacklight, black light
 ausruestung leihen > leihausruestung, ausruestung ausleihen, leihschuhe, leihmaterial, materialverleih, ausleihe, verleih
@@ -407,3 +407,48 @@ softwareentwicklung > software, softwareentwickler, individualsoftware
 nachhaltigkeit > nachhaltig, sustainability, sustainable, umweltschutz
 digitalisierung > digitalisation, digitalization, digital transformation, digitale transformation, digitaler wandel
 pharma > pharmaceutical, pharmazeutisch, drug, arzneimittel, medicines
+meisterbetrieb, meisterwerkstatt > meisterunternehmen, meisterfachbetrieb, meister-fachbetrieb, meisterteam, meistergefuehrt, handwerksmeister, meisterbrief, meistertitel, meisterpruefung, meister des, meister im, vom meister, elektromeister, elektrotechnikermeister, elektro-meister, malermeister, lackierermeister, lackiermeister, dachdeckermeister, klempnermeister, spenglermeister, installateurmeister, sanitaermeister, heizungsbaumeister, heizungsbauermeister, lueftungsbaumeister, tischlermeister, schreinermeister, zimmerermeister, zimmermeister, glasermeister, fliesenlegermeister, parkettlegermeister, parkettlegemeister, bodenlegermeister, raumausstattermeister, maurermeister, stuckateurmeister, geruestbaumeister, gaertnermeister, kfz-meister, kraftfahrzeugmeister, mechatronikermeister, zweiradmeister, friseurmeister, schneidermeister, schuhmachermeister, uhrmachermeister, goldschmiedemeister
+unverbindliches angebot, kostenloses angebot > =unverbindlich, unverbindliche beratung, unverbindliche anfrage, unverbindliches erstgespraech, unverbindlicher kostenvoranschlag, kostenlose beratung, kostenfreie beratung, kostenfreies angebot, kostenloser kostenvoranschlag, kostenlose besichtigung
+alles aus einer hand > =komplettanbieter, komplettservice, rundum-service, =rundumservice, aus einer hand
+=angeln > angelverein, anglerverein, angelclub, angelsport, sportangler, =angler, angelgewaesser, fischereiverein
+=rudern > ruderclub, ruderverein, rudergesellschaft, rudergemeinschaft, rudersport, ruderkurs
+=reiten > =reiter, reitverein, reiterverein, reitclub, reitstall, reiterhof, reitschule, reitunterricht, reitanlage, reithalle, reitsport, reitstunde, ausritt
+=segeln > segelclub, segelverein, segelschule, segelsport, segelkurs, =segler, yachtclub
+=wandern > =wandert, wanderverein, wandergruppe, =wanderung, =wanderungen, wandertour, wanderfreunde, wanderfuehrer, =alpenverein
+fotografie, fotografieren > fotoclub, fotoverein, fotogruppe, fotofreunde, fotokurs, fototreff
+=toepfern > toepferei, toepferkurs, keramikwerkstatt, keramikkurs, keramikatelier
+=naehen > naehcafe, naehkurs, naehschule, naehtreff, naehwerkstatt, naehworkshop
+=kochen > kochschule, kochkurs, kochkurse, kochevent, kochabend, kochstudio, kochgruppe, kochtreff
+=tanzen > tanztee, tanzkreis, tanzschule, tanzclub, tanzverein, tanzsport, tanzstudio, tanzgruppe, tanzunterricht
+=malen > malschule, malkurs, malgruppe, malworkshop, malerei, kunstkurs, kunstschule, aquarell
+zeichnen > zeichenkurs, zeichenschule, zeichengruppe, aktzeichnen
+=laufen > =laeufer, =laufe, =laeuft, mitlaeuft, mitlaufen, lauftreff, laufgruppe, laufverein, laufteam, laufclub, laufsport, laufkurs, =joggen, jogging, =running, marathon, leichtathletik
+radfahren > radsport, radtour, fahrradtour, radgruppe, radfahrverein, radtreff, rennrad, mountainbike, =mtb, =adfc
+=chor, =singen > =choere, =chors, maennerchor, frauenchor, kinderchor, jugendchor, gospelchor, kirchenchor, kammerchor, gesangverein, singkreis, chorprobe
+=boxen > =boxer, boxclub, boxverein, boxtraining, boxsport, kickboxen, boxschule, boxstudio
+turnen, gymnastik > turnverein, turngruppe, kinderturnen, geraetturnen, geraeteturnen, turnabteilung, turngemeinde, gymnastik
+kajak > =kanu, kanuverein, kanuverleih, paddeln, kajakfahren
+skifahren > skiclub, skiverein, skischule, skikurs, skifreizeit, =ski
+-lesen > lesekreis, lesung, literaturkreis, buchclub, lesetreff, lesegruppe, lesecafe, vorlesen
+=reisen > =reise, gruppenreise, studienreise, seniorenreise, reisegruppe, reiseangebot, busreise, rundreise, tagesfahrt, reisebuero, reiseveranstalter
+=putzen > putzhilfe, reinigungskraft, raumpflege, haushaltshilfe, =reinigung
+=einkaufen > einkaufshilfe, einkaufsservice, einkaufsdienst, botengaenge
+=tiere > =tier, tierheim, tierschutz, haustier, tierpension, tierpark, tierfreund
+vogelschutz > =nabu, =lbv, naturschutzbund, vogelkunde, vogelbeobachtung, nistkaesten, nistkasten, ornitholog
+naturschutz > =nabu, =lbv, umweltschutz, naturschuetzer, biotop, landschaftspflege
+ausfluege > =ausflug, tagesausflug, ausflugsfahrt, tagesfahrt, busfahrt
+tabletop > warhammer, tabletopspiele
+ehrenamt > ehrenamtlich, =freiwillige gesucht, freiwilligenarbeit, freiwilligendienst, freiwilligenagentur, freiwilliges engagement, freiwillige helfer, helfer gesucht, mithelfen, engagieren sie sich, engagier dich, buergerschaftliches engagement, zeitspende
+krabbelgruppe, spielgruppe > krabbelkreis, krabbeltreff, krabbelgruppen, spielkreis, eltern-kind-gruppe, eltern-kind-kreis, eltern-kind-treff, mutter-kind-gruppe, miniclub, babytreff, zwergentreff
+elterncafe > elterntreff, elternfruehstueck, stillcafe, familiencafe, babycafe, eltern-kind-cafe
+moebel > =sofa, =couch, schrank, kommode, =regal, =regale, =bett, esstisch, sessel, =stuehle
+werkzeug > bohrmaschine, akkuschrauber, stichsaege, schleifmaschine, hochdruckreiniger, =leiter, rasenmaeher, heckenschere
+gefluechtete > fluechtling, =asyl, gefluechteten, migration, ankommen
+obdachlose > wohnungslose, bahnhofsmission, waermestube, tafel, kleiderkammer
+ankauf > an- und verkauf, ankaufen, =wir kaufen, inzahlungnahme, kommission
+gebraucht > second hand, secondhand, gebrauchte, gebrauchtware, antiquariat, refurbished, generalueberholt, an- und verkauf, troedel
+sachspenden > sachspende, kleiderspende, spendenannahme, spenden abgeben, moebelspende, kleidercontainer
+tauschring > tauschboerse, tauschkreis, tauschmarkt, tauschregal, kleidertausch, leihladen, bibliothek der dinge, repair cafe, reparaturcafe, verschenkmarkt, buechertausch, umsonstladen
+fundbuero > fundsachen, fundstelle, fundtier, fundamt, verlustmeldung, =fundsache
+senioren > alte menschen, alten menschen, aeltere menschen, aelteren menschen, seniorinnen, rentner, =60plus, generation 60
+spaziergang > spazieren gehen, spaziergaenge, spazierengehen

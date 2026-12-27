@@ -5,6 +5,7 @@ suggestions to the form while the user is already looking at it."""
 
 import re
 
+from reachpilot.choices import Choice, questions_of
 from reachpilot.concepts import Concept, get, usual_places
 from reachpilot.embed import fold
 from reachpilot.food import called, diets_in, is_diet, is_food_word, kitchen_of, kitchens_in, narrowed
@@ -32,6 +33,7 @@ from reachpilot.profile import (
 from reachpilot.spelling import mended
 from reachpilot.supplies import sold
 from reachpilot.times import times_in, without_times
+from reachpilot.told import told
 
 _PLACE = re.compile(
     r"\b(?:in|aus|bei|um|Raum|nahe|nach|von)\s+((?:Bad |Sankt |St\. )?[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)*(?!\w)"
@@ -195,6 +197,36 @@ def _needs(text: str, plan: Concept, mode: str, town: str, named: list[str], wis
     return must, soft, no
 
 
+def _root(verb: str) -> str:
+    """'laufe' and 'Laufen' are the same."""
+    return re.sub(r"(?:en|est|et|e|n|t)$", "", fold(verb))
+
+
+def _answered(text: str, plan: Concept, named: list[str]) -> tuple[list[str], list[str], list[str], list[str]]:
+    """In a matter of the user's own only what the questions of the goal know counts: kinds of places, what they have to show, what would be
+    nice, and what the message says."""
+    doing = {_root(w) for w in re.findall(r"\b[a-zäöüß]{4,}\b", text)}  # small letters only: "nähe" sews, "in der Nähe" does not
+    chosen, must, soft, brought, lines = [], list(plan.must), [], [], []
+    usual = plan.industries or usual_places(plan.id)
+    named = [] if {*named} == {*usual} else named
+
+    def names(c: Choice, kind: bool) -> bool:
+        if kind and c.label == c.word:
+            return c.word in named
+        verb = c.label if re.search(r"(?:en|rn|ln)$", c.label) else ""
+        return c.word in named or bool(told(c.label, text) or told(c.word, text)) or bool(verb and _root(verb) in doing)
+
+    for q in questions_of(plan.id, plan.mode):
+        found = [c for c in q.choices if names(c, q.how == "kind")]
+        words = [c.word for c in found]
+        chosen += words if q.how == "kind" else []
+        soft += words if q.how == "nice" else []
+        must += [" oder ".join(words)] if words and q.how == "any" else words if q.how in ("all", "one") else []
+        lines += [q.line(", ".join(c.label for c in found))] if found and q.how == "about" else []
+        brought += [k for c in found for k in c.kinds]
+    return list(dict.fromkeys(chosen or [*usual, *brought])), list(dict.fromkeys(must)), list(dict.fromkeys(soft)), lines
+
+
 def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: True, is_district=None) -> TargetProfile | None:
     """None if something necessary is unclear: then the language model has to read the description. is_district: asks the map whether the second
     word lies in the first, 'Berlin Neukölln'."""
@@ -217,7 +249,8 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         if mode == "inquiry" and plan.industries and family_of(industries).isdisjoint(family_of(plan.industries)):
             industries = plan.industries  # "Beratung für Druckerei" looks for a consultant
     when = ""
-    if mode == "inquiry" and (plan.base in PROVIDES - {"venue", "housing", "suppliers"} or re.search(r"tisch-reserv|ausflug", concept)):
+    visited = plan.base in PROVIDES - {"venue", "housing", "suppliers"} or re.search(r"tisch-reserv|ausflug", concept)
+    if mode == "inquiry" and visited and not plan.own_matter:
         when = times_in(text, visit=bool(family_of(industries) & VISITED))
         text = without_times(text) if when else text  # "mit Terrasse sonntags offen" asks for a terrace and for the time
     wish = Asked()
@@ -237,12 +270,17 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         return None
     if not job and not open_data and not _addressed(low) and not plan.industries and not usual_places(concept) and not wish.kinds:
         return None
-    must, soft, no = _needs(text, plan, mode, town, [*industries, *titles], wish)
+    lines: list[str] = []
+    if plan.own_matter:
+        industries, must, soft, lines = _answered(text, plan, industries)
+        no, when = [], ""
+    else:
+        must, soft, no = _needs(text, plan, mode, town, [*industries, *titles], wish)
     if not job:
         must += [f"Keine {x}" if x[:1].isupper() else f"Ohne {x}" for x in no]
         no = []
     must += both
-    if mode == "inquiry":
+    if mode == "inquiry" and not plan.own_matter:
         if plan.base in PROVIDES and _BROUGHT.search(low) and not any("iefer" in m for m in must):
             must.append("Lieferung")
         must += [when] if when else []
@@ -267,6 +305,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         must_have=list(dict.fromkeys([*must, *plan.must])),
         nice_to_have=[n for n in dict.fromkeys([*soft, *plan.nice]) if n not in must],
         exclusions=list(dict.fromkeys([*no, *plan.no])),
+        details="\n".join(lines),
         employment_type=kind or plan.employment,
         radius_km=int(km[1]) if km else plan.radius or DEFAULT_RADIUS.get(mode, 25),
         remote_ok=bool(job) and from_anywhere(low, town),

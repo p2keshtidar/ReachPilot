@@ -5,6 +5,7 @@ import re
 from pydantic import BaseModel, Field
 
 from reachpilot.agent.research import OrgFacts
+from reachpilot.choices import notes_of
 from reachpilot.concepts import get
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
@@ -311,6 +312,23 @@ _WE = [  # the ready-made sentences are written for one person; a company or a c
     ("freue ich mich", "freuen wir uns"),
     ("Sie mir", "Sie uns"),
 ]
+_ENQUIRY = ("ich habe eine Anfrage: ", "wir haben eine Anfrage: ")
+_SOMEBODY = re.compile(r"\b(?:ich|wir|mir|mich|uns|unser\w*|mein\w*|man|sie|ihr|ihnen|wer|was|wo|wie|wann|welche\w*|gibt es)\b", re.I)
+_WANTS = {  # typed in a hurry: "suche Wohnung in Kassel"
+    "suche": "ich", "brauche": "ich", "benötige": "ich", "möchte": "ich", "will": "ich", "habe": "ich",
+    "suchen": "wir", "brauchen": "wir", "benötigen": "wir", "möchten": "wir", "wollen": "wir", "haben": "wir",
+}  # fmt: skip
+
+
+def _said_by_somebody(text: str) -> str:
+    """A search is typed as 'Klempner in Fulda, Wasserhahn tropft'. In a letter somebody has to say it."""
+    if not text or _SOMEBODY.search(text) or text[-1] in "?!":
+        return text
+    first, _, rest = text.partition(" ")
+    if first.lower() not in _WANTS:
+        return f"{_ENQUIRY[0]}{text}"
+    whole = re.match(r"(?:ein|zwei|drei|vier|\d|jemand|noch|dringend|etwas|einige|viele|neue)", rest, re.I)  # "suche Wohnung" lacks its article
+    return f"{_WANTS[first.lower()]} {first.lower()}{'' if whole else ':'} {rest}"
 
 
 def as_we(text: str) -> str:
@@ -324,15 +342,17 @@ _AND_SEARCH = re.compile(r"(,| und)\s+(wir |ich )?(suchen?|möchten?|wollen|will
 
 
 _ABOUT_ME = re.compile(r"^ich (bin|habe|studiere|arbeite|lerne|mache|kann)\b", re.I)
+_CLAUSE = re.compile(r"[,;]?\s+(?:und\s+)?(?=ich (?:bin|habe|studiere|arbeite|lerne|mache|kann)\b)")  # "ich suche eine Stelle, ich bin Koch"
 
 
 def for_recipient(text: str, mode: str) -> str:
     """The description was written for the search. 'Ideal sind Betriebe ohne Online-Buchung' must not stand in a letter to such a business."""
     if mode == "job_application":  # only what the sentence says about the person, not what they search for
-        about_me = [_AND_SEARCH.sub("", x.strip()).rstrip(" ,.") for x in _SENTENCE.split(text.strip()) if _ABOUT_ME.search(x.strip())]
-        return " ".join(f"{x}." for x in about_me if len(x.split()) >= 3)
+        clauses = [c.strip() for x in _SENTENCE.split(text.strip()) for c in _CLAUSE.split(x)]
+        about_me = [_AND_SEARCH.sub("", x).rstrip(" ,.") for x in clauses if _ABOUT_ME.search(x)]
+        return " ".join(f"{x[:1].upper()}{x[1:]}." for x in about_me if len(x.split()) >= 3)
     if mode != "sales":
-        text = text.strip()
+        text = _said_by_somebody(text.strip())
         return text if not text or text[-1] in ".!?…:" else f"{text}."
     kept = [_AND_SEARCH.sub("", x.strip()).rstrip(" ,") for x in _SENTENCE.split(text.strip()) if x.strip() and not _SEARCHING.search(x.strip())]
     kept = [x if x[-1] in ".!?" else f"{x}." for x in kept if len(x.split()) >= 3]
@@ -476,6 +496,10 @@ def _after_comma(text: str) -> str:
     return re.sub(small, lambda m: m.group(1).lower(), text)
 
 
+def _ended(sentence: str) -> str:
+    return sentence if sentence[-1:] in tuple(".!?") else f"{sentence}."
+
+
 def finish(
     letter: Letter,
     profile: TargetProfile,
@@ -500,21 +524,24 @@ def finish(
     call_for = concept.call
     if we:
         first, ask_for, call_for = first if occasion else first.replace("habe ich", "haben wir", 1), as_we(ask_for), as_we(call_for)
+        core = core.replace(*_ENQUIRY, 1)
+    answers, own_words = ([], []) if concept.says else notes_of(profile)
     if job:  # what the user wrote for this very purpose must not get lost
-        own_words = [x.strip() for x in profile.details.splitlines() if x.strip() and "? " not in x]
-        core = " ".join([core, *(x for x in own_words if len(_tokens(x) & _tokens(core)) < 0.5 * max(len(_tokens(x)), 1))]).strip()
+        own_words = [x for x in own_words if "? " not in x and len(_tokens(x) & _tokens(core)) < 0.5 * max(len(_tokens(x)), 1)]
+        core = " ".join([core, *own_words]).strip()
     shown = pairs and len(_tokens(pairs[0].proof) & _tokens(core)) >= 0.7 * len(_tokens(pairs[0].proof))
     if job and pairs and not shown and len(core.split()) < 18:  # too much had to be cut: let the documents speak for themselves
         core = f"{core} Dazu passt aus meinem Lebenslauf: „{pairs[0].proof.rstrip(' .;,')}“.".strip()
     if not first:
         core = _after_comma(core)
-    core = "\n\n".join(x for x in (first, core, ask_for) if x)
+    core = "\n\n".join(x for x in (first, core, "\n".join(map(_ended, answers)), ask_for) if x)
     hello = "Sehr geehrte Damen und Herren," if job else greet(person)
     bye = "\n".join(["Mit freundlichen Grüßen", *([sender] if sender else []), *(reach or [])])
     me = f"Guten Tag, hier ist {sender}." if sender else "Guten Tag."
     regards = "Viele Grüße" + (f", {sender}" if sender else "")
-    goal = _first_sentence(for_recipient(profile.offer_summary, profile.mode) or profile.offer_summary)
-    goal = goal[:1].upper() + goal[1:] + ("" if goal[-1:] in tuple(".!?") else ".")  # often typed in a hurry
+    goal = concept.says or _first_sentence(for_recipient(profile.offer_summary, profile.mode) or profile.offer_summary)
+    goal = goal.replace(*_ENQUIRY, 1) if we else goal
+    goal = _ended(goal[:1].upper() + goal[1:])  # often typed in a hurry
     if job and profile.from_map:
         call = f"{me} {goal} {call_for}"
         note = f"Guten Tag, {_after_comma(goal)} Ich freue mich über einen kurzen Austausch. {regards}"
@@ -576,14 +603,15 @@ def write_message(
 ) -> Draft:
     """text: what was read about the organisation. documents: the user's full documents, to find the best proof in.
     reach: phone, email and website of the sender, put below the name. proof: proven statements of the company the user writes for."""
-    own = "\n---\n".join([c.text for c in user_chunks] + ([profile.details] if profile.details else []))
+    answers, free = notes_of(profile)  # finish() puts the answers from the form into the message, word for word
+    own = "\n---\n".join([c.text for c in user_chunks] + (["\n".join(free)] if free else []))
     if profile.mode == "sales":
         about = "\n".join(proof) if proof else about_the_offer(documents or own, profile.offer_summary)
-        documents = own = "\n".join(x for x in (profile.details, about) if x.strip())
+        documents = own = "\n".join(x for x in (*free, about) if x.strip())
     if profile.mode == "inquiry" or (profile.mode == "sales" and len(own.split()) < 8 and not proof):
         # the request or the offer itself is the message: with nothing else to go on, a model would only embellish it
-        answers = [re.sub(r"(?<![.!?])$", ".", d.split("? ", 1)[-1].strip()) for d in profile.details.splitlines() if d.strip()]
-        wish = " ".join([for_recipient(profile.offer_summary, profile.mode), *answers]).strip()
+        wish = " ".join([for_recipient(profile.offer_summary, profile.mode), *(_ended(x.split("? ", 1)[-1].strip()) for x in free)]).strip()
+        wish = get(profile.concept, profile.mode).says or wish
         return finish(
             Letter(subject=f"{'Anfrage an' if profile.mode == 'inquiry' else 'Eine Idee für'} {cand.name}", body=wish),
             profile,
@@ -594,14 +622,16 @@ def write_message(
             reach,
             person,
         )
-    everything = f"{own}\n{documents}\n{profile.offer_summary}"
+    everything = "\n".join([own, documents, profile.offer_summary, *answers])
     pairs: list[Match] = []
     if text and (documents or own):
         pairs = find_pairs(text, documents or own)
     if profile.from_map and not pairs:  # nothing proven to write about: a model would invent experience
-        about_me = for_recipient(profile.offer_summary, profile.mode)
-        told = " ".join(x.strip() for x in profile.details.splitlines() if x.strip() and "? " not in x)  # not the questions of the form
-        body = f"{about_me} {told} Gern stelle ich mich bei Ihnen vor.".strip()
+        about_me = for_recipient(profile.offer_summary, profile.mode) or for_recipient(profile.offer_summary, "inquiry")
+        about_me = about_me.replace(_ENQUIRY[0], "ich möchte mich initiativ bei Ihnen bewerben: ", 1)
+        child = re.search(r"\b(?:mein|unser)\w*\s+(?:Tochter|Sohn|Kind|Enkel)", profile.offer_summary, re.I)
+        meet = "Gern kommen wir vorher einmal vorbei." if child else "Gern stelle ich mich bei Ihnen vor."
+        body = " ".join([about_me, *(_ended(x) for x in free if "? " not in x), meet]).strip()
         return finish(Letter(subject="Initiativbewerbung", body=re.sub(r"\s+", " ", body)), profile, cand, sender_name, [], text, reach, person)
     if profile.mode == "job_application" and not (documents or own).strip():  # without a CV a model invents one: say what is known
         body = f"{for_recipient(profile.offer_summary, profile.mode)} Meine Unterlagen schicke ich Ihnen gern zu.".strip()

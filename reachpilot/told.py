@@ -60,7 +60,9 @@ _EMPTY_END = set(
     fotografen fotografin praxis arzt aerzte aerztin behandlung schule schulen studio studios verein club firma firmen""".split()
 )
 # too much stands under these beginnings: they need any word about teaching behind them
-_WIDE_START = {"schwimm", "tanz", "musik", "fahr", "reit", "sprach", "koch", "sport", "mal", "kunst", "hunde", "kinder", "computer", "yoga", "tennis"}
+_WIDE_START = {
+    "schwimm", "tanz", "musik", "fahr", "reit", "sprach", "koch", "sport", "mal", "kunst", "hunde", "kinder", "computer", "yoga", "tennis", "schreib",
+}  # fmt: skip
 _TEACHING = r"\w*[\s-]*(?:kurs|unterricht|stunde|lehr|schul|training|lern|coach)"
 _OPEN = 5  # shorter stems have to stand at the start of a word, or "Hot" would be found in every hotel
 
@@ -181,6 +183,8 @@ def _means_something_else(wish: str, x: Found) -> bool:
     if _NOT.search(x.before[-60:]) or _NOT_AFTER.search(x.after[:70]) or _other(x.word, wish) or _BEFORE.fullmatch(x.begun):
         return True
     low = fold(wish)
+    if low == "it" and not x.own.startswith("IT"):  # "It's all about visibility"
+        return True
     if _NO_CONTENT.search(f"{x.before[-90:]}{x.word}{x.after[:60]}") and not _NO_CONTENT.search(low) or re.match(r"[\w.+-]*@", x.after):
         return True  # "medien@beispiel.de" says nothing about media
     if low in _ALSO_VERBS and not x.begun and x.own[:1].islower() and x.line != x.line.lower():

@@ -111,6 +111,30 @@ def test_what_stands_on_the_page_about_the_team_is_found_too():
     assert (read, good) == (2, 1) and "https://eins.example/agb" not in asked and "https://anders.example/" not in asked
 
 
+def test_what_somebody_wishes_from_an_employer_stands_on_the_page_about_jobs():
+    pages = {
+        "https://eins.example/": ("Malerbetrieb Eins", [("https://eins.example/farben", "Leistungen"), ("https://eins.example/jobs", "Karriere")]),
+        "https://eins.example/jobs": ("Auch Quereinsteiger sind willkommen", []),
+        "https://zwei.example/": ("Malerbetrieb Zwei", [("https://zwei.example/farben", "Leistungen")]),
+    }
+    asked = []
+
+    class Web:
+        def get(self, url, patience=15):
+            asked.append(url)
+            text, links = pages[url]
+            return PageResult(url, True, text, links)
+
+    cands = [Candidate(name=n, source="openstreetmap", source_url=n, website=f"https://{n}.example/", distance_km=1) for n in ("zwei", "eins")]
+    work = {"mode": "job_application", "concept": "firms-person-initiativ-bewerben--im-handwerk", "from_map": True, "industries": ["Maler"]}
+    found, _, good = skim(cands, TargetProfile(offer_summary="Stelle", nice_to_have=["Quereinsteiger"], picked=["Quereinsteiger"], **work), Web())
+    assert [c.name for c in found] == ["eins", "zwei"] and good == 1 and found[0].raw["_pages"] == ["https://eins.example/jobs"]
+    assert "https://zwei.example/farben" not in asked  # a page about paint says nothing about working there
+    asked.clear()
+    skim(cands, TargetProfile(offer_summary="Stelle", nice_to_have=["Karriere"], **work), Web())  # nobody has chosen what the goal brings along
+    assert sorted(asked) == ["https://eins.example/", "https://zwei.example/"]
+
+
 @respx.mock
 def test_a_parked_domain_is_no_website():
     respx.get("https://a.example/robots.txt").mock(return_value=httpx.Response(404))

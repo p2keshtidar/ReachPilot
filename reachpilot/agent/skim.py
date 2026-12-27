@@ -54,23 +54,26 @@ def points(profile: TargetProfile, text: str, raw: dict | None = None) -> float:
 
 
 DEEPER = 60  # start pages behind which the search looks once more
-FEW = 8  # with fewer proven matches than this it is worth it
+ROUNDS = ((8, 4.0), (3, 3.5))  # with fewer proven matches than this it is worth so many seconds more, and once again if there is hardly any
 _WORTH_A_LOOK = re.compile(
     r"leistung|angebot|service|team|ueber|praxis|kanzlei|anw(?:a|ae)lt|sprach|schwerpunkt|gebiet|behandlung|therapie|sortiment|marken|kurse|"
     r"unterricht|zimmer|ausstattung|speise|menue|karte|info|faq|fragen|about|language|offer|arten\b|formen\b|themen|produkt|spezial|sprechzeit|oeffnungszeit"
 )
+_JOBS = re.compile(
+    r"karriere|career|job|stellen|ausbildung|praktik|bewerb|mitarbeit|arbeite|team|student|studier|abschlussarbeit|freiwillig|fsj|bufdi|ehrenamt|ueber"
+)
 _NO_PAGE = re.compile(r"\.(?:pdf|jpe?g|png|zip|docx?)$|^mailto|^tel|#|datenschutz|privacy|agb\b|warenkorb|cart|login", re.I)
 
 
-def _promising(page: PageResult, missing: list[str]) -> list[str]:
+def _promising(page: PageResult, missing: list[str], worth: re.Pattern = _WORTH_A_LOOK) -> list[str]:
     """Links that may lead to what is missing: those that name it, then pages about services and people."""
     here, found = registrable_domain(page.url), []
     for url, label in dict.fromkeys(page.links):
         if _NO_PAGE.search(url) or registrable_domain(url) != here or url.rstrip("/") == page.url.rstrip("/"):
             continue
         words = f"{label} {re.sub(r'[-_/.]+', ' ', url.split('//')[-1].partition('/')[2])}"
-        found.append((2 if any(told(w, words) for w in missing) else bool(_WORTH_A_LOOK.search(fold(words))), url))
-    return [url for worth, url in sorted(found, key=lambda x: -x[0]) if worth][:3]
+        found.append((2 if any(told(w, words) for w in missing) else bool(worth.search(fold(words))), url))
+    return [url for value, url in sorted(found, key=lambda x: -x[0]) if value][:3]
 
 
 def _each(urls: list[tuple[int, str]], fetcher: Fetcher, seconds: float, enough: float = 1.0) -> Iterator[tuple[int, str, PageResult]]:
@@ -115,15 +118,19 @@ def skim(
         pages[i] = page
         judge(i, page.text)
 
-    # "Farsi" seldom stands on the start page of a practice, but on the page about the team. If hardly anybody shows the need, these pages are
-    # read, and at the same time the start pages of places farther away.
-    needs = [w for w in profile.must_have if not is_absence(w) and not is_time(w) and not re.search(r"\d", w)]
-    missing = {i: [w for w in needs if not told(w, p.text)] for i, p in pages.items()}
-    if needs and sum(not m for m in missing.values()) < FEW:
-        closest = sorted((i for i, m in missing.items() if m), key=lambda i: (len(missing[i]), i))[:DEEPER]
-        links = [(i, url) for i in closest for url in _promising(pages[i], missing[i])]
-        both = [x for pair in zip_longest(links, sites[MOST : 2 * MOST]) for x in pair if x]
-        for i, url, page in _each(both, fetcher, min(seconds, 6.0)):
+    # "Farsi" seldom stands on the start page of a practice, but on the page about the team, and "Quereinsteiger" on the one about jobs. If hardly
+    # anybody shows what is asked for, these pages are read, and at the same time the start pages of places farther away.
+    asked = [w for w in [*profile.must_have, *profile.own_wishes()] if not is_absence(w) and not is_time(w) and not re.search(r"\d", w)]
+    worth, looked, more = _JOBS if profile.mode == "job_application" else _WORTH_A_LOOK, set(), sites[MOST:]
+    for few, patience in ROUNDS if asked else ():
+        missing = {i: [w for w in asked if not told(w, text[i])] for i in pages}
+        if sum(not m for m in missing.values()) >= few:
+            break
+        closest = sorted((i for i, m in missing.items() if m and i not in looked), key=lambda i: (len(missing[i]), i))[:DEEPER]
+        looked |= set(closest)
+        links = [(i, url) for i in closest for url in _promising(pages[i], missing[i], worth)]
+        both, more = [x for pair in zip_longest(links, more[:MOST]) for x in pair if x], more[MOST:]
+        for i, url, page in _each(both, fetcher, min(seconds, patience)):
             if i not in pages:
                 pages[i] = page
                 judge(i, page.text)

@@ -6,7 +6,9 @@
 #   all       every answer that is chosen has to be shown by a match        any     one of the chosen ones is enough
 #   nice      whoever shows it comes first, nobody is left out              not     must not be there
 #   time      day and time of day, checked against the opening hours        seats   for how many people
-#   note      in the user's own words, for the message
+#   about     what it is about: goes into the message and into searches on other sites, but no match has to show it. After the answers stands what
+#             the message says before them: "Vermisst wird" before "Schlüssel"
+#   note      in the user's own words, for the message. Behind it stands what the message says before the answer: "Budget" before "8.000 €"
 # answer      what stands on the button. "Hund darf mit = Hund": what is looked for instead, if that is another word.
 #             "Minibagger > Baumaschinenverleih": who else has it. These places are looked for too, as long as nobody chooses the kind of place.
 # @name: ...  a list that is used more than once. The English words stand in fields_en.txt.
@@ -19,10 +21,12 @@
 @feier: eigener Raum = separater Raum; Terrasse; Garten; Buffet; Übernachtung; Tanzfläche; Bühne; Beamer; Spielecke; barrierefrei; Parkplatz
 @marken: Audi; BMW; Citroën; Dacia; Fiat; Ford; Honda; Hyundai; Kia; Mazda; Mercedes; Mini; Nissan; Opel; Peugeot; Porsche; Renault; Seat; Skoda; Suzuki; Tesla; Toyota; Volkswagen; Volvo
 @anwalt: Fachanwalt; Erstberatung; Prozesskostenhilfe; Online-Beratung; barrierefrei
-@handwerk: Notdienst; Meisterbetrieb; Festpreis; Kostenvoranschlag
+@handwerk: Notdienst; Meisterbetrieb; unverbindliches Angebot; Beispiele zum Ansehen = Referenzen; Altbau; Ausstellung; alles aus einer Hand
 @themen: künstliche Intelligenz; Energie; Medizintechnik; Biotechnologie; Mobilität; Werkstoffe; Robotik; Umwelttechnik; Wasserstoff; IT-Sicherheit; Software = Softwareentwicklung; Sensoren; Pharma
 @kunden: Hersteller; Maschinenbau; Handwerk; Bauunternehmen; Metallbau; Großhandel; Spedition; Druckerei; Pflegeeinrichtung; Hotel; Autohaus; Einzelhandel
 @gewinner: Handwerk; Bauunternehmen; Elektriker; Heizungsbau; Maler; Dachdecker; Metallbau; Gärtner; Reinigung; Spedition; Software; Ingenieurbüro; Hersteller
+@publikum: Familien > Kita, Indoorspielplatz; Kinder > Grundschule, Kita; Jugendliche > Schule, Jugendzentrum; Studierende > Hochschule, Studentenwohnheim; Berufstätige > Coworking; Senioren > Seniorentreff, Mehrgenerationenhaus; Touristen > Touristinformation, Hotel; Vereine > Verein; Unternehmen > Coworking
+@sport: Laufen > Leichtathletik; Fußball > Fußballverein; Volleyball > Volleyballverein; Basketball > Basketballverein; Handball > Handballverein; Tennis > Tennisverein; Badminton > Badminton; Tischtennis > Tischtennisverein; Squash > Squash; Padel > Padel; Klettern > Kletterhalle; Schwimmen > Hallenbad, Schwimmschule; Yoga > Yogastudio; Fitness > Fitnessstudio; Boxen > Boxclub; Rudern > Ruderclub; Reiten > Reitstall; Golf > Golfplatz; Boule > Bouleverein
 @raum: barrierefrei; Küche; Beamer; Klavier; Bühne; WLAN; Parkplatz; kostenlos
 
 # --- a job ---------------------------------------------------------------------------------------------------------------------------------
@@ -30,8 +34,8 @@
 [person-stelle-finden]
 Was ist dir wichtig? | nice | Homeoffice; Quereinsteiger; unbefristet; Tarifvertrag; Einarbeitung; flexible Arbeitszeiten; Jobticket; Firmenwagen; Kinderbetreuung; Englisch als Arbeitssprache = English speaking
 Was soll nicht sein? | not | Nachtdienst; Schichtdienst; Wochenendarbeit; Reisetätigkeit; Rufbereitschaft; Zeitarbeit
-Was hast du gelernt, und was kannst du gut? | note
-Ab wann, und wie viele Stunden pro Woche? | note
+Was hast du gelernt, und was kannst du gut? | note | Das bringe ich mit
+Ab wann, und wie viele Stunden pro Woche? | note | Beginn und Stunden pro Woche
 
 [person-stelle-finden--minijob]
 Was ist dir wichtig? | nice | Wochenende; abends; nachmittags; Ferienjob; Quereinsteiger; Trinkgeld; Einarbeitung; Mitarbeiterrabatt
@@ -39,22 +43,22 @@ Was ist dir wichtig? | nice | Wochenende; abends; nachmittags; Ferienjob; Querei
 [person-stelle-finden--werkstudent]
 - Was hast du gelernt, und was kannst du gut?
 Was ist dir wichtig? | nice | Homeoffice; flexible Arbeitszeiten; Abschlussarbeit; Übernahme; Jobticket; Englisch als Arbeitssprache = English speaking
-Was studierst du, und in welchem Semester? | note
+Was studierst du, und in welchem Semester? | note | Studium
 
 [person-stelle-finden--praktikum]
 - Ab wann, und wie viele Stunden pro Woche?
 Was ist dir wichtig? | nice | Vergütung; Pflichtpraktikum; freiwilliges Praktikum; Homeoffice; Übernahme; Abschlussarbeit
-Von wann bis wann? | note
+Von wann bis wann? | note | Zeitraum
 
 [person-stelle-finden--ausbildung]
 - Ab wann, und wie viele Stunden pro Woche?
 Was ist dir wichtig? | nice | Übernahme; Prüfungsvorbereitung; duales Studium; Wohnheim; Jobticket; Hauptschulabschluss; Teilzeitausbildung
-Welchen Schulabschluss hast du, oder machst du gerade? | note
+Welchen Schulabschluss hast du, oder machst du gerade? | note | Schulabschluss
 
 [person-initiativ-bewerben]
 Was ist dir wichtig? | nice | sucht gerade Leute = wir suchen; Ausbildung; Teilzeit; Quereinsteiger; Familienbetrieb; Tarifvertrag
-Was hast du gelernt, und was hast du schon gemacht? | note
-Ab wann, und wie viele Stunden pro Woche? | note
+Was hast du gelernt, und was hast du schon gemacht? | note | Das bringe ich mit
+Ab wann, und wie viele Stunden pro Woche? | note | Beginn und Stunden pro Woche
 
 [person-initiativ-bewerben--im-handwerk]
 Bei welchen Betrieben? | kind | Schreiner; Zimmerei; Elektriker; Klempner; Heizungsbau; Maler; Dachdecker; Fliesenleger; Metallbau; Bauunternehmen; Gärtner; Werkstatt; Bäckerei; Metzgerei; Friseur; Schneider
@@ -76,13 +80,13 @@ Bei welchen Läden? | kind | Supermarkt; Drogerie; Modegeschäft; Baumarkt; Buch
 [person-schnuppern-und-lernen]
 Wo möchtest du hineinschauen? | kind | Tierarzt; Kita; Krankenhaus; Werkstatt; Schreiner; Friseur; Software; Architekt; Zeitung; Apotheke; Theater; Restaurant; Gärtner; Bauernhof; Tierheim; Fotograf
 Was ist dir wichtig? | nice | Schülerpraktikum; Praktikum; Ausbildung; Girls Day; sucht gerade Leute = wir suchen
-Von wann bis wann? | note
-Wie alt bist du, und was interessiert dich? | note
+Von wann bis wann? | note | Zeitraum
+Wie alt bist du, und was interessiert dich? | note | Alter und Interessen
 
 [person-kurs-oder-schule-finden]
 Welche Schule? | kind | Sprachschule; Musikschule; Fahrschule; Nachhilfe; Tanzschule; Volkshochschule; Kochschule; Schwimmschule; Segelschule; Surfschule; Töpferei; Weiterbildung
 Wie soll der Kurs sein? | all | Anfänger; Fortgeschrittene; Einzelunterricht; Onlinekurs; Abendkurs; Intensivkurs; Probestunde; Senioren
-An welchen Tagen passt es dir? | note
+An welchen Tagen passt es dir? | note | Passende Tage
 
 [person-kurs-oder-schule-finden--sprachkurs]
 Welche Sprache? | any | Deutsch; Englisch; Spanisch; Französisch; Italienisch; Türkisch; Arabisch; Russisch; Polnisch; Portugiesisch; Griechisch; Chinesisch; Japanisch; Niederländisch; Persisch; Schwedisch
@@ -110,8 +114,8 @@ Was ist dir wichtig? | all | Anfänger; Kinder; Singles; Senioren; Einzelunterri
 
 [person-freiwilliges-jahr-machen]
 Was suchst du? | nice | FSJ; Bundesfreiwilligendienst; Praktikum; Ehrenamt; Unterkunft
-Ab wann, und wie lange? | note
-Was machst du gern? | note
+Ab wann, und wie lange? | note | Beginn und Dauer
+Was machst du gern? | note | Das mache ich gern
 
 [person-freiwilliges-jahr-machen--soziales]
 Wo? | kind | Krankenhaus; Seniorenheim; Kita; Schule; Förderschule; Jugendzentrum; Pflegedienst; Gemeindezentrum
@@ -124,8 +128,8 @@ Wo? | kind | Tierheim; Zoo; Tierpark; Bauernhof; Gärtner; Reitstall; Planetariu
 
 [person-abschlussarbeit-in-einer-firma]
 Welche Arbeit? | nice | Bachelorarbeit; Masterarbeit; Doktorarbeit; Praxissemester
-Welches Thema hast du im Kopf? | note
-Was studierst du, und wann soll es losgehen? | note
+Welches Thema hast du im Kopf? | note | Mein Thema
+Was studierst du, und wann soll es losgehen? | note | Studium und Beginn
 
 [person-abschlussarbeit-in-einer-firma--technik-und-produktion]
 Bei wem? | kind | Hersteller; Maschinenbau; Ingenieurbüro; Forschungsinstitut
@@ -145,8 +149,8 @@ Welches Gebiet? | nice | Marketing; E-Commerce; Controlling; Personalwesen; Nach
 Welches Rechtsgebiet? | any | Arbeitsrecht; Mietrecht; Familienrecht; Verkehrsrecht; Ausländerrecht; Erbrecht; Strafrecht; Sozialrecht; Medizinrecht; Versicherungsrecht; Baurecht; Insolvenzrecht; Steuerrecht; Vertragsrecht
 Was ist dir wichtig? | all | @anwalt
 Welche Sprache soll der Anwalt sprechen? | any | @sprachen
-Gibt es eine Frist? | note
-Worum geht es, in zwei Sätzen und ohne Namen? | note
+Gibt es eine Frist? | note | Frist
+Worum geht es, in zwei Sätzen und ohne Namen? | note | Worum es geht
 
 [person-anwalt-finden--arbeitsrecht]
 - Welches Rechtsgebiet?
@@ -188,12 +192,12 @@ Worum genau? | all | Pflichtverteidiger; Vorladung; Hausdurchsuchung; Untersuchu
 Worum geht es? | all | Hauskauf = Immobilienkauf; Testament; Erbvertrag; Ehevertrag; Vorsorgevollmacht; Schenkung; Grundschuld; Beglaubigung; Firma gründen = Gesellschaftsrecht; Verein = Vereinsregister
 Welche Sprache? | any | @sprachen
 Was ist dir wichtig? | all | barrierefrei; Parkplatz
-Bis wann? | note
+Bis wann? | note | Zeitrahmen
 
 [person-steuerberater-finden]
 Was ist dir wichtig? | all | digitale Buchhaltung; DATEV; barrierefrei; Parkplatz; Erstberatung
 Welche Sprache? | any | @sprachen
-Worum geht es genau? | note
+Worum geht es genau? | note | Worum es geht
 
 [person-steuerberater-finden--fuer-angestellte]
 Worum geht es? | all | Steuererklärung = Einkommensteuer; Vermietung; Rentner; Abfindung; Kapitalerträge; Erbschaftsteuer; internationales Steuerrecht; Kryptowährungen; Photovoltaik
@@ -204,7 +208,7 @@ Worum geht es? | all | Buchhaltung; Freiberufler; Existenzgründung; Kleinuntern
 [person-finanzierung-und-versicherung]
 Was ist dir wichtig? | all | unabhängige Beratung; Online-Beratung; barrierefrei
 Welche Sprache? | any | @sprachen
-Was ist deine Lage? | note
+Was ist deine Lage? | note | Meine Lage
 
 [person-finanzierung-und-versicherung--baufinanzierung]
 Bei wem? | kind | Bank; Finanzberater
@@ -215,8 +219,8 @@ Bei wem? | kind | Versicherung; Finanzberater
 Welche Versicherung? | all | Haftpflichtversicherung; Hausratversicherung; Kfz-Versicherung; Berufsunfähigkeitsversicherung; Rechtsschutzversicherung; Wohngebäudeversicherung; private Krankenversicherung; Zahnzusatzversicherung; Altersvorsorge; Tierversicherung; Risikolebensversicherung
 
 [person-gutachten-einholen]
-Was ist passiert, und wann? | note
-Wofür brauchst du das Gutachten? | note
+Was ist passiert, und wann? | note | Das ist passiert
+Wofür brauchst du das Gutachten? | note | Zweck
 
 [person-gutachten-einholen--schaden-am-haus]
 Wen? | kind | Baugutachter; Ingenieurbüro; Architekt
@@ -227,7 +231,7 @@ Was soll geprüft werden? | all | Schimmel > Baugutachter; Feuchtigkeit > Baugut
 - Wofür brauchst du das Gutachten?
 Wen? | kind | Immobilienmakler; Baugutachter; Architekt
 Wofür? | all | Verkehrswert > Baugutachter; Erbschaft; Scheidung; Grundstück; Eigentumswohnung; kostenlose Bewertung
-Wo liegt es, wie groß und wie alt ist es? | note
+Wo liegt es, wie groß und wie alt ist es? | note | Lage, Größe und Alter
 
 [person-gutachten-einholen--schaden-am-auto]
 Wen? | kind | Kfz-Gutachter; TÜV-Prüfstelle; Werkstatt
@@ -238,8 +242,8 @@ Was soll geprüft werden? | all | Unfallgutachten > Kfz-Gutachter; Wertgutachten
 [person-handwerker-finden]
 Welcher Handwerker? | kind | Elektriker; Klempner; Heizungsbau; Maler; Dachdecker; Schreiner; Fliesenleger; Bodenleger; Glaser; Bauunternehmen; Gärtner; Schlüsseldienst; Stuckateur; Trockenbauer; Metallbau; Ofenbauer; Raumausstatter; Gerüstbau; Schornsteinfeger
 Was ist dir wichtig? | all | @handwerk
-Was genau soll gemacht werden, und wie groß ist es? | note
-Bis wann, und mit welchem Budget? | note
+Was genau soll gemacht werden, und wie groß ist es? | note | Das ist zu tun
+Bis wann, und mit welchem Budget? | note | Zeitrahmen und Budget
 
 [person-handwerker-finden--elektriker]
 Worum geht es? | all | Wallbox; Smart Home; Photovoltaik > Solartechnik; Altbau; Sicherungskasten; E-Check; Netzwerk; Sprechanlage; Satellitenanlage; Beleuchtung
@@ -282,8 +286,8 @@ Worum geht es? | all | Türöffnung; Schloss tauschen = Schließzylinder; Autoö
 Was ist dir wichtig? | all | rund um die Uhr = Notdienst; Festpreis; Kartenzahlung
 
 [person-auto-oder-fahrrad-reparieren]
-Bis wann, und was darf es kosten? | note
-Was genau ist kaputt? | note
+Bis wann, und was darf es kosten? | note | Zeitrahmen und Budget
+Was genau ist kaputt? | note | Das ist kaputt
 
 [person-auto-oder-fahrrad-reparieren--auto]
 Welche Marke? | any | @marken
@@ -296,8 +300,8 @@ Was ist dir wichtig? | all | Reparatur; gebraucht; Selbsthilfewerkstatt; Dienstr
 Wann? | time
 
 [person-gegenstaende-reparieren]
-Was genau ist kaputt? | note
-Bis wann, und was darf es kosten? | note
+Was genau ist kaputt? | note | Das ist kaputt
+Bis wann, und was darf es kosten? | note | Zeitrahmen und Budget
 
 [person-gegenstaende-reparieren--handy-und-computer]
 Welches Gerät? | any | iPhone; Samsung; Tablet; Laptop; Computer; Macbook; Spielkonsole; Drucker; Fernseher; Kamera
@@ -324,7 +328,7 @@ Was soll gemacht werden? | all | Handtasche; Koffer; Rucksack; Reißverschluss; 
 
 [person-gegenstaende-reparieren--hausgeraete]
 Welches Gerät? | any | Waschmaschine; Geschirrspüler; Kaffeemaschine; Kühlschrank; Trockner; Herd; Staubsauger; Nähmaschine > Nähmaschinenladen
-Was ist dir wichtig? | all | vor Ort; Ersatzteile; Kostenvoranschlag
+Was ist dir wichtig? | all | vor Ort; Ersatzteile
 
 [person-gegenstaende-reparieren--musikinstrumente]
 Welches Instrument? | any | Klavier; Gitarre; Geige; Cello; Saxophon; Klarinette; Trompete; Flöte; Akkordeon; Schlagzeug
@@ -333,9 +337,9 @@ Was soll gemacht werden? | all | Klavier stimmen; Bogen neu beziehen = Bogenbezu
 [person-wohnung-oder-haus-finden]
 Bei wem? | kind | Immobilienmakler; Hausverwaltung
 Was wünschst du dir? | nice | Balkon; Garten; Aufzug; Garage; Einbauküche; barrierefrei; Neubau; Altbau; möbliert; provisionsfrei; Erdgeschoss; ruhige Lage
-Wie viele Zimmer, und für wen? | note
-Wie viel darf es kosten? | note
-Ab wann? | note
+Wie viele Zimmer, und für wen? | note | Zimmer und Bewohner
+Wie viel darf es kosten? | note | Budget
+Ab wann? | note | Beginn
 
 [person-wohnung-oder-haus-finden--mieten]
 Was suchst du? | nice | Mietwohnung; Haus = Haus mieten; Apartment; Wohnen auf Zeit; Stellplatz; Neubau
@@ -343,22 +347,22 @@ Was suchst du? | nice | Mietwohnung; Haus = Haus mieten; Apartment; Wohnen auf Z
 [person-wohnung-oder-haus-finden--kaufen]
 - Wie viel darf es kosten?
 Was suchst du? | nice | Eigentumswohnung; Einfamilienhaus; Reihenhaus; Doppelhaushälfte; Mehrfamilienhaus; Grundstück; Ferienhaus; Neubau; Kapitalanlage
-Wie viel darf es kosten, und ist die Finanzierung geklärt? | note
+Wie viel darf es kosten, und ist die Finanzierung geklärt? | note | Budget und Finanzierung
 
 [person-uebersetzung-oder-hilfe-bei-aemtern]
 Welche Sprache? | any | Englisch; Türkisch; Arabisch; Russisch; Ukrainisch; Persisch; Polnisch; Rumänisch; Spanisch; Französisch; Italienisch; Griechisch; Portugiesisch; Vietnamesisch; Chinesisch
 Was brauchst du? | all | beglaubigt; Dolmetscher; Urkunden; Führerschein; Zeugnisse; Verträge; Express; Technik = technische Übersetzung
-Um welches Dokument geht es, und wie viele Seiten hat es? | note
-Bis wann? | note
+Um welches Dokument geht es, und wie viele Seiten hat es? | note | Dokument
+Bis wann? | note | Zeitrahmen
 
 [person-umziehen]
 Was brauchst du dazu? | all | Klaviertransport > Klaviertransport; Möbelmontage; Einlagerung > Selfstorage; Halteverbotszone; Entrümpelung > Entrümpelung; Umzugskartons; Fernumzug; Seniorenumzug; Festpreis; Küchenmontage
-Von wo nach wo, und welches Stockwerk? | note
-Wann, und wie viele Zimmer? | note
+Von wo nach wo, und welches Stockwerk? | note | Strecke und Stockwerk
+Wann, und wie viele Zimmer? | note | Termin und Zimmer
 
 [person-haus-planen]
-Was hast du vor? | note
-Wie groß ist es, und was darf es kosten? | note
+Was hast du vor? | note | Mein Vorhaben
+Wie groß ist es, und was darf es kosten? | note | Größe und Budget
 
 [person-haus-planen--architekt]
 Worum geht es? | all | Neubau; Umbau; Anbau; Dachausbau; Holzhaus; Passivhaus; Denkmalschutz; Innenarchitektur; Altbau; Garten = Landschaftsarchitektur; barrierefrei; Bauantrag
@@ -367,8 +371,8 @@ Worum geht es? | all | Neubau; Umbau; Anbau; Dachausbau; Holzhaus; Passivhaus; D
 Worum geht es? | all | Energieausweis; Sanierungsfahrplan; Fördermittel; Wärmepumpe; Dämmung; Photovoltaik; Thermografie; Altbau
 
 [person-reinigung-finden]
-Wie groß ist es, und wie oft? | note
-Ab wann? | note
+Wie groß ist es, und wie oft? | note | Größe und Häufigkeit
+Ab wann? | note | Beginn
 
 [person-reinigung-finden--wohnung-und-treppenhaus]
 Was soll gereinigt werden? | all | Treppenhaus; Wohnung = Haushaltshilfe; Grundreinigung; Umzugsreinigung; Büro; Bauendreinigung; Teppich; Winterdienst
@@ -384,8 +388,8 @@ Wann? | time
 
 [person-entruempeln-und-entsorgen]
 Was ist dir wichtig? | all | Festpreis; besenrein; Wertanrechnung; kurzfristig; Express
-Wie viel ist es, und in welchem Stockwerk? | note
-Bis wann? | note
+Wie viel ist es, und in welchem Stockwerk? | note | Menge und Stockwerk
+Bis wann? | note | Zeitrahmen
 
 [person-entruempeln-und-entsorgen--haushalt-aufloesen]
 Wen? | kind | Entrümpelung; Umzugsfirma; Secondhand
@@ -396,7 +400,7 @@ Was soll weg? | all | Wohnungsauflösung > Entrümpelung; Keller > Entrümpelung
 - Wie viel ist es, und in welchem Stockwerk?
 Was möchtest du abgeben? | all | Elektrogeräte; Sperrmüll; Farbe; Batterien; Bauschutt; Grünschnitt; Holz; Metall; Altglas; Altpapier; Kleidung; Altöl
 Wann? | time
-Wie viel ist es? | note
+Wie viel ist es? | note | Menge
 
 [person-entruempeln-und-entsorgen--gutes-weitergeben]
 Wohin? | kind | Secondhand; Kleiderkammer; Tafel; Tierheim; Bibliothek
@@ -405,8 +409,8 @@ Was ist dir wichtig? | all | Abholservice; barrierefrei
 Wann? | time
 
 [person-etwas-leihen-oder-mieten]
-Von wann bis wann? | note
-Wofür brauchst du es? | note
+Von wann bis wann? | note | Zeitraum
+Wofür brauchst du es? | note | Zweck
 
 [person-etwas-leihen-oder-mieten--auto-oder-transporter]
 Wen? | kind | Autovermietung; Carsharing; Wohnmobilvermietung; Autohaus
@@ -425,9 +429,9 @@ Was möchtest du leihen? | any | E-Bike; Lastenrad; Kinderfahrrad; Tandem; Mount
 Wann? | time
 
 [person-energie-sparen-am-haus]
-Was ist dir wichtig? | all | Fördermittel; Festpreis; Altbau; Wartung
-Wie alt und wie groß ist das Haus? | note
-Was ist bisher eingebaut? | note
+Was ist dir wichtig? | all | Fördermittel; Altbau; Wartung
+Wie alt und wie groß ist das Haus? | note | Das Haus
+Was ist bisher eingebaut? | note | Bisher eingebaut
 
 [person-energie-sparen-am-haus--solaranlage]
 Wen? | kind | Solartechnik; Elektriker; Dachdecker
@@ -446,12 +450,12 @@ Was brauchst du? | all | Wallbox; Lastmanagement; Mehrfamilienhaus; Photovoltaik
 [person-haus-oder-wohnung-verkaufen]
 Was verkaufst du? | nice | Einfamilienhaus; Reihenhaus; Eigentumswohnung; Mehrfamilienhaus; Grundstück; Ferienhaus; Gewerbeimmobilie
 Was ist dir wichtig? | all | kostenlose Bewertung; diskreter Verkauf; Home Staging; Erbschaft; Scheidung; vermietet = Kapitalanlage
-Wo liegt es, wie groß und wie alt ist es? | note
-Bis wann möchtest du verkaufen? | note
+Wo liegt es, wie groß und wie alt ist es? | note | Lage, Größe und Alter
+Bis wann möchtest du verkaufen? | note | Zeitrahmen
 
 [person-etwas-anfertigen-lassen]
-Was genau, und in welchen Maßen? | note
-Bis wann, und was darf es kosten? | note
+Was genau, und in welchen Maßen? | note | Wunsch und Maße
+Bis wann, und was darf es kosten? | note | Zeitrahmen und Budget
 
 [person-etwas-anfertigen-lassen--moebel]
 Was möchtest du? | all | Esstisch; Einbauschrank; Regal; Bett; Küche; Garderobe; Schreibtisch; Badmöbel; Gartenmöbel
@@ -482,7 +486,7 @@ Was für eine Praxis? | kind | Hausarzt; Zahnarzt; Kinderarzt; Frauenarzt; Hauta
 Welche Sprache? | any | @sprachen
 Was ist dir wichtig? | all | neue Patienten; barrierefrei; Termin online; Videosprechstunde; Hausbesuch; Parkplatz
 Wann? | time
-Ab wann, und wie dringend ist es? | note
+Ab wann, und wie dringend ist es? | note | Wann und wie dringend
 
 [person-praxis-finden--hausarzt]
 Was brauchst du? | all | Impfung; Reiseimpfung; Vorsorgeuntersuchung; Diabetes > Diabetologe; Ultraschall; Akupunktur > Akupunktur; Ernährungsberatung
@@ -504,7 +508,7 @@ Was ist dir wichtig? | all | Videosprechstunde; barrierefrei; Akutsprechstunde; 
 
 [person-praxis-finden--hebamme]
 Was brauchst du? | all | Wochenbett; Geburtsvorbereitung; Rückbildung; Stillberatung; Akupunktur; Vorsorgeuntersuchung; Hausgeburt; Hausbesuch
-Wann ist der Geburtstermin? | note
+Wann ist der Geburtstermin? | note | Geburtstermin
 
 [person-praxis-finden--augenarzt-oder-optiker]
 Wen? | kind | Augenarzt; Optiker
@@ -518,7 +522,7 @@ Was brauchst du? | all | Notdienst; Hausbesuch; Zahnbehandlung; Operation; Impfu
 Was für ein Studio? | kind | Friseur; Barbershop; Kosmetikstudio; Nagelstudio; Massagestudio; Fußpflege; Wimpernstudio; Tattoostudio; Piercingstudio; Sonnenstudio; Perückenladen
 Was ist dir wichtig? | all | ohne Termin = Besuch ohne Termin; Termin online; barrierefrei; Kartenzahlung; Parkplatz; Naturkosmetik
 Wann? | time
-Was genau möchtest du, und was darf es kosten? | note
+Was genau möchtest du, und was darf es kosten? | note | Wunsch und Budget
 
 [person-friseur-oder-kosmetik-finden--friseur]
 Welcher Salon? | kind | Friseur; Barbershop
@@ -529,26 +533,26 @@ Welches Studio? | kind | Kosmetikstudio; Nagelstudio; Wimpernstudio; Massagestud
 Was soll gemacht werden? | all | Gesichtsbehandlung; Gelnägel > Nagelstudio; Wimpernverlängerung > Wimpernstudio; Haarentfernung; Augenbrauen > Wimpernstudio; Thaimassage > Massagestudio; Hot Stone > Massagestudio; Microneedling; Schwangerschaftsmassage > Massagestudio; Brautmake-up > Friseur
 
 [person-betreuung-finden]
-Ab wann? | note
-Was sollen sie vorher wissen? | note
+Ab wann? | note | Beginn
+Was sollen sie vorher wissen? | note | Gut zu wissen
 
 [person-betreuung-finden--kita-platz]
 Was suchst du? | kind | Kita; Tagesmutter; Waldkindergarten
 Was ist dir wichtig? | all | unter 3 Jahren = Krippe; Ganztag; Montessori; Waldorf; evangelisch; katholisch; bilingual; inklusiv; Vorschule; Hort
-Wie alt ist dein Kind? | note
+Wie alt ist dein Kind? | note | Alter des Kindes
 
 [person-betreuung-finden--pflege-fuer-angehoerige]
 Was suchst du? | kind | Seniorenheim; Pflegedienst; Tagespflege; Betreutes Wohnen; Hospiz
 Was ist dir wichtig? | all | Demenz; Kurzzeitpflege; Verhinderungspflege; Palliativpflege; Einzelzimmer; Garten; Haustiere erlaubt = Haustiere; 24-Stunden-Betreuung; Grundpflege
 Welche Sprache? | any | @sprachen
-Welcher Pflegegrad, und was ist schwierig? | note
+Welcher Pflegegrad, und was ist schwierig? | note | Pflegegrad und Einschränkungen
 
 [person-beratungsstelle-finden]
 Worum geht es? | any | Schuldnerberatung; Familienberatung; Suchtberatung; Pflegeberatung; Migrationsberatung; Erziehungsberatung; Schwangerschaftsberatung; Gewaltschutz; Sozialberatung; Wohnungslosenhilfe
 Was ist dir wichtig? | all | kostenlos; anonym; Online-Beratung; offene Sprechstunde; barrierefrei
 Welche Sprache? | any | @sprachen
 Wann? | time
-Was sollen sie vorher wissen, ohne Namen? | note
+Was sollen sie vorher wissen, ohne Namen? | note | Gut zu wissen
 
 [person-beratungsstelle-finden--schulden]
 - Worum geht es?
@@ -571,13 +575,13 @@ Worum genau? | all | Pflegeberatung; Demenz; Pflegegrad; Wohnberatung; Angehöri
 Worum genau? | all | Migrationsberatung; Asylberatung; Integrationskurs; Anerkennung von Zeugnissen = Anerkennungsberatung; Jugendmigrationsdienst; Dolmetscher
 
 [person-tier-versorgen]
-Was für ein Tier, wie alt und wie groß? | note
-Von wann bis wann? | note
+Was für ein Tier, wie alt und wie groß? | note | Das Tier
+Von wann bis wann? | note | Zeitraum
 
 [person-tier-versorgen--hundeschule]
 - Von wann bis wann?
 Was möchtest du? | all | Welpenkurs; Junghunde; Einzeltraining; Agility; Leinenführigkeit; Hundeführerschein; Angsthund; Mantrailing; Hausbesuch
-An welchen Tagen passt es dir? | note
+An welchen Tagen passt es dir? | note | Passende Tage
 
 [person-tier-versorgen--tierpension]
 Welches Tier? | any | Hund; Katze; Kaninchen; Vögel; Pferd
@@ -586,7 +590,7 @@ Was ist dir wichtig? | all | Familienanschluss; Auslauf; Einzelzimmer; Abholserv
 [person-tier-versorgen--fellpflege]
 - Von wann bis wann?
 Was soll gemacht werden? | all | Scheren; Trimmen; Baden; Krallen schneiden; Katzen; große Hunde; Hausbesuch
-An welchen Tagen passt es dir? | note
+An welchen Tagen passt es dir? | note | Passende Tage
 
 [person-tier-versorgen--futter-und-zubehoer]
 - Von wann bis wann?
@@ -597,7 +601,7 @@ Wann? | time
 [person-bestattung-regeln]
 Was ist euch wichtig? | all | Erdbestattung; Feuerbestattung; Seebestattung; Waldbestattung; anonym; islamisch; Trauerredner; Überführung; Hausbesuch; Festpreis
 Welche Sprache? | any | @sprachen
-Was ist schon geregelt? | note
+Was ist schon geregelt? | note | Schon geregelt
 
 [person-bestattung-regeln--vorsorge]
 Was ist euch wichtig? | all | Bestattungsvorsorge; Sterbegeldversicherung; Treuhandkonto; Patientenverfügung; Feuerbestattung; Seebestattung; Waldbestattung; Hausbesuch
@@ -606,12 +610,12 @@ Was ist euch wichtig? | all | Bestattungsvorsorge; Sterbegeldversicherung; Treuh
 - Was ist euch wichtig?
 Wen? | kind | Steinmetz; Gärtner
 Was braucht ihr? | all | Grabstein; Grabpflege; Urnengrab; Einfassung; Inschrift; Dauergrabpflege
-Auf welchem Friedhof? | note
+Auf welchem Friedhof? | note | Friedhof
 
 [person-wohnung-barrierefrei-machen]
 Worum geht es? | all | bodengleiche Dusche; Treppenlift > Sanitätshaus; Rampe > Sanitätshaus; Haltegriffe > Sanitätshaus; breitere Türen; Zuschuss der Pflegekasse > Sanitätshaus; Badewannentür
-Gibt es einen Pflegegrad, und was ist schwierig? | note
-Bis wann? | note
+Gibt es einen Pflegegrad, und was ist schwierig? | note | Pflegegrad und Einschränkungen
+Bis wann? | note | Zeitrahmen
 
 [person-wohnung-barrierefrei-machen--bad-umbauen]
 Wen? | kind | Klempner; Fliesenleger; Badstudio
@@ -619,8 +623,8 @@ Wen? | kind | Klempner; Fliesenleger; Badstudio
 [person-hobby-fuer-mein-kind-finden]
 Was soll es sein? | kind | Fußballverein; Turnverein; Tanzschule; Musikschule; Schwimmschule; Reitstall; Kletterhalle; Judo; Karate; Tennisverein; Handballverein; Schachverein; Pfadfinder; Jugendzentrum; Kochschule
 Was ist euch wichtig? | nice | Probestunde; Kinder; Ferienkurs; Bildung und Teilhabe; barrierefrei
-Wie alt ist dein Kind, und was macht es gern? | note
-An welchen Tagen passt es? | note
+Wie alt ist dein Kind, und was macht es gern? | note | Mein Kind
+An welchen Tagen passt es? | note | Passende Tage
 
 [person-hobby-fuer-mein-kind-finden--musik]
 Was soll es sein? | kind | Musikschule; Musikverein
@@ -645,8 +649,8 @@ Wo möchtest du feiern? | kind | Restaurant; Eventlocation; Hotel; Schloss; Wein
 Für wie viele Gäste? | seats
 Was braucht ihr? | all | @feier
 Welches Essen? | all | @essen
-An welchem Tag, und wie lange? | note
-Welches Budget habt ihr? | note
+An welchem Tag, und wie lange? | note | Tag und Dauer
+Welches Budget habt ihr? | note | Budget
 
 [person-ort-fuer-eine-feier--hochzeit]
 Wo möchtest du feiern? | kind | Schloss; Eventlocation; Weingut; Restaurant; Hotel; Bauernhof
@@ -660,7 +664,7 @@ Wo möchtest du feiern? | kind | Restaurant; Cafe; Bar; Kegelbahn; Bowlingbahn; 
 Wo möchtet ihr feiern? | kind | Indoorspielplatz; Bowlingbahn; Kletterwald; Kletterhalle; Minigolf; Trampolinpark; Lasertag; Schwimmbad; Museum; Zoo; Kino; Bauernhof; Reitstall; Kochschule; Cafe
 Für wie viele Kinder? | seats
 Was braucht ihr? | all | Verpflegung; eigener Raum = separater Raum; Geburtstagstisch; Schatzsuche; barrierefrei; Parkplatz
-Wie alt wird dein Kind? | note
+Wie alt wird dein Kind? | note | Alter des Kindes
 
 [person-ort-fuer-eine-feier--trauerfeier]
 Wo? | kind | Restaurant; Cafe; Hotel; Gemeindezentrum
@@ -668,8 +672,8 @@ Was braucht ihr? | all | separater Raum; Trauerfeier; Kuchen; Buffet; barrierefr
 
 [person-dienstleister-fuer-die-feier]
 Wen? | kind | Catering; Fotograf; Blumenladen; Konditorei; Festausstatter; Fotobox; Hüpfburgverleih; Veranstaltungstechnik; Eventagentur; Friseur; Food-Truck; Busunternehmen
-Wann und wo ist die Feier? | note
-Welches Budget habt ihr? | note
+Wann und wo ist die Feier? | note | Termin und Ort
+Welches Budget habt ihr? | note | Budget
 
 [person-dienstleister-fuer-die-feier--catering]
 Welche Küche? | any | Italienisch; Türkisch; Griechisch; Indisch; Asiatisch; Persisch; Arabisch; Mexikanisch; Spanisch; Französisch; Mediterran; Orientalisch; Afrikanisch; Russisch; Deutsch; Regional; International
@@ -687,9 +691,9 @@ Was ist dir wichtig? | all | Lieferung; Kartenzahlung
 Wann? | time
 
 [person-reise-planen]
-Von wann bis wann? | note
-Wie viele Personen, und wie viele Zimmer? | note
-Was darf es kosten? | note
+Von wann bis wann? | note | Zeitraum
+Wie viele Personen, und wie viele Zimmer? | note | Personen und Zimmer
+Was darf es kosten? | note | Budget
 
 [person-reise-planen--unterkunft]
 Welche Unterkunft? | kind | Hotel; Pension; Ferienwohnung; Hostel; Jugendherberge; Berghütte; Bauernhof
@@ -701,7 +705,7 @@ Was ist dir wichtig? | all | Frühstück; Pool; Sauna; Wellness; Hund darf mit =
 Welcher Platz? | kind | Campingplatz; Wohnmobilstellplatz
 Womit kommst du? | any | Zelt; Wohnmobil; Wohnwagen; Mietunterkunft = Mobilheim
 Was ist dir wichtig? | all | Strom; Dusche; Hund darf mit = Hund; am See = See; WLAN; Waschmaschine; Spielplatz; Pool; Restaurant; Dauercamping; barrierefrei; FKK
-Wie viele seid ihr, und wie viel Platz braucht ihr? | note
+Wie viele seid ihr, und wie viel Platz braucht ihr? | note | Gruppe und Platz
 
 [person-reise-planen--reisebuero]
 Welche Reise? | all | Kreuzfahrt; Last Minute; Pauschalreise; Rundreise; Gruppenreise; Städtereise; Fernreise; Wanderreise; Flug; Skiurlaub
@@ -714,7 +718,7 @@ Wann? | time
 Für wie viele Personen? | seats
 Was ist dir wichtig? | all | @lokal
 Welches Essen? | all | @essen
-An welchem Datum, und zu welchem Anlass? | note
+An welchem Datum, und zu welchem Anlass? | note | Datum und Anlass
 
 [person-tisch-reservieren--restaurant]
 Welche Küche? | kind | @kuechen
@@ -733,13 +737,13 @@ Was möchtest du? | all | Cocktails; Craft-Bier > Brauerei; Wein > Weinbar; Whis
 Wohin? | kind | Museum; Zoo; Tierpark; Freizeitpark; Schwimmbad; Therme; Schloss; Planetarium; Theater; Kino; Kletterwald; Minigolf; Badesee; Weingut; Brauerei; Weihnachtsmarkt
 Was ist dir wichtig? | all | kostenlos; bei Regen = überdacht; Hund darf mit = Hund; barrierefrei; Parkplatz; Führung; Café = Cafe; Spielplatz
 Wann? | time
-An welchem Tag, und wie viele seid ihr? | note
+An welchem Tag, und wie viele seid ihr? | note | Tag und Größe der Gruppe
 
 [person-ausflug-planen--mit-kindern]
 - Was ist dir wichtig?
 Wohin? | kind | Zoo; Tierpark; Freizeitpark; Indoorspielplatz; Spielplatz; Schwimmbad; Badesee; Kletterwald; Minigolf; Trampolinpark; Museum; Bauernhof; Planetarium; Eishalle; Kino
 Was ist euch wichtig? | all | kostenlos; Streichelzoo > Tierpark; Spielplatz > Spielplatz; bei Regen = überdacht > Indoorspielplatz; Wickeltisch; Hund darf mit = Hund; barrierefrei; Parkplatz; Picknick; Familienkarte
-Wie alt sind die Kinder? | note
+Wie alt sind die Kinder? | note | Alter der Kinder
 
 [person-ausflug-planen--kultur]
 Wohin? | kind | Museum; Theater; Kino; Galerie; Musikclub; Kulturzentrum; Schloss; Planetarium; Bibliothek
@@ -756,7 +760,7 @@ Was ist euch wichtig? | all | Junggesellenabschied; Firmenfeier; Kindergeburtsta
 Welcher Sport? | kind | Fitnessstudio; Yogastudio; Kletterhalle; Schwimmbad; Tennisverein; Fußballverein; Volleyballverein; Basketballverein; Handballverein; Badminton; Squash; Padel; Tischtennisverein; Boxclub; Karate; Judo; Tanzschule; Ruderclub; Golfplatz; Reitstall
 Was ist dir wichtig? | all | Anfänger; Probetraining; Senioren; Rehasport; barrierefrei; Kurse; Duschen
 Wann? | time
-Was möchtest du vorher wissen? | note
+Was möchtest du vorher wissen? | note | Meine Frage vorab
 
 [person-sportangebot-finden--fitnessstudio]
 Welches Studio? | kind | Fitnessstudio; Frauen-Fitness; CrossFit; Pilates; Reha
@@ -788,7 +792,7 @@ Was für ein Geschäft? | kind | Supermarkt; Lebensmittelladen; Asialaden; Biola
 Lebensmittel aus welcher Küche? | any | türkisch > Supermarkt, Lebensmittelladen; arabisch > Supermarkt, Lebensmittelladen; persisch > Supermarkt, Lebensmittelladen; russisch > Supermarkt, Lebensmittelladen; polnisch > Supermarkt, Lebensmittelladen; italienisch > Feinkostladen, Lebensmittelladen; griechisch > Feinkostladen, Lebensmittelladen; spanisch > Feinkostladen, Lebensmittelladen; indisch > Asialaden, Lebensmittelladen; asiatisch > Asialaden, Lebensmittelladen; afrikanisch > Asialaden, Lebensmittelladen; koscher > Supermarkt, Lebensmittelladen; halal > Metzgerei, Supermarkt, Lebensmittelladen
 Was ist dir wichtig? | all | gebraucht > Secondhand; Bio > Bioladen, Supermarkt; unverpackt > Unverpacktladen, Bioladen; Lieferung; Beratung; barrierefrei; Parkplatz; Kartenzahlung
 Wann? | time
-Was genau suchst du, und was darf es kosten? | note
+Was genau suchst du, und was darf es kosten? | note | Wunsch und Budget
 
 [person-geschaeft-finden--moebel]
 - Lebensmittel aus welcher Küche?
@@ -834,8 +838,8 @@ Was für ein Geschäft? | kind | Juwelier; Goldschmied; Uhrmacher; Goldankauf
 Was suchst du? | all | Trauringe > Goldschmied; Verlobungsring > Goldschmied; Uhren > Uhrmacher; Ohrringe; Kette; Perlen; Gravur; Goldankauf > Goldankauf; Batteriewechsel > Uhrmacher
 
 [person-geschenk-finden]
-Für wen, und zu welchem Anlass? | note
-Was darf es kosten? | note
+Für wen, und zu welchem Anlass? | note | Für wen und wofür
+Was darf es kosten? | note | Budget
 
 [person-geschenk-finden--gutschein-zum-geniessen]
 Was soll es sein? | kind | Restaurant; Massagestudio; Therme; Kosmetikstudio; Kochschule; Weingut; Theater; Kino; Hotel; Freizeitpark
@@ -856,8 +860,8 @@ Was soll es sein? | all | Geburtstagsstrauß; Wein; Sekt; Whisky > Spirituosenla
 # --- one's own business --------------------------------------------------------------------------------------------------------------------
 
 [person-selbststaendig-machen]
-Was möchtest du machen? | note
-Wie weit bist du? | note
+Was möchtest du machen? | note | Mein Vorhaben
+Wie weit bist du? | note | Stand
 
 [person-selbststaendig-machen--gruendungsberatung]
 Wobei brauchst du Hilfe? | all | Businessplan; Gründungszuschuss; Fördermittel; Finanzierung; Rechtsform; Franchise; Coaching; Unternehmensnachfolge
@@ -868,8 +872,8 @@ Was brauchst du? | all | fester Schreibtisch; Tagesticket; Besprechungsraum; Ges
 [person-erste-kunden-finden]
 Bei wem? | kind | Restaurant; Cafe; Hotel; Handwerk; Einzelhandel; Arztpraxis; Anwalt; Fitnessstudio; Friseur; Verein; Galerie; Kosmetikstudio
 Was ist ein guter Kunde für dich? | nice | sucht gerade Leute = wir suchen; Neueröffnung; Familienbetrieb; Onlineshop; regional
-Was bietest du an, und was kostet der erste Auftrag? | note
-Was kannst du schon zeigen? | note
+Was bietest du an, und was kostet der erste Auftrag? | note | Angebot und Preis
+Was kannst du schon zeigen? | note | Das kann ich schon zeigen
 
 [person-erste-kunden-finden--als-kuenstler]
 - Was ist ein guter Kunde für dich?
@@ -877,8 +881,8 @@ Bei wem? | kind | Galerie; Cafe; Hotel; Arztpraxis; Restaurant; Bank; Kulturzent
 Was ist ein guter Ort für dich? | nice | Ausstellung; Vernissage; Kunst; Live-Musik; Veranstaltungen
 
 [person-verlag-oder-buehne-finden]
-Worum geht es in deinem Werk? | note
-Was hast du schon veröffentlicht oder gespielt? | note
+Worum geht es in deinem Werk? | note | Worum es geht
+Was hast du schon veröffentlicht oder gespielt? | note | Bisher
 
 [person-verlag-oder-buehne-finden--verlag]
 Was hast du geschrieben? | all | Roman; Krimi; Kinderbuch; Gedichte = Lyrik; Sachbuch; Regionales = Regionalverlag; Fantasy; Kochbuch; Comic; Hörbuch; Wissenschaft
@@ -895,8 +899,8 @@ Was machst du? | nice | Jazz; Rock; Klassik; Singer-Songwriter; Kabarett; Zauber
 [person-eigene-produkte-in-laeden-bringen]
 In welche Läden? | kind | Geschenkeladen; Einzelhandel; Galerie; Hofladen; Buchhandlung; Blumenladen; Modegeschäft; Museum; Touristinformation; Cafe
 Was ist ein guter Laden für dich? | nice | regional; handgemacht; Kommission; fair; nachhaltig; Bio
-Was kostet dein Produkt im Laden, und was bekommt der Händler? | note
-Wie viel kannst du liefern? | note
+Was kostet dein Produkt im Laden, und was bekommt der Händler? | note | Preis im Laden und Ihr Anteil
+Wie viel kannst du liefern? | note | Liefermenge
 
 [person-eigene-produkte-in-laeden-bringen--schmuck-und-kunsthandwerk]
 In welche Läden? | kind | Geschenkeladen; Galerie; Juwelier; Blumenladen; Modegeschäft; Töpferei; Museum; Touristinformation; Atelier
@@ -910,22 +914,22 @@ In welche Läden? | kind | Buchhandlung; Schreibwarenladen; Galerie; Museum; Ges
 [person-kunst-ausstellen]
 Wo? | kind | Galerie; Kulturzentrum; Cafe; Bibliothek; Museum; Arztpraxis; Bank; Hotel; Rathaus; Atelier; Restaurant
 Was machst du? | nice | Malerei; Fotografie; Skulpturen; Keramik; Grafik; Textilkunst; Ausstellung; Vernissage
-Wie viele Werke, und wie groß? | note
-Ab wann, und wie lange? | note
+Wie viele Werke, und wie groß? | note | Zahl und Größe der Werke
+Ab wann, und wie lange? | note | Beginn und Dauer
 
 [person-raum-zum-arbeiten-finden]
 Was für ein Raum? | kind | Coworking; Atelier; Proberaum; Kulturzentrum; Tonstudio; Selfstorage; Galerie
 Was brauchst du? | all | Tageslicht > Atelier; Werkstatt > Atelier; Proberaum > Proberaum; rund um die Uhr = 24/7; Küche; Parkplatz; barrierefrei; Lager > Selfstorage
-Wie groß, und was darf es im Monat kosten? | note
-Ab wann? | note
+Wie groß, und was darf es im Monat kosten? | note | Größe und Miete
+Ab wann? | note | Beginn
 
 # --- companies: customers ------------------------------------------------------------------------------------------------------------------
 
 [company-kunden-gewinnen]
 Wen möchtet ihr gewinnen? | kind | Restaurant; Hotel; Arztpraxis; Zahnarzt; Anwalt; Steuerberater; Handwerk; Einzelhandel; Hersteller; Immobilienmakler; Autohaus; Fitnessstudio; Friseur; Verein; Schule; Pflegeeinrichtung
 Was hat ein idealer Kunde? | nice | Onlineshop; sucht gerade Leute = wir suchen; mehrere Standorte; Newsletter; Familienbetrieb; Bio; Nachhaltigkeit; Termin online
-Welches Problem löst euer Angebot? | note
-Was könnt ihr belegen, und was kostet der erste Schritt? | note
+Welches Problem löst euer Angebot? | note | Das löst unser Angebot
+Was könnt ihr belegen, und was kostet der erste Schritt? | note | Das können wir belegen
 
 [company-kunden-gewinnen--gastronomie-und-hotels]
 Wen möchtet ihr gewinnen? | kind | Restaurant; Cafe; Hotel; Bar; Bäckerei; Imbiss; Pizzeria; Biergarten; Eisdiele; Catering; Pension; Eventlocation; Shisha-Bar; Kneipe
@@ -958,8 +962,8 @@ Was hat ein idealer Kunde? | nice | Förderverein; Projekte; Ganztag; Vermietung
 [company-haendler-und-vertriebspartner]
 In welche Läden passt euer Produkt? | kind | Einzelhandel; Supermarkt; Bioladen; Feinkostladen; Geschenkeladen; Drogerie; Baumarkt; Zoohandlung; Sportgeschäft; Spielzeugladen; Großhandel; Hofladen; Apotheke; Möbelhaus; Elektronikmarkt; Modegeschäft
 Was hat ein idealer Händler? | nice | regionale Produkte; Bio; Onlineshop; mehrere Standorte; Manufaktur; fair; vegan
-Was verdient der Händler daran? | note
-Gibt es Muster, und wie schnell könnt ihr liefern? | note
+Was verdient der Händler daran? | note | Ihr Anteil
+Gibt es Muster, und wie schnell könnt ihr liefern? | note | Muster und Lieferzeit
 
 [company-haendler-und-vertriebspartner--ladengeschaefte]
 In welche Läden passt euer Produkt? | kind | Geschenkeladen; Bioladen; Feinkostladen; Supermarkt; Drogerie; Modegeschäft; Spielzeugladen; Buchhandlung; Zoohandlung; Sportgeschäft; Möbelhaus; Baumarkt; Apotheke; Hofladen; Unverpacktladen; Weinhandlung; Blumenladen; Elektronikmarkt; Haushaltswaren; Kosmetikstudio
@@ -970,8 +974,8 @@ Was hat ein idealer Händler? | nice | Gastronomie; Außendienst; Onlineshop; La
 
 [company-pilotkunden-finden]
 Was hat ein guter Pilotkunde? | nice | Digitalisierung; Innovation; sucht gerade Leute = wir suchen; mehrere Standorte; Onlineshop; Familienbetrieb
-Was testet der Pilotkunde, und wie lange? | note
-Was bekommt er dafür? | note
+Was testet der Pilotkunde, und wie lange? | note | Das können Sie testen
+Was bekommt er dafür? | note | Das haben Sie davon
 
 [company-pilotkunden-finden--in-der-gastronomie]
 Wer soll testen? | kind | Restaurant; Cafe; Hotel; Bäckerei; Bar; Imbiss; Catering; Eisdiele; Biergarten
@@ -990,8 +994,8 @@ Wer soll testen? | kind | Schule; Grundschule; Gymnasium; Berufsschule; Kita; Ho
 
 [company-dauerauftraege-gewinnen]
 Was ist ein guter Kunde? | nice | mehrere Standorte; Wartung; Service; rund um die Uhr = 24/7; sucht gerade Leute = wir suchen
-Welche Leistung, und wie oft? | note
-Was könnt ihr belegen (Referenzen, Nachweise, Preis)? | note
+Welche Leistung, und wie oft? | note | Leistung und Häufigkeit
+Was könnt ihr belegen (Referenzen, Nachweise, Preis)? | note | Das können wir belegen
 
 [company-dauerauftraege-gewinnen--bei-hausverwaltungen]
 Bei wem? | kind | Hausverwaltung; Immobilienmakler; Betreutes Wohnen; Studentenwohnheim; Coworking
@@ -1008,14 +1012,14 @@ Bei wem? | kind | Hersteller; Maschinenbau; Metallbau; Druckerei; Brauerei; Sped
 [company-fuer-veranstalter-arbeiten]
 Für wen? | kind | Eventlocation; Hotel; Theater; Club; Musikclub; Kulturzentrum; Museum; Schloss; Eventagentur; Restaurant; Weingut; Gemeindezentrum
 Was findet dort statt? | nice | Hochzeiten; Tagungen; Konzerte; Messen; Firmenfeiern; Festivals; Theater; Märkte
-Was bringt ihr mit, und ab welchem Preis? | note
-Wie weit fahrt ihr? | note
+Was bringt ihr mit, und ab welchem Preis? | note | Das bringen wir mit
+Wie weit fahrt ihr? | note | Einsatzgebiet
 
 [company-an-schulen-und-kommunen-verkaufen]
 An wen? | kind | Schule; Grundschule; Gymnasium; Berufsschule; Förderschule; Kita; Hochschule; Rathaus; Bibliothek; Jugendzentrum; Museum; Schwimmbad
 Was passt gut? | nice | Förderverein; Projekte; Ausstattung; Ganztag; Digitalisierung; Umweltschule; Schulgarten; MINT
-Was kostet es, und wer hat es schon? | note
-Braucht ihr einen Termin im Haushalt oder eine Ausschreibung? | note
+Was kostet es, und wer hat es schon? | note | Preis und Referenzen
+Braucht ihr einen Termin im Haushalt oder eine Ausschreibung? | note | Haushalt und Vergabe
 
 [company-an-schulen-und-kommunen-verkaufen--hochschulen-und-institute]
 An wen? | kind | Hochschule; Forschungsinstitut; Labor; Studentenwohnheim; Bibliothek
@@ -1028,13 +1032,13 @@ Was passt gut? | nice | Ausschreibungen; Digitalisierung; Bürgerservice; Klimas
 [company-mit-firmen-in-der-nachbarschaft-arbeiten]
 Wen möchtet ihr kennenlernen? | kind | Einzelhandel; Cafe; Handwerk; Restaurant; Software; Anwalt; Arztpraxis; Hersteller; Coworking; Bank; Friseur; Spedition
 Was passt zu euch? | nice | regional; Nachhaltigkeit; Vermietung; Lager; Ausbildung; Werkstatt
-Was bringt ihr mit? | note
-Wie soll es anfangen? | note
+Was bringt ihr mit? | note | Das bringen wir mit
+Wie soll es anfangen? | note | Vorschlag für den Anfang
 
 [company-foerdermittel-und-finanzierung-anbieten]
 Woran arbeiten die Firmen? | nice | @themen
-Welche Ergebnisse könnt ihr belegen? | note
-Was kostet der erste Schritt? | note
+Welche Ergebnisse könnt ihr belegen? | note | Unsere Ergebnisse
+Was kostet der erste Schritt? | note | Preis für den ersten Schritt
 
 [company-foerdermittel-und-finanzierung-anbieten--investitionen-und-standorte]
 - Woran arbeiten die Firmen?
@@ -1048,14 +1052,14 @@ Welche Firmen? | kind | @gewinner
 [company-it-und-ki-einfuehren]
 Bei wem? | kind | Hersteller; Handwerk; Großhandel; Spedition; Maschinenbau; Arztpraxis; Steuerberater; Hausverwaltung; Software
 Was passt zu eurem Angebot? | nice | Digitalisierung; ERP; Onlineshop; Automatisierung; sucht gerade Leute = wir suchen; mehrere Standorte; Cloud
-Welche Ergebnisse könnt ihr belegen? | note
-Was kostet der erste Schritt? | note
+Welche Ergebnisse könnt ihr belegen? | note | Unsere Ergebnisse
+Was kostet der erste Schritt? | note | Preis für den ersten Schritt
 
 [company-unternehmen-beraten]
 Wen? | kind | Hersteller; Maschinenbau; Handwerk; Großhandel; Spedition; Bauunternehmen; Einzelhandel; Pflegeeinrichtung
 Was passt zu eurem Angebot? | nice | ISO 9001; Nachhaltigkeit; Export; Energie; Arbeitssicherheit; sucht gerade Leute = wir suchen; Familienbetrieb; Digitalisierung
-Welche Ergebnisse könnt ihr belegen? | note
-Was kostet der erste Schritt? | note
+Welche Ergebnisse könnt ihr belegen? | note | Unsere Ergebnisse
+Was kostet der erste Schritt? | note | Preis für den ersten Schritt
 
 [company-unternehmen-beraten--ablaeufe-und-kosten]
 Wen? | kind | @kunden
@@ -1073,8 +1077,8 @@ Wen? | kind | @gewinner
 
 [company-personal-und-weiterbildung-anbieten]
 Was passt zu eurem Angebot? | nice | sucht gerade Leute = wir suchen; Ausbildung; Karriere; Weiterbildung; mehrere Standorte
-Welche Fachkräfte oder Kurse bietet ihr an? | note
-Was kostet der erste Schritt? | note
+Welche Fachkräfte oder Kurse bietet ihr an? | note | Das bieten wir
+Was kostet der erste Schritt? | note | Preis für den ersten Schritt
 
 [company-personal-und-weiterbildung-anbieten--fachkraefte-vermitteln]
 Welche Firmen? | kind | @gewinner
@@ -1085,12 +1089,12 @@ Welche Firmen? | kind | @kunden
 [company-mehr-umsatz-fuer-firmen]
 Für wen? | kind | Hersteller; Handwerk; Einzelhandel; Restaurant; Hotel; Arztpraxis; Immobilienmakler; Autohaus; Fitnessstudio; Kosmetikstudio
 Was passt zu eurem Angebot? | nice | Onlineshop; Newsletter; sucht gerade Leute = wir suchen; Blog; Export; Messe; Referenzen
-Welche Ergebnisse könnt ihr belegen? | note
-Was kostet der erste Schritt? | note
+Welche Ergebnisse könnt ihr belegen? | note | Unsere Ergebnisse
+Was kostet der erste Schritt? | note | Preis für den ersten Schritt
 
 [company-material-und-technik-liefern]
-Was habt ihr auf Lager, und wie schnell liefert ihr? | note
-Welche Referenzen habt ihr? | note
+Was habt ihr auf Lager, und wie schnell liefert ihr? | note | Lager und Lieferzeit
+Welche Referenzen habt ihr? | note | Unsere Referenzen
 
 [company-material-und-technik-liefern--an-baufirmen]
 An wen? | kind | Bauunternehmen; Dachdecker; Elektriker; Heizungsbau; Klempner; Maler; Metallbau; Fensterbau; Gerüstbau; Gärtner; Handwerk
@@ -1101,8 +1105,8 @@ Woran arbeiten sie? | nice | @themen; Batterien
 [company-ausschreibungen-finden]
 Womit arbeitet ihr? | kind | Bauunternehmen; Maler; Elektriker; Klempner; Heizungsbau; Dachdecker; Schreiner; Fensterbau; Bodenleger; Metallbau; Gerüstbau; Gärtner; Reinigung; Software; Architekt; Ingenieurbüro; Catering; Druckerei; Spedition; Unternehmensberatung
 Wofür arbeitet ihr gern? | nice | Schule; Kita; Krankenhaus; Rathaus; Sporthalle; Feuerwehr; Wohnungsbau; Straße; Schwimmbad; Rahmenvertrag
-Welche Nachweise habt ihr schon? | note
-Wie groß darf ein Auftrag höchstens sein? | note
+Welche Nachweise habt ihr schon? | note | Unsere Nachweise
+Wie groß darf ein Auftrag höchstens sein? | note | Größter Auftrag, den wir übernehmen
 
 [company-ausschreibungen-finden--bau-und-handwerk]
 Womit arbeitet ihr? | kind | Bauunternehmen; Maler; Elektriker; Klempner; Heizungsbau; Dachdecker; Zimmerei; Schreiner; Fensterbau; Glaser; Bodenleger; Fliesenleger; Metallbau; Gerüstbau
@@ -1160,22 +1164,22 @@ Worum soll es gehen? | nice | Schule; Kita; Mittagessen; Lebensmittel; Catering;
 Worum soll es gehen? | nice | Betreuung; Arbeitsmedizin; Unterkunft; Pflege; Beratung; Ganztag; Jugendhilfe; Schulbegleitung; Bewachung
 
 [company-nachunternehmer-werden]
-Wie viele Leute, und ab wann? | note
-Welche Nachweise habt ihr (Freistellung, Meister, Versicherung)? | note
+Wie viele Leute, und ab wann? | note | Team und Beginn
+Welche Nachweise habt ihr (Freistellung, Meister, Versicherung)? | note | Unsere Nachweise
 
 [company-oeffentliche-auftraggeber]
 Bei wem? | kind | Behörde; Rathaus; Schule; Hochschule; Krankenhaus; Feuerwehr; Polizei; Gericht; Bibliothek; Museum; Schwimmbad; Kita
 Was passt gut? | nice | Ausschreibungen; Vergabe; Beschaffung; Bauamt; Digitalisierung
-Welche Nachweise habt ihr schon? | note
-Wie groß darf ein Auftrag höchstens sein? | note
+Welche Nachweise habt ihr schon? | note | Unsere Nachweise
+Wie groß darf ein Auftrag höchstens sein? | note | Größter Auftrag, den wir übernehmen
 
 # --- companies: money and help -------------------------------------------------------------------------------------------------------------
 
 [company-investoren-finden]
 Bei wem? | kind | Investor; Bank; Stiftung; Hochschule; Coworking
 Was passt zu euch? | nice | Startups; Seed; Beteiligung; Portfolio; Software; Gesundheit; Energie; Nachhaltigkeit; Industrie; Mittelstand; Business Angels
-Wie viel Geld braucht ihr, und wofür? | note
-Was habt ihr schon erreicht? | note
+Wie viel Geld braucht ihr, und wofür? | note | Betrag und Zweck
+Was habt ihr schon erreicht? | note | Das haben wir schon erreicht
 
 [company-investoren-finden--regionale-foerderer]
 Bei wem? | kind | Bank; Stiftung; Investor; Coworking; Rathaus
@@ -1184,27 +1188,27 @@ Was passt zu euch? | nice | Förderung; Gründer; Startups; Fördermittel; Bürg
 [company-foerdermittel-bekommen]
 Bei wem? | kind | Unternehmensberatung; Steuerberater; Bank; Energieberatung
 Wofür? | all | Fördermittel; Investitionszuschuss; Digitalisierung; Forschungszulage; Energieeffizienz; Existenzgründung; Weiterbildung; Neubau; Maschinen
-Was habt ihr vor, und wann soll es losgehen? | note
-Wie viele Leute arbeiten bei euch? | note
+Was habt ihr vor, und wann soll es losgehen? | note | Unser Vorhaben
+Wie viele Leute arbeiten bei euch? | note | Größe des Teams
 
 [company-bankkredit]
 Bei wem? | kind | Bank; Finanzberater
 Wofür? | all | Firmenkunden; Investitionskredit; Betriebsmittelkredit; Leasing; Förderkredit = KfW; Immobilienfinanzierung; Existenzgründung; Bürgschaft; Factoring
-Wie viel, und wofür genau? | note
-Welche Zahlen könnt ihr zeigen? | note
+Wie viel, und wofür genau? | note | Betrag und Zweck
+Welche Zahlen könnt ihr zeigen? | note | Unsere Zahlen
 
 [company-nachfolge-oder-verkauf]
 Bei wem? | kind | Unternehmensberatung; Steuerberater; Anwalt; Bank
 Wobei braucht ihr Hilfe? | all | Nachfolge; Unternehmensbewertung; Käufersuche = Unternehmensverkauf; Übergabe an die Familie = Familiennachfolge; Finanzierung
-Was für ein Betrieb ist es, und wie viele arbeiten dort? | note
-Bis wann? | note
+Was für ein Betrieb ist es, und wie viele arbeiten dort? | note | Der Betrieb
+Bis wann? | note | Zeitrahmen
 
 [company-anwalt-finden]
 Welches Rechtsgebiet? | any | Vertragsrecht; Arbeitsrecht; Gesellschaftsrecht; Markenrecht; Datenschutz; Inkasso; Baurecht; Steuerrecht; Insolvenzrecht; IT-Recht; Wettbewerbsrecht; Vergaberecht; Handelsrecht; Mietrecht = Gewerbemietrecht
 Was ist euch wichtig? | all | @anwalt
 Welche Sprache? | any | @sprachen
-Gibt es eine Frist? | note
-Worum geht es, in zwei Sätzen und ohne Namen? | note
+Gibt es eine Frist? | note | Frist
+Worum geht es, in zwei Sätzen und ohne Namen? | note | Worum es geht
 
 [company-anwalt-finden--vertragsrecht]
 - Welches Rechtsgebiet?
@@ -1235,19 +1239,19 @@ Worum genau? | all | Forderungsmanagement; Mahnverfahren; Zwangsvollstreckung; I
 Worum geht es? | all | Buchhaltung; Lohnbuchhaltung; Jahresabschluss; Existenzgründung; Umsatzsteuer; Betriebsprüfung; Nachfolge; internationales Steuerrecht; Wirtschaftsprüfung
 Für welche Branche? | nice | Handwerk; Gastronomie; Heilberufe; E-Commerce; Baulohn; Vereine; Landwirtschaft; Startups; Immobilien
 Was ist euch wichtig? | all | digitale Buchhaltung; DATEV; Lexware; Parkplatz; barrierefrei
-Wie viele Belege und Mitarbeiter habt ihr im Monat? | note
+Wie viele Belege und Mitarbeiter habt ihr im Monat? | note | Belege und Mitarbeiter
 
 [company-unternehmensberatung]
 Wobei braucht ihr Hilfe? | all | Strategie; Prozessoptimierung; Sanierung; Vertrieb; Digitalisierung; Personalentwicklung; Kostensenkung; Marketing; Nachfolge; Organisationsentwicklung
 Für welche Branche? | nice | Handwerk; Mittelstand; Gastronomie; Industrie; Handel; Gesundheitswesen; Startups
-Was läuft gerade nicht gut? | note
-Bis wann, und mit welchem Budget? | note
+Was läuft gerade nicht gut? | note | Das läuft gerade nicht gut
+Bis wann, und mit welchem Budget? | note | Zeitrahmen und Budget
 
 [company-lieferanten-finden]
 Bei wem? | kind | Großhandel; Hersteller; Hofladen; Bauernhof; Brauerei; Weingut; Kaffeerösterei; Imkerei; Metzgerei; Bäckerei; Druckerei; Gärtner
 Was ist euch wichtig? | all | Bio; regional; Fairtrade; Lieferung; Zertifizierung
-Was genau braucht ihr, wie viel und wie oft? | note
-Bis wann? | note
+Was genau braucht ihr, wie viel und wie oft? | note | Das brauchen wir
+Bis wann? | note | Zeitrahmen
 
 [company-lieferanten-finden--grosshaendler]
 Wofür? | all | Lebensmittel; Getränke > Getränkemarkt; Kaffee > Kaffeerösterei; Gastronomiebedarf; Obst und Gemüse; Fleisch > Metzgerei; Elektro; Sanitär; Baustoffe > Baufachhandel; Büromaterial; Verpackung; Reinigungsmittel; Textilien
@@ -1260,8 +1264,8 @@ Bei wem? | kind | Hofladen; Bauernhof; Weingut; Brauerei; Imkerei; Gärtner; Kä
 Was braucht ihr? | all | Eier; Milch; Käse > Käseladen; Gemüse; Obst; Kartoffeln; Fleisch > Metzgerei; Honig > Imkerei; Wein > Weingut; Bier > Brauerei; Mehl; Kräuter > Gärtner
 
 [company-dienstleister-finden]
-Was genau braucht ihr? | note
-Bis wann, und mit welchem Budget? | note
+Was genau braucht ihr? | note | Das brauchen wir
+Bis wann, und mit welchem Budget? | note | Zeitrahmen und Budget
 
 [company-dienstleister-finden--software-und-it]
 Wobei braucht ihr Hilfe? | all | IT-Support; SAP; Microsoft 365; Cloud; IT-Sicherheit; App-Entwicklung; Webentwicklung; Onlineshop; künstliche Intelligenz; ERP; Netzwerk; Datensicherung; Telefonanlage
@@ -1277,20 +1281,20 @@ Was ist euch wichtig? | all | Express; Umweltpapier; Lieferung; kleine Auflage
 
 [company-dienstleister-finden--reinigung]
 Was soll gereinigt werden? | all | Büroreinigung; Praxisreinigung; Treppenhaus; Fensterreinigung > Fensterreinigung; Industriereinigung; Bauendreinigung; Grundreinigung; Winterdienst; Teppich > Teppichreinigung
-Wie viele Quadratmeter, und wie oft? | note
+Wie viele Quadratmeter, und wie oft? | note | Fläche und Häufigkeit
 
 [company-dienstleister-finden--transport]
 Bei wem? | kind | Spedition; Kurierdienst; Umzugsfirma; Busunternehmen; Taxiunternehmen
 Was soll transportiert werden? | all | Paletten = Stückgut; Express; Kühltransporte; Schwertransport; Gefahrgut; Seefracht; Luftfracht; Umzug > Umzugsfirma; Möbel > Umzugsfirma; Lagerung; Dokumente > Kurierdienst
-Von wo nach wo, und wie oft? | note
+Von wo nach wo, und wie oft? | note | Strecke und Häufigkeit
 
 [company-dienstleister-finden--fotos]
 Was soll fotografiert werden? | all | Produktfotos; Mitarbeiterfotos = Businessportrait; Architektur; Veranstaltungen; Food = Foodfotografie; Imagefilm; Drohne; Social Media
 Was ist euch wichtig? | all | vor Ort; Studio; Express; Bildbearbeitung
 
 [company-raeume-finden]
-Wie groß, und was darf es im Monat kosten? | note
-Ab wann, und für wie viele Leute? | note
+Wie groß, und was darf es im Monat kosten? | note | Größe und Miete
+Ab wann, und für wie viele Leute? | note | Beginn und Größe des Teams
 
 [company-raeume-finden--buero]
 Wo? | kind | Coworking; Immobilienmakler; Hausverwaltung
@@ -1300,8 +1304,8 @@ Was braucht ihr? | all | Büro; Besprechungsraum; Geschäftsadresse; möbliert; 
 Was sucht ihr? | all | Ladenlokal; Lagerhalle; Büro; Praxis = Praxisräume; Gastronomie; Produktionshalle; Grundstück; Rampe; Parkplatz
 
 [company-fahrzeuge-und-geraete-beschaffen]
-Was genau, und wie viele? | note
-Ab wann, und für wie lange? | note
+Was genau, und wie viele? | note | Das brauchen wir
+Ab wann, und für wie lange? | note | Beginn und Dauer
 
 [company-fahrzeuge-und-geraete-beschaffen--firmenwagen]
 Bei wem? | kind | Autohaus; Autovermietung; Gebrauchtwagenhändler
@@ -1319,21 +1323,21 @@ Was ist euch wichtig? | all | Lieferung; Langzeitmiete; mit Fahrer; Notdienst
 [company-firma-absichern]
 Bei wem? | kind | Versicherung; Finanzberater
 Wogegen? | all | Betriebshaftpflicht; Cyberversicherung; Berufshaftpflicht; Firmenrechtsschutz; Inhaltsversicherung; Betriebsunterbrechung; Kfz-Flotte = Flottenversicherung; Gebäudeversicherung; betriebliche Altersvorsorge; D&O-Versicherung
-Was macht ihr, und wie viele seid ihr? | note
-Welche Versicherungen habt ihr schon? | note
+Was macht ihr, und wie viele seid ihr? | note | Über uns
+Welche Versicherungen habt ihr schon? | note | Bestehende Versicherungen
 
 [company-unterkunft-fuer-mitarbeiter-finden]
 Welche Unterkunft? | kind | Monteurzimmer; Ferienwohnung; Pension; Hotel; Hostel
 Für wie viele Personen? | seats
 Was braucht ihr? | all | Küche; Einzelbetten; Parkplatz; WLAN; Waschmaschine; Frühstück; Langzeitmiete
-Von wann bis wann? | note
-Was darf es pro Nacht kosten? | note
+Von wann bis wann? | note | Zeitraum
+Was darf es pro Nacht kosten? | note | Budget pro Nacht
 
 [company-partner-finden]
 Welche Firmen? | kind | Fotograf; Blumenladen; Eventlocation; Catering; Friseur; Hotel; Steuerberater; Anwalt; Werbeagentur; Software; Handwerk; Architekt; Fitnessstudio; Physiotherapie
 Was passt zu euch? | nice | Partner; Kooperation; regional; Hochzeiten; Nachhaltigkeit; Empfehlung; Netzwerk
-Was bringt ihr mit, und was hat der Partner davon? | note
-Wie soll es anfangen? | note
+Was bringt ihr mit, und was hat der Partner davon? | note | Das bringen wir mit
+Wie soll es anfangen? | note | Vorschlag für den Anfang
 
 [company-partner-finden--forschung-und-hochschule]
 - Was passt zu euch?
@@ -1341,8 +1345,8 @@ Bei wem? | kind | Hochschule; Forschungsinstitut; Labor
 Welches Gebiet? | all | künstliche Intelligenz; Energie; Batteriespeicher; Medizintechnik; Werkstoffe; Robotik; Biotechnologie; Wasserstoff; Umwelttechnik; Mobilität; IT-Sicherheit
 
 [company-forschungspartner-finden]
-Was ist euer Ziel, und wie weit seid ihr? | note
-Welches Förderprogramm habt ihr im Blick? | note
+Was ist euer Ziel, und wie weit seid ihr? | note | Ziel und Stand
+Welches Förderprogramm habt ihr im Blick? | note | Förderprogramm
 
 [company-forschungspartner-finden--hochschulen-und-institute]
 Bei wem? | kind | Hochschule; Forschungsinstitut; Labor
@@ -1351,12 +1355,12 @@ Welches Gebiet? | all | künstliche Intelligenz; Energie; Batteriespeicher; Medi
 [company-empfehlungspartner-gewinnen]
 Wer soll euch empfehlen? | kind | Steuerberater; Bank; Anwalt; Notar; Unternehmensberatung; Coworking; Immobilienmakler; Architekt; Versicherung; Finanzberater; Hausverwaltung
 Was passt zu euch? | nice | Firmenkunden; Mittelstand; Unternehmen; Existenzgründung; Handwerk; Netzwerk; Startups
-Was hat der Partner davon? | note
-Wem soll er euch empfehlen? | note
+Was hat der Partner davon? | note | Das haben Sie davon
+Wem soll er euch empfehlen? | note | Passende Kunden für uns
 
 [company-personal-ueber-partner-finden]
-Wen sucht ihr, und ab wann? | note
-Was bietet ihr? | note
+Wen sucht ihr, und ab wann? | note | Wir suchen
+Was bietet ihr? | note | Das bieten wir
 
 [company-personal-ueber-partner-finden--personalvermittler]
 Für welchen Bereich? | all | Pflege; Handwerk; Büro = kaufmännisch; IT; Lager; Produktion; Gastronomie; Ingenieure; Ärzte; Führungskräfte; Fachkräfte aus dem Ausland = internationale Fachkräfte
@@ -1368,8 +1372,8 @@ Was passt zu euch? | nice | Karriereservice; Berufsorientierung; Jobbörse; Prak
 [company-nachwuchs-ueber-schulen-finden]
 Bei wem? | kind | Schule; Gymnasium; Berufsschule; Förderschule; Hochschule; Jugendzentrum
 Was bietet ihr an? | nice | Berufsorientierung; Praktikum; Berufsberatung; Betriebserkundung; Ausbildungsmesse; Girls Day; Projekte
-Welche Plätze habt ihr, und ab wann? | note
-Was erleben die Schüler bei euch? | note
+Welche Plätze habt ihr, und ab wann? | note | Freie Plätze
+Was erleben die Schüler bei euch? | note | Das erleben die Schüler
 
 [company-nachwuchs-ueber-schulen-finden--schulen]
 Welche Schulen? | kind | Schule; Gymnasium; Berufsschule; Förderschule; Jugendzentrum
@@ -1380,28 +1384,28 @@ Welche Fächer passen zu euch? | nice | Elektrotechnik; Maschinenbau; Informatik
 [company-stellplaetze-finden]
 Wo soll es stehen? | kind | Supermarkt; Hotel; Fitnessstudio; Einzelhandel; Tankstelle; Krankenhaus; Schwimmbad; Baumarkt; Kino; Hochschule; Campingplatz; Einkaufszentrum; Coworking
 Was hat ein guter Platz? | nice | Parkplatz; Eingangsbereich; rund um die Uhr = 24/7; Veranstaltungen; Familien; Selbstbedienung
-Wie viel Platz und Strom braucht ihr? | note
-Was bekommt der Partner dafür? | note
+Wie viel Platz und Strom braucht ihr? | note | Platz und Strom
+Was bekommt der Partner dafür? | note | Das haben Sie davon
 
 [company-gemeinsame-aktion-vor-ort]
 Mit wem? | kind | Einzelhandel; Cafe; Restaurant; Blumenladen; Buchhandlung; Modegeschäft; Friseur; Galerie; Weinhandlung; Museum; Bäckerei; Kosmetikstudio
 Was passt zu euch? | nice | Stadtfest; regional; Veranstaltungen; Gutschein; Kundenkarte; Familienbetrieb
-Was habt ihr vor, und wann? | note
-Was kostet es, und was hat jeder davon? | note
+Was habt ihr vor, und wann? | note | Unser Vorhaben
+Was kostet es, und was hat jeder davon? | note | Kosten und Nutzen
 
 [company-presse-erreichen]
 Wen? | kind | Zeitung; Radio
 Was passt zu eurer Nachricht? | nice | Redaktion; Lokales; Wirtschaft; Kultur; Sport; Podcast; Veranstaltungstipps
-Was ist neu daran, und wann passiert es? | note
-Wen kann man dazu sprechen oder fotografieren? | note
+Was ist neu daran, und wann passiert es? | note | Das ist neu
+Wen kann man dazu sprechen oder fotografieren? | note | Für Gespräche und Fotos
 
 [company-ort-fuer-eine-veranstaltung]
 Wo? | kind | Eventlocation; Hotel; Restaurant; Coworking; Schloss; Weingut; Museum; Kegelbahn; Bowlingbahn; Biergarten; Brauerei; Theater
 Für wie viele Personen? | seats
 Was braucht ihr? | all | eigener Raum = separater Raum; Beamer; Catering; Übernachtung; Buffet; Terrasse; Bühne; Parkplatz; barrierefrei; WLAN
 Welches Essen? | all | @essen
-An welchem Tag, und wie lange? | note
-Welches Budget habt ihr? | note
+An welchem Tag, und wie lange? | note | Tag und Dauer
+Welches Budget habt ihr? | note | Budget
 
 [company-ort-fuer-eine-veranstaltung--sommerfest]
 Wo? | kind | Biergarten; Eventlocation; Restaurant; Weingut; Brauerei; Bauernhof; Schloss; Grillplatz; Strandbar; Hotel
@@ -1418,8 +1422,8 @@ Was braucht ihr? | all | Tagungsraum; Beamer; WLAN; Übernachtung; Catering; Gru
 [company-vorteile-fuer-das-team-aushandeln]
 Bei wem? | kind | Fitnessstudio; Yogastudio; Physiotherapie; Restaurant; Cafe; Sprachschule; Schwimmbad; Fahrradladen; Massagestudio; Kletterhalle
 Was passt zu euch? | nice | Firmenfitness; Firmenkunden; Mittagstisch; Gutschein; Präventionskurs
-Wie viele seid ihr? | note
-Was stellt ihr euch vor (Rabatt, Zuschuss, feste Zeiten)? | note
+Wie viele seid ihr? | note | Größe des Teams
+Was stellt ihr euch vor (Rabatt, Zuschuss, feste Zeiten)? | note | Unsere Vorstellung
 
 [company-vorteile-fuer-das-team-aushandeln--mittagessen]
 Bei wem? | kind | Restaurant; Cafe; Bäckerei; Metzgerei; Catering; Imbiss; Bioladen
@@ -1432,48 +1436,48 @@ Welcher Kurs? | any | Deutsch; Englisch; Spanisch; Französisch; Business Englis
 [company-als-redner-gebucht-werden]
 Bei wem? | kind | Hochschule; Bibliothek; Coworking; Volkshochschule; Gemeindezentrum; Hersteller; Krankenhaus; Schule; Kulturzentrum; Bank; Museum
 Was passt zu euch? | nice | Vorträge; Veranstaltungen; Workshops; Weiterbildung; Netzwerk; Gesundheit; Lesungen
-Worüber sprichst du, und wie lange? | note
-Was kostet es, und wo hast du schon gesprochen? | note
+Worüber sprichst du, und wie lange? | note | Thema und Dauer
+Was kostet es, und wo hast du schon gesprochen? | note | Honorar und bisherige Vorträge
 
 [company-etwas-gutes-tun]
 Bei wem? | kind | Tierheim; Tafel; Seniorenheim; Kita; Jugendzentrum; Gemeindezentrum; Förderschule; Hospiz; Kleiderkammer; Verein; Stiftung
 Was passt zu euch? | nice | Ehrenamt; Spenden; Partner; Projekte; Patenschaft; Umwelt; Kinder
-Wie viele seid ihr, und an welchem Tag? | note
-Was könnt ihr mitbringen oder geben? | note
+Wie viele seid ihr, und an welchem Tag? | note | Gruppe und Tag
+Was könnt ihr mitbringen oder geben? | note | Das bringen wir mit
 
 # --- clubs and projects --------------------------------------------------------------------------------------------------------------------
 
 [group-sponsoren-finden]
 Wen fragt ihr? | kind | Bank; Autohaus; Versicherung; Supermarkt; Sportgeschäft; Apotheke; Handwerk; Brauerei; Fitnessstudio; Immobilienmakler; Hersteller; Restaurant; Bauunternehmen; Physiotherapie
 Was passt zu euch? | nice | Sponsoring; Vereine; Spenden; Sport; Jugend; Kultur; regional; Engagement
-Wofür genau ist das Geld oder die Sachspende? | note
-Was bekommt der Sponsor dafür? | note
-Bis wann braucht ihr eine Zusage? | note
+Wofür genau ist das Geld oder die Sachspende? | note | Zweck
+Was bekommt der Sponsor dafür? | note | Das haben Sie davon
+Bis wann braucht ihr eine Zusage? | note | Frist für die Zusage
 
 [group-spenden-und-stiftungen]
 Wen fragt ihr? | kind | Stiftung; Bank; Supermarkt; Einzelhandel; Hersteller; Apotheke; Drogerie; Baumarkt
 Was fördern sie? | nice | Kinder; Jugend; Bildung; Kultur; Umwelt; Soziales; Sport; Gesundheit; Integration; Tierschutz; Denkmalschutz; Senioren
-Wofür ist das Geld, und wie viel fehlt? | note
-Seid ihr gemeinnützig, und bis wann braucht ihr es? | note
+Wofür ist das Geld, und wie viel fehlt? | note | Zweck und Betrag
+Seid ihr gemeinnützig, und bis wann braucht ihr es? | note | Gemeinnützigkeit und Zeitrahmen
 
 [group-preise-fuer-eine-tombola]
 Wen fragt ihr? | kind | Einzelhandel; Restaurant; Friseur; Buchhandlung; Spielzeugladen; Blumenladen; Bäckerei; Schwimmbad; Kino; Sportgeschäft; Weinhandlung; Kosmetikstudio; Zoo; Drogerie
 Was ist gut für euch? | nice | Gutschein; Vereine; Spenden; Engagement; regional
-Wann ist das Fest, und wie viele kommen? | note
-Wofür ist der Erlös? | note
+Wann ist das Fest, und wie viele kommen? | note | Termin und Gäste
+Wofür ist der Erlös? | note | Zweck des Erlöses
 
 [group-ausruestung-und-trikots]
 Wen fragt ihr? | kind | Sportgeschäft; Autohaus; Bank; Handwerk; Versicherung; Physiotherapie; Textildruck; Musikgeschäft; Supermarkt; Fitnessstudio
 Was passt zu euch? | nice | Sponsoring; Vereine; Teamsport; Beflockung; Spenden; Jugend
-Was braucht ihr, wie viel und in welchen Größen? | note
-Was bekommt der Betrieb dafür? | note
+Was braucht ihr, wie viel und in welchen Größen? | note | Das brauchen wir
+Was bekommt der Betrieb dafür? | note | Das haben Sie davon
 
 [group-raum-finden]
 Wo? | kind | Gemeindezentrum; Bibliothek; Kirche; Schule; Jugendzentrum; Seniorentreff; Mehrgenerationenhaus; Kulturzentrum; Restaurant; Eventlocation; Sporthalle; Coworking
 Für wie viele Personen? | seats
 Was braucht ihr? | all | @raum
-An welchen Tagen, und wie lange? | note
-Was könnt ihr zahlen? | note
+An welchen Tagen, und wie lange? | note | Tage und Dauer
+Was könnt ihr zahlen? | note | Budget
 
 [group-raum-finden--fest-oder-konzert]
 Wo? | kind | Eventlocation; Kirche; Theater; Kulturzentrum; Gemeindezentrum; Schloss; Restaurant; Biergarten; Grillplatz; Musikclub
@@ -1485,8 +1489,8 @@ Für welchen Sport? | nice | Volleyball; Basketball; Handball; Fußball; Badmint
 Was braucht ihr? | nice | Vermietung; barrierefrei; Umkleide; Duschen; Parkplatz; Spiegel
 
 [group-helfer-mit-gewerbe]
-Wann und wo ist das Fest, und wie viele kommen? | note
-Welches Budget habt ihr? | note
+Wann und wo ist das Fest, und wie viele kommen? | note | Termin, Ort und Gäste
+Welches Budget habt ihr? | note | Budget
 
 [group-helfer-mit-gewerbe--verpflegung]
 Wer? | kind | Catering; Metzgerei; Bäckerei; Food-Truck; Getränkemarkt; Eisdiele; Brauerei; Imbiss
@@ -1502,8 +1506,8 @@ Was braucht ihr? | all | Plakate; Flyer; Banner > Schilderhersteller; Tontechnik
 Wohin? | kind | Museum; Brauerei; Bäckerei; Hofladen; Bauernhof; Hersteller; Zoo; Schloss; Planetarium; Weingut; Imkerei; Feuerwehr; Zeitung; Wertstoffhof
 Für wie viele Personen? | seats
 Was ist euch wichtig? | all | Führung; Kinder; barrierefrei; Verkostung; Workshops; Parkplatz; kostenlos; Museumspädagogik
-An welchem Tag? | note
-Wie alt sind die Teilnehmer? | note
+An welchem Tag? | note | Tag
+Wie alt sind die Teilnehmer? | note | Alter der Teilnehmer
 
 [group-besichtigung-oder-ausflug--betrieb-ansehen]
 Welcher Betrieb? | kind | Brauerei; Bäckerei; Hofladen; Bauernhof; Hersteller; Weingut; Imkerei; Kaffeerösterei; Brennerei; Zeitung; Radio; Feuerwehr; Wertstoffhof; Sägewerk; Käseladen
@@ -1516,27 +1520,27 @@ Was ist euch wichtig? | all | Vollpension; Selbstversorgung = Küche; Gruppenrä
 [group-presse-erreichen]
 Wen? | kind | Zeitung; Radio
 Was passt zu eurer Nachricht? | nice | Redaktion; Lokales; Vereine; Kultur; Sport; Veranstaltungstipps; Ehrenamt
-Was ist neu daran, und wann passiert es? | note
-Wen kann man dazu sprechen oder fotografieren? | note
+Was ist neu daran, und wann passiert es? | note | Das ist neu
+Wen kann man dazu sprechen oder fotografieren? | note | Für Gespräche und Fotos
 
 [group-flyer-und-plakate-auslegen]
 Wo sollen sie hängen? | kind | Cafe; Bäckerei; Bibliothek; Apotheke; Buchhandlung; Gemeindezentrum; Supermarkt; Arztpraxis; Friseur; Schule; Rathaus; Touristinformation; Kino; Schwimmbad; Bioladen
 Was hilft euch? | nice | Schwarzes Brett; Veranstaltungen; Kultur; Familien; Senioren
-Was steht darauf, und wie groß ist es? | note
-Von wann bis wann soll es hängen? | note
+Was steht darauf, und wie groß ist es? | note | Der Aushang
+Von wann bis wann soll es hängen? | note | Zeitraum
 
 [group-andere-vereine-und-traeger]
 Wen? | kind | Verein; Sportverein; Musikverein; Schule; Kita; Gemeindezentrum; Pflegeeinrichtung; Jugendzentrum; Kulturzentrum; Kirche; Stiftung; Pfadfinder; Tierheim
 Was passt zu euch? | nice | Projekte; Kooperation; Ehrenamt; Jugendarbeit; Integration; Veranstaltungen; Umwelt; Inklusion
-Was habt ihr zusammen vor? | note
-Was bringt ihr mit? | note
+Was habt ihr zusammen vor? | note | Unsere Idee
+Was bringt ihr mit? | note | Das bringen wir mit
 
 [group-andere-vereine-und-traeger--vereine]
 Welche Vereine? | kind | Verein; Sportverein; Musikverein; Schützenverein; Kleingartenverein; Schachverein; Pfadfinder; Turnverein; Fußballverein
 
 [group-fachliche-hilfe]
-Worum geht es genau, und gibt es eine Frist? | note
-Wie groß ist euer Verein? | note
+Worum geht es genau, und gibt es eine Frist? | note | Worum es geht
+Wie groß ist euer Verein? | note | Unser Verein
 
 [group-fachliche-hilfe--vereinsrecht]
 Worum genau? | all | Vereinsrecht; Vereinsgründung > Notar; Satzung; Gemeinnützigkeit > Steuerberater; Vorstandshaftung; Stiftungsrecht
@@ -1548,30 +1552,30 @@ Worum genau? | all | Vereine; Gemeinnützigkeit; Spendenbescheinigung; Buchhaltu
 [group-praktikumsplaetze-fuer-eine-klasse]
 Wo? | kind | Handwerk; Kita; Einzelhandel; Werkstatt; Krankenhaus; Seniorenheim; Bank; Software; Architekt; Apotheke; Hotel; Restaurant; Tierarzt; Zeitung; Hersteller
 Was passt gut? | nice | Praktikum; Schülerpraktikum; Ausbildung; Berufsorientierung; Girls Day
-Wie viele Plätze, und in welchen Wochen? | note
-Wie alt sind die Schüler? | note
+Wie viele Plätze, und in welchen Wochen? | note | Plätze und Wochen
+Wie alt sind die Schüler? | note | Alter der Schüler
 
 [group-referenten-und-workshops-holen]
 Wen? | kind | Beratungsstelle; Hochschule; Verein; Volkshochschule; Bibliothek; Polizei; Museum; Musikschule; Kampfsportschule; Feuerwehr
 Worüber? | all | Medien; Gewaltprävention; Ernährung; Klima; Erste Hilfe; Sucht; Finanzen; Integration; Gesundheit; Kunst; Technik; Demokratie
 Was braucht ihr? | nice | Vorträge; Workshops; Schulungen; Fortbildung; kostenlos
-Für wen, wie viele und an welchem Tag? | note
-Welches Budget habt ihr? | note
+Für wen, wie viele und an welchem Tag? | note | Gruppe und Tag
+Welches Budget habt ihr? | note | Budget
 
 [group-mit-der-stadt-zusammenarbeiten]
 Wen? | kind | Rathaus; Behörde; Bibliothek; Jugendzentrum; Polizei; Feuerwehr; Wertstoffhof
 Worum geht es? | nice | Grünflächen; Stadtplanung; Kultur; Jugend; Sport; Ehrenamt; Klimaschutz; Zuschüsse; Verkehr; Integration
-Was habt ihr vor, und wo genau? | note
-Was braucht ihr von der Stadt? | note
+Was habt ihr vor, und wo genau? | note | Unser Vorhaben
+Was braucht ihr von der Stadt? | note | Das brauchen wir
 
 # --- people --------------------------------------------------------------------------------------------------------------------------------
 
 [person-gruppen-und-orte-finden]
 Wo? | kind | Sportverein; Gemeindezentrum; Bibliothek; Kulturzentrum; Jugendzentrum; Seniorentreff; Mehrgenerationenhaus; Volkshochschule; Spieleladen; Cafe; Musikverein; Kleingartenverein; Kirchengemeinde; Kletterhalle
-Was machst du gern? | all | Stricken > Wollladen; Spieleabend > Spieleladen; Kochen; Singen = Chor > Musikverein; Wandern; Lesen = Lesekreis; Tanzen > Tanzschule; Sprachen = Sprachcafé; Gärtnern > Kleingartenverein; Reparieren = Repair Café; Musik > Musikverein; Schach > Schachverein; Fotografieren; Yoga > Yogastudio
+Was machst du gern? | all | Stricken > Wollladen; Spieleabend > Spieleladen; Kochen > Kochschule; Singen = Chor > Musikverein; Wandern; Lesen = Lesekreis; Tanzen > Tanzschule; Sprachen = Sprachcafé; Gärtnern > Kleingartenverein; Reparieren = Repair Café; Musik > Musikverein; Schach > Schachverein; Fotografieren > Volkshochschule; Yoga > Yogastudio
 Was ist dir wichtig? | all | kostenlos; Senioren; Jugendliche; Frauen; Eltern; Anfänger; barrierefrei; queer
 Wann hast du Zeit? | time
-Was möchtest du vorher fragen? | note
+Was möchtest du vorher fragen? | note | Meine Frage vorab
 
 [person-gruppen-und-orte-finden--spielelaeden]
 Was machst du gern? | all | Spieleabend; Turniere; Brettspiele; Sammelkarten; Magic; Pokémon; Tabletop; Rollenspiel; Schach
@@ -1592,48 +1596,84 @@ Worum geht es? | any | Selbsthilfegruppe; Depression; Sucht = Suchtberatung; Kre
 
 [person-ehrenamt-finden]
 Wo? | kind | Tierheim; Tafel; Seniorenheim; Jugendzentrum; Gemeindezentrum; Kleiderkammer; Hospiz; Feuerwehr; Sportverein; Bibliothek; Museum; Stiftung; Beratungsstelle; Verein
-Was möchtest du tun? | nice | Ehrenamt; Vorlesen; Besuchsdienst; Hausaufgabenhilfe; Gassigehen; Fahrdienst; Kochen; Übersetzen; Naturschutz; Trainer
-Wie viel Zeit hast du, und an welchen Tagen? | note
-Was kannst du gut? | note
+Wem möchtest du helfen? | nice | Kinder > Jugendzentrum, Grundschule; Jugendliche > Jugendzentrum; ältere Menschen = Senioren > Seniorenheim, Seniorentreff; Tiere > Tierheim; Geflüchtete > Beratungsstelle; Kranke > Hospiz, Krankenhaus; Menschen in Not = Obdachlose > Tafel, Kleiderkammer; Natur = Naturschutz; Kultur > Museum, Bibliothek; Sport > Sportverein; Feuerwehr und Rettung = Feuerwehr > Feuerwehr
+Was möchtest du tun? | nice | Vorlesen > Bibliothek, Seniorenheim; Besuchsdienst > Seniorenheim; Hausaufgabenhilfe > Jugendzentrum, Grundschule; Gassigehen > Tierheim; Fahrdienst > Tafel; Kochen > Tafel; Übersetzen > Beratungsstelle; Trainer > Sportverein; Verkauf im Secondhand-Laden = Kleiderkammer > Kleiderkammer; Büro
+Wie viel Zeit hast du, und an welchen Tagen? | note | Zeit und Tage
+Was kannst du gut? | note | Das kann ich gut
 
 [person-ehrenamt-finden--mit-tieren]
+- Wem möchtest du helfen?
 Wo? | kind | Tierheim; Tierpark; Zoo; Bauernhof; Reitstall
-Was möchtest du tun? | nice | Gassigehen; Katzen; Hunde; Pferde; Wildtiere; Pflegestelle; Tierschutz; Ehrenamt
+Was möchtest du tun? | nice | Gassigehen; Katzen; Hunde; Pferde; Wildtiere; Pflegestelle; Tierschutz
 
 [person-ehrenamt-finden--mit-kindern-und-jugendlichen]
+- Wem möchtest du helfen?
 Wo? | kind | Jugendzentrum; Gemeindezentrum; Schule; Grundschule; Kita; Sportverein; Bibliothek; Pfadfinder; Förderschule
-Was möchtest du tun? | nice | Hausaufgabenhilfe; Vorlesen; Trainer; Patenschaft; Ferienbetreuung; Ehrenamt; Musik
+Was möchtest du tun? | nice | Hausaufgabenhilfe; Vorlesen; Trainer; Patenschaft; Ferienbetreuung; Musik
 
 [person-ehrenamt-finden--mit-aelteren-menschen]
+- Wem möchtest du helfen?
 Wo? | kind | Seniorenheim; Tagespflege; Seniorentreff; Hospiz; Pflegedienst; Mehrgenerationenhaus; Gemeindezentrum
-Was möchtest du tun? | nice | Besuchsdienst; Vorlesen; Spaziergang; Musik; Fahrdienst; Computerhilfe; Hospizbegleitung; Ehrenamt
+Was möchtest du tun? | nice | Besuchsdienst; Vorlesen; Spaziergang; Musik; Fahrdienst; Computerhilfe; Hospizbegleitung
 
 [person-ehrenamt-finden--umwelt-und-natur]
+- Wem möchtest du helfen?
 Wo? | kind | Verein; Kleingartenverein; Tierpark; Gemeindezentrum; Bauernhof
 Was möchtest du tun? | nice | Naturschutz; Garten; Müll sammeln = Müllsammelaktion; Vogelschutz; Wald; Klimaschutz; Repair Café; Foodsharing
 
 [company-vor-ort-sichtbar-werden]
 Wo soll man euch sehen? | kind | Bibliothek; Gemeindezentrum; Cafe; Bäckerei; Apotheke; Arztpraxis; Friseur; Fitnessstudio; Supermarkt; Schule; Kita; Rathaus; Hotel; Touristinformation; Bioladen; Physiotherapie
 Was hilft euch? | nice | Schwarzes Brett; Aushang; Veranstaltungen; Familien; Senioren; Kultur
-Was steht auf dem Aushang, und wie groß ist er? | note
-Von wann bis wann soll er hängen? | note
+Was steht auf dem Aushang, und wie groß ist er? | note | Der Aushang
+Von wann bis wann soll er hängen? | note | Zeitraum
 
 [group-hilfsangebot-bekannt-machen]
 Wo erreicht ihr die Menschen? | kind | Bibliothek; Gemeindezentrum; Apotheke; Arztpraxis; Kinderarzt; Kita; Schule; Beratungsstelle; Tafel; Kleiderkammer; Kirche; Rathaus; Supermarkt; Volkshochschule; Seniorentreff; Hausarzt
 Was hilft euch? | nice | Schwarzes Brett; Aushang; Beratung; Integration; Familien; Senioren
-Was steht auf dem Aushang, und wie groß ist er? | note
-Von wann bis wann soll er hängen? | note
+Was steht auf dem Aushang, und wie groß ist er? | note | Der Aushang
+Von wann bis wann soll er hängen? | note | Zeitraum
 
 # --- people --------------------------------------------------------------------------------------------------------------------------------
 # What is chosen here also goes into the searches on other sites, see where.txt.
 
 [person-freunde-finden]
-Was wollt ihr zusammen machen? | nice | Kochen; Kino; Spieleabend; Wandern; Tanzen; Sport; Musik; Kultur; Handarbeit; Reisen
-Was sollen andere über dich wissen? | note
+Was wollt ihr zusammen machen? | nice | Kochen > Kochschule; Kino > Kino; Spieleabend > Spieleladen; Wandern; Tanzen > Tanzschule; Sport > Sportverein; Musik > Musikverein; Kultur > Kulturzentrum; Handarbeit > Wollladen; Reisen
+Wo triffst du gern Leute? | kind | Sportverein; Gemeindezentrum; Volkshochschule; Kulturzentrum; Spieleladen; Tanzschule; Kletterhalle; Kochschule; Musikverein; Mehrgenerationenhaus; Kirchengemeinde; Cafe; Kneipe; Buchhandlung
+Was sollen andere über dich wissen? | note | Über mich
+
+[person-freunde-finden--eltern-mit-kindern]
+- Was wollt ihr zusammen machen?
+- Wo triffst du gern Leute?
+Was sucht ihr? | nice | Krabbelgruppe; Spielgruppe; Elterncafé; Spielplatz; Eltern-Kind-Turnen > Turnverein; Babyschwimmen > Schwimmschule; Basteln; Musikgarten > Musikschule
+
+[person-freunde-finden--ab-60]
+- Was wollt ihr zusammen machen?
+Was machst du gern? | nice | Kartenspiele; Gymnastik > Turnverein; Gedächtnistraining; Tanzen > Tanzschule; Ausflüge; Handarbeit; Singen = Chor > Musikverein; Mittagstisch; Computer; Boule > Bouleverein
+
+[person-freunde-finden--brieffreundschaft]
+- Was wollt ihr zusammen machen?
+- Wo triffst du gern Leute?
+Worüber schreibst du gern? | nice | Reisen; Bücher; Musik; Tiere; Garten; Kochen; Sprachen; Geschichte; Fotografie
+
+[person-freunde-finden--zum-sprachenlernen]
+- Was wollt ihr zusammen machen?
+Welche Sprache übst du? | nice | Deutsch; @sprachen; Japanisch; Chinesisch; Portugiesisch
 
 [person-partner-fuer-ein-hobby]
-Welches Hobby? | nice | Laufen; Tennis; Klettern; Radfahren; Wandern; Schwimmen; Badminton; Tischtennis; Schach; Brettspiele; Gitarre; Gesang; Fotografie; Malen; Tanzen; Yoga
-Wie gut bist du darin, und wann hast du Zeit? | note
+Welches Hobby? | any | Laufen > Leichtathletik; Tennis > Tennisverein; Klettern > Kletterhalle; Radfahren > Fahrradladen; Wandern > Outdoorladen; Schwimmen > Hallenbad, Schwimmschule; Fußball > Fußballverein; Badminton > Badminton; Tischtennis > Tischtennisverein; Schach > Schachverein; Brettspiele > Spieleladen; Gitarre > Musikschule; Gesang = Chor > Musikverein; Fotografie; Malen > Atelier; Tanzen > Tanzschule; Yoga > Yogastudio; Reiten > Reitstall; Angeln > Angelverein; Segeln > Segelschule; Dart > Dart; Billard > Billard; Modellbau > Modellbauladen; Töpfern > Töpferei; Nähen > Nähmaschinenladen; Stricken > Wollladen; Kochen > Kochschule
+Wie gut bist du darin, und wann hast du Zeit? | note | Können und Zeiten
+
+[person-partner-fuer-ein-hobby--laufen-und-sport]
+- Welches Hobby?
+Welcher Sport? | any | @sport
+
+[person-partner-fuer-ein-hobby--wandern-und-radfahren]
+- Welches Hobby?
+Was genau? | any | Wandern > Outdoorladen; Radtour > Fahrradladen; Rennrad > Fahrradladen; Mountainbike > Fahrradladen; Nordic Walking; Klettern > Kletterhalle; Kajak > Kanuverleih; Skifahren
+
+[person-partner-fuer-ein-hobby--fotografie-und-kunst]
+- Welches Hobby?
+Was machst du? | any | Fotografie; Malen > Atelier; Zeichnen > Atelier; Töpfern > Töpferei; Theater > Theater; Stricken > Wollladen; Nähen > Nähmaschinenladen; Schreiben = Schreibwerkstatt > Bibliothek; Basteln > Bastelladen
 
 [person-partner-fuer-ein-hobby--musik-machen]
 - Welches Hobby?
@@ -1641,211 +1681,256 @@ Was spielst oder suchst du? | nice | Gitarre; Bass; Schlagzeug; Klavier; Gesang;
 
 [person-partner-fuer-ein-hobby--brettspiele-und-gaming]
 - Welches Hobby?
-Was willst du spielen? | nice | Brettspiele; Rollenspiel; Schach; Skat; Poker; Kartenspiele; Doppelkopf
+Was willst du spielen? | nice | Brettspiele; Rollenspiel; Schach > Schachverein; Skat; Poker; Kartenspiele; Doppelkopf; Sammelkarten; Tabletop; Videospiele > Videospielladen; Dart > Dart; Billard > Billard
 
 [person-reisepartner-finden]
-Was für eine Reise? | nice | Städtereise; Wandern; Strand; Rundreise; Radreise; Camping; Kreuzfahrt; Skifahren
-Wohin, wann und wie lange? | note
+Was für eine Reise? | nice | Städtereise; Wandern > Outdoorladen; Strand; Rundreise; Radreise > Fahrradladen; Camping; Kreuzfahrt; Skifahren; Sprachreise > Sprachschule
+Wohin, wann und wie lange? | note | Ziel und Reisezeit
 
 [person-eigene-gruppe-gruenden]
+Wo wollt ihr euch treffen? | kind | Cafe; Gemeindezentrum; Bibliothek; Kulturzentrum; Kneipe; Restaurant; Buchhandlung; Kirchengemeinde; Mehrgenerationenhaus; Spieleladen; Volkshochschule; Sporthalle
 Was braucht ihr? | nice | eigener Raum = separater Raum; kostenlos; barrierefrei; Küche; Beamer; WLAN
-Worum geht es in der Gruppe, und wie oft trefft ihr euch? | note
+Worum geht es in der Gruppe, und wie oft trefft ihr euch? | note | Die Gruppe
+
+[person-eigene-gruppe-gruenden--selbsthilfegruppe]
+- Wo wollt ihr euch treffen?
+Wer kann beim Start helfen? | kind | Beratungsstelle; Krankenhaus; Gemeindezentrum; Mehrgenerationenhaus; Kirchengemeinde; Volkshochschule; Psychotherapie
+
+[person-eigene-gruppe-gruenden--nachbarschaft]
+Worum geht es? | about | Straßenfest; Gemeinschaftsgarten; Tauschring; Spielstraße; Repair Café; Nachbarschaftshilfe; Lesekreis | Worum es geht
 
 [person-nachbarn-kennenlernen]
-Was hast du vor? | nice | Kennenlernen; Grillen; Flohmarkt; Nachbarschaftshilfe; Straßenfest
-Was sollen die Nachbarn wissen? | note
+Was hast du vor? | about | Kennenlernen; Grillen; Flohmarkt; Nachbarschaftshilfe; Straßenfest | Mein Vorhaben
+Was sollen die Nachbarn wissen? | note | Gut zu wissen
 
 [person-tauschen-und-teilen]
-Was möchtest du tauschen oder teilen? | nice | Werkzeug; Bücher; Kleidung; Spielzeug; Garten; Lebensmittel; Fahrrad; Nachhilfe
-Was hast du, und was suchst du dafür? | note
+Was möchtest du tauschen oder teilen? | about | Werkzeug; Bücher; Kleidung; Spielzeug; Garten; Lebensmittel; Fahrrad; Pflanzen; Nachhilfe; Küchengeräte | Zum Tauschen oder Teilen
+Was hast du, und was suchst du dafür? | note | Angebot und Wunsch
 
 [person-zeitzeugen-und-erinnerungen-finden]
-Was suchst du? | nice | Zeitzeugen; Fotos; Briefe; Filme; Dokumente
-Um welchen Ort und welche Zeit geht es? | note
+Wer könnte etwas wissen? | kind | Museum; Bibliothek; Zeitung; Seniorenheim; Verein; Kirchengemeinde; Schule; Rathaus; Gemeindezentrum
+Was suchst du? | about | Zeitzeugen; Fotos; Briefe; Filme; Dokumente | Ich suche
+Um welchen Ort und welche Zeit geht es? | note | Ort und Zeit
 
 [person-partner-fuers-leben-finden]
-Was machst du gern? | nice | Tanzen; Kochen; Wandern; Lesen; Musik; Sport; Kultur; Reisen; Radfahren; Tiere
-Was wünschst du dir? | note
+Was machst du gern? | nice | Tanzen > Tanzschule; Kochen > Kochschule; Wandern; Lesen > Buchhandlung; Musik; Sport > Sportverein; Kultur > Kulturzentrum; Reisen > Reisebüro; Radfahren; Tiere; Klettern > Kletterhalle; Yoga > Yogastudio; Wein > Weinbar
+Wo möchtest du jemanden treffen? | kind | Tanzschule; Kochschule; Volkshochschule; Sportverein; Kulturzentrum; Kletterhalle; Yogastudio; Buchhandlung; Bar; Weinbar; Reisebüro
+Was wünschst du dir? | note | Das wünsche ich mir
 
 [person-mitbewohner-finden]
-Was für eine WG? | nice | Studenten-WG; Berufstätige; Familien-WG; Senioren-WG; möbliert; Haustiere; ruhig; gesellig
-Ab wann, wie groß und wie teuer? | note
+Was für eine WG? | about | Studenten-WG > Studentenwohnheim, Hochschule; Berufstätige; Familien-WG; Senioren-WG > Seniorentreff, Betreutes Wohnen; möbliert; Haustiere; ruhig; gesellig | Unsere WG
+Ab wann, wie groß und wie teuer? | note | Einzug, Größe und Miete
 
 [person-nachmieter-finden]
-Was hat die Wohnung? | nice | Balkon; Einbauküche; Garten; Stellplatz; Aufzug; Haustiere; möbliert
-Wie groß, wie teuer, und ab wann? | note
+Was hat die Wohnung? | about | Balkon; Einbauküche; Garten; Stellplatz; Aufzug; Haustiere; möbliert | Die Wohnung hat
+Wie groß, wie teuer, und ab wann? | note | Größe, Miete und Einzug
 
 [person-hilfe-suchen-oder-anbieten]
-Wobei? | nice | Kinderbetreuung; Hunde; Katzen; Einkaufen; Putzen; Garten; Umzug; Nachhilfe; Fahrdienst; Computer
-Suchst du Hilfe, oder bietest du sie an? | note
-Wann und wie oft? | note
+Wobei? | about | Kinderbetreuung > Kita, Tagesmutter; Hunde > Tierpension, Hundeschule; Katzen > Tierpension; Einkaufen; Putzen > Reinigung; Garten > Gärtner; Umzug > Umzugsfirma; Nachhilfe > Nachhilfe; Fahrdienst; Computer > Elektronikreparatur | Hilfe bei
+Suchst du Hilfe, oder bietest du sie an? | note | Worum es geht
+Wann und wie oft? | note | Wann und wie oft
+
+[person-hilfe-suchen-oder-anbieten--babysitter]
+- Wobei?
+Was ist dir wichtig? | about | abends; am Wochenende; regelmäßig; Erfahrung mit Babys; Erste Hilfe am Kind; Hausaufgaben; Englisch | Wichtig ist mir
+
+[person-hilfe-suchen-oder-anbieten--nachhilfe]
+Wobei? | about | Mathe; Deutsch; Englisch; Physik; Chemie; Latein; Französisch; Spanisch; Grundschule; Abitur | Hilfe bei
+
+[person-hilfe-suchen-oder-anbieten--haushalt-und-garten]
+Wobei? | about | Putzen > Reinigung; Einkaufen; Kochen; Bügeln; Fensterputzen > Fensterreinigung; Garten > Gärtner; Handwerk; Schneeräumen | Hilfe bei
+
+[person-hilfe-suchen-oder-anbieten--tiere-betreuen]
+Wobei? | about | Hunde > Hundeschule; Katzen; Kaninchen; Vögel; Pferde > Reitstall; Gassigehen; Urlaubsbetreuung | Hilfe bei
+
+[person-hilfe-suchen-oder-anbieten--mitfahrgelegenheit]
+Wobei? | about | Weg zur Arbeit; Weg zur Hochschule > Hochschule; Schulweg > Schule; Wochenendfahrt; Einkaufsfahrt; Arztbesuch | Hilfe bei
 
 [person-etwas-verkaufen-oder-suchen]
-Was ist es? | nice | Fahrrad; Möbel; Kleidung; Bücher; Handy; Computer; Kindersachen; Spielzeug; Musikinstrument; Werkzeug; Haushaltsgeräte; Schallplatten
-In welchem Zustand, und zu welchem Preis? | note
+Was ist es? | kind | Fahrrad = Fahrradladen; Möbel = Antiquitätenladen; Kleidung = Secondhand; Kindersachen = Babyladen; Bücher = Buchhandlung; Handy = Handyladen; Computer = Elektronikreparatur; Spielzeug = Spielzeugladen; Videospiele = Videospielladen; Musikinstrument = Musikgeschäft; Schallplatten = Plattenladen; Haushaltsgeräte = Haushaltsgeräte; Schmuck und Gold = Goldankauf; Auto = Gebrauchtwagenhändler; Motorrad = Motorradhändler
+Was ist dir wichtig? | nice | Ankauf; gebraucht; Kommission; Tausch
+In welchem Zustand, und zu welchem Preis? | note | Zustand und Preis
 
 [person-vermisstes-wiederfinden]
-Was wird vermisst? | nice | Schlüssel; Handy; Geldbeutel; Rucksack; Ausweis; Fahrrad; Schmuck; Brille
-Wo und wann zuletzt gesehen? | note
+Was wird vermisst? | about | Schlüssel; Handy; Geldbeutel; Rucksack; Ausweis; Fahrrad; Schmuck; Brille | Vermisst wird
+Wo und wann zuletzt gesehen? | note | Zuletzt gesehen
 
 [person-vermisstes-wiederfinden--entlaufenes-tier]
 - Was wird vermisst?
-Welches Tier? | nice | Katzen; Hunde; Vögel; Kaninchen; Schildkröten
-Woran erkennt man es? | note
+Welches Tier? | about | Katzen; Hunde; Vögel; Kaninchen; Schildkröten | Vermisst wird
+Woran erkennt man es? | note | Erkennungszeichen
+
+[person-vermisstes-wiederfinden--etwas-gefunden]
+- Was wird vermisst?
+- Wo und wann zuletzt gesehen?
+Was hast du gefunden? | about | Schlüssel; Handy; Geldbeutel; Rucksack; Ausweis; Fahrrad; Schmuck; Brille; Katzen; Hunde | Das habe ich gefunden
+Wo und wann hast du es gefunden? | note | Gefunden
 
 [person-von-arbeitgebern-gefunden-werden]
 In welchem Bereich? | nice | IT; Marketing; Vertrieb; Pflege; Technik; Verwaltung; Logistik; Gastronomie; Handwerk; Finanzen
-Was hast du gelernt, und was kannst du gut? | note
+Was hast du gelernt, und was kannst du gut? | note | Das bringe ich mit
 
 [person-netzwerk-aufbauen]
-Mit wem möchtest du reden? | nice | Einkauf; Vertrieb; Marketing; IT; Personalwesen; Finanzen; Gründer; Forschung; Führungskräfte
-Worüber, und was bringst du mit? | note
+Mit wem möchtest du reden? | about | Einkauf; Vertrieb; Marketing; IT; Personalwesen; Finanzen; Gründung; Forschung; Geschäftsführung | Austausch mit Leuten aus
+Worüber, und was bringst du mit? | note | Thema und Erfahrung
 
 [person-unterricht-anbieten]
-Was unterrichtest du? | nice | Gitarre; Klavier; Gesang; Mathe; Deutsch; Englisch; Spanisch; Yoga; Nähen; Computer; Smartphone; Malen
-Für wen, und was kostet eine Stunde? | note
+Was unterrichtest du? | nice | Gitarre > Musikschule, Musikgeschäft; Klavier > Musikschule; Gesang > Musikschule; Mathe > Nachhilfe; Deutsch > Sprachschule; Englisch > Sprachschule; Spanisch > Sprachschule; Yoga > Yogastudio; Tanzen > Tanzschule; Nähen > Nähmaschinenladen; Computer; Smartphone > Seniorentreff; Malen > Atelier; Kochen > Kochschule
+Für wen, und was kostet eine Stunde? | note | Für wen und zu welchem Preis
+
+[person-unterricht-anbieten--musik]
+Was unterrichtest du? | nice | Gitarre; Klavier; Gesang; Schlagzeug; Geige; Cello; Flöte; Saxophon; Trompete; Akkordeon; Ukulele; Chor
+
+[person-unterricht-anbieten--sprachen-und-schulfaecher]
+Was unterrichtest du? | nice | Mathe; Deutsch; Englisch; Französisch; Spanisch; Italienisch; Latein; Physik; Chemie; Informatik; Türkisch; Arabisch
+
+[person-unterricht-anbieten--computer-und-handy]
+Was unterrichtest du? | nice | Smartphone; Computer; Internet; Office; Fotobearbeitung; Programmieren; künstliche Intelligenz; Online-Banking
+
+[person-unterricht-anbieten--sport-und-handarbeit]
+Was unterrichtest du? | nice | Yoga; Pilates; Tanzen > Tanzschule; Gymnastik > Turnverein; Selbstverteidigung > Kampfsportschule; Schwimmen > Schwimmschule; Nähen > Nähmaschinenladen; Stricken; Töpfern > Töpferei; Malen > Atelier
 
 [person-mitgruender-finden]
-Was soll die Person können? | nice | Softwareentwicklung; Vertrieb; Marketing; Design; Finanzen; Produktentwicklung; künstliche Intelligenz
-Wie weit ist die Idee? | note
+Was soll die Person können? | about | Softwareentwicklung; Vertrieb; Marketing; Design; Finanzen; Produktentwicklung; künstliche Intelligenz | Gesucht wird jemand für
+Wie weit ist die Idee? | note | Stand der Idee
 
 [person-fuer-ein-thema-bekannt-werden]
-Was kannst du anbieten? | nice | Gastbeitrag; Vortrag; Interview; Workshop; Podcast
-Was ist dein Thema, und was weißt du, das andere nicht wissen? | note
+Was kannst du anbieten? | about | Gastbeitrag; Vortrag; Interview; Workshop; Podcast | Das biete ich an
+Was ist dein Thema, und was weißt du, das andere nicht wissen? | note | Mein Thema
 
 [person-lerngruppe-finden]
-Welches Fach? | nice | Statistik; Mathe; BWL; Jura; Medizin; Informatik; Physik; Chemie; Deutsch; Englisch; Psychologie
-Für welche Prüfung, und wann? | note
+Welches Fach? | about | Statistik; Mathe; BWL; Jura; Medizin; Informatik; Physik; Chemie; Deutsch; Englisch; Psychologie | Fach
+Für welche Prüfung, und wann? | note | Prüfung und Termin
 
 [person-publikum-fuer-meine-kunst-finden]
-Was machst du? | nice | Malerei; Fotografie; Keramik; Comics; Musik; Lesung; Kurzfilm; Skulpturen; Illustration
-Wo kann man deine Arbeiten sehen? | note
+Was machst du? | nice | Malerei > Galerie; Fotografie > Galerie; Keramik > Töpferei; Comics > Comicladen; Musik > Musikclub, Kneipe; Lesung > Buchhandlung, Bibliothek; Kurzfilm > Kino; Skulpturen > Galerie; Illustration > Galerie, Buchhandlung; Theater > Theater
+Wo kann man deine Arbeiten sehen? | note | Meine Arbeiten
 
 [person-geld-fuer-mein-projekt-sammeln]
 Welcher Bereich? | nice | Kultur; Film; Musik; Bildung; Umwelt; Soziales; Sport; Technik
-Wie viel, wofür, und bis wann? | note
+Wie viel, wofür, und bis wann? | note | Betrag, Zweck und Termin
 
 [person-zu-etwas-einladen]
-Was ist es? | nice | Konzert; Lesung; Ausstellung; Flohmarkt; Workshop; Party; Theater
-Wann und wo findet es statt? | note
+Was ist es? | about | Konzert; Lesung; Ausstellung; Flohmarkt; Workshop; Party; Theater | Art der Veranstaltung
+Wann und wo findet es statt? | note | Termin und Ort
 
 [person-klassentreffen-organisieren]
 Wer kann helfen? | nice | Förderverein; Ehemalige; Sekretariat; Jahrbuch
-Welche Schule und welcher Jahrgang? | note
+Welche Schule und welcher Jahrgang? | note | Schule und Jahrgang
 
 [company-angebot-bekannt-machen]
-Wen wollt ihr erreichen? | nice | Familien; Senioren; Studierende; Berufstätige; Touristen; Kinder; Vereine; Unternehmen
-Was ist neu, und was hat der Partner davon? | note
+Wen wollt ihr erreichen? | nice | @publikum
+Was ist neu, und was hat der Partner davon? | note | Das ist neu
 
 [company-kunden-ueber-linkedin-gewinnen]
 Welche Firmen? | kind | @kunden
 Was passt zu euch? | nice | Familienunternehmen; Mittelstand; Export; Nachhaltigkeit; Digitalisierung; Forschung; sucht gerade Leute = wir suchen
-Welches Problem löst ihr? | note
+Welches Problem löst ihr? | note | Das lösen wir
 
 [company-stammkunden-halten]
-Was wollt ihr zusammen machen? | nice | Gutscheine; Verkostung; Kundenkarte; Veranstaltung; Rabatt
-Wer sind eure Stammkunden? | note
+Was wollt ihr zusammen machen? | about | Gutscheine; Verkostung; Kundenkarte; Veranstaltung; Rabatt | Unsere Idee
+Wer sind eure Stammkunden? | note | Unsere Stammkunden
 
 [company-aenderung-mitteilen]
 Wer soll es weitersagen? | nice | Lokales; Branchenverzeichnis; Newsletter; Amtsblatt; Stadtplan
-Was ändert sich, und ab wann? | note
+Was ändert sich, und ab wann? | note | Das ändert sich
 
 [company-weiterempfohlen-werden]
-Wie soll es laufen? | nice | gegenseitige Empfehlung = Empfehlungen; Provision; Gutscheine; Bewertungen
-Wer empfiehlt euch heute schon? | note
+Wie soll es laufen? | about | gegenseitige Empfehlung = Empfehlungen; Provision; Gutscheine; Bewertungen | So stellen wir uns das vor
+Wer empfiehlt euch heute schon? | note | Wer uns schon empfiehlt
 
 [company-freie-termine-fuellen]
-Wen wollt ihr erreichen? | nice | Familien; Senioren; Studierende; Berufstätige; Touristen; Unternehmen
-Welche Termine sind frei? | note
+Wen wollt ihr erreichen? | nice | @publikum
+Welche Termine sind frei? | note | Freie Termine
 
 [company-vorbestellungen-sammeln]
 Wer passt dazu? | nice | Neuheiten; regionale Produkte; Geschenke; Handgemachtes; Veranstaltung
-Was kommt wann, und zu welchem Preis? | note
+Was kommt wann, und zu welchem Preis? | note | Neuheit, Termin und Preis
 
 [company-eigene-leserschaft-aufbauen]
-Was könnt ihr anbieten? | nice | Gastbeitrag; Interview; Podcast; Newsletter; Vortrag
-Worum geht es, und für wen? | note
+Was könnt ihr anbieten? | about | Gastbeitrag; Interview; Podcast; Newsletter; Vortrag | Das bieten wir an
+Worum geht es, und für wen? | note | Worum es geht
 
 [company-offene-stelle-bekannt-machen]
 Wen sucht ihr? | nice | Verkauf; Koch; Elektriker; Pflege; Büro; IT; Lager; Fahrer; Reinigung; Service; Handwerk
-Wie viele Stunden, ab wann, und was zahlt ihr? | note
+Wie viele Stunden, ab wann, und was zahlt ihr? | note | Stunden, Beginn und Lohn
 
 [company-als-arbeitgeber-bekannt-werden]
-Was bietet ihr an? | nice | Praktikum; Ausbildung; Betriebsbesichtigung; Ferienjob; Duales Studium
-Was ist bei euch anders als anderswo? | note
+Was bietet ihr an? | about | Praktikum; Ausbildung; Betriebsbesichtigung; Ferienjob; Duales Studium | Das bieten wir an
+Was ist bei euch anders als anderswo? | note | Das ist bei uns anders
 
 [company-ehemalige-zurueckholen]
 Wen sucht ihr? | nice | Rentner; Wiedereinstieg; Elternzeit; Teilzeit; Minijob
-Welche Stellen sind frei, und für wie viele Stunden? | note
+Welche Stellen sind frei, und für wie viele Stunden? | note | Freie Stellen
 
 [company-fuer-ein-thema-bekannt-werden]
-Was könnt ihr anbieten? | nice | Gastbeitrag; Vortrag; Interview; Workshop; Podcast
-Was ist euer Thema, und welche Erfahrung habt ihr? | note
+Was könnt ihr anbieten? | about | Gastbeitrag; Vortrag; Interview; Workshop; Podcast | Das bieten wir an
+Was ist euer Thema, und welche Erfahrung habt ihr? | note | Thema und Erfahrung
 
 [company-einblicke-in-den-betrieb]
-Was könnt ihr zeigen? | nice | Betriebsbesichtigung; Workshop; Praktikum; Vorführung
-Wie viele Leute, und an welchen Tagen? | note
+Was könnt ihr zeigen? | about | Betriebsbesichtigung; Workshop; Praktikum; Vorführung | Das zeigen wir
+Wie viele Leute, und an welchen Tagen? | note | Größe der Gruppe und Tage
 
 [company-meinungen-einholen]
-Wen wollt ihr fragen? | nice | Studierende; Familien; Senioren; Berufstätige; Unternehmen; Vereine
-Was wollt ihr wissen, und was bekommen die Leute dafür? | note
+Wen wollt ihr fragen? | nice | @publikum
+Was wollt ihr wissen, und was bekommen die Leute dafür? | note | Worum es geht
 
 [company-fehler-erklaeren-und-vertrauen-zurueckgewinnen]
 Wem wollt ihr es erklären? | nice | Lokales; Wirtschaft; Verbraucher; Leserbrief
-Was ist passiert, und was macht ihr jetzt anders? | note
+Was ist passiert, und was macht ihr jetzt anders? | note | Das ist passiert
 
 [company-veranstaltung-bewerben]
-Wen wollt ihr erreichen? | nice | Familien; Senioren; Studierende; Berufstätige; Unternehmen; Vereine
-Wann und wo findet es statt? | note
+Wen wollt ihr erreichen? | nice | @publikum
+Wann und wo findet es statt? | note | Termin und Ort
 
 [group-mitglieder-gewinnen]
-Wen sucht ihr? | nice | Kinder; Jugendliche; Studierende; Familien; Berufstätige; Senioren; Anfänger
-Was macht ihr, und wann trefft ihr euch? | note
+Wen sucht ihr? | nice | Kinder > Grundschule, Kita; Jugendliche > Schule, Jugendzentrum; Studierende > Hochschule, Studentenwohnheim; Familien > Kita; Berufstätige; Senioren > Seniorentreff, Mehrgenerationenhaus; Anfänger
+Was macht ihr, und wann trefft ihr euch? | note | Über uns
 
 [group-helfer-finden]
-Wobei sollen sie helfen? | nice | Tiere; Kinder; Senioren; Fahrdienst; Büro; Veranstaltung; Umwelt; Vorstand; Handwerk
-Wann, und wie viele Stunden? | note
+Wobei sollen sie helfen? | about | Tiere; Kinder; Senioren; Fahrdienst; Büro; Veranstaltung; Umwelt; Vorstand; Handwerk | Hilfe bei
+Wann, und wie viele Stunden? | note | Zeit und Stunden
 
 [group-neue-gruppe-oder-verein-aufbauen]
 Was braucht ihr? | nice | eigener Raum = separater Raum; Beratung; Förderung; Ehrenamt; kostenlos
-Worum geht es, und wer macht schon mit? | note
+Worum geht es, und wer macht schon mit? | note | Worum es geht
 
 [group-projekt-in-der-nachbarschaft-starten]
 Was braucht ihr? | nice | eigener Raum = separater Raum; Werkzeug; Garten; Küche; Ehrenamt; Förderung
-Was habt ihr vor, und wo? | note
+Was habt ihr vor, und wo? | note | Unser Vorhaben
 
 [group-neue-leitung-oder-trainer-finden]
-Wen sucht ihr? | nice | Fußball; Volleyball; Turnen; Schwimmen; Tanzen; Chor; Musik; Theater; Jugendarbeit
-Wie viele Stunden, und was zahlt ihr? | note
+Wen sucht ihr? | nice | Fußball > Fußballverein; Volleyball > Volleyballverein; Turnen > Turnverein; Schwimmen > Schwimmschule; Tanzen > Tanzschule; Chor > Musikschule; Musik > Musikschule; Theater > Theater; Jugendarbeit > Jugendzentrum
+Wie viele Stunden, und was zahlt ihr? | note | Stunden und Vergütung
 
 [group-spenden-sammeln]
 Welcher Bereich? | nice | Kinder; Jugend; Sport; Kultur; Umwelt; Soziales; Bildung; Tierschutz
-Wie viel, wofür, und bis wann? | note
+Wie viel, wofür, und bis wann? | note | Betrag, Zweck und Termin
 
 [group-unterschriften-sammeln]
 Welcher Bereich? | nice | Verkehr; Umwelt; Bildung; Soziales; Kultur; Tierschutz
-Was wollt ihr erreichen, und bis wann? | note
+Was wollt ihr erreichen, und bis wann? | note | Unser Ziel
 
 [group-danke-sagen-und-berichten]
 Wer soll es erfahren? | nice | Lokales; Vereine; Amtsblatt; Newsletter
-Was habt ihr erreicht, und wer hat geholfen? | note
+Was habt ihr erreicht, und wer hat geholfen? | note | Das haben wir erreicht
 
 [group-veranstaltung-bewerben]
-Wen wollt ihr erreichen? | nice | Familien; Kinder; Studierende; Senioren; Touristen; Vereine
-Wann und wo findet es statt? | note
+Wen wollt ihr erreichen? | nice | @publikum
+Wann und wo findet es statt? | note | Termin und Ort
 
 [group-auf-ein-thema-aufmerksam-machen]
 Welcher Bereich? | nice | Umwelt; Verkehr; Bildung; Soziales; Kultur; Tierschutz; Gesundheit
-Was sollen die Leute wissen oder tun? | note
+Was sollen die Leute wissen oder tun? | note | Worum es geht
 
 [group-teilnehmer-fuer-eine-studie]
-Wer kann mitmachen? | nice | Studierende; Senioren; Familien; Berufstätige; Eltern; Jugendliche
-Wie lange dauert es, und was bekommen sie? | note
+Wer kann mitmachen? | nice | Studierende > Hochschule, Studentenwohnheim; Senioren > Seniorentreff, Seniorenheim; Familien > Kita; Berufstätige > Coworking; Eltern > Kita, Grundschule; Jugendliche > Schule, Jugendzentrum
+Wie lange dauert es, und was bekommen sie? | note | Dauer und Dankeschön
 
 [group-zu-einer-aktion-aufrufen]
-Wer soll mitmachen? | nice | Schulklassen; Familien; Vereine; Studierende; Senioren; Unternehmen
-Wann, wo und wie lange? | note
+Wer soll mitmachen? | nice | Schulklassen > Schule, Grundschule; Familien > Kita; Vereine > Verein; Studierende > Hochschule; Senioren > Seniorentreff; Unternehmen > Coworking
+Wann, wo und wie lange? | note | Termin, Ort und Dauer
 
 [group-jubilaeum-bekannt-machen]
 Wer soll es erfahren? | nice | Lokales; Vereine; Amtsblatt; Ehemalige
-Was wird gefeiert, und wann? | note
+Was wird gefeiert, und wann? | note | Anlass und Termin

@@ -17,7 +17,8 @@ GROUPS = set(
     "frauen maenner herren damen kinder kinderen senioren jugendliche erwachsene anfaenger studenten studierende hunde katzen babys paare".split()
 )
 FILLER = set(
-    """ich wir mir mich uns man du sie er es ihr ihm ihn ihnen sich der die das den dem des ein eine einen einem einer eines dies diese diesen
+    """hause zuhause mitstreiter
+    ich wir mir mich uns man du sie er es ihr ihm ihn ihnen sich der die das den dem des ein eine einen einem einer eines dies diese diesen
     dieser dieses jene welche welcher welches und oder aber auch noch nur schon sehr mal bitte gern gerne gerade am im in ins an auf aus
     ab bei beim bis durch fuer gegen mit nach ohne ueber um unter von vom vor zu zum zur zwischen als wie wo wer was wann warum ob dass
     wenn weil damit denn dann da dort hier ist sind war waren wird werden wurde worden hat haben hatte habe haette haetten kann koennen
@@ -289,11 +290,14 @@ def _town_in(text: str, is_town: Callable[[str], bool]) -> str:
         for i in range(len(words) - n, -1, -1):
             name = " ".join(words[i : i + n])
             low = fold(name)
-            if len(low) < 3 or (n == 1 and (low in FILLER or low in _ALSO_WORDS)) or not re.match(r"^[^\W\d]", name) or kinds_in(low):
+            empty = all(w in FILLER for w in low.split()) or (n == 1 and low in _ALSO_WORDS)  # "in der" is no town, although a map finds one
+            if len(low) < 3 or empty or not re.match(r"^[^\W\d]", name) or kinds_in(low):
                 continue
             codes = _known_codes(name) or _known_codes(name.title())
             if n > 1 and codes and (at_town(name) or is_town(name)):
                 return name if name[:1].isupper() else name.title()
+            if n == 1 and codes and i and name[:1].isupper() and kinds_in(fold(words[i - 1])) and at_town(name) and is_town(name):
+                return name  # "an der Hochschule Kempten"
             if n == 1 and (codes >= _BIG or (low in _FIRST and low != "halle")) and is_town(name.title()):
                 return name if name[:1].isupper() else name.title()
             if (
