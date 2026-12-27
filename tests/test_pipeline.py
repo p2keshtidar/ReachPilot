@@ -211,3 +211,22 @@ def test_two_names_with_one_website_are_asked_once(settings):
         data = client.get(f"/api/campaigns/{cid}").json()
     assert len(data["organisations"]) == 1 and "gleiche Website wie" in data["progress"]
     assert [c["value"] for c in data["organisations"][0]["contacts"] if c["kind"] == "email"] == ["info@neue-bank.example"]
+
+
+@respx.mock
+def test_shops_of_one_firm_are_asked_once_even_if_their_website_wants_no_visitors(settings):
+    respx.get(url__regex=r".*/robots.txt").mock(return_value=httpx.Response(200, text="User-agent: *\nDisallow: /"))
+    services = make_services()
+    services.fetcher = Fetcher(httpx.Client(follow_redirects=True), user_agent="t", delay_s=0, sleep=lambda s: None)
+    names = ("Bäckerei Krumig", "Café Krumig", "Kaffeestube am Markt")
+    shops = [
+        Candidate(name=n, city="Fulda", website="https://krumig.example/laeden", source="openstreetmap", source_url=n, raw={"_place": spot})
+        for n, spot in zip(names, ({"lat": 50.5 + i / 100, "lon": 9.7, "km": i} for i in range(3)), strict=True)
+    ]
+    services.sources = {"openstreetmap": ListSource("openstreetmap", shops)}
+    with TestClient(create_app(settings, services=services)) as client:
+        cid = client.post("/api/campaigns", json={"mode": "sales", "description": "Kassen für Bäckereien"}).json()["id"]
+        client.post(f"/api/campaigns/{cid}/run")
+        data = client.get(f"/api/campaigns/{cid}").json()
+    assert [(o["name"], o["why"][-1]) for o in data["organisations"]] == [("Bäckerei Krumig", "2 Standorte in der Nähe")]
+    assert "Kaffeestube am Markt: gleiche Website wie Bäckerei Krumig" in data["progress"]

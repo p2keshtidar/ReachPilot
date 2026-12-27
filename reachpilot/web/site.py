@@ -44,6 +44,14 @@ def folder(url: str) -> str:
     return re.sub(r"(?:/(?:index|home|start(?:seite)?|default))?(?:\.\w{2,5})?/?$", "", urlsplit(url).path)
 
 
+def page_of(url: str | None) -> str:
+    """One name for one page, whether or not it is written with 'www.' or 'index.html'."""
+    if not url:
+        return ""
+    full = url if "://" in url else f"http://{url}"
+    return "?".join(filter(None, (f"{host(full)}{folder(full)}", urlsplit(full).query)))
+
+
 def is_start(url: str) -> bool:
     """'/', '/index.html' and '/de/' are the start page of a website, '/?ort=12' is not."""
     return not urlsplit(url).query and bool(re.fullmatch(r"(?:/[a-z]{2}(?:[-_][a-zA-Z]{2})?)?", folder(url)))

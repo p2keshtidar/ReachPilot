@@ -6,12 +6,12 @@ import respx
 
 from reachpilot.agent.research import read_pages
 from reachpilot.agent.skim import skim
-from reachpilot.dedupe import dedupe_key, merge_candidates
+from reachpilot.dedupe import dedupe_key, every_firm_once, merge_candidates
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 from reachpilot.web import site
 from reachpilot.web.fetcher import Fetcher, first_page
-from reachpilot.web.site import is_gone, leads_to_the_same, site_of
+from reachpilot.web.site import is_gone, leads_to_the_same, page_of, site_of
 
 FLAT = TargetProfile(mode="inquiry", offer_summary="Ferienwohnung mit Pool", industries=["Ferienwohnung"], must_have=["Pool"], regions=["Lindau"])
 
@@ -72,6 +72,40 @@ def test_one_place_with_two_entries_is_one(shared):
     unknown = [Candidate(name=n, website="https://firma.example", source="csv", source_url=n) for n in ("Firma", "Firma Werk 2")]
     for pair in (house, chain, brand, twice, unknown):
         assert len(merge_candidates(pair)) == 1, pair
+    assert [merge_candidates(x)[0].raw.get("_branches") for x in (house, chain, brand)] == [None, 2, 2]  # a restaurant in a hotel is no branch
+
+
+def test_a_seller_writes_to_a_firm_and_not_to_each_of_its_shops(shared):
+    """Five of the first ten bakeries around a town were shops of the same baker."""
+    shops = [
+        place("Bäckerei Krumig", "https://krumig.example", brand="Bäckerei Krumig"),
+        place("Café Krumig im Baumarkt", "https://www.krumig.example/laeden", 1),
+        place("Krumigs", "", 2, brand="Bäckerei Krumig"),
+        place("Bäckerei Mehlig", "https://mehlig.example", 3),
+        place("Bäcker Krumig", "", 4),
+        place("Backstube", "", 5),
+    ]
+    once = every_firm_once(shops)
+    assert [(c.name, c.raw.get("_branches")) for c in once] == [("Bäckerei Krumig", 4), ("Bäckerei Mehlig", None), ("Backstube", None)]
+
+
+def test_places_of_one_owner_take_turns_with_others(shared):
+    """Merchants under one sign and the offices of a town decide for themselves, but ten of them in a row are a poor list."""
+    merchants = [place("Frischo Meierling", "https://frischo.example/1"), place("Frischo Schulzig", "https://frischo.example/2", 1)]
+    offices = [place("Stadtarchiv", "https://stadt.example/archiv"), place("Gartenamt", "https://stadt.example/garten", 1)]
+    for pair, shops in ((merchants, 2), (offices, None)):
+        once = every_firm_once([*pair, place("Zuletzt")])
+        assert [c.name for c in once] == [pair[0].name, "Zuletzt", pair[1].name] and once[0].raw.get("_branches") == shops
+    dealers = [place("Autohaus Nord", "", 0, brand="Blitz", shop="car"), place("Autohaus Süd", "", 1, brand="Blitz", shop="car")]
+    own = [place("Funk Nord", "https://funk-nord.example", 0, brand="Funkring"), place("Funk Süd", "https://funk-sued.example", 1, brand="Funkring")]
+    for different in (dealers, own):
+        assert every_firm_once(different) == different
+
+
+def test_one_page_has_one_name():
+    same = ("https://www.korn.example/", "http://korn.example", "korn.example/index.html")
+    assert {page_of(x) for x in same} == {"korn.example"} and page_of(None) == page_of("") == ""
+    assert page_of("https://korn.example/ort.php?id=1") != page_of("https://korn.example/ort.php?id=2")
 
 
 @respx.mock

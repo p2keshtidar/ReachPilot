@@ -18,7 +18,7 @@ from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, contact
 from reachpilot.agent.skim import skim
 from reachpilot.agent.triage import sort_titles, suggest_terms
 from reachpilot.concepts import get, usual_places
-from reachpilot.dedupe import all_keys, call_title, dedupe_key, merge_candidates, name_key, same_house, slug
+from reachpilot.dedupe import all_keys, call_title, dedupe_key, every_firm_once, merge_candidates, name_key, same_house, slug
 from reachpilot.desk import blocked_keys, note, set_due, set_state, track_of
 from reachpilot.embed import Embedder, fold
 from reachpilot.facts import knows
@@ -57,7 +57,7 @@ from reachpilot.sources.base import Candidate
 from reachpilot.sources.csv_import import CSVSource
 from reachpilot.sources.exact import rules_of
 from reachpilot.web.fetcher import start_url
-from reachpilot.web.site import SHARED_DOMAINS, registrable_domain
+from reachpilot.web.site import SHARED_DOMAINS, page_of, registrable_domain
 from reachpilot.writer import write_message
 
 log = logging.getLogger(__name__)
@@ -314,6 +314,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         )
         if read:
             _log(session, camp, f"{read} Startseiten überflogen, {good} davon nennen, was du brauchst", progress)
+    if camp.mode == "sales" or profile.from_map:
+        pool = every_firm_once(pool)
     pool = _in_turn(with_reason, pool)
     new = pool[: limit * 3 // 2] if profile.supply else pool[:limit]
     for cand in new:
@@ -346,8 +348,9 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             read = reading.result()
             if cand.raw.get("occasion") and dedupe_key(cand) in existing:  # known only since its website was found
                 continue
-            if read.pages and not call_title(cand):  # two banks have merged, and both old addresses lead to the same website
-                others = homes.setdefault(read.pages[0].url.rstrip("/"), [])
+            home = page_of(read.pages[0].url if read.pages else cand.website)  # some websites do not want to be read, but their address says enough
+            if home and not call_title(cand):  # two banks have merged, and both old addresses lead to the same website
+                others = homes.setdefault(home, [])
                 if twin := next((c for c in others if c.name != cand.name and (camp.mode == "sales" or same_house(c, cand))), None):
                     _log(session, camp, f"{cand.name}: gleiche Website wie {twin.name}", progress)
                     continue
@@ -996,6 +999,8 @@ def rescore_campaign(session: Session, campaign_id: int) -> bool:
             reasons = [r for r in reasons if r != "Sucht aktuell Personal"]
         fit = session.exec(select(FitResult).where(FitResult.organisation_id == org.id)).first()
         on_map = org.source == "openstreetmap" and not fitted  # thumbs up and down say more than the map
+        if shops := re.search(r'"_branches": (\d+)', org.raw_json):
+            reasons = [f"{shops[1]} Standorte in der Nähe", *reasons]
         value, reasons = _blend(value, reasons, fit.data_json if fit else None, '"occasion"' in org.raw_json, on_map)
         score.value, score.reasons_json = value, json.dumps(reasons, ensure_ascii=False)
         session.add(score)
