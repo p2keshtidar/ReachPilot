@@ -1,50 +1,13 @@
 """Recognise the same organisation across sources and runs."""
 
 import re
-from urllib.parse import urlsplit
 
 from reachpilot.embed import fold
+from reachpilot.geo import km_between
 from reachpilot.sources.base import Candidate
+from reachpilot.web.site import SHARED_DOMAINS, folder, is_shared, registrable_domain, site_of
 
-# Domains shared by many employers (applicant tracking systems, job boards) say nothing about identity.
-SHARED_DOMAINS = {
-    "smartrecruiters.com",
-    "personio.de",
-    "personio.com",
-    "softgarden.io",
-    "dvinci-hr.com",
-    "workday.com",
-    "myworkdayjobs.com",
-    "successfactors.com",
-    "successfactors.eu",
-    "sapsf.eu",
-    "teamtailor.com",
-    "join.com",
-    "recruitee.com",
-    "greenhouse.io",
-    "lever.co",
-    "stepstone.de",
-    "indeed.com",
-    "linkedin.com",
-    "xing.com",
-    "arbeitsagentur.de",
-    "google.com",
-    "facebook.com",
-    "instagram.com",
-}
-_TWO_LEVEL = {"co.uk", "com.au", "co.at", "or.at", "com.tr", "co.jp"}
 _LEGAL = re.compile(r"\b(gmbh|mbh|ag|kg|ohg|ug|se|e\.?\s?k|e\.?\s?v|co|ltd|inc|haftungsbeschraenkt)\b\.?")
-
-
-def registrable_domain(url: str) -> str:
-    if "://" not in url:
-        url = "http://" + url
-    host = fold(urlsplit(url).hostname or "")
-    labels = [x for x in host.split(".") if x]
-    if labels and labels[0] == "www":
-        labels = labels[1:]
-    n = 3 if ".".join(labels[-2:]) in _TWO_LEVEL else 2
-    return ".".join(labels[-n:])
 
 
 def slug(text: str) -> str:
@@ -62,13 +25,16 @@ def call_title(c: Candidate) -> str:
     return slug(occasion["title"])[:90] if occasion.get("kind") == "call" else ""
 
 
+def _site(c: Candidate) -> str:
+    return site_of(c.website) if c.website and registrable_domain(c.website) not in SHARED_DOMAINS else ""
+
+
 def dedupe_key(c: Candidate) -> str:
+    """The website, if it belongs to nobody else: a town has a page for each of its libraries, a chain for each of its shops."""
     if call := call_title(c):
         return f"{name_key(c)}|{call}"
-    if c.website:
-        dom = registrable_domain(c.website)
-        if dom and dom not in SHARED_DOMAINS:
-            return dom
+    if site := _site(c):
+        return f"{site}|{slug(c.name)}" if is_shared(c.website) else site
     return name_key(c)
 
 
@@ -100,18 +66,42 @@ def _absorb(kept: Candidate, c: Candidate) -> None:
     kept.extra_contacts += c.extra_contacts
 
 
+def _apart(a: Candidate, b: Candidate, km: float) -> bool:
+    """Both stand on the map, and there is more than this distance between them."""
+    p, q = a.raw.get("_place") or {}, b.raw.get("_place") or {}
+    return "lat" in p and "lat" in q and km_between(p["lat"], p["lon"], q["lat"], q["lon"]) > km
+
+
+def _two_places(a: Candidate, b: Candidate) -> bool:
+    """One name in one town, but two parish halls called 'Gemeindehaus'. The shops of a chain stay one match, and so do the vacancies of a firm."""
+    chain = (_site(a) and _site(a) == _site(b)) or (a.raw.get("brand") and a.raw["brand"] == b.raw.get("brand"))
+    return a.source == b.source == "openstreetmap" and not chain and _apart(a, b, 0.5)
+
+
+def same_house(a: Candidate, b: Candidate) -> bool:
+    """Two entries with one website: a hotel and its restaurant are one organisation, two swimming pools of a town are two."""
+    if slug(a.name) == slug(b.name):
+        return True
+    return not _apart(a, b, 0.2) and (not is_shared(a.website or "") or folder(a.website) == folder(b.website or ""))
+
+
 def merge_candidates(cands: list[Candidate]) -> list[Candidate]:
-    """Same organisation = same registrable domain OR same normalised name and city."""
-    index: dict[str, Candidate] = {}
+    """Same organisation = same name and town, or same website, and nothing on the map that speaks against it."""
+    names: dict[str, list[Candidate]] = {}
+    sites: dict[str, list[Candidate]] = {}
     out: list[Candidate] = []
     for c in cands:
-        keys = all_keys(c)
-        kept = next((index[k] for k in keys if k in index), None)
+        call = call_title(c)
+        name, site = dedupe_key(c) if call else name_key(c), "" if call else _site(c)
+        kept = next((k for k in names.get(name, []) if not _two_places(k, c)), None)
+        kept = kept or next((k for k in sites.get(site, []) if same_house(k, c)), None)
         if kept is None:
             kept = c.model_copy(deep=True)
             out.append(kept)
         else:
             _absorb(kept, c)
-        for k in keys | all_keys(kept):
-            index[k] = kept
+        for table, keys in ((names, {name}), (sites, {site, _site(kept)} - {""})):
+            for key in keys:
+                if all(k is not kept for k in table.setdefault(key, [])):
+                    table[key].append(kept)
     return out

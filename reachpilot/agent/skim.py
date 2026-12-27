@@ -5,19 +5,19 @@ first; whoever shows what the user does not want goes last. No model is involved
 
 import re
 import time
+from collections import Counter
 from collections.abc import Callable, Iterator
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from itertools import zip_longest
-from urllib.parse import urlsplit
 
 from reachpilot.agent.fit import is_absence, known_of, norm, stems_of
-from reachpilot.dedupe import registrable_domain
 from reachpilot.embed import fold
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 from reachpilot.times import is_time
 from reachpilot.told import told
 from reachpilot.web.fetcher import Fetcher, PageResult, first_page, start_url
+from reachpilot.web.site import host, leads_to_the_same
 
 MOST = 160
 WORKERS = 32
@@ -69,23 +69,29 @@ _NO_PAGE = re.compile(r"\.(?:pdf|jpe?g|png|zip|docx?)$|^mailto|^tel|#|datenschut
 
 def _promising(page: PageResult, missing: list[str], worth: re.Pattern = _WORTH_A_LOOK) -> list[str]:
     """Links that may lead to what is missing: those that name it, then pages about services and people."""
-    here, found = registrable_domain(page.url), []
+    found = []
     for url, label in dict.fromkeys(page.links):
-        if _NO_PAGE.search(url) or registrable_domain(url) != here or url.rstrip("/") == page.url.rstrip("/"):
+        if _NO_PAGE.search(url) or url.rstrip("/") == page.url.rstrip("/") or not leads_to_the_same(url, page.url):
             continue
         words = f"{label} {re.sub(r'[-_/.]+', ' ', url.split('//')[-1].partition('/')[2])}"
         found.append((2 if any(told(w, words) for w in missing) else bool(worth.search(fold(words))), url))
     return [url for value, url in sorted(found, key=lambda x: -x[0]) if value][:3]
 
 
+def _spread(urls: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """One page of every website first. A second visit to the same one waits for the first, and nobody else should wait with it."""
+    visits, order = Counter(), []
+    for number, (i, url) in enumerate(urls):
+        order.append((visits[host(url)], number, (i, url)))
+        visits[host(url)] += 1
+    return [x for _, _, x in sorted(order)]
+
+
 def _each(urls: list[tuple[int, str]], fetcher: Fetcher, seconds: float, enough: float = 1.0) -> Iterator[tuple[int, str, PageResult]]:
     """Every page as soon as it is there, until the time is over. Slow websites are not waited for once the share of 'enough' has answered."""
     pool = ThreadPoolExecutor(max_workers=WORKERS)
 
-    def load(url: str) -> PageResult:
-        return first_page(url, fetcher) if urlsplit(url).path == "/" else fetcher.get(url)
-
-    jobs = {pool.submit(load, url): (i, url) for i, url in urls}
+    jobs = {pool.submit(first_page, url, fetcher): (i, url) for i, url in _spread(urls)}
     until, open_, late = time.monotonic() + seconds, set(jobs), False
     while open_ and (left := until - time.monotonic()) > 0:
         now, open_ = wait(open_, timeout=min(left, 0.5), return_when=FIRST_COMPLETED)

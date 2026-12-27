@@ -3,6 +3,7 @@ in the meantime, and the one that is running would answer with errors."""
 
 from reachpilot import audience, choices, employers, facts, geo, intent, meaning, named, projects, replies, spelling, spots, talk, told, ways, where
 from reachpilot.ui import templates
+from reachpilot.web import site
 
 TABLES = (
     where.table,
@@ -20,6 +21,7 @@ TABLES = (
     ways.ways,
     projects.kinds,
     spots.learned,
+    site.shared,
     meaning.weights,
     talk.model,
     replies.model,

@@ -16,7 +16,6 @@ from pathlib import Path
 import httpx
 
 from reachpilot.addresses import from_tags
-from reachpilot.dedupe import registrable_domain
 from reachpilot.embed import fold
 from reachpilot.geo import Point, at_postcode, at_town, km_between
 from reachpilot.homepage import plain, split_name
@@ -27,6 +26,7 @@ from reachpilot.sources.exact import EXACT, is_other, is_strict
 from reachpilot.sources.kinds import NAMED, of_kind, osm_filters
 from reachpilot.sources.osm import OSMSource
 from reachpilot.sources.tiles import GROUPS, conditions
+from reachpilot.web.site import registrable_domain
 
 log = logging.getLogger(__name__)
 STATES = set(

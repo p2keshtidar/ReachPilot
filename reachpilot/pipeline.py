@@ -18,7 +18,7 @@ from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, contact
 from reachpilot.agent.skim import skim
 from reachpilot.agent.triage import sort_titles, suggest_terms
 from reachpilot.concepts import get, usual_places
-from reachpilot.dedupe import SHARED_DOMAINS, all_keys, call_title, dedupe_key, merge_candidates, name_key, registrable_domain
+from reachpilot.dedupe import all_keys, call_title, dedupe_key, merge_candidates, name_key, same_house, slug
 from reachpilot.desk import blocked_keys, note, set_due, set_state, track_of
 from reachpilot.embed import Embedder, fold
 from reachpilot.facts import knows
@@ -57,6 +57,7 @@ from reachpilot.sources.base import Candidate
 from reachpilot.sources.csv_import import CSVSource
 from reachpilot.sources.exact import rules_of
 from reachpilot.web.fetcher import start_url
+from reachpilot.web.site import SHARED_DOMAINS, registrable_domain
 from reachpilot.writer import write_message
 
 log = logging.getLogger(__name__)
@@ -70,6 +71,7 @@ TRAVELS = 100  # km that a firm drives to a building site, if there is hardly an
 NEARBY, FARTHEST = 10, 50  # km around a town. Who asks for less than ten wants something close by and gets nothing farther
 POOL = 400  # candidates taken from each source before the shortlist
 LOOKING = 11.0  # seconds after which a quick search stops looking behind start pages: reading and checking has to fit into twenty
+DONE = 16.0  # and after which nobody waits for a website any more. Who has not answered by then would hardly have answered in time
 
 
 def _log(session: Session, camp: Campaign, line: str, progress: Callable[[str], None] | None) -> None:
@@ -328,6 +330,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     sources = services.sources
     if fast:
         seconds = SEEK_SECONDS if any(c.raw.get("occasion") for c in new) else READ_SECONDS
+        seconds = max(3.5, min(seconds, DONE - (time.monotonic() - began)))
         if profile.supply and services.business:
             seconds = ORDER_SECONDS
         places = Places(new, services.sources, max(READ_SECONDS, seconds - 1.5))
@@ -337,17 +340,18 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             readings = _with_address(readings, new, limit, sources)
     else:
         readings = zip(new, _read_all(new, profile, services), strict=True)
-    homes: dict[str, str] = {}  # start page -> who came first
+    homes: dict[str, list[Candidate]] = {}  # start page -> whose it is
     for cand, reading in readings:
         try:
             read = reading.result()
             if cand.raw.get("occasion") and dedupe_key(cand) in existing:  # known only since its website was found
                 continue
             if read.pages and not call_title(cand):  # two banks have merged, and both old addresses lead to the same website
-                first = homes.setdefault(read.pages[0].url.rstrip("/"), cand.name)
-                if first != cand.name:
-                    _log(session, camp, f"{cand.name}: gleiche Website wie {first}", progress)
+                others = homes.setdefault(read.pages[0].url.rstrip("/"), [])
+                if twin := next((c for c in others if c.name != cand.name and (camp.mode == "sales" or same_house(c, cand))), None):
+                    _log(session, camp, f"{cand.name}: gleiche Website wie {twin.name}", progress)
                     continue
+                others.append(cand)
             item = _check(session, camp, profile, cand, read, services, sources, fast, matcher)
             _show(session, camp, cand, board)
             if item:
@@ -475,7 +479,7 @@ def _ask_others(
 ) -> list[Candidate]:
     """Whoever offers it without being called so has to show it on the website: the rare kind becomes a need."""
     thing, known = profile.industries[0], {c.source_url for c in have}
-    if thing not in profile.must_have:
+    if not any(slug(thing) in slug(need) for need in profile.must_have):  # "Brazilian Jiu Jitsu" says it already
         profile.must_have = [*profile.must_have, thing]
         camp.profile_json = profile.model_dump_json()
     try:

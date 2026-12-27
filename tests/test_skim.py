@@ -5,7 +5,7 @@ import time
 import httpx
 import respx
 
-from reachpilot.agent.skim import points, skim
+from reachpilot.agent.skim import _spread, points, skim
 from reachpilot.profile import TargetProfile
 from reachpilot.said import in_english
 from reachpilot.sources.base import Candidate
@@ -147,3 +147,9 @@ def test_a_parked_domain_is_no_website():
     respx.get("https://a.example/").mock(return_value=httpx.Response(200, html=page))
     found = fetcher().get("https://a.example/")
     assert not found.ok and in_english(found.reason) == "There is no website at this address any more"
+
+
+def test_every_website_is_visited_once_before_anybody_is_visited_twice():
+    """Three pages of one website in a row would wait for each other, and 32 readers with them."""
+    urls = [(0, "https://a.example/1"), (0, "https://a.example/2"), (1, "https://www.b.example/1"), (0, "https://a.example/3"), (1, "https://b.example/2")]
+    assert [url[-11:] for _, url in _spread(urls)] == ["a.example/1", "b.example/1", "a.example/2", "b.example/2", "a.example/3"]

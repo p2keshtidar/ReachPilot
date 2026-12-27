@@ -15,8 +15,9 @@ from datetime import date
 from pydantic import BaseModel
 from sqlmodel import Session, delete, func, select
 
-from reachpilot.dedupe import registrable_domain, slug
+from reachpilot.dedupe import slug
 from reachpilot.models import Known, Setting
+from reachpilot.web.site import registrable_domain
 from reachpilot.where import Site, table
 
 MAX_FILE = 20 * 1024 * 1024  # unpacked: thirty thousand contacts, the most LinkedIn allows, take about five

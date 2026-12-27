@@ -14,7 +14,9 @@ import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from reachpilot.security import is_public
+from reachpilot.web.site import folder, is_gone, is_shared, leads_to_the_same
 
+QUICKER = 0.25  # seconds between two visits to the website of a town, a chain or a portal
 MAX_BYTES = 1_500_000  # the link to the imprint is often the last thing on a heavy page
 
 
@@ -106,6 +108,12 @@ def html_to_text(html: str, base_url: str) -> tuple[str, list[tuple[str, str]]]:
 _ABOUT = re.compile(r"<meta\b[^>]*\b(?:name|property)\s*=\s*[\"'](?:og:)?description[\"'][^>]*>", re.I)
 
 
+def _of_the_place(text: str, links: list[tuple[str, str]], url: str) -> str:
+    """The page a portal or a town has for one place also carries the menu for all the others: 'Poolhäuser' there says nothing about this flat."""
+    others = {line.strip() for link, label in links if not leads_to_the_same(link, url) for line in label.splitlines()}
+    return "\n".join(line for line in text.splitlines() if line not in others)
+
+
 def _without_signs(line: str) -> str:
     """'Netzwerke ▷ Beratung ✓ Planung ✅ Einbau' is made for search results: in a letter it reads 'Netzwerke. Beratung, Planung, Einbau'."""
     line = re.sub(r"\s*[▷►➤▶➔➜»]+\s*", ". ", line)
@@ -161,9 +169,12 @@ def open_site(website: str, fetcher: "Fetcher") -> PageResult:
 
 
 def first_page(website: str | None, fetcher: "Fetcher") -> PageResult:
-    """The start page. If nobody answers at all, or with the certificate of somebody else, the other spellings of the address are tried."""
-    page = fetcher.get(start_url(website))
-    return page if page.ok or "ConnectError" not in (page.reason or "") else open_site(website or "", fetcher)
+    """The page the address names. If nobody answers at all, or with the certificate of somebody else, its other spellings are tried."""
+    start = start_url(website)
+    page = fetcher.get(start)
+    if not page.ok and "ConnectError" in (page.reason or ""):
+        page = open_site(website or "", fetcher)
+    return PageResult(page.url, ok=False, reason="Unter dieser Adresse steht keine Website mehr") if page.ok and is_gone(start, page.url) else page
 
 
 def readable(r: httpx.Response) -> str:
@@ -201,7 +212,8 @@ class Fetcher:
     def _wait(self, host: str) -> None:
         last = self._last.get(host)
         if last is not None:
-            wait = self.delay_s - (self.now() - last)
+            # a town has 20 libraries and one website, which hardly notices 20 visits
+            wait = (min(self.delay_s, QUICKER) if is_shared(host) else self.delay_s) - (self.now() - last)
             if wait > 0:
                 self.sleep(wait)
         self._last[host] = self.now()
@@ -273,4 +285,6 @@ class Fetcher:
         text, links = html_to_text(html, str(r.url))
         if len(text) < 2500 and PARKED.search(text):
             return PageResult(str(r.url), ok=False, reason="Unter dieser Adresse steht keine Website mehr")
+        if is_shared(str(r.url)) and folder(str(r.url)):
+            text = _of_the_place(text, links, str(r.url))
         return PageResult(str(r.url), ok=True, text=text, links=links, about=about_line(html), heading=heading_of(html))

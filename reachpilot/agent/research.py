@@ -8,12 +8,12 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, Field
 from pydantic.json_schema import SkipJsonSchema
 
-from reachpilot.dedupe import registrable_domain
 from reachpilot.embed import fold
 from reachpilot.llm.base import LLMError, LLMProvider
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 from reachpilot.web.fetcher import Fetcher, PageResult, first_page, start_url
+from reachpilot.web.site import leads_to_the_same
 
 PRIORITY = ("impressum", "imprint", "legal-notice", "legal notice", "legal")
 PRIORITY += ("kontakt", "contact", "karriere", "jobs", "career", "ueber-uns", "about", "team")
@@ -62,10 +62,6 @@ EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 
 def _digits(s: str) -> str:
     return re.sub(r"\D", "", s)
-
-
-def _same_site(url: str, start: str) -> bool:
-    return urlsplit(url).scheme in ("http", "https") and registrable_domain(url) == registrable_domain(start)
 
 
 def _heuristic_links(links: list[tuple[str, str]], k: int) -> list[str]:
@@ -163,7 +159,7 @@ def read_pages(
     if not home.ok:
         return Reading(reason=f"Website: {home.reason}")
     pages = [home]
-    site_links = [(u, t) for u, t in home.links if _same_site(u, home.url) and u.rstrip("/") != home.url.rstrip("/")]
+    site_links = [(u, t) for u, t in home.links if leads_to_the_same(u, home.url) and u.rstrip("/") != home.url.rstrip("/")]
     site_links = list(dict.fromkeys(site_links))[:80]
     allowed = {u for u, _ in site_links}
 
