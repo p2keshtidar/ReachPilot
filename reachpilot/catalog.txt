@@ -39,7 +39,7 @@
   * Tiere und Natur | Animals and nature | ind=Tierheim, Zoo, Gärtner; words=FÖJ, ökologisches Jahr, Umwelt
 - Abschlussarbeit in einer Firma | Write a thesis with a company > initiative | ind=Hersteller, Software, Forschungsinstitut; nice=Abschlussarbeiten, Studierende, Karriere; words=Bachelorarbeit, Masterarbeit, Thesis, Praxispartner; ex=Ich studiere Maschinenbau in Chemnitz und suche ab April eine Firma für meine Masterarbeit.; ask=Können Sie sich vorstellen, meine Abschlussarbeit zu betreuen? Gern schicke ich Ihnen meinen Lebenslauf.
   * Technik und Produktion | Engineering and production | ind=Hersteller, Ingenieurbüro; words=Maschinenbau, Elektrotechnik, Konstruktion
-  * IT und Daten | IT and data | ind=Software; words=Informatik, KI, Daten
+  * IT und Daten | IT and data | ind=Software; words=Informatik, KI, Daten, Software, maschinelles Lernen, Machine Learning, künstliche Intelligenz, Programmierung
   * Wirtschaft und Medien | Business and media | ind=Werbeagentur, Unternehmensberatung, Bank; words=BWL, Marketing, Medien
 = Recht und Geld | Law and money
 - Anwalt finden | Find a lawyer > advisor | nice=Fachanwalt, Erstberatung; ind=Anwalt; words=Rechtsanwalt, Jurist, Kanzlei; ex=Mein Vermieter in Bonn hat mir gekündigt und ich brauche Beratung, bevor die Frist abläuft.
@@ -402,10 +402,10 @@
   * Für Musik und Theater | For music and theatre | ind=Musikgeschäft, Bank; words=Instrumente, Noten, Kostüme
   * Computer und Technik | Computers and equipment | ind=Software, Elektronikreparatur; words=Laptops, Beamer
 = Räume und Veranstaltungen | Rooms and events
-- Raum finden | Find a room > venue | nice=Vermietung, Gruppen; words=Saal, Halle; ex=Unsere Theatergruppe in Fulda sucht einen Raum für dienstags von 19 bis 21 Uhr.
-  * Regelmäßiges Treffen | Regular meeting | ind=Gemeindezentrum, Bibliothek, Kirche; words=treffen, wöchentlich, jede Woche, einmal im Monat, proben, Proberaum
+- Raum finden | Find a room > venue | ind=Gemeindezentrum, Kulturzentrum, Kirche; nice=Vermietung, Gruppen; words=Saal, Halle; ex=Unsere Theatergruppe in Fulda sucht einen Raum für dienstags von 19 bis 21 Uhr.
+  * Regelmäßiges Treffen | Regular meeting | ind=Gemeindezentrum, Bibliothek, Kirche; words=treffen, wöchentlich, jede Woche, einmal im Monat, proben, Proberaum, Probenraum, Krabbelgruppe, Selbsthilfegruppe
   * Fest oder Konzert | Party or concert | ind=Eventlocation, Kirche, Theater; words=Konzert, Vereinsfest, Aufführung
-  * Training | Training | ind=Schule, Sporthalle, Fitnessstudio; words=trainieren, Turnhalle, Sporthalle, Hallenzeit
+  * Training | Training | ind=Schule, Sporthalle, Fitnessstudio; words=trainieren, Turnhalle, Sporthalle, Hallenzeit, Volleyball, Badminton
 - Helfer mit Gewerbe | Businesses that help > offers | ex=Unser Sommerfest in Speyer hat 200 Gäste und wir brauchen Hilfe beim Essen.; ask=Haben Sie an diesem Tag Zeit, und was würde es kosten?
   * Verpflegung | Food | ind=Catering, Bäckerei; words=Essen, Getränke, Kuchen, Brötchen, Catering
   * Technik und Druck | Equipment and printing | ind=Druckerei; words=Plakate, Tontechnik, Licht, Bühne

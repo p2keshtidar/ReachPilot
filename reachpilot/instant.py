@@ -136,9 +136,15 @@ _MINE = re.compile(r"\b(?:[Mm]ein|[Uu]nser)\w*\s+(?:\w+e[nrsm]?\s+){0,2}([A-ZÄ�
 _BAND = re.compile(r"(band|chor|duo|trio|quartett|ensemble|orchester|gruppe|kapelle)$", re.I)
 
 
+_MADE = re.compile(
+    r"\b[Hh]aben?\s+(?:(?:ein|mein|unser|zwei|drei|mehrere)\w*\s+)?(?:[a-zäöüß]+\s+)?([A-ZÄÖÜ][\wäöüß-]+)\s+"
+    r"(?:geschrieben|gemalt|gezeichnet|gedichtet|komponiert|verfasst|gedreht)"
+)
+
+
 def own_things(text: str) -> list[str]:
     """'Ich imkere und suche Läden für meinen Honig', 'Wir stellen Hundefutter her', 'Unsere Jazzband': who deals in the same comes first."""
-    found = [m[1] for p in (_MAKES, _MINE) for m in p.finditer(text)]
+    found = [m[1] for p in (_MAKES, _MINE, _MADE) for m in p.finditer(text)]
     plain = [_BAND.sub("", w).rstrip("-") or w for w in found]
     return [w for w in dict.fromkeys(plain) if len(w) > 2 and not is_filler(w) and not is_known_word(w)][:2]
 
@@ -151,6 +157,7 @@ _AT_WORK = {  # what somebody wants from a job apart from the work itself, and h
 }
 
 
+_PURPOSE = re.compile(r"\bfür (?:(?:unser|ein|mein|d)\w* )?(?:[a-zäöüß]\w+e[nrs]? )?[A-ZÄÖÜ][\wäöüß-]+")
 _HOME = r"(?:homeoffice|home office|remote|von zu hause)"
 _ANYWHERE = re.compile(
     rf"\b(?:nur|komplett|rein|voll|100 ?%|ausschliesslich|oder|auch|deutschlandweit|bundesweit|ganz deutschland)\b[^.;!?]{{0,12}}{_HOME}|"
@@ -180,8 +187,9 @@ def _needs(text: str, plan: Concept, mode: str, town: str, named: list[str], wis
         only_the_kind = len(named) == 1 and fold(named[0]).startswith(whole) and not has_to_show(named[0])
         if only_the_kind or any(fold(detail)[:5] in fold(k) for k in [*must, *soft, *plan.must]):
             continue
-        if named == ["Wertstoffhof"] or "wohnung-verkaufen" in plan.id:  # takes or sells nearly everything, and its website seldom lists it
-            soft.append(detail)
+        whose = "raum-finden" in plan.id and re.search(rf"\bfuer (?:\w+ ){{0,2}}{re.escape(fold(detail))}", fold(text))
+        if whose or named == ["Wertstoffhof"] or "wohnung-verkaufen" in plan.id:
+            soft.append(detail)  # a house need not name the choir that rehearses there, and a recycling centre seldom lists what it takes
         elif plan.base in PROVIDES and mode == "inquiry":
             must += [] if is_diet(detail) and diets_in(named, text) else [detail]
         elif detail in wish.beside and mode == "inquiry":
@@ -189,6 +197,8 @@ def _needs(text: str, plan: Concept, mode: str, town: str, named: list[str], wis
         elif plan.from_map or plan.base in ("partners", "investors", "sponsors"):
             soft.append(detail)
     soft += [w for w in [*wish.soft, *wish.others, *(own_things(text) if _THINGS.search(plan.id) else [])] if w not in soft]
+    if "abschlussarbeit" in plan.id:  # what it is called says nothing that the goal does not say, its subject decides
+        soft = [w for w in soft if not re.match(r"(?:master|bachelor|abschluss|diplom)(?:arbeit|thesis)|thesis", fold(w))] or soft
     if mode == "sales" and len(named) == 1 and has_to_show(named[0]):  # the map does not say of every school that it is a primary school
         soft.insert(0, named[0])
     if mode == "job_application" and not plan.from_map:
@@ -245,7 +255,8 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
     if open_data:
         industries = trades_in(text, plan)
     else:
-        industries = [] if job else (_places([], text, plan.industries) or usual_places(concept))
+        place = _PURPOSE.sub(" ", text) if "raum-finden" in concept else text  # a hall for volleyball is no volleyball club
+        industries = [] if job else (_places([], place, plan.industries) or usual_places(concept))
         if mode == "inquiry" and plan.industries and family_of(industries).isdisjoint(family_of(plan.industries)):
             industries = plan.industries  # "Beratung für Druckerei" looks for a consultant
     when = ""
@@ -257,6 +268,8 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
     if (mode == "inquiry" or plan.from_map) and not open_data:
         one_thing = not re.search(r" und | oder |,", plan.micro[0])  # "Kleidung und Teppiche": which of the two is worth knowing
         wish = asked(text, plan.industries or _addressed(low), town, [*plan.goal, *(plan.micro if one_thing else ()), *plan.must])
+    if "raum-finden" in concept and wish.kinds == ["Eventlocation"] and re.search(r"\beinen (?:raum|saal) fuer", low):
+        wish.kinds = plan.industries  # a club that meets every week looks for a parish hall and not for a location
     industries = narrowed(wish.kinds or industries, text, freely=mode == "inquiry")  # "italienisch" + Restaurant
     if job and not titles:
         left = asked(text, [], town, [*EMPLOYMENT, *KINDS, *plan.goal, *plan.micro]).details
@@ -266,9 +279,11 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         industries += [called(k, "Restaurant") for k in kitchens]
         both = [*(k.word for k in kitchens), "Catering"]
     # no place at all is no riddle: the form is there at once and asks for it. "in Mitte" is one, there the language model reads
-    if (named and not town) or not (titles if job else industries or open_data):
+    # and where the form asks "Wer soll testen?" itself, a guess of the language model would only cost ten seconds
+    asks = any(q.how == "kind" for q in questions_of(concept, mode))
+    if (named and not town) or not (titles if job else industries or open_data or asks):
         return None
-    if not job and not open_data and not _addressed(low) and not plan.industries and not usual_places(concept) and not wish.kinds:
+    if not (job or open_data or asks or _addressed(low) or plan.industries or usual_places(concept) or wish.kinds):
         return None
     lines: list[str] = []
     if plan.own_matter:

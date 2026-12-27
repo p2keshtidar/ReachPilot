@@ -130,7 +130,7 @@ freiberufler, freie berufe, freiberuflich, selbststaendige, selbstaendige
 wohnungskauf, immobilienkauf, grundstueckskauf, kaufvertrag, immobilienrecht, grundstuecksrecht
 berufsunfaehigkeitsversicherung, berufsunfaehigkeit
 lohnabrechnung, lohnbuchhaltung, gehaltsabrechnung, lohn- und gehalt, baulohn
-probenraum, proberaum, probenraeume, uebungsraum, raumvermietung
+probenraum, proberaum, probenraeume, uebungsraum, raumvermietung > raeume mieten, raum mieten, raummiete, saalmiete, saalanmietung, saalvermietung, raumanfrage, raumbuchung, raeume zu vermieten, vermietung von raeumen, vermietung unserer raeume, vermietung der raeume
 band > =band, =bands, bandraum, bandprobe, bandproben, rockband, musiker
 jazz > jazzkonzert, jazzabend, jazzclub, jam session, jamsession, swing
 rock > rockkonzert, rockmusik, rockabend, rockclub
@@ -213,7 +213,7 @@ kaffeemaschine, kaffeevollautomat, espressomaschine > kaffeemaschinen, kaffeevol
 goldkette, halskette, kette, ehering, ohrringe > goldschmied, goldschmiede, goldschmiedearbeiten, schmuckreparatur, schmuck
 kindergeburtstag > kindergeburtstag, kindergeburtstage, geburtstagskind, geburtstagskinder, geburtstag feiern, geburtstagsparty, kinderparty
 girls day > girlsday, girls'day, boys day, boysday, zukunftstag
-bachelorarbeit, masterarbeit, doktorarbeit > abschlussarbeit, abschlussarbeiten, bachelorarbeiten, masterarbeiten, bachelor- und master, bachelor- oder master, =thesis, promotion, doktorand
+bachelorarbeit, masterarbeit, doktorarbeit > abschlussarbeit, abschlussarbeiten, bachelorarbeiten, masterarbeiten, bachelor- und master, bachelor- oder master, =thesis, promovieren, =promotionen, doktorand
 praxissemester > praxissemester, praktikum, werkstudent, praxisphase
 fahrangst > angst vor dem fahren, angst vorm fahren, fahraengste, angsthasen, wiedereinsteiger, wiedereinstieg, auffrischung
 unterricht zu hause > nachhilfe zu hause, zu hause, bei dir zuhause, bei ihnen zuhause, nach hause, hausunterricht, hausbesuch
@@ -296,7 +296,7 @@ audioguide > audio-guide, audioguides, multimediaguide, mediaguide, app zum muse
 schwarzlicht > schwarzlicht, blacklight, black light
 ausruestung leihen > leihausruestung, ausruestung ausleihen, leihschuhe, leihmaterial, materialverleih, ausleihe, verleih
 westernreiten > =western, westernreitunterricht, westernreiter, westernreitstall
-brazilian jiu jitsu > =bjj, brazilian jiu-jitsu, jiu-jitsu, jiu jitsu, grappling
+brazilian jiu jitsu > =bjj, brazilian jiu-jitsu, brasilianisches jiu jitsu, grappling, luta livre
 faire mode > fair fashion, nachhaltige mode, faire kleidung, fair gehandelt, fairtrade, =gots, slow fashion
 arbeitsschuhe > sicherheitsschuhe, berufsschuhe
 wanderschuhe > trekkingschuhe, outdoorschuhe, bergschuhe, wander- und trekking, wanderstiefel
@@ -321,9 +321,9 @@ familiennachfolge > familieninterne nachfolge, nachfolge in der familie, generat
 unternehmensbewertung > firmenbewertung, unternehmenswert, bewertung von unternehmen
 gmbh-gruendung > gmbh gruenden, gruendung einer gmbh, gruendung von gesellschaften, unternehmensgruendung, firmengruendung, gesellschaftsgruendung, gesellschaftsrecht
 gesellschafterstreit > gesellschafterstreitigkeiten, streit unter gesellschaftern, gesellschafterkonflikt, gesellschafterversammlung, gesellschafterrechte
-umwandlung > umwandlungsrecht, umwandlungen, umstrukturierung
+umwandlung > umwandlungsrecht, umwandlungen, umstrukturierung, verschmelzung, rechtsformwechsel, =formwechsel
 datenschutzbeauftragter > datenschutzbeauftragten, datenschutzbeauftragte, externer datenschutz
-auftragsverarbeitung > auftragsverarbeitungsvertrag, av-vertrag, auftragsdatenverarbeitung
+auftragsverarbeitung > auftragsverarbeitungsvertrag, av-vertrag, auftragsdatenverarbeitung, =avv
 datenpanne > datenpannen, datenschutzverletzung, datenschutzvorfall, datenschutzverstoss
 mahnverfahren > mahnbescheid, mahnwesen, forderungseinzug, inkasso
 auslandsinkasso > internationales inkasso, inkasso im ausland, grenzueberschreitend
@@ -397,7 +397,7 @@ medizintechnik > medical device, medical devices, medical technology, medtech, d
 biotechnologie > biotechnology, biotech, bioprocess, bio-based
 werkstoffe > advanced materials, new materials, materials science, =materials, werkstoff
 robotik > robotics, robot, robots
-umwelttechnik > environmental, environment, circular economy, recycling, umweltschutz
+umwelttechnik > environmental, environment, circular economy, recycling, umweltschutz, umweltwissenschaft, umweltingenieur, umweltforschung, wassertechnik, erneuerbare energien
 umwelt > environment, environmental, umweltschutz
 mobilitaet > mobility, transport, vehicle, vehicles, automotive
 wasserstoff > hydrogen, h2, electrolys
@@ -405,7 +405,7 @@ it-sicherheit > cybersecurity, cyber security, cyber-security, informationssiche
 sensoren > sensor, sensors, sensorik
 softwareentwicklung > software, softwareentwickler, individualsoftware
 nachhaltigkeit > nachhaltig, sustainability, sustainable, umweltschutz
-digitalisierung > digitalisation, digitalization, digital transformation, digitale transformation, digitaler wandel
+digitalisierung > digitalisation, digitalization, digital transformation, digitale transformation, digitaler wandel, digitalisiert, digitale verwaltung, online-dienste, serviceportal, e-government
 pharma > pharmaceutical, pharmazeutisch, drug, arzneimittel, medicines
 meisterbetrieb, meisterwerkstatt > meisterunternehmen, meisterfachbetrieb, meister-fachbetrieb, meisterteam, meistergefuehrt, handwerksmeister, meisterbrief, meistertitel, meisterpruefung, meister des, meister im, vom meister, elektromeister, elektrotechnikermeister, elektro-meister, malermeister, lackierermeister, lackiermeister, dachdeckermeister, klempnermeister, spenglermeister, installateurmeister, sanitaermeister, heizungsbaumeister, heizungsbauermeister, lueftungsbaumeister, tischlermeister, schreinermeister, zimmerermeister, zimmermeister, glasermeister, fliesenlegermeister, parkettlegermeister, parkettlegemeister, bodenlegermeister, raumausstattermeister, maurermeister, stuckateurmeister, geruestbaumeister, gaertnermeister, kfz-meister, kraftfahrzeugmeister, mechatronikermeister, zweiradmeister, friseurmeister, schneidermeister, schuhmachermeister, uhrmachermeister, goldschmiedemeister
 unverbindliches angebot, kostenloses angebot > =unverbindlich, unverbindliche beratung, unverbindliche anfrage, unverbindliches erstgespraech, unverbindlicher kostenvoranschlag, kostenlose beratung, kostenfreie beratung, kostenfreies angebot, kostenloser kostenvoranschlag, kostenlose besichtigung
@@ -424,7 +424,8 @@ fotografie, fotografieren > fotoclub, fotoverein, fotogruppe, fotofreunde, fotok
 zeichnen > zeichenkurs, zeichenschule, zeichengruppe, aktzeichnen
 =laufen > =laeufer, =laufe, =laeuft, mitlaeuft, mitlaufen, lauftreff, laufgruppe, laufverein, laufteam, laufclub, laufsport, laufkurs, =joggen, jogging, =running, marathon, leichtathletik
 radfahren > radsport, radtour, fahrradtour, radgruppe, radfahrverein, radtreff, rennrad, mountainbike, =mtb, =adfc
-=chor, =singen > =choere, =chors, maennerchor, frauenchor, kinderchor, jugendchor, gospelchor, kirchenchor, kammerchor, gesangverein, singkreis, chorprobe
+=chor > =choere, =chors, maennerchor, frauenchor, kinderchor, jugendchor, gospelchor, kirchenchor, kammerchor, gesangverein, singkreis, singgruppe, chorprobe, chorgesang, kantorei, gemeinsam singen
+=singen > =chor, =choere, =chors, maennerchor, frauenchor, kinderchor, jugendchor, gospelchor, kirchenchor, kammerchor, gesangverein, singkreis, singgruppe, chorprobe, kantorei
 =boxen > =boxer, boxclub, boxverein, boxtraining, boxsport, kickboxen, boxschule, boxstudio
 turnen, gymnastik > turnverein, turngruppe, kinderturnen, geraetturnen, geraeteturnen, turnabteilung, turngemeinde, gymnastik
 kajak > =kanu, kanuverein, kanuverleih, paddeln, kajakfahren
@@ -452,3 +453,42 @@ tauschring > tauschboerse, tauschkreis, tauschmarkt, tauschregal, kleidertausch,
 fundbuero > fundsachen, fundstelle, fundtier, fundamt, verlustmeldung, =fundsache
 senioren > alte menschen, alten menschen, aeltere menschen, aelteren menschen, seniorinnen, rentner, =60plus, generation 60
 spaziergang > spazieren gehen, spaziergaenge, spazierengehen
+=kita, kindertagesstaette, kindergarten > =kitas, kindertagesstaette, kindertageseinrichtung, kindergarten, kinderkrippe, =kinderhaus, kinderzentrum
+catering > partyservice, party-service, gemeinschaftsverpflegung, messegastronomie, mittagsverpflegung, veranstaltungsgastronomie, gemeinschaftsgastronomie
+webentwicklung > web-entwicklung, webentwickler, web development, webdevelopment, webanwendung, webapplikation, web-applikation, webdesign, web design, webseiten erstell, websites erstell, homepage erstell
+website > -website, webdesign, web design, webseiten erstell, website erstell, websites erstell, homepage erstell, internetauftritt, webentwicklung, webauftritt
+google ads > google adwords, adwords, suchmaschinenwerbung, suchmaschinenmarketing, performance marketing, google-werbung, google werbung
+=seo > suchmaschinenoptimierung, search engine optimization, suchmaschinenmarketing
+heilberufe > heilberufler, =aerzte, =zahnaerzte, =arztpraxen, =zahnarztpraxen, =apotheker, =apotheken, medizinische berufe
+lokales > lokalnachrichten, lokalredaktion, lokalzeitung, lokalteil, regionalnachrichten, nachrichten aus der region
+selbstbedienung > sb-bereich, sb-laden, sb-markt, selbstbedienungsladen
+foerdermittel > foerdermittelberatung, foerderberatung, foerderprogramme, foerdergelder, zuschuesse, =bafa, =kfw
+betriebsunterbrechung > betriebsunterbrechungsversicherung, betriebsausfall, ertragsausfall, betriebsschliessung
+beteiligung > beteiligungskapital, eigenkapital, private equity, venture capital, minderheitsbeteiligung, mehrheitsbeteiligung
+regionale produkte > produkte aus der region, lebensmittel aus der region, spezialitaeten aus der region, zutaten aus der region, gemuese aus der region, alles aus der region, regionale lebensmittel, regionale spezialitaeten, regional erzeugt, regionale erzeuger, regionale waren, regionalitaet
+firmenkunden > geschaeftskunden, unternehmenskunden, gewerbekunden, businesskunden, fuer unternehmen, fuer firmen, =b2b, gewerbliche kunden
+startups, start-ups > =startup, start-up, start-ups, =gruender, =gruenderinnen, existenzgruend, junge unternehmen
+handelsmarke > private label, eigenmarken, eigenmarke, lohnherstellung, white label
+reinigungsmittel > reinigungsbedarf, hygieneartikel, putzmittel, reinigungschemie, hygienebedarf, reinigungsprodukte
+beamer > =projektor, =projektoren, =leinwand, praesentationstechnik, tagungstechnik, konferenztechnik, medientechnik, smartboard
+videosprechstunde > video-sprechstunde, onlinesprechstunde, online-sprechstunde, telemedizin, videobehandlung
+kundenkarte > bonuskarte, treuekarte, kundenclub, bonusprogramm, treueprogramm, treuepunkte
+innovation > innovativ, innovationen
+prozesskostenhilfe > beratungshilfe, verfahrenskostenhilfe, =pkh
+veranstaltungstechnik > eventtechnik, tontechnik, lichttechnik, buehnentechnik, buehnenbau, beschallung
+strasse > -strasse, strassenbau, strassensanierung, fahrbahn, gehweg, radweg, verkehrsweg, tiefbau
+wohnungsbau > wohnhaus, wohnhaeuser, wohngebaeude, wohnanlage, mehrfamilienhaus, mehrfamilienhaeuser, wohneinheiten, geschosswohnungsbau
+abmahnung > abmahnungen, abgemahnt, markenverletzung, unterlassungserklaerung
+tierschutz > tierheim, =tierhilfe, tierrettung, tierschuetzer, gnadenhof
+jugendarbeit > jugendtreff, jugendzentrum, jugendclub, jugendhaus, jugendsozialarbeit, jugendgruppe, jugendfoerderung
+export > exportieren, exportquote, exportanteil, kunden weltweit, weltweit im einsatz, international taetig, liefern weltweit, weltweit liefern, internationale kunden, kunden in aller welt
+gesundheitswesen > gesundheitswirtschaft, gesundheitsbranche, healthcare, health care, =krankenhaeuser, =kliniken, =arztpraxen, pflegeeinrichtungen
+gemeinnuetzigkeit > gemeinnuetzigkeitsrecht, vereinsrecht, stiftungsrecht, gemeinnuetzige organisationen, gemeinnuetzige vereine, vereine und stiftungen
+fahrdienst > fahrservice, personenbefoerderung, schuelerbefoerderung, krankenfahrt, krankenfahrten
+hebebuehne > arbeitsbuehne, hubarbeitsbuehne, scherenbuehne, gelenkbuehne, teleskopbuehne
+fuehrungskraefte > =fuehrungspositionen, executive search, fach- und fuehrungskraefte, headhunting
+klimaanlage > klimatisiert, klimatisierung, vollklimatisiert
+eingangsbereich > foyer, =lobby, eingangshalle
+mittelstand > mittelstaendisch, =kmu, kleine und mittlere unternehmen, kleinen und mittleren unternehmen
+business english > wirtschaftsenglisch, englisch fuer den beruf, berufsenglisch
+tablets > =ipad, =ipads, tablet-klasse, tabletklasse, digitale endgeraete, laptopklasse, laptop-klasse

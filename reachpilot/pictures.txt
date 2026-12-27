@@ -284,7 +284,7 @@ telephone-receiver: telefonbox; support; anruf*
 video-camera: video; videosprechstunde; imagefilm; film*; kurzfilm; interview
 helicopter: drohne
 camera: foto*; kamera; bewerbungsfoto; passfoto; mitarbeiterfotos; produktfotos; bilder; bildbearbeitung; fotobox; fotografie; studio; beispiele zum ansehen
-mobile-phone: handy; smartphone; iphone; samsung; displaytausch; tablet; telefon*
+mobile-phone: handy; smartphone; iphone; samsung; displaytausch; tablet; tablets; telefon*
 floppy-disk: datenrettung; datensicherung; datenpanne
 cloud: cloud; hosting
 bug: virenentfernung; insektenschutz; schädling*
@@ -403,7 +403,7 @@ t-shirt: hemd*
 electric-plug: lastmanagement
 teacup-without-handle: tassen
 seat: freie plätze
-speech-balloon: bilingual; übersetzen; beratungsstelle
+speech-balloon: bilingual; übersetzen; übersetzungsbüro; beratungsstelle
 mobile-phone: mediensucht
 children-crossing: tagesbetreuung
 shower: haltegriffe

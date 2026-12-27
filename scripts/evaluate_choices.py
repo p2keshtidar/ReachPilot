@@ -24,6 +24,7 @@ from reachpilot.profile import DEFAULT_RADIUS, TargetProfile, from_goal
 from reachpilot.services import make_services
 from reachpilot.settings import Settings
 from reachpilot.sources.own_map import OwnMap
+from reachpilot.start import read_everything
 from reachpilot.views import campaign_view
 
 TOWNS = ("Frankfurt am Main", "Leipzig", "Hannover", "Köln", "Stuttgart", "Münster", "Kassel", "Nürnberg", "Bremen", "Mannheim")
@@ -71,6 +72,7 @@ def main() -> None:
     only, part, seed = (sys.argv[2:] + ["", "1/1", "1"][len(sys.argv[2:]) :])[:3]
     this, parts = map(int, part.split("/"))
     folder.mkdir(parents=True, exist_ok=True)
+    read_everything()  # a table that somebody changes during the run belongs to the next one
     services = make_services(Settings(data_dir=str(folder), demo=False))
     services.sources["openstreetmap"] = OwnMap(Path("data/places.db"))
     skim_module.MOST = 80  # a search in the app looks at twice as many start pages

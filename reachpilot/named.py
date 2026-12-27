@@ -201,6 +201,7 @@ VAGUE = {"Werkstatt", "Handwerk", "Einzelhandel", "Arztpraxis", "Verein", "Sport
 @lru_cache(maxsize=2000)
 def kinds_in(low: str) -> tuple[tuple[str, int, int], ...]:
     """Every kind of place a folded text names, with its position. 'Schachverein' is a chess club and no longer any club."""
+    low = re.sub(r"\b\d{1,2}(?:[:.]\d\d)? uhr\b", lambda m: " " * len(m[0]), low)  # nobody needs a clockmaker at 7 o'clock
     found = [(e.name, m.start(), m.end()) for e in [*EXACT.values(), *MORE_WORDS.values()] for w in e.words for m in _word(w).finditer(low)]
     taken = [(a, b) for _, a, b in found]
     for name, pattern in _called():
@@ -326,6 +327,9 @@ def _blank(low: str, a: int, b: int) -> str:
     return low[:a] + " " * (b - a) + low[b:]
 
 
+_DONE = re.compile(r"\b(?:habe|haben|hat)\b[^.,;!?]*?\b(ge\w{3,}(?:en|t))(?=\s*(?:[.,;!?]|und\b|$))")
+
+
 def asked(text: str, usual: list[str] = (), town: str = "", known: list[str] = ()) -> Asked:
     """usual: the kinds of places the goal brings along. known: what the goal or the form say already, such as 'Platz für 80 Personen'."""
     words = [(m[0], fold(m[0])) for m in re.finditer(r"[^\s,;:!?()\"„“]+", text)]
@@ -346,6 +350,8 @@ def asked(text: str, usual: list[str] = (), town: str = "", known: list[str] = (
                 low = _blank(low, m.start(), m.end())
     if (verb := list(_SEARCH.finditer(low))) and re.search(r"\b(?:und|ich|wir|die|der|das)\b", low[: verb[-1].start()]):
         low = " " * verb[-1].start() + low[verb[-1].start() :]  # "Ich töpfere Tassen und suche Läden": what counts comes after the verb
+    for m in _DONE.finditer(fold(text)):  # "Ich habe einen Roman geschrieben"
+        low = _without(low, [m[1]], whole=True)
     low = _without(low, re.split(r"[\s-]+", town), whole=True)
     for m in list(_AMOUNT.finditer(low)):
         if not re.match(r"\s*-?sitz", low[m.end() :]):
@@ -374,7 +380,7 @@ def asked(text: str, usual: list[str] = (), town: str = "", known: list[str] = (
             others_too = name not in usual and name not in GENERAL and ((usual and not same) or (exact and not exact.alone))
             if others_too or (exact and _possible(exact)):
                 more += [u for u in usual if u not in more and _may_have(u, exact)] if others_too else []  # a pub can have a bowling lane too
-                out.details.append(said if said[:1].isupper() or small else name)
+                out.details += [] if said.startswith("einen ") else [said if said[:1].isupper() or small else name]  # "einen Raum für"
             elif own := _more_than(name, low[a:b], said, small):
                 out.details.append(own)
             low = _blank(low, a, b)

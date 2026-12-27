@@ -284,6 +284,7 @@ def test_the_number_beside_every_choice(own_map):
     assert counted["wishes"]["Terrasse"] == 2 and counted["wishes"]["veganes Essen"] == 1 and "separater Raum" not in counted["wishes"]
     assert tally(p.model_copy(update={"regions": []}), own_map) == {} == tally(p, None)
     assert tally(p.model_copy(update={"regions": ["Nirgendwo"]}), own_map) == {}
+    assert "places" not in tally(p.model_copy(update={"industries": []}), own_map)  # nobody is chosen yet: that is no empty map
     assert tally(p.model_copy(update={"sources": ["awards"]}), own_map) == {}  # there no map is asked
     two = tally(p.model_copy(update={"regions": ["Frankfurt am Main", "Kassel"]}), own_map)
     assert two["places"] == 4 and two["proven"] is None

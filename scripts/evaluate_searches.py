@@ -24,6 +24,7 @@ from reachpilot.models import Campaign, Organisation
 from reachpilot.services import make_services
 from reachpilot.settings import Settings
 from reachpilot.sources.own_map import OwnMap
+from reachpilot.start import read_everything
 from reachpilot.views import campaign_view
 
 SHOWN = 10  # what people look at
@@ -51,6 +52,7 @@ def main() -> None:
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else "data/evaluation")
     only = sys.argv[2] if len(sys.argv) > 2 else ""
     folder.mkdir(parents=True, exist_ok=True)
+    read_everything()  # a table that somebody changes during the run belongs to the next one
     services = make_services(Settings(data_dir=str(folder), demo=False))
     own = OwnMap(Path("data/places.db"))
     services.sources["openstreetmap"] = own

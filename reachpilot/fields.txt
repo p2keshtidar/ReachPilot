@@ -56,6 +56,7 @@ Was ist dir wichtig? | nice | Übernahme; Prüfungsvorbereitung; duales Studium;
 Welchen Schulabschluss hast du, oder machst du gerade? | note | Schulabschluss
 
 [person-initiativ-bewerben]
+Bei welchen Betrieben? | kind | Handwerk; Werkstatt; Restaurant; Hotel; Einzelhandel; Supermarkt; Pflegeeinrichtung; Krankenhaus; Kita; Software; Werbeagentur; Ingenieurbüro; Hersteller; Spedition
 Was ist dir wichtig? | nice | sucht gerade Leute = wir suchen; Ausbildung; Teilzeit; Quereinsteiger; Familienbetrieb; Tarifvertrag
 Was hast du gelernt, und was hast du schon gemacht? | note | Das bringe ich mit
 Ab wann, und wie viele Stunden pro Woche? | note | Beginn und Stunden pro Woche
@@ -64,6 +65,7 @@ Ab wann, und wie viele Stunden pro Woche? | note | Beginn und Stunden pro Woche
 Bei welchen Betrieben? | kind | Schreiner; Zimmerei; Elektriker; Klempner; Heizungsbau; Maler; Dachdecker; Fliesenleger; Metallbau; Bauunternehmen; Gärtner; Werkstatt; Bäckerei; Metzgerei; Friseur; Schneider
 
 [person-initiativ-bewerben--in-der-pflege]
+- Bei welchen Betrieben?
 Bei welchen Häusern? | kind | Krankenhaus; Seniorenheim; Pflegedienst; Tagespflege; Hospiz; Klinik; Reha; Arztpraxis; Betreutes Wohnen
 
 [person-initiativ-bewerben--in-der-gastronomie]
@@ -75,6 +77,7 @@ Bei welchen Betrieben? | kind | Software; Werbeagentur; Ingenieurbüro; Architek
 Was ist dir wichtig? | nice | Homeoffice; Teilzeit; Quereinsteiger; künstliche Intelligenz; sucht gerade Leute = wir suchen; Ausbildung
 
 [person-initiativ-bewerben--im-handel]
+- Bei welchen Betrieben?
 Bei welchen Läden? | kind | Supermarkt; Drogerie; Modegeschäft; Baumarkt; Buchhandlung; Möbelhaus; Elektronikmarkt; Blumenladen; Apotheke; Bioladen; Zoohandlung; Fahrradladen
 
 [person-schnuppern-und-lernen]
@@ -881,10 +884,12 @@ Bei wem? | kind | Galerie; Cafe; Hotel; Arztpraxis; Restaurant; Bank; Kulturzent
 Was ist ein guter Ort für dich? | nice | Ausstellung; Vernissage; Kunst; Live-Musik; Veranstaltungen
 
 [person-verlag-oder-buehne-finden]
+Wo? | kind | Verlag; Buchhandlung; Bibliothek; Theater; Musikclub; Kulturzentrum; Bar; Club; Cafe; Kirche
 Worum geht es in deinem Werk? | note | Worum es geht
 Was hast du schon veröffentlicht oder gespielt? | note | Bisher
 
 [person-verlag-oder-buehne-finden--verlag]
+- Wo?
 Was hast du geschrieben? | all | Roman; Krimi; Kinderbuch; Gedichte = Lyrik; Sachbuch; Regionales = Regionalverlag; Fantasy; Kochbuch; Comic; Hörbuch; Wissenschaft
 Was ist dir wichtig? | nice | Manuskripte; Selfpublishing; E-Book; Lektorat
 
@@ -973,6 +978,7 @@ Welche Händler? | kind | Großhandel; Baufachhandel; Lebensmittelladen; Geträn
 Was hat ein idealer Händler? | nice | Gastronomie; Außendienst; Onlineshop; Lager; Export; Bio; Handelsmarke
 
 [company-pilotkunden-finden]
+Wer soll testen? | kind | Restaurant; Cafe; Hotel; Bäckerei; Handwerk; Werkstatt; Hersteller; Einzelhandel; Arztpraxis; Physiotherapie; Schule; Kita; Spedition
 Was hat ein guter Pilotkunde? | nice | Digitalisierung; Innovation; sucht gerade Leute = wir suchen; mehrere Standorte; Onlineshop; Familienbetrieb
 Was testet der Pilotkunde, und wie lange? | note | Das können Sie testen
 Was bekommt er dafür? | note | Das haben Sie davon
@@ -988,11 +994,14 @@ Wer soll testen? | kind | Hersteller; Maschinenbau; Metallbau; Druckerei; Brauer
 
 [company-pilotkunden-finden--in-praxis-und-pflege]
 Wer soll testen? | kind | Hausarzt; Zahnarzt; Physiotherapie; Seniorenheim; Pflegedienst; Tagespflege; Krankenhaus; Apotheke; Tierarzt
+Was hat ein guter Pilotkunde? | nice | Termin online; Videosprechstunde; Digitalisierung; neue Patienten; sucht gerade Leute = wir suchen; mehrere Standorte
 
 [company-pilotkunden-finden--in-schulen-und-bildung]
 Wer soll testen? | kind | Schule; Grundschule; Gymnasium; Berufsschule; Kita; Hochschule; Musikschule; Volkshochschule; Fahrschule; Sprachschule
+Was hat ein guter Pilotkunde? | nice | Digitalisierung; Tablets; MINT; Ganztag; Projekte; Förderverein; Onlinekurs
 
 [company-dauerauftraege-gewinnen]
+Bei wem? | kind | Hausverwaltung; Hotel; Restaurant; Arztpraxis; Zahnarzt; Anwalt; Steuerberater; Hersteller; Einzelhandel; Fitnessstudio; Seniorenheim; Schule
 Was ist ein guter Kunde? | nice | mehrere Standorte; Wartung; Service; rund um die Uhr = 24/7; sucht gerade Leute = wir suchen
 Welche Leistung, und wie oft? | note | Leistung und Häufigkeit
 Was könnt ihr belegen (Referenzen, Nachweise, Preis)? | note | Das können wir belegen
@@ -1264,10 +1273,12 @@ Bei wem? | kind | Hofladen; Bauernhof; Weingut; Brauerei; Imkerei; Gärtner; Kä
 Was braucht ihr? | all | Eier; Milch; Käse > Käseladen; Gemüse; Obst; Kartoffeln; Fleisch > Metzgerei; Honig > Imkerei; Wein > Weingut; Bier > Brauerei; Mehl; Kräuter > Gärtner
 
 [company-dienstleister-finden]
+Bei wem? | kind | Software; Werbeagentur; Webdesigner; Druckerei; Reinigung; Spedition; Kurierdienst; Fotograf; Handwerk; Catering; Personalvermittlung; Übersetzungsbüro; Unternehmensberatung
 Was genau braucht ihr? | note | Das brauchen wir
 Bis wann, und mit welchem Budget? | note | Zeitrahmen und Budget
 
 [company-dienstleister-finden--software-und-it]
+- Bei wem?
 Wobei braucht ihr Hilfe? | all | IT-Support; SAP; Microsoft 365; Cloud; IT-Sicherheit; App-Entwicklung; Webentwicklung; Onlineshop; künstliche Intelligenz; ERP; Netzwerk; Datensicherung; Telefonanlage
 
 [company-dienstleister-finden--website-und-werbung]
@@ -1280,6 +1291,7 @@ Was soll gedruckt werden? | all | Visitenkarten; Flyer; Broschüren; Plakate; Et
 Was ist euch wichtig? | all | Express; Umweltpapier; Lieferung; kleine Auflage
 
 [company-dienstleister-finden--reinigung]
+- Bei wem?
 Was soll gereinigt werden? | all | Büroreinigung; Praxisreinigung; Treppenhaus; Fensterreinigung > Fensterreinigung; Industriereinigung; Bauendreinigung; Grundreinigung; Winterdienst; Teppich > Teppichreinigung
 Wie viele Quadratmeter, und wie oft? | note | Fläche und Häufigkeit
 
@@ -1289,6 +1301,7 @@ Was soll transportiert werden? | all | Paletten = Stückgut; Express; Kühltrans
 Von wo nach wo, und wie oft? | note | Strecke und Häufigkeit
 
 [company-dienstleister-finden--fotos]
+- Bei wem?
 Was soll fotografiert werden? | all | Produktfotos; Mitarbeiterfotos = Businessportrait; Architektur; Veranstaltungen; Food = Foodfotografie; Imagefilm; Drohne; Social Media
 Was ist euch wichtig? | all | vor Ort; Studio; Express; Bildbearbeitung
 
@@ -1335,7 +1348,7 @@ Was darf es pro Nacht kosten? | note | Budget pro Nacht
 
 [company-partner-finden]
 Welche Firmen? | kind | Fotograf; Blumenladen; Eventlocation; Catering; Friseur; Hotel; Steuerberater; Anwalt; Werbeagentur; Software; Handwerk; Architekt; Fitnessstudio; Physiotherapie
-Was passt zu euch? | nice | Partner; Kooperation; regional; Hochzeiten; Nachhaltigkeit; Empfehlung; Netzwerk
+Was passt zu euch? | nice | Partner; Kooperation; regional; Hochzeiten; Nachhaltigkeit; Netzwerk
 Was bringt ihr mit, und was hat der Partner davon? | note | Das bringen wir mit
 Wie soll es anfangen? | note | Vorschlag für den Anfang
 
@@ -1383,9 +1396,13 @@ Welche Fächer passen zu euch? | nice | Elektrotechnik; Maschinenbau; Informatik
 
 [company-stellplaetze-finden]
 Wo soll es stehen? | kind | Supermarkt; Hotel; Fitnessstudio; Einzelhandel; Tankstelle; Krankenhaus; Schwimmbad; Baumarkt; Kino; Hochschule; Campingplatz; Einkaufszentrum; Coworking
-Was hat ein guter Platz? | nice | Parkplatz; Eingangsbereich; rund um die Uhr = 24/7; Veranstaltungen; Familien; Selbstbedienung
+Was hat ein guter Platz? | nice | Parkplatz; Eingangsbereich; rund um die Uhr = 24/7; Veranstaltungen; Familien
 Wie viel Platz und Strom braucht ihr? | note | Platz und Strom
 Was bekommt der Partner dafür? | note | Das haben Sie davon
+
+[company-stellplaetze-finden--auslage-oder-regal]
+Wo soll es stehen? | kind | Einzelhandel; Cafe; Hofladen; Geschenkeladen; Buchhandlung; Bioladen; Feinkostladen; Friseur; Blumenladen; Weinhandlung; Touristinformation; Hotel
+Was hat ein guter Platz? | nice | regionale Produkte; Geschenke; Bio; Veranstaltungen; Familienbetrieb; Parkplatz
 
 [company-gemeinsame-aktion-vor-ort]
 Mit wem? | kind | Einzelhandel; Cafe; Restaurant; Blumenladen; Buchhandlung; Modegeschäft; Friseur; Galerie; Weinhandlung; Museum; Bäckerei; Kosmetikstudio
@@ -1426,10 +1443,12 @@ Wie viele seid ihr? | note | Größe des Teams
 Was stellt ihr euch vor (Rabatt, Zuschuss, feste Zeiten)? | note | Unsere Vorstellung
 
 [company-vorteile-fuer-das-team-aushandeln--mittagessen]
+- Was passt zu euch?
 Bei wem? | kind | Restaurant; Cafe; Bäckerei; Metzgerei; Catering; Imbiss; Bioladen
 Was ist euch wichtig? | all | Mittagstisch; Lieferung; veganes Essen; vegetarisches Essen; Essen halal; regional; Bio; zum Mitnehmen
 
 [company-vorteile-fuer-das-team-aushandeln--sprachen-und-kurse]
+- Was passt zu euch?
 Bei wem? | kind | Sprachschule; Volkshochschule; Weiterbildung
 Welcher Kurs? | any | Deutsch; Englisch; Spanisch; Französisch; Business English; Integrationskurs; Firmenkurse; Onlinekurs
 

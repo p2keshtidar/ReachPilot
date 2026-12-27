@@ -62,11 +62,11 @@ def micro_goal(text: str, goal: str) -> str:
     general = {w for phrase in [*GOALS[goal].goal, *GOALS[goal].words] for w in _words(phrase)} | FILLER | ONE | MANY
     # "Unser Kindergarten sucht" looks for no kindergarten, but "mein Fahrrad" is what it is about
     others = re.sub(r"\b[Uu]nsere?\s+(?:Kindergarten|Kita|Schule|Praxis|Kanzlei|Verein|Klub|Club|Firma|Restaurant|Café|Hotel)\b", " ", text)
-    typed = [w for w in _words(others) if len(w) > 2]
+    typed = [w for w in _words(others) if len(w) > 2 or w == "ki"]
     points = []
     for m in MICRO[goal]:
         own = {w for w in _words(m.micro[0]) if len(w) > 3 and w not in FILLER | ONE | MANY}  # "Fahrrad" decides, though it stands in the goal too
-        known = own | {w for phrase in [*m.micro, *m.must, *m.words] for w in _words(phrase) if len(w) > 2 and w not in general}
+        known = own | {w for phrase in [*m.micro, *m.must, *m.words] for w in _words(phrase) if (len(w) > 2 or w == "ki") and w not in general}
         # "Kitaplatz" is about the Kita
         points.append((sum(any(_same(t, k) or (k in own and t.startswith(k)) for k in known) for t in typed), m.id))
     points.sort(reverse=True)

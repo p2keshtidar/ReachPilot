@@ -9,11 +9,15 @@ from sqlmodel import Session, select
 
 from reachpilot.agent.fit import check_fit, known_of
 from reachpilot.app import create_app
+from reachpilot.choices import defaults, questions_of
+from reachpilot.concepts import TREE
 from reachpilot.db import init_db
 from reachpilot.instant import instant_profile, own_things
+from reachpilot.intent import micro_goal
 from reachpilot.models import Campaign, FitResult, Organisation, Score
+from reachpilot.named import kinds_in
 from reachpilot.pipeline import run_campaign
-from reachpilot.profile import TargetProfile
+from reachpilot.profile import TargetProfile, missing_fields
 from reachpilot.services import make_services
 from reachpilot.settings import Settings
 from reachpilot.sources.base import Candidate
@@ -61,6 +65,24 @@ from reachpilot.told import told
         ("iPhone Display", "Handy Reparatur Beispiel", True),
         ("Batteriespeicher", "Next generation of Li-ion batteries", True),
         ("selbst schmieden", "Trauringe im Kurs selbst geschmiedet", True),
+        ("selbst schmieden", "Chili in selbstgemachten Saucen", False),
+        ("selbst nähen", "Selbstgenähte Taschen im Laden", False),
+        ("selbst nähen", "Taschen selbst nähen", True),
+        ("Chor", "Mit den Babys singen und spielen", False),
+        ("Chor", "Der Gesangverein probt dienstags", True),
+        ("Brazilian Jiu Jitsu", "Joseph Pilates trainierte Jiu-Jitsu mit seinem Bruder", False),
+        ("Brazilian Jiu Jitsu", "BJJ für Anfänger", True),
+        ("Masterarbeit", "to send me promotional emails", False),
+        ("Kita", "Evangelischer Kindergarten Beispiel", True),
+        ("Kita", "Behandlung der Kinderhaut", False),
+        ("Pool", "### https://www.example.org/haeuser-mit-pool/kroatien/", False),
+        ("Google Ads", "Air + Sea Services", False),
+        ("Startups", "Grundstücke und Neubau", False),
+        ("Straße", "Beispielstraße 5", False),
+        ("Straße", "Erneuerung der Fahrbahn", True),
+        ("Website", "Diese Website gehört zum Verein", False),
+        ("Website", "Webdesign und Betreuung", True),
+        ("Probenraum", "Hier geht es zur Raumanfrage", True),
     ],
 )
 def test_words_that_only_look_like_the_wish(wish, page, yes):
@@ -102,12 +124,45 @@ def test_places_that_only_look_like_the_kind(kind, tags, other):
         ("firms-person-entruempeln-und-entsorgen--wertstoffe-abgeben", "Alte Farbe entsorgen in Erlangen", [], ["Farbe"]),
         ("firms-person-verlag-oder-buehne-finden--auftritt", "Unsere Jazzband sucht Auftritte in Leipzig", [], ["Jazz"]),
         ("firms-company-an-schulen-und-kommunen-verkaufen--schulen-und-kitas", "Hochbeete für Grundschulen in Göttingen", [], ["Grundschule"]),
+        ("firms-group-raum-finden--regelmaessiges-treffen", "Probenraum für Chor in Fulda", ["Probenraum"], ["Chor"]),  # the house need not name it
+        ("firms-group-raum-finden", "Raum mit Klavier für unseren Chor in Fulda", ["Klavier"], []),
+        ("firms-person-ort-fuer-eine-feier--geburtstag", "Ich suche einen Raum für meinen Geburtstag in Bonn", [], []),
+        ("firms-person-abschlussarbeit-in-einer-firma--it-und-daten", "Masterarbeit über Robotik in Darmstadt", [], ["Robotik"]),
+        ("firms-person-verlag-oder-buehne-finden--verlag", "Ich habe einen Roman geschrieben, Lübeck", [], ["Roman"]),
     ],
 )
 def test_wishes_that_got_lost(goal, text, must, nice):
-    mode = "job_application" if "stelle" in goal else "sales" if "verkaufen" in goal else "inquiry"
+    mode = "job_application" if "stelle" in goal or "abschlussarbeit" in goal else "sales" if "verkaufen" in goal else "inquiry"
     p = instant_profile(text, mode, goal)
     assert p.must_have == must and p.own_wishes()[: len(nice)] == nice
+
+
+@pytest.mark.parametrize(
+    ("text", "kinds"),
+    [
+        ("Halle für Volleyball in Köln", ["Schule", "Sporthalle", "Fitnessstudio"]),  # and no volleyball club, which looks for one itself
+        ("Unsere Theatergruppe in Fulda sucht einen Raum für dienstags von 19 bis 21 Uhr.", ["Gemeindezentrum", "Kulturzentrum", "Kirche"]),
+        ("Raum für Krabbelgruppe in Kassel", ["Gemeindezentrum", "Bibliothek", "Kirche"]),
+        ("Kirche für ein Konzert in Jena", ["Kirche"]),
+        ("Proberaum für Band in Leipzig", ["Proberaum", "Gemeindezentrum", "Bibliothek", "Kirche"]),
+    ],
+)
+def test_a_room_and_what_it_is_for(text, kinds):
+    goal = micro_goal(text, "firms-group-raum-finden")
+    assert instant_profile(text, "inquiry", goal).industries == kinds
+
+
+def test_a_time_of_day_needs_no_clockmaker():
+    assert kinds_in("dienstags von 19 bis 21 uhr") == () and [k for k, *_ in kinds_in("meine uhr geht nach")] == ["Uhrmacher"]
+
+
+def test_no_goal_searches_without_a_kind_of_place():
+    """'Pilotkunden finden' had none, asked the language model for ten seconds and then searched for firms of the kind 'alle'."""
+    for c in TREE:
+        if c.mode != "audience" and (c.mode != "job_application" or c.from_map) and not c.sources and not defaults(c.id, c.mode):
+            assert any(q.how == "kind" for q in questions_of(c.id)), c.id
+    p = instant_profile("Wir haben eine Software gebaut und suchen Betriebe in Köln, die sie testen", "sales", "firms-company-pilotkunden-finden")
+    assert p.industries == [] and p.regions == ["Köln"] and missing_fields(p) == ["industries"]
 
 
 @pytest.mark.parametrize(

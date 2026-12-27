@@ -70,5 +70,7 @@ def tally(profile: TargetProfile, own_map) -> dict:
         out = count(profile.model_copy(update={"must_have": needs}), kinds, wishes)
     except ValueError:  # an unknown town
         return {}
+    if not profile.industries:  # nobody is chosen yet, so "the map knows no such place" would be no answer
+        out = {k: v for k, v in out.items() if k != "places"}
     others_too = {k for k in kinds if (e := EXACT.get(fold(k))) and not e.alone}  # no bowling lane on the map, but maybe in a restaurant
     return out | {"kinds": {k: n for k, n in out["kinds"].items() if n or k not in others_too}}

@@ -37,7 +37,7 @@ CPV = {  # kinds of businesses in the form -> beginnings of the European codes f
     "Raumausstatter": "4542 395",
     "Gärtner": "773 451127",
     "Reinigung": "909",
-    "Hausverwaltung": "703 7999",
+    "Hausverwaltung": "703 7999 5070 9834",
     "Spedition": "60 63",
     "Umzugsfirma": "983",
     "Software": "72 48",

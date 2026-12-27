@@ -96,10 +96,12 @@ def _pattern(word: str) -> str:
     """One word or a phrase of one group as it can stand in a folded text."""
     if word.startswith("="):
         return rf"(?<![\w]){re.escape(fold(word[1:]))}(?![\w])"
-    parts_of = [w for w in re.split(r"[\s-]+", word) if w]
-    parts = [stem(w) for w in parts_of]
+    parts_of = [w for w in re.split(r"[\s'’-]+", word) if w]
+    itself = len(parts_of) > 1 and parts_of[0] in ("selbst", "selber")  # a sauce that is "selbstgemacht" is nothing to make oneself
+    parts = [w if itself and not n else stem(w) for n, w in enumerate(parts_of)]
     if len(parts) > 1:
-        return r"(?<!\w)" + r"\w*['’]?[\s-]*".join(_either(p) + (r"(?!\w)" if len(p) < 3 else "") for p in parts)  # "Girls' Day"
+        between = r"[\s-]*" if itself else r"\w*['’]?[\s-]*"  # "Girls' Day"
+        return r"(?<!\w)" + between.join(_either(p) + (r"(?!\w)" if len(p) < 3 else "") for p in parts)
     root = parts[0]
     if not re.search(r"[a-z]", root):  # another script
         return re.escape(root)
@@ -145,7 +147,10 @@ def ways(wish: str) -> re.Pattern:
 
 
 def _other(word: str, wish: str) -> bool:
-    return bool(_OTHER.search(word)) and not _OTHER.search(fold(wish))
+    low = fold(wish)
+    if "kindergarten" in word and low.startswith(("kita", "kindertag")):  # no garden, but what is asked for
+        return False
+    return bool(_OTHER.search(word)) and not _OTHER.search(low)
 
 
 def _in_a_menu(whole: str, at: int) -> bool:
@@ -234,6 +239,8 @@ def _all_told(wish: str, text: str) -> Iterator[str]:
     for number, line in enumerate(text.splitlines()):
         low, at, words = fold(line), passed, line.split()
         passed += len(low) + 1
+        if line.startswith("### http"):  # the address of a page is no sentence on it
+            continue
         for m in pattern.finditer(low):
             before, rest = low[: m.start()], low[m.end() :]
             begun, ended = re.search(r"\w*$", before)[0], re.match(r"\w*", rest)[0]
