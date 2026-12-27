@@ -301,6 +301,29 @@ Reading the quotes of a run found them, the totals did not.
 The start page got better too. For the same 263 requests, typed without choosing a goal first, the first suggestion fits in 203 cases (before: 187), one of
 the first three in 241 (217), and only 4 lead nowhere (29). The older test sentences stay where they were (84 % and 90 % on `goals_unseen.tsv`).
 
+## Does every answer in the form act?
+
+Each search asks its own questions (`reachpilot/fields.txt`), and an answer that changes nothing would be decoration. First the words themselves were
+checked: how many of about 7,000 real websites of the right kind say them at all? 25 of 685 tradespeople promise a fixed price, 161 an offer without
+obligation. So the first is gone and the second is there. Rare words stay where they decide everything, such as a lawyer who speaks Romanian.
+
+Then `scripts/evaluate_choices.py` presses buttons: for every goal one answer, two at once or another kind of place, chosen by chance, in ten towns, and
+runs the search for real, without a language model. Counted are the ten matches the page shows first.
+
+| Goals, 26 and 27 December 2026 | Searches | Kind of place chosen | An answer a match has to show | An answer that puts matches first | Median time |
+|---|---|---|---|---|---|
+| Private persons looking for firms, first part, before the last changes | 159 | 230 of 230 | 383 of 1,107 (35 %) | 55 of 230 (24 %) | 8 s |
+| Goals about people (friends, hobby, volunteers, staff ...) | 151 | 323 of 323 | 58 of 141 (41 %) | 612 of 1,030 (59 %) | 11 s |
+
+A third sounds poor and is mostly the truth: hardly any lawyer in Kassel says on a website that Romanian is spoken. In 78 of the 112 searches with such an
+answer at least one of the first ten shows it, and it stands first. For the others the app says that nobody shows it and opens a web search with exactly these
+words. What an employer offers stands on the page about jobs, so that page is read now: "Bachelorarbeit" in Stuttgart went from 1 to 6 of ten.
+
+Again reading was worth more than counting. The quotes of the first run about people showed "Stellenausschreibung" as proof for a writing workshop, "AStA-nahe
+Gruppen" for sewing, "It's all about visibility" for IT and a youth club for people over 60. And typed sentences were misread as a whole: "Unsere Bäckerei
+sucht eine Verkäuferin" looked for bakeries, "wir wollen Vorbestellungen sammeln" for a wool shop ("Wolle"). For goals about the user's own matter only what
+their own questions know counts now (`tests/test_people.py`).
+
 ## Who needs what a customer sells?
 
 `reachpilot/supplies.py` decides by contract code and title which winners of public contracts need one of 25 kinds of offers. The rules were

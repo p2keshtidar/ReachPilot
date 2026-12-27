@@ -261,7 +261,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 2876 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 3100 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_searches.py             # do the matches fit? 263 requests as real searches, needs the map file and the internet
 python scripts/evaluate_choices.py               # does every answer in the form act on the search?

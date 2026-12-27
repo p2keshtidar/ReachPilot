@@ -233,6 +233,8 @@ def test_the_request_names_the_reason_and_the_employer_but_offers_nothing():
 def test_search_words_are_short():
     assert search_words("WoHatec - Gesellschaft für Haustechnik mbH", "Dr. Mia Beispiel", []) == "Mia Beispiel WoHatec"
     assert search_words("Falk Elektro GmbH", "", ["Geschäftsführung"]) == "Geschäftsführung Falk Elektro"
+    assert search_words("Falk Elektro GmbH", "Mia Beispiel", ["Geschäftsführung", "Einkauf"]) == "Mia Beispiel Falk Elektro"
+    assert search_words("Falk Elektro GmbH", "Mia Beispiel", ["Einkaufsleitung"]) == "Einkaufsleitung Falk Elektro"  # she runs it, she buys nothing
 
 
 def test_an_offer_needs_a_documented_yes(app):
