@@ -130,7 +130,8 @@ freiberufler, freie berufe, freiberuflich, selbststaendige, selbstaendige
 wohnungskauf, immobilienkauf, grundstueckskauf, kaufvertrag, immobilienrecht, grundstuecksrecht
 berufsunfaehigkeitsversicherung, berufsunfaehigkeit
 lohnabrechnung, lohnbuchhaltung, gehaltsabrechnung, lohn- und gehalt, baulohn
-probenraum, proberaum, probenraeume, uebungsraum, raumvermietung > raeume mieten, raum mieten, raummiete, saalmiete, saalanmietung, saalvermietung, raumanfrage, raumbuchung, raeume zu vermieten, vermietung von raeumen, vermietung unserer raeume, vermietung der raeume
+proberaum, bandraum > proberaeume, bandraeume, musikraum, musikraeume, =probenraum, =probenraeume, uebungsraum
+probenraum, probenraeume, uebungsraum, raumvermietung > proberaum, raeume mieten, raum mieten, raummiete, saalmiete, saalanmietung, saalvermietung, raumanfrage, raumbuchung, raeume zu vermieten, vermietung von raeumen, vermietung unserer raeume, vermietung der raeume
 band > =band, =bands, bandraum, bandprobe, bandproben, rockband, musiker
 jazz > jazzkonzert, jazzabend, jazzclub, jam session, jamsession, swing
 rock > rockkonzert, rockmusik, rockabend, rockclub
@@ -167,7 +168,7 @@ parkplatz, parkplaetze, stellplaetze, parkmoeglichkeit > parkhaus, tiefgarage
 terrasse, aussenterrasse, sonnenterrasse, aussenplaetze, freisitz > dachterrasse, biergarten, sommergarten
 dachterrasse, rooftop, dachgarten
 reihenhaus, reihenhaeuser, hausverkauf, haus verkaufen, immobilie verkaufen
-schwimmkurs, schwimmkurse, schwimmunterricht, schwimmschule, schwimmen lernen > seepferdchen, anfaengerschwimmen, babyschwimmen, kinderschwimmen
+schwimmkurs, schwimmkurse, schwimmunterricht, schwimmschule, schwimmen lernen > seepferdchen, anfaengerschwimmen, =babyschwimmen, =kinderschwimmen, =kleinkinderschwimmen
 armbanduhr, uhrenreparatur, uhrmacher, uhrenwerkstatt, =uhren, uhrenservice
 beglaubigt, beglaubigte, beeidigt, vereidigt, ermaechtigt
 sushi, japanisch

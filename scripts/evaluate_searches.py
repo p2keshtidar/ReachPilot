@@ -3,7 +3,8 @@
 python scripts/evaluate_searches.py [folder for database and results] [only lines that contain this, or 1/3 for the first third]
 
 Needs the own map file (scripts/build_places.py) and the internet. No language model is asked and nothing is sent. A match counts as right when its
-name, its entry on the map, its notice or the pages of its website contain what the request asked for (last column of the file)."""
+name, its entry on the map, its notice or the pages of its website contain what the request asked for (last column of the file). Of a vacancy only the
+title counts."""
 
 import json
 import re
@@ -98,6 +99,8 @@ def main() -> None:
             for o in shown:
                 quotes = " ".join(k["evidence"] for k in (o["fit"] or {}).get("criteria", []))
                 all_of_it = fold(f"{o['name']}\n{o['title'] or ''}\n{quotes}\n{raw[o['id']]}\n{texts.get(o['source_url'], '')}")
+                if o["title"]:  # somewhere in its text every vacancy names a computer: what it is called decides
+                    all_of_it = fold(o["title"])
                 right.append(all(re.search(p, all_of_it) for p in patterns) and is_near(o, profile.regions))
             proofs = [[k["evidence"] for k in (o["fit"] or {}).get("criteria", [])] for o in shown]
             row = {

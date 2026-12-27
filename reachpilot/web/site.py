@@ -44,6 +44,11 @@ def folder(url: str) -> str:
     return re.sub(r"(?:/(?:index|home|start(?:seite)?|default))?(?:\.\w{2,5})?/?$", "", urlsplit(url).path)
 
 
+def is_start(url: str) -> bool:
+    """'/', '/index.html' and '/de/' are the start page of a website, '/?ort=12' is not."""
+    return not urlsplit(url).query and bool(re.fullmatch(r"(?:/[a-z]{2}(?:[-_][a-zA-Z]{2})?)?", folder(url)))
+
+
 def site_of(url: str) -> str:
     """'www.sole.de/karte' belongs to 'sole.de', but 'sole.eatbu.com' and 'luna.eatbu.com' are two restaurants."""
     domain = registrable_domain(url)
@@ -58,13 +63,13 @@ def leads_to_the_same(link: str, page: str) -> bool:
     """Whether a link on the page of a place still speaks of that place."""
     if urlsplit(link).scheme not in ("http", "https") or site_of(link) != site_of(page):
         return False
-    here = folder(page)
-    if not here or not is_shared(page):
+    if is_start(page) or not is_shared(page):
         return True
+    here = folder(page)
     itself = folder(link) == here and urlsplit(link).query == urlsplit(page).query
-    return host(link) == host(page) and (itself or urlsplit(link).path.startswith(f"{here}/"))
+    return host(link) == host(page) and (itself or bool(here) and urlsplit(link).path.startswith(f"{here}/"))
 
 
 def is_gone(asked: str, answered: str) -> bool:
     """The page of the place does not exist any more, and the town or the chain shows its start page instead."""
-    return bool(folder(asked)) and is_shared(answered) and not folder(answered)
+    return not is_start(asked) and is_shared(answered) and is_start(answered)

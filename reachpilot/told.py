@@ -39,11 +39,24 @@ _NEARBY = re.compile(
 _OF_A_HOUSE = re.compile(r"(?:\w*pool|schwimmbad|schwimmbecken|hallenbad|sauna|wellness|spielplatz|tennisplatz|bowlingbahn|kegelbahn)")
 _ELSEWHERE = re.compile(r"^(?:\W+\w+){0,2}?\W+(?:vorbei|entfernt|entfernung)\b|^(?:\W+\w+){0,1}?\s+in der (?:naehe|umgebung)\b")
 _IN_A_TOWN = re.compile(r"^\W*in\s+(?!\w*(?:qualität|größe|regie|lage)\b)[A-ZÄÖÜ][a-zäöüß]{3,}")
-_PAST_IT = re.compile(r"\b(?:vorbei an|vorbei am|entlang|neben|hinter|gegenueber)\b[^.]{0,30}$")
+_PAST_IT = re.compile(r"\b(?:vorbei an|vorbei am|entlang|neben|hinter|gegenueber|eintritt\w* (?:in|ins|zum|fuer))\b[^.]{0,30}$")
 _PUBLIC = re.compile(r"(?:bad|pool|sauna|platz|bahn) in (?!\w*(?:qualität|größe|regie|lage)\b)[A-ZÄÖÜ][a-zäöüß]{3,}")
 _DRUNK = re.compile(r"\b(?:tassen?|auf ein\w*|bei ein\w*|gratis|kostenlos\w*|leckere\w*|heisse\w*)\s+(?:\w+\s+)?$")  # the coffee a guest gets
 _DRUNK_TOO = re.compile(r"^(?:\W+(?:und|oder)?\s*(?:tee|kuchen|snacks|kaltgetraenke\w*)){0,2}\W+(?:kostenlos|gratis|inklusive|kuchen)")
 # what every website or a spoiled one says, whatever it is about: credits of pictures, tools for the blind, gambling
+_FREE_OF = re.compile(r"(?:haustier|tier|hunde|katzen|auto)frei(?:e[nrsm]?)?")  # but "schmerzfrei" is what a cure for pain promises
+# "Darf ich meinen Hund mitbringen?" is no yes. The line below says it.
+_ASKED = re.compile(
+    r"\W*(?:darf|duerfen|kann|koennen|ist|sind|gibt es|bietet|bieten|hat|habt|haben|wird|werden|nehmt|nehmen|verkauft|verkaufen|macht|machen|"
+    r"akzeptiert|is|are|can|may|do|does)\b.*\?\W*$"
+)
+# "Haben Sie Schimmel in der Wohnung?" is an offer in disguise
+_ABOUT_YOU = re.compile(r"\W*(?:ist|sind|hat|habt|haben|wird|werden|kann|koennen)\s+(?:ihr\w*|dein\w*|eu(?:er|re)\w*|sie|du)\b")
+_YES = re.compile(r"\W*(?:ja\b|gerne?\b|natuerlich|selbstverstaendlich|klar\b|na klar|sehr gerne?|yes\b|sure\b|of course)")
+_NO = re.compile(
+    r"^\W*(?:klares )?(?:nein|leider|nicht(?! nur)|no)\b|"
+    r"\b(?:leider (?:nicht|kein\w*)|nicht (?:erlaubt|gestattet|moeglich|geeignet)|kein\w*(?! problem))\b"
+)
 _NO_CONTENT = re.compile(
     r"cookie|personenbezogen|data.mining|ausdruecklich vorbehalten|"
     r"datenschutzerkl|nachfolgend gemeinsam|epilep|blitze und reduz|startguthaben|casino|sportwett|spielautomat|"
@@ -158,11 +171,29 @@ def _in_a_menu(whole: str, at: int) -> bool:
     return len(set(_OWN_NAMES.findall(around))) > 3 and not _SPOKEN.search(around)
 
 
+def _answer(lines: list[str], number: int) -> str:
+    """What stands below a question, unless it is the next question."""
+    below = next((x.strip() for x in lines[number + 1 : number + 4] if x.strip()), "")
+    return "" if below.endswith("?") else below
+
+
+def _says_no(answer: str) -> bool:
+    low = fold(answer)[:90]
+    return bool(_NO.search(low)) and not _YES.match(low)
+
+
 def forbidden(wish: str, text: str) -> str:
-    """'Hunde sind auf unserem Gelände nicht zugelassen' is an answer too."""
-    pattern = ways(wish)
-    lines = ((line, fold(line)) for line in text.splitlines())
-    return next((line.strip()[:200] for line, low in lines if any(_FORBIDDEN.search(low[m.end() :]) for m in pattern.finditer(low))), "")
+    """'Hunde sind auf unserem Gelände nicht zugelassen' is an answer too, and so is 'haustierfrei' or a no to the question."""
+    pattern, lines = ways(wish), text.splitlines()
+    for number, line in enumerate(lines):
+        low = fold(line)
+        for m in pattern.finditer(low):
+            word = re.match(r"\w*", low[m.start() :])[0]
+            if _FORBIDDEN.search(low[m.end() :]) or (_FREE_OF.fullmatch(word) and "frei" not in fold(wish)):
+                return line.strip()[:200]
+            if _ASKED.fullmatch(low) and (said := _answer(lines, number)) and _says_no(said):
+                return f"{line.strip()} {said}"[:200]
+    return ""
 
 
 def is_negated(sentence: str, stem: str) -> bool:
@@ -190,6 +221,8 @@ def _means_something_else(wish: str, x: Found) -> bool:
         return True
     low = fold(wish)
     if low == "it" and not x.own.startswith("IT"):  # "It's all about visibility"
+        return True
+    if "frei" not in low and _FREE_OF.fullmatch(x.word):  # "eine haustierfreie Wohnung"
         return True
     if _NO_CONTENT.search(f"{x.before[-90:]}{x.word}{x.after[:60]}") and not _NO_CONTENT.search(low) or re.match(r"[\w.+-]*@", x.after):
         return True  # "medien@beispiel.de" says nothing about media
@@ -234,13 +267,17 @@ def _all_told(wish: str, text: str) -> Iterator[str]:
         for part in wish.split(" oder "):
             yield from _all_told(part, text)
         return
-    pattern, whole, passed = ways(wish), fold(text), 0
+    pattern, whole, passed, lines = ways(wish), fold(text), 0, text.splitlines()
     castle = bool(_CASTLE.fullmatch(fold(wish)))
-    for number, line in enumerate(text.splitlines()):
-        low, at, words = fold(line), passed, line.split()
+    for number, line in enumerate(lines):
+        low, at, words, more = fold(line), passed, line.split(), ""
         passed += len(low) + 1
         if line.startswith("### http"):  # the address of a page is no sentence on it
             continue
+        if _ASKED.fullmatch(low) and pattern.search(low):
+            more = _answer(lines, number)
+            if _says_no(more) or not (more or _ABOUT_YOU.match(low)):
+                continue
         for m in pattern.finditer(low):
             before, rest = low[: m.start()], low[m.end() :]
             begun, ended = re.search(r"\w*$", before)[0], re.match(r"\w*", rest)[0]
@@ -252,5 +289,5 @@ def _all_told(wish: str, text: str) -> Iterator[str]:
                 continue
             if _OWN_NAMES.fullmatch(found.word) and _in_a_menu(whole, at + m.start()):
                 continue
-            quote = " ".join(words[max(0, first - 7) : first + 8]).strip(" -•·|,;:")
+            quote = " ".join([*words[max(0, first - 7) : first + 8], *more.split()[:9]]).strip(" -•·|,;:")
             yield quote if len(quote) <= 160 else quote[:157].rsplit(" ", 1)[0] + " …"

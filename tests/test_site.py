@@ -48,7 +48,9 @@ def test_whose_website_it_is(shared):
     assert leads_to_the_same("https://sole.example/karte", "https://www.sole.example/restaurant")
     assert leads_to_the_same(page, page) and not leads_to_the_same("mailto:a@stadt.example", page)
     assert not leads_to_the_same("https://stadt.example/ort.php?id=2", "https://stadt.example/ort.php?id=1")
-    assert is_gone(page, "https://www.stadt.example/") and not is_gone("https://sole.example/alt", "https://sole.example/")
+    assert not leads_to_the_same("https://stadt.example/theater", "https://stadt.example/?ort=1")
+    assert is_gone(page, "https://www.stadt.example/") and is_gone(page, "https://www.stadt.example/de/index.html")
+    assert not is_gone("https://sole.example/alt", "https://sole.example/") and not is_gone("https://stadt.example/", "https://stadt.example/de/")
 
 
 def test_different_places_with_one_website_stay_different(shared):

@@ -14,9 +14,9 @@ import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from reachpilot.security import is_public
-from reachpilot.web.site import folder, is_gone, is_shared, leads_to_the_same
+from reachpilot.web.site import is_gone, is_shared, is_start, leads_to_the_same
 
-QUICKER = 0.25  # seconds between two visits to the website of a town, a chain or a portal
+QUICKER = 0.5  # seconds between two visits to the website of a town, a chain or a portal
 MAX_BYTES = 1_500_000  # the link to the imprint is often the last thing on a heavy page
 
 
@@ -285,6 +285,6 @@ class Fetcher:
         text, links = html_to_text(html, str(r.url))
         if len(text) < 2500 and PARKED.search(text):
             return PageResult(str(r.url), ok=False, reason="Unter dieser Adresse steht keine Website mehr")
-        if is_shared(str(r.url)) and folder(str(r.url)):
+        if is_shared(str(r.url)) and not is_start(str(r.url)):
             text = _of_the_place(text, links, str(r.url))
         return PageResult(str(r.url), ok=True, text=text, links=links, about=about_line(html), heading=heading_of(html))

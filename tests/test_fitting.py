@@ -23,7 +23,7 @@ from reachpilot.settings import Settings
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.exact import is_other
 from reachpilot.sources.own_map import OwnMap, write
-from reachpilot.told import told
+from reachpilot.told import forbidden, told
 
 
 @pytest.mark.parametrize(
@@ -83,10 +83,27 @@ from reachpilot.told import told
         ("Website", "Diese Website gehört zum Verein", False),
         ("Website", "Webdesign und Betreuung", True),
         ("Probenraum", "Hier geht es zur Raumanfrage", True),
+        ("Proberaum", "Hier geht es zur Raumanfrage", False),  # a band is too loud for a gallery
+        ("Hund", "Darf ich meinen Hund mitbringen?\nJa, Hunde sind willkommen.", True),
+        ("Hund", "Darf ich meinen Hund mitbringen?\nLeider nein, wegen der Allergiker.", False),
+        ("Hund", "Darf ich meinen Hund mitbringen?\nWann kann ich einziehen?", False),
+        ("Hund", "Haustierfreie Ferienwohnung am See", False),
+        ("Ankauf", "Wird Ware auch angekauft?\nNein, wir leben von Spenden.", False),
+        ("Schimmel", "Haben Sie Schimmel in der Wohnung?", True),  # an offer in disguise
+        ("Rückenschmerzen", "Endlich rückenschmerzfrei leben", True),
+        ("Pool", "Kostenloser Eintritt in das Hallenbad der Stadt", False),
+        ("Schwimmkurs", "gleich neben dem Kinderschwimmbecken", False),
     ],
 )
 def test_words_that_only_look_like_the_wish(wish, page, yes):
     assert bool(told(wish, page)) == yes
+
+
+def test_a_no_to_the_question_is_an_answer_too():
+    page = "Darf ich meinen Hund mitbringen?\nLeider nein, wegen der Allergiker.\nGibt es Parkplätze?\nJa, direkt vor der Tür."
+    assert forbidden("Hund", page) == "Darf ich meinen Hund mitbringen? Leider nein, wegen der Allergiker." and not forbidden("Parkplatz", page)
+    assert told("Parkplatz", page) == "Gibt es Parkplätze? Ja, direkt vor der Tür."
+    assert forbidden("Hund", "Rauch- und haustierfreie Wohnung") and not forbidden("Schmerzen", "Schmerzfreie Behandlung")
 
 
 @pytest.mark.parametrize(

@@ -293,7 +293,8 @@ Measurements of the goal finder, the reply reader, the skimming and the ranking 
 
 - Only public business contact data, each with its source. From an imprint, the names of the management and nothing else about them.
 - LinkedIn, Xing and other platforms that forbid it are never opened or read. ReachPilot suggests what to type, you do it.
-- `robots.txt` is respected, at least one second between requests to the same site, a User-Agent with your contact address.
+- `robots.txt` is respected, at least one second between requests to the same site (half a second for the large sites of towns and chains, which
+  hold the pages of many places), a User-Agent with your contact address.
 - The interface of the job board is not an official product. Since 10 November 2026 the terms of the Bundesagentur für Arbeit forbid using
   interfaces without permission to collect data. ReachPilot asks it a few questions for your own job search and never for sales. Whoever
   wants to offer that to others needs the permission of the agency.
