@@ -27,7 +27,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.services = services or make_services(settings)
-        app.state.turns = Turns()
+        app.state.turns = Turns(settings.searches_at_once)
         current_default_thread_limiter().total_tokens = 200  # a running search keeps a thread, and the pages of all others need some too
         if accounts:
             app.state.spaces = Spaces(app, Users(accounts_folder(settings)))

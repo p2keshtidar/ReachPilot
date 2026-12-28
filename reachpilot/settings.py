@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     db_url: str = "sqlite:///./reachpilot.db"
     demo: bool = False
     accounts: bool = True  # everybody registers and has searches of their own; without, whoever opens the app sees everything
+    searches_at_once: int = 6  # over all users; the others wait their turn, see docs/eval.md
     register_open: bool = True  # 0: no new accounts, except with python -m reachpilot.users add
     linkedin_client_id: str = ""  # an app made at linkedin.com/developers, for "connect LinkedIn" in the settings
     linkedin_client_secret: str = ""

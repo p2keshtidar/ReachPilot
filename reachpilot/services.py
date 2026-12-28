@@ -70,6 +70,11 @@ class Services:
     free: Free = field(default_factory=Free)  # nobody is waiting for the language model
 
 
+def _lines(many: int) -> list[httpx.Client]:
+    safe = httpx.create_ssl_context()  # one for all: reading the certificates takes longer than a page
+    return [httpx.Client(timeout=30, verify=safe, limits=httpx.Limits(max_connections=60, max_keepalive_connections=6)) for _ in range(many)]
+
+
 def user_agent(settings: Settings) -> str:
     contact = settings.contact_email or "no-contact-configured"
     return f"ReachPilot/0.1 (+contact: {contact})"
@@ -99,7 +104,7 @@ def make_services(settings: Settings) -> Services:
         embedder=make_embedder(settings),
         sources=sources,
         business=settings.business,
-        fetcher=Fetcher(client, ua, settings.fetch_delay_s, check_address=True),
+        fetcher=Fetcher(client, ua, settings.fetch_delay_s, check_address=True, lines=_lines(32)),
         email_channel=EmailChannel.from_settings(settings),
         sender_name=settings.sender_name,
         matcher=make_matcher(settings),

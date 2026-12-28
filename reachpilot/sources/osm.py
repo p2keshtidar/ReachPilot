@@ -35,6 +35,7 @@ class OSMSource:
     city: City | None = None
     gap_s = 1.1  # the public server allows one request per second
     pauses = (5, 15, 30)  # seconds between attempts
+    patience = 20.0  # seconds to wait for a turn at the server
 
     DETAIL_DAYS, KEEP_DAYS, KEEP_FILES = 30, 7, 60  # shops do not move every week, and the public map server is often slow
 
@@ -100,6 +101,13 @@ class OSMSource:
 
     def _geocode(self, place: str) -> tuple[float, float]:
         def ask() -> list:
+            if not self._turn.acquire(timeout=self.patience):
+                raise httpx.PoolTimeout("too many places at once")
+            try:  # its rules allow one question a second, for all users together
+                time.sleep(max(0.0, self._next - time.monotonic()))
+                self._next = time.monotonic() + self.gap_s
+            finally:
+                self._turn.release()
             r = self.client.get(self.NOMINATIM, params={"q": place, "format": "json", "limit": "1"}, headers=self.headers, timeout=30)
             r.raise_for_status()
             return r.json()

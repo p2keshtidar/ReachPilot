@@ -3,6 +3,7 @@
 import re
 import threading
 import time
+import zlib
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -216,7 +217,11 @@ class Fetcher:
         sleep: Callable[[float], None] = time.sleep,
         now: Callable[[], float] = time.monotonic,
         check_address: bool = False,
+        lines: list[httpx.Client] | None = None,
     ) -> None:
+        """lines: more clients to share the websites among. One alone looks through all its connections for every single page, and with ten
+        searches at the same time everybody stands in line there."""
+        self.lines = lines or [client]
         self.client, self.user_agent, self.delay_s = client, user_agent, delay_s
         self.sleep, self.now, self.check_address = sleep, now, check_address
         self.check_peer = check_address and not getproxies()  # behind a proxy only the proxy is seen
@@ -253,9 +258,10 @@ class Fetcher:
     def _load_some(self, url: str, patience: float) -> httpx.Response:
         """At most MOST_LOADED of a page: a website can send for hours. And the address that has answered counts, not the one asked for before:
         a name can lead to a public address at the first question and to the router at the second."""
-        with self.client.stream("GET", url, headers={"User-Agent": self.user_agent}, timeout=patience, follow_redirects=False) as r:
-            line = r.extensions.get("network_stream")
-            peer = line.get_extra_info("server_addr") if line and self.check_peer else None
+        line = self.lines[zlib.crc32((urlsplit(url).hostname or "").encode()) % len(self.lines)]
+        with line.stream("GET", url, headers={"User-Agent": self.user_agent}, timeout=patience, follow_redirects=False) as r:
+            wire = r.extensions.get("network_stream")
+            peer = wire.get_extra_info("server_addr") if wire and self.check_peer else None
             if peer and not is_open(peer[0]):
                 raise httpx.UnsupportedProtocol("Adresse im eigenen Netz")
             until, parts, size = time.monotonic() + 3 * patience, [], 0

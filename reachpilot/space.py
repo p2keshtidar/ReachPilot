@@ -71,16 +71,21 @@ class Spaces:
         self.app, self.users = app, users
         self._open: dict[str, Space] = {}
         self._lock = threading.Lock()
+        self._doors: dict[str, threading.Lock] = {}  # one user moving in does not hold up the others
 
     def _folder(self, user: User) -> Path:
         return self.users.folder / user.id  # a random number, never something a user has typed
+
+    def _door(self, user: User) -> threading.Lock:
+        with self._lock:
+            return self._doors.setdefault(user.id, threading.Lock())
 
     def open_now(self, user: User) -> Space | None:
         return self._open.get(user.id)
 
     def of(self, user: User) -> Space | None:
         """None for an account that was deleted a moment ago."""
-        with self._lock:
+        with self._door(user):
             if user.id not in self._open:
                 if not self.users.exists(user):
                     return None
@@ -108,7 +113,7 @@ class Spaces:
         """The account and everything in its room."""
         if user.owner:
             raise PermissionError("the owner's database is the one from .env")
-        with self._lock:
+        with self._door(user):
             self.users.remove(user)
             if space := self._open.pop(user.id, None):
                 space.state.engine.dispose()
