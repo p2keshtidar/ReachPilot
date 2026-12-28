@@ -33,6 +33,17 @@ def test_start_page(settings):
     assert r.status_code == 200 and "Wen willst du erreichen?" in r.text
 
 
+def test_without_a_chosen_goal_the_sentence_decides(settings):
+    """Whoever is faster than the suggestions looked for customers, and a urologist became a list of hospitals to sell to."""
+    app = create_app(settings, services=make_services())
+    with TestClient(app) as client:
+        for text, goal in (("Urologe in Frankfurt", "firms-person-praxis-finden"), ("Irish Pub in Frankfurt", "firms-person-tisch-reservieren")):
+            page = client.post("/campaigns", data={"concept": "", "description": text}, follow_redirects=False)
+            with Session(app.state.engine) as s:
+                camp = s.get(Campaign, int(page.headers["location"].rsplit("/", 1)[1]))
+                assert camp.concept.startswith(goal) and camp.mode == "inquiry"
+
+
 def test_start_page_english(settings):
     with TestClient(create_app(settings, services=make_services())) as client:
         r = client.get("/?lang=en")

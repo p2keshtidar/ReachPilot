@@ -32,7 +32,7 @@ from reachpilot.hours import odd_days
 from reachpilot.i18n import translator
 from reachpilot.instant import instant_profile
 from reachpilot.intake import filled, is_sibling, items, number, siblings
-from reachpilot.intent import micro_goal
+from reachpilot.intent import find_goals, micro_goal
 from reachpilot.me import load_me
 from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Entry, Organisation, Post, Project
 from reachpilot.occasions import money
@@ -176,14 +176,17 @@ def index(request: Request, session: Session = Depends(get_session)):
 @router.post("/campaigns")
 async def create(
     request: Request,
-    mode: str = Form("sales"),
+    mode: str = Form(""),
     concept: str = Form(""),
     description: str = Form(""),
     csv: UploadFile | None = File(None),
     session: Session = Depends(get_session),
 ):
+    if concept not in BY_ID and not mode and description.strip():  # sent before a goal was chosen: then the sentence decides
+        concept = next((h.id for h in find_goals(description, meaning=request.app.state.services.meaning)), "")
     if concept in BY_ID:
         mode = BY_ID[concept].mode
+    mode = mode or "sales"
     if mode not in MODES or not description.strip():
         chosen = {"concept": get(concept, mode).id, "description": description}
         return _index(request, session, 422, "Beschreibe bitte kurz, was du anbietest oder suchst.", chosen)
