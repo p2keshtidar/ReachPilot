@@ -918,7 +918,7 @@ body:has(#city), body:has(#street) { overflow: hidden; height: 100svh; display: 
 
 .city-street { position: absolute; left: 0; top: 0; color: #fff; font: 600 .8rem/1 var(--font); white-space: nowrap; text-shadow: 0 0 3px #0a1430, 0 0 3px #0a1430, 0 1px 6px #0a1430; pointer-events: none; }
 .city-street.sight { color: #ffe9b0; font-size: .74rem; font-weight: 700; } .city-street.number { font-size: .68rem; font-weight: 500; opacity: .92; }
-.city.level .city-street { color: #1b2a4a; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff; } .city.level .city-street.sight { color: #7a1f4d; }
+.city.level .city-street { color: #1b2a4a; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff; } .city.level .city-street.sight { color: #7a1f4d; } .city.level.photo .city-street { color: #fff; text-shadow: 0 0 3px #0a1430, 0 0 3px #0a1430, 0 1px 6px #0a1430; } .city.level.photo .city-street.sight { color: #ffe9b0; }
 .flat-map { font-size: .9rem !important; font-weight: 800; } .city.level .flat-map { background: #ffd35c !important; color: #10223d !important; }
 
 /* results: quick filters, one tap to reach somebody, and the places not read yet */

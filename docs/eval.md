@@ -273,16 +273,20 @@ looks for the pattern in the ten matches the page shows first: in the name, in t
 
 | | Before (f4e9012) | Now |
 |---|---|---|
-| Matches shown first that show what was asked for | 1,286 of 2,551 (50 %) | 1,778 of 1,905 (93 %) |
-| Requests with at least eight of ten right | 92 of 259 (36 %) | 241 of 263 (92 %) |
-| Matches marked as proven that are right | not marked | 925 of 939 (98.5 %) |
-| Way to the first three matches, median | 2.6 km | 2.7 km |
+| Matches shown first that show what was asked for | 1,286 of 2,551 (50 %) | 1,780 of 1,914 (93 %) |
+| Requests with at least eight of ten right | 92 of 259 (36 %) | 234 of 263 (89 %) |
+| Matches marked as proven that are right | not marked | 909 of 935 (97 %) |
+| Way to the first three matches, median | 2.6 km | 2.9 km |
 | Median time of a search | 6 s | 8 s, the slowest 16 s |
 
-"Now" is 28 December 2026: the same laptop and map file, three searches side by side. An hour earlier the same run had gone over the hotspot of a phone: 1,751
-of 1,881, a median of 9 seconds, and one search took 28, because it had to download an archive first. Nobody waits for that any more. The old version was
-measured with the first, kinder patterns, so its true value is lower still. Four requests it could not run, because it needed the language model to read them.
-What the numbers do not say:
+"Now" is 28 December 2026: the same laptop and map file, three searches side by side. The old version was measured with the first, kinder patterns, so its
+true value is lower still. Four requests it could not run, because it needed the language model to read them.
+
+The run before this one had 241 requests in the second row and 98.5 % in the third. Then about 230 kinds of places were added (see
+[Short names](#short-names-as-people-type-them)), and two decisions came with them that this test punishes. Of a rare kind the app now shows up to three
+places between 50 and 100 km away instead of a single one, and everything beyond 50 km counts as wrong here. And where neither the map nor a website says
+that a place is one, it is no longer shown: for a rehearsal room in Halle the list is empty now, before it held ten rooms of other kinds. What the numbers
+do not say:
 
 - The patterns are from the author of the app. After three runs eleven of them were widened, because they called right matches wrong ("Schildkröten"
   for reptiles). The run after that reached 95 %. Reading all of its 1,961 matches by eye found about a hundred wrong ones the patterns had let pass:
@@ -311,17 +315,17 @@ obligation. So the first is gone and the second is there. Rare words stay where 
 Then `scripts/evaluate_choices.py` presses buttons: for each of the 554 goals that search one answer, two at once or another kind of place, chosen by
 chance, in ten towns, and runs the search for real, without a language model. Counted are the ten matches the page shows first.
 
-| Pressed, 28 December 2026 | Searches | Matches that show it | Searches in which at least one does |
-|---|---|---|---|
-| Another kind of place | 214 | 1,994 of 2,079 (96 %) | 213 |
-| An answer that a match has to show | 311 | 1,148 of 3,084 (37 %) | 225 |
-| An answer that only puts matches first | 280 | 1,167 of 2,708 (43 %) | 227 |
+| Pressed, 28 December 2026 | Matches that show it, first pass | Second pass |
+|---|---|---|
+| Another kind of place | 1,994 of 2,079 (96 %) | 2,001 of 2,077 (96 %) |
+| An answer that a match has to show | 1,148 of 3,084 (37 %) | 1,218 of 3,064 (40 %) |
+| An answer that only puts matches first | 1,167 of 2,708 (43 %) | 1,358 of 2,728 (50 %) |
 
-The median was 11 seconds, over the hotspot of a phone. After all quotes had been read the rules became stricter, and 129 matches the run itself had counted
-are left out here. An earlier version of this table said that every kind of place was right. That was no check: the script asked whether the form had chosen
-it. Now the map or the website has to say so.
+Both passes are 805 searches. After each of them all quotes were read, the rules became stricter, and matches the run itself had counted are left out here: 129
+in the first pass, 48 in the second. The median was 10 seconds, the slowest took 16. An earlier version of this table said that every kind of place was
+right. That was no check: the script asked whether the form had chosen it. Now the map or the website has to say so.
 
-A third sounds poor and is mostly the truth: hardly any lawyer in Kassel says on a website that Romanian is spoken. Where nobody shows it the app says so and
+Two in five sound poor and are mostly the truth: hardly any lawyer in Kassel says on a website that Romanian is spoken. Where nobody shows it the app says so and
 opens a web search with exactly these words. What an employer offers stands on the page about jobs, so that page is read now: "Bachelorarbeit" in Stuttgart
 went from 1 to 6 of ten.
 
@@ -329,6 +333,14 @@ Again reading was worth more than counting. The quotes of the first run about pe
 Gruppen" for sewing, "It's all about visibility" for IT and a youth club for people over 60. And typed sentences were misread as a whole: "Unsere Bäckerei
 sucht eine Verkäuferin" looked for bakeries, "wir wollen Vorbestellungen sammeln" for a wool shop ("Wolle"). For goals about the user's own matter only what
 their own questions know counts now (`tests/test_people.py`).
+
+### Short names, as people type them
+
+Few people press buttons first. 1,088 short requests were written down, the kind "Facharzt für Orthopädie", "Laden für Angelbedarf" or "Imkerverein", and held
+against the kind of place the app makes of them. About 230 kinds were missing or read as something wider. 285 of the names were then searched for real, in
+14 towns, and every match was read. In 25 lists no single match showed that it was what had been asked for: museums for an alpaca farm, tailors for a
+sailmaker, fitness studios for baseball. After the corrections 298 names were searched again. Two lists are left without a proof, and 16 are empty,
+because the map knows no sailmaker in Nuremberg. There the app says so and opens the search elsewhere.
 
 ### Reading what counted as proof
 
@@ -359,3 +371,32 @@ at, and the author of the rules judged each one: would this winner plausibly nee
 
 Every sample led to corrections, so the last state is probably a little better than the table. Weakest is IT, where many notices buy licences
 or servers. About one title in eight is wrong: somebody has to look at every report before a customer gets it.
+
+## How often is there a photo of the street?
+
+Ten places each, drawn at random from the shops, practices and restaurants of the map in 20 German towns, twelve large and eight smaller ones. The page
+itself looked at all 200 on 28 December 2026.
+
+| What the page shows | Places |
+|---|---|
+| An all-round photo (Panoramax) | 14 |
+| A flat photo that shows the house (Panoramax) | 15 |
+| A flat photo filmed from a car or a bicycle (KartaView) | 22 |
+| No photo: the house from above, and Google one click away | 149 |
+
+40 of the 200 have some photo of Panoramax within 60 metres, but a flat one often looks the other way. Of KartaView the app takes less than it could: with rides
+from 9 km/h on, bends included, 63 places had one. Reading them showed why not: on foot and in a square nobody knows where the camera looks, and the
+sign of a match hung over the wrong house. At 18 km/h and more it looks ahead. The photo stood there after 1.4 seconds (median), one in ten took longer
+than four.
+
+A camera on a helmet or a bicycle leans, and most of them do not write that down. The page finds it by the edges of walls, doors and lamp posts, which all
+point to the same spot in the sky. In painted pictures the angle is right to about half a degree. Six real photos were found in which enough stands upright and
+whose camera had noted its angle: four agree to about one degree, one differs by two and a half, and one, beside a wood, by almost five. The less stands
+upright, the more the note of the camera counts.
+
+## Which office has photographed a town?
+
+Each state has its own service for aerial photos, and an office leaves white what lies beyond its border. The app goes by postal codes, in blocks written
+from memory. 700 codes drawn at random were asked for at the services themselves: 694 answered with a complete photo. Of the other six, three lie at a border,
+one block is shared by two states, one belongs to an insurance company whose code comes from another town, and one photo merely shows white roofs. Where a
+photo has gaps, the page asks the next office and lays both on top of each other.
