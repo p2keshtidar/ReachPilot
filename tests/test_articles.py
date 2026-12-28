@@ -11,7 +11,7 @@ from reachpilot.web.fetcher import Fetcher, heading_of
 
 SITE = "https://www.kompass.example"
 SMALL = (
-    "„Dafür sind wir zu klein.\" Diesen Satz hören wir in fast jedem ersten Gespräch. Die Forschungszulage kennt aber keine Mindestgröße. "
+    '„Dafür sind wir zu klein." Diesen Satz hören wir in fast jedem ersten Gespräch. Die Forschungszulage kennt aber keine Mindestgröße. '
     "Es zählt allein, ob ein Betrieb etwas entwickelt, dessen Ergebnis am Anfang offen ist. Das trifft auf viele Werkstätten zu."
 )
 BACK = (

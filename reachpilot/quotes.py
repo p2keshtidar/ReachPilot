@@ -104,9 +104,8 @@ def quotes_for(session: Session, campaign_id: int, people: int, today: date | No
         state = states.get(org.id, "open")
         kind = "decline" if state == "lost" else kind_of(latest, dates, [a.words for a in amounts])[0]
         out.append(
-            Quote(org=org.id, name=org.name, city=org.city, state=state, kind=kind, amounts=amounts, total=total, how=how)
-            .model_copy(update={"dates": [spoken(d) for d, _ in dates[:3]], "questions": questions, "said": latest[:600]})
+            Quote(org=org.id, name=org.name, city=org.city, state=state, kind=kind, amounts=amounts, total=total, how=how).model_copy(
+                update={"dates": [spoken(d) for d, _ in dates[:3]], "questions": questions, "said": latest[:600]}
+            )
         )
     return sorted(out, key=lambda q: (q.kind == "decline", q.total is None, q.total or 0, q.name))
-
-

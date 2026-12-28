@@ -132,10 +132,13 @@ def test_other_computers_get_no_answer(settings, tmp_path):
         with TestClient(app, client=(address, 5000)) as client:
             assert client.get("/", headers={"host": "localhost"}).status_code == status, address
             assert status == 200 or client.get("/api/backup", headers={"host": "localhost"}).status_code == 403
-    open_ = Settings(_env_file=None, db_url="sqlite://", data_dir=str(tmp_path), allow_network=True)
+    open_ = Settings(_env_file=None, db_url="sqlite://", data_dir=str(tmp_path), allow_network=True, accounts=True)
     with TestClient(create_app(open_, services=make_services()), client=("172.18.0.1", 5000)) as client:
-        assert client.get("/", headers={"host": "localhost"}).status_code == 200  # behind Docker
+        assert client.get("/login", headers={"host": "localhost"}).status_code == 200  # behind Docker
+        assert client.get("/", headers={"host": "localhost"}).status_code == 401
         assert client.get("/", headers={"host": "evil.example"}).status_code == 400
+    with pytest.raises(RuntimeError):  # without accounts everybody could read everything
+        create_app(open_.model_copy(update={"accounts": False}), services=make_services())
     compose = (Path(__file__).parents[1] / "docker-compose.yml").read_text(encoding="utf-8")
     assert all(p.startswith("127.0.0.1:") for p in re.findall(r'ports: \["([^"]+)"', compose)) and compose.count("ports:") == 2
 

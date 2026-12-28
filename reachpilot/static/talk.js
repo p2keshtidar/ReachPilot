@@ -5,7 +5,7 @@ const de = document.documentElement.lang === "de";
 const say = (german, english) => (de ? german : english);
 const lang = de ? "de" : "en";
 const make = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
-const KEY = "reachpilot-talk";
+const KEY = `reachpilot-talk${document.body.dataset.who || ""}`; // two people at one computer have two conversations
 let memory = { open: false, log: [], ctx: {}, wait: 0, todo: [], loud: true };
 try { memory = { ...memory, ...JSON.parse(sessionStorage.getItem(KEY)) }; } catch { /* a new conversation */ }
 const keep = () => { memory.log = memory.log.slice(-40); try { sessionStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* private window */ } };

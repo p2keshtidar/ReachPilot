@@ -26,9 +26,27 @@ from reachpilot.voice import Voice
 from reachpilot.web.fetcher import Fetcher
 
 
-def _set(event: threading.Event) -> threading.Event:
-    event.set()
-    return event
+class Free:
+    """Is anybody waiting for the language model? Several people can wait at the same time."""
+
+    def __init__(self) -> None:
+        self._change, self._waiting = threading.Condition(), 0
+
+    def is_set(self) -> bool:
+        return self._waiting <= 0
+
+    def clear(self) -> None:
+        with self._change:
+            self._waiting += 1
+
+    def set(self) -> None:
+        with self._change:
+            self._waiting -= 1
+            self._change.notify_all()
+
+    def wait(self, timeout: float | None = None) -> bool:
+        with self._change:
+            return self._change.wait_for(lambda: self._waiting <= 0, timeout)
 
 
 @dataclass
@@ -49,7 +67,7 @@ class Services:
     air: Air | None = None  # aerial photos for the ground and the roofs of the town
     street: Street | None = None  # real photos of the streets
     live: Boards = field(default_factory=Boards)  # what running searches are doing, for the moving radar
-    free: threading.Event = field(default_factory=lambda: _set(threading.Event()))  # nobody is waiting for the language model
+    free: Free = field(default_factory=Free)  # nobody is waiting for the language model
 
 
 def user_agent(settings: Settings) -> str:

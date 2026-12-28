@@ -59,6 +59,19 @@ def possible() -> list[Account]:
     return sorted(found.values(), key=lambda a: a.name.lower())
 
 
+LOGIN = {
+    "linkedin.com": "https://www.linkedin.com/login",
+    "meetup.com": "https://www.meetup.com/login/",
+    "xing.com": "https://login.xing.com/",
+    "facebook.com": "https://www.facebook.com/login",
+}
+
+
+def login_page(domain: str) -> str:
+    """Where to log in with that site itself. Their passwords never pass through here."""
+    return LOGIN.get(domain, f"https://www.{domain}/")
+
+
 def google_key(session: Session) -> str:
     """The key somebody has made in a Google account of their own, for Street View inside the app."""
     row = session.get(Setting, "google")

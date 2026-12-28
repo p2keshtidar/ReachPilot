@@ -59,6 +59,7 @@ from reachpilot.sources.base import Candidate
 from reachpilot.sources.csv_import import CSVSource
 from reachpilot.sources.exact import EXACT, rules_of
 from reachpilot.sources.own_map import matches
+from reachpilot.turns import Busy
 from reachpilot.web.fetcher import start_url
 from reachpilot.web.site import SHARED_DOMAINS, page_of, registrable_domain
 from reachpilot.writer import write_message
@@ -249,6 +250,22 @@ def run_campaign(
         camp = session.get(Campaign, campaign_id)
         camp.status = "failed"
         _log(session, camp, f"Abgebrochen: {type(e).__name__}: {e}", progress)
+
+
+def search_in_turn(session: Session, campaign_id: int, app) -> None:
+    """The same, but a few searches at a time over all users. The others wait and are told so."""
+
+    def wait(ahead: int) -> None:
+        _log(session, session.get(Campaign, campaign_id), f"Gerade suchen auch andere. Vor dir: {ahead}", None)
+
+    try:
+        with app.state.turns.turn(getattr(app.state, "who", ""), wait):
+            if session.get(Campaign, campaign_id):  # it may have been deleted while it waited
+                run_campaign(session, campaign_id, app.state.services)
+    except Busy as e:
+        camp = session.get(Campaign, campaign_id)
+        camp.status = "failed"
+        _log(session, camp, str(e), None)
 
 
 class _Abort(Exception):

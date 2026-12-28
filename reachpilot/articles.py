@@ -90,7 +90,7 @@ def passages(text: str, topic: str, most: int = 4) -> list[str]:
                     break
                 whole = " ".join(part)
                 counted = re.search(r"\bzweite\w*\b", whole) and not re.search(r"\berste\w*\b", whole)  # the first one is missing
-                if words >= SHORT and whole[-1] in ".!?“\"" and not counted and not any(_ELSEWHERE.search(s) or s.endswith(":") for s in part):
+                if words >= SHORT and whole[-1] in '.!?“"' and not counted and not any(_ELSEWHERE.search(s) or s.endswith(":") for s in part):
                     found.append((_worth(part, stems, i == 0), number, i, j, _quoted(whole)))
     out: list[tuple[int, int, int, str]] = []
     for _, number, i, j, passage in sorted(found, key=lambda x: -x[0]):
@@ -126,7 +126,7 @@ def as_post(passage: str, address: str, number: int) -> str:
     if len(first.split()) < 7 and rest:  # "Das stimmt nicht." is no paragraph of its own
         first = f"{first} {rest.pop(0)}"
     parts = [first, *(" ".join(rest[i : i + 2]) for i in range(0, len(rest), 2))]
-    ask = [] if passage.rstrip("“\"").endswith("?") else [closers[number % len(closers)]]
+    ask = [] if passage.rstrip('“"').endswith("?") else [closers[number % len(closers)]]
     return "\n\n".join([*parts, *ask])
 
 

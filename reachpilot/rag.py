@@ -3,6 +3,7 @@
 import io
 import json
 import re
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -10,6 +11,8 @@ from sqlmodel import Session, select
 
 from reachpilot.embed import Embedder
 from reachpilot.models import Chunk, Document
+
+MOST_BYTES, MOST_UNPACKED = 300_000_000, 200_000_000  # all files of one user together, and one file unpacked
 
 
 def extract_text(filename: str, data: bytes) -> str:
@@ -25,9 +28,29 @@ def extract_text(filename: str, data: bytes) -> str:
     if ext == ".docx":
         import docx
 
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            if sum(i.file_size for i in z.infolist()) > MOST_UNPACKED:  # a few kilobytes can unpack to gigabytes
+                raise ValueError("Diese Datei ist ausgepackt zu groß.")
         d = docx.Document(io.BytesIO(data))
         return "\n".join(p.text for p in d.paragraphs).strip()
     raise ValueError(f"Dateityp {ext} wird nicht unterstützt (txt, md, pdf, docx).")
+
+
+def clean_name(filename: str | None) -> str:
+    """Never a path, never empty, nothing a file system stumbles over."""
+    name = re.sub(r"[\x00-\x1f/\\:]", "", Path((filename or "").replace("\\", "/")).name).strip(". ")
+    stem, dot, end = name.rpartition(".")
+    return f"{stem[:100]}{dot}{end[:10]}" if stem else name[:100] or "dokument.txt"
+
+
+def keep_file(folder: Path, name: str, data: bytes) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / name
+    if sum(f.stat().st_size for f in folder.iterdir() if f.is_file() and f != path) + len(data) > MOST_BYTES:
+        raise ValueError("Deine Unterlagen sind zusammen zu groß. Lösche zuerst eine Datei.")
+    path.write_bytes(data)
+    path.chmod(0o600)
+    return path
 
 
 def chunk_text(text: str, size: int = 800, overlap: int = 100) -> list[str]:

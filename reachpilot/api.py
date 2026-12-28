@@ -37,11 +37,11 @@ from reachpilot.models import (
     Score,
     Track,
 )
-from reachpilot.pipeline import PLACES, look_again, polish, rescore_campaign, run_campaign, send_campaign, write_up
+from reachpilot.pipeline import PLACES, look_again, polish, rescore_campaign, search_in_turn, send_campaign, write_up
 from reachpilot.profile import TargetProfile, draft_profile, early_guess
 from reachpilot.projects import recognise
 from reachpilot.quick import nearest_kind, prepare
-from reachpilot.rag import add_document, extract_text
+from reachpilot.rag import add_document, clean_name, extract_text, keep_file
 from reachpilot.said import speaker
 from reachpilot.send.channels import export_call_list
 from reachpilot.send.policy import decide_channel
@@ -118,7 +118,7 @@ def run_in_background(app, campaign_id: int) -> None:
             run_plan(s, campaign_id, services.llm, fetcher=services.fetcher, matcher=services.matcher)
             return
         refresh(s, campaign_id, app.state.services.sources)
-        run_campaign(s, campaign_id, app.state.services)
+        search_in_turn(s, campaign_id, app)
         look_again(s, campaign_id, app.state.services)
         polish(s, campaign_id, app.state.services)
 
@@ -495,16 +495,13 @@ def calls_csv(campaign_id: int, session: Session = Depends(get_session)) -> Plai
 @router.post("/documents", status_code=201)
 async def upload_document(request: Request, file: UploadFile = File(...), attach: bool = False, session: Session = Depends(get_session)) -> dict:
     data = await file.read()
-    name = Path(file.filename or "dokument.txt").name
+    name = clean_name(file.filename)
     try:
-        text = extract_text(name, data)
+        text = await run_in_threadpool(extract_text, name, data)
+        path = keep_file(Path(request.app.state.settings.data_dir), name, data)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
-    folder = Path(request.app.state.settings.data_dir)
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / name
-    path.write_bytes(data)
-    doc = add_document(session, name, text, request.app.state.services.embedder)
+    doc = await run_in_threadpool(add_document, session, name, text, request.app.state.services.embedder)
     doc.path, doc.attach = str(path), attach
     session.add(doc)
     session.commit()

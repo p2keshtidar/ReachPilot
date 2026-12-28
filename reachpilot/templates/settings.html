@@ -20,6 +20,11 @@
   <div class="site-picks">{% for a in sites %}<label class="check"><input type="checkbox" name="site" value="{{ a.id }}"{% if a.id in mine %} checked{% endif %}> {{ a.name }}</label>{% endfor %}</div>
   <div class="actions last"><button class="go">{{ t('save') }}</button>{% if saved == 'sites' %} <span role="status">{{ t('saved') }}</span>{% endif %}</div>
 </form>
+{% if logins %}<div class="panel narrow beside"><p><strong>{{ t('sites_login') }}</strong></p><p class="hint first">{{ t('sites_login_help') }}</p>
+  <p class="logins">{% for name, url in logins %}<a class="button secondary" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ name }}</a> {% endfor %}</p></div>{% endif %}
+{% if can_linkedin or linkedin %}<div class="panel narrow beside">
+  {% if linkedin %}<form method="post" action="/connect/linkedin/off"><p><strong>{{ t('li_connected')|format(linkedin) }}</strong></p><button class="secondary">{{ t('li_off') }}</button></form>
+  {% else %}{% if saved == 'no-linkedin' %}<p class="error" role="alert">{{ t('li_failed') }}</p>{% endif %}<p><a class="button go" href="/connect/linkedin">{{ t('li_connect') }}</a></p>{% endif %}</div>{% endif %}
 
 <h2 id="streets">{{ t('street_set_title') }}</h2>
 <form class="panel narrow" method="post" action="/settings/street">
@@ -49,7 +54,7 @@
 <h2>{{ t('ai_status') }}</h2>
 <div class="panel narrow ai" data-ai="settings" data-ok="{{ t('ai_ok') }}" data-off="{{ t('ai_off') }}">
   <p class="first"><strong data-ai-line>{{ t('ai_checking') }}</strong></p><p class="muted last" data-ai-help></p>
-  <p class="muted small last">{{ t('cost_so_far') }}: {{ '%.4f'|format(usage.cost_eur)|replace('.', t('decimal')) }} € ({{ usage.input_tokens }} / {{ usage.output_tokens }} Tokens). {{ t('env_help') }}</p>
+  {% if technical %}<p class="muted small last">{{ t('cost_so_far') }}: {{ '%.4f'|format(usage.cost_eur)|replace('.', t('decimal')) }} € ({{ usage.input_tokens }} / {{ usage.output_tokens }} Tokens). {{ t('env_help') }}</p>{% endif %}
 </div>
 
 <h2>{{ t('backup_title') }}</h2>
@@ -63,11 +68,11 @@
 <ul class="history narrow">{% for b in blocked %}<li><span>{{ b.name }} <span class="muted small">{{ b.created_at|local }}</span></span><button class="quiet" data-api="/api/blocked/{{ b.id }}" data-method="DELETE">{{ t('unblock') }}</button></li>
 {% else %}<li class="muted">{{ t('blocked_none') }}</li>{% endfor %}</ul>
 
-<h2>{{ t('tech_title') }}</h2>
+{% if technical %}<h2>{{ t('tech_title') }}</h2>
 <dl class="facts narrow">
   <dt>{{ t('mail_out') }}</dt><dd>{{ t('mail_on') ~ ' (' ~ s.smtp_sender ~ ')' if s.smtp_host else t('mail_off') }}</dd>
   <dt>Embeddings</dt><dd>{{ s.embed }}</dd>
   <dt>{{ t('crawler') }}</dt><dd>{{ ua }}</dd>
   <dt>{{ t('demo_mode') }}</dt><dd>{{ t('say_yes' if s.demo else 'say_no') }} ({{ s.llm }})</dd>
-</dl>
+</dl>{% endif %}
 {% endblock %}

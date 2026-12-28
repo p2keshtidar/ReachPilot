@@ -160,7 +160,7 @@ def test_osm_without_place_is_an_error_not_frankfurt():
 
 def test_short_industry_words_match_whole_words_only():
     found = osm_filters(["Italienische Restaurants"], [])  # no "it" companies, and not every restaurant either
-    assert found and all('"amenity"' in f for f in found) and '|italian_pizza|' in found[0]
+    assert found and all('"amenity"' in f for f in found) and "|italian_pizza|" in found[0]
     assert osm_filters(["IT"], []) == ['["office"="it"]']
 
 

@@ -1,4 +1,4 @@
-"""ReachPilot has no login, because it runs on the user's own computer. These checks keep other websites out."""
+"""These checks keep other websites and other computers out, before anybody is asked for a password (see gate.py)."""
 
 import ipaddress
 import socket
@@ -37,6 +37,8 @@ class LocalOnly(BaseHTTPMiddleware):
             origin = request.headers.get("origin") or request.headers.get("referer")
             if (origin and urlsplit(origin).netloc != host) or request.headers.get("sec-fetch-site") in ("cross-site", "same-site"):
                 return PlainTextResponse("Anfrage von einer fremden Seite abgelehnt.", 403)
+            if "transfer-encoding" in request.headers:  # no browser does that, and its size would be known too late
+                return PlainTextResponse("Bitte mit Content-Length senden.", 411)
             size = request.headers.get("content-length", "0")
             if size.isdigit() and int(size) > MAX_BODY:
                 return PlainTextResponse("Die Datei ist zu groß (höchstens 15 MB).", 413)
@@ -63,4 +65,10 @@ def is_public(url: str) -> bool:
         found = {info[4][0] for info in socket.getaddrinfo(host, None)}
     except OSError:
         return True  # unknown names fail later with a normal error
-    return all(ipaddress.ip_address(ip.split("%")[0]).is_global for ip in found)
+    return all(is_open(ip) for ip in found)
+
+
+def is_open(ip: str) -> bool:
+    address = ipaddress.ip_address(ip.split("%")[0])
+    address = getattr(address, "ipv4_mapped", None) or address
+    return address.is_global and not address.is_multicast

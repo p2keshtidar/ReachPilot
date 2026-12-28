@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from sqlmodel import Session, func, select
 
 from reachpilot.models import Campaign, Organisation
-from reachpilot.pipeline import run_campaign
+from reachpilot.pipeline import search_in_turn
 
 log = logging.getLogger(__name__)
 EVERY = timedelta(hours=20)  # a bit less than a day, so that the time of day does not creep
@@ -38,6 +38,17 @@ def fresh(session: Session) -> list[tuple[Campaign, int]]:
 
 
 def run_due(app) -> int:
+    """For every user, each in a database of their own."""
+    if not (spaces := getattr(app.state, "spaces", None)):
+        return _run_due(app)
+    done = 0
+    for space in spaces.all():
+        done += _run_due(space)
+        space.state.engine.dispose()  # whoever is not here needs no open files
+    return done
+
+
+def _run_due(app) -> int:
     with Session(app.state.engine) as session:
         ids = due(session)
         for campaign_id in ids:  # one after the other: the language model can only do one thing at a time
@@ -46,7 +57,7 @@ def run_due(app) -> int:
             camp.batch_approved, camp.progress = False, ""  # what is found now needs an approval of its own
             session.add(camp)
             session.commit()
-            run_campaign(session, campaign_id, app.state.services)
+            search_in_turn(session, campaign_id, app)
     return len(ids)
 
 

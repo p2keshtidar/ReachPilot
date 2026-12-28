@@ -10,7 +10,7 @@ from reachpilot.concepts import get
 from reachpilot.db import get_session
 from reachpilot.instant import town_in
 from reachpilot.models import Campaign, Project
-from reachpilot.pipeline import look_again, polish, run_campaign
+from reachpilot.pipeline import look_again, polish, search_in_turn
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.kinds import INDUSTRY_NAMES
 from reachpilot.ui import render
@@ -60,7 +60,7 @@ def _run(app, searches: list[int]) -> None:
     """The matches first, they take seconds, then the finer wording of the letters."""
     with Session(app.state.engine) as s:
         for i in searches:
-            run_campaign(s, i, app.state.services)
+            search_in_turn(s, i, app)
         for step in (look_again, polish):
             for i in searches:
                 if s.get(Campaign, i):  # it may have been deleted meanwhile

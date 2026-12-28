@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from sqlmodel import Session
+from starlette.concurrency import run_in_threadpool
 
 from reachpilot.accounts import forget_contacts, read_contacts, save_contacts, save_mine
 from reachpilot.api_desk import find_org, sender
@@ -27,7 +28,7 @@ def put_sites(site: list[str] = Form([]), session: Session = Depends(get_session
 @router.post("/settings/contacts", response_class=HTMLResponse)
 async def put_contacts(request: Request, file: UploadFile = File(...), session: Session = Depends(get_session)):
     try:
-        save_contacts(session, read_contacts(await file.read()))
+        save_contacts(session, await run_in_threadpool(read_contacts, await file.read()))
     except ValueError as e:
         return show_settings(request, session, contacts_error=str(e))
     return RedirectResponse("/settings?saved=contacts#contacts", 303)

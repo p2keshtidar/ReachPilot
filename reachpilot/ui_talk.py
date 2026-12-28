@@ -752,6 +752,9 @@ def load_voice(request: Request, tasks: BackgroundTasks) -> dict:
     v = request.app.state.services.voice
     if v is None or not any(v.installed().values()):
         raise HTTPException(409, "Die Sprachpakete sind nicht installiert.")
+    user = getattr(request.app.state, "user", None)
+    if user and not user.owner:  # hundreds of megabytes on somebody else's computer
+        raise HTTPException(403, "Die Sprachpakete lädt nur die Person, die ReachPilot betreibt.")
     tasks.add_task(v.fetch)
     return {"state": "loading"}
 
