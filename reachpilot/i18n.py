@@ -1304,6 +1304,82 @@ STRINGS: dict[str, tuple[str, str]] = {
     ),
     "backup": ("Sicherung herunterladen", "Download a backup"),
     "empty_results": ("Noch keine Ergebnisse.", "No results yet."),
+    "door_login": ("Einloggen", "Log in"),
+    "door_register": ("Konto anlegen", "Create an account"),
+    "door_recover": ("Neues Passwort setzen", "Set a new password"),
+    "door_code": ("Wiederherstellungs-Code", "Recovery code"),
+    "door_name": ("Dein Name", "Your name"),
+    "door_email": ("E-Mail-Adresse", "Email address"),
+    "door_password": ("Passwort", "Password"),
+    "door_password_help": (
+        "Mindestens 10 Zeichen. Vier zufällige Wörter sind gut zu merken und schwer zu erraten.",
+        "At least 10 characters. Four random words are easy to remember and hard to guess.",
+    ),
+    "door_register_help": (
+        "Deine Suchen, Kontakte und Unterlagen sieht nur dein Konto.",
+        "Only your account sees your searches, contacts and documents.",
+    ),
+    "door_first": (
+        "Das ist das erste Konto auf diesem Computer. Alle bisherigen Suchen, Kontakte und Unterlagen gehören danach dazu, und "
+        "nur dieses Konto sieht sie.",
+        "This is the first account on this computer. All earlier searches, contacts and documents will belong to it, and only "
+        "this account sees them.",
+    ),
+    "door_first_here": (
+        "Das erste Konto lässt sich nur direkt an dem Computer anlegen, auf dem ReachPilot läuft.",
+        "The first account can only be created at the computer ReachPilot runs on.",
+    ),
+    "door_closed": ("Hier lassen sich gerade keine neuen Konten anlegen.", "New accounts cannot be created here at the moment."),
+    "door_recover_help": (
+        "Dafür brauchst du den Code, den du beim Anlegen des Kontos bekommen hast. Hast du ihn nicht mehr, frag die Person, die ReachPilot betreibt.",
+        "You need the code you received when you created the account. If you no longer have it, ask the person who runs ReachPilot.",
+    ),
+    "door_code_help": (
+        "Bewahre diesen Code außerhalb dieses Computers auf, zum Beispiel auf Papier. Mit ihm setzt du ein neues Passwort, wenn du deins vergisst. "
+        "Er wird nur dieses eine Mal gezeigt.",
+        "Keep this code away from this computer, for example on paper. With it you can set a new password if you forget yours. "
+        "It is shown only this once.",
+    ),
+    "door_code_kept": ("Ich habe ihn aufgeschrieben", "I have written it down"),
+    "door_to_login": ("Ich habe schon ein Konto", "I already have an account"),
+    "door_to_register": ("Neues Konto anlegen", "Create a new account"),
+    "door_to_recover": ("Passwort vergessen?", "Forgot your password?"),
+    "logout": ("Ausloggen", "Log out"),
+    "account_title": ("Dein Konto", "Your account"),
+    "account_alone": (
+        "Deine Daten liegen in einer eigenen Datei. Kein anderes Konto kann sie öffnen.",
+        "Your data is in a file of its own. No other account can open it.",
+    ),
+    "account_everywhere": ("Auf allen Geräten ausloggen", "Log out on all devices"),
+    "account_sites": ("Konten verbinden", "Connect accounts"),
+    "account_password": ("Passwort ändern", "Change password"),
+    "account_password_done": (
+        "Dein Passwort ist geändert. Alle anderen Geräte sind ausgeloggt.",
+        "Your password is changed. All other devices are logged out.",
+    ),
+    "account_old": ("Dein jetziges Passwort", "Your current password"),
+    "account_new": ("Neues Passwort", "New password"),
+    "account_code_help": ("Ein neuer Code macht den alten ungültig.", "A new code makes the old one invalid."),
+    "account_code_new": ("Neuen Code zeigen", "Show a new code"),
+    "account_delete": ("Konto löschen", "Delete account"),
+    "account_delete_help": (
+        "Löscht dein Konto mit allen Suchen, Kontakten, Nachrichten und Unterlagen. Das lässt sich nicht rückgängig machen.",
+        "Deletes your account with all searches, contacts, messages and documents. This cannot be undone.",
+    ),
+    "account_delete_do": ("Konto und alle Daten löschen", "Delete account and all data"),
+    "account_owner": (
+        "Das erste Konto gehört zur Datenbank dieses Computers und lässt sich hier nicht löschen.",
+        "The first account belongs to the database of this computer and cannot be deleted here.",
+    ),
+    "li_connect": ("Mit LinkedIn verbinden", "Connect LinkedIn"),
+    "li_connected": ("LinkedIn ist verbunden: %s", "LinkedIn is connected: %s"),
+    "li_failed": ("LinkedIn wurde nicht verbunden. Versuch es noch einmal.", "LinkedIn was not connected. Try again."),
+    "li_off": ("Verbindung trennen", "Disconnect"),
+    "sites_login": ("Dort einloggen", "Log in there"),
+    "sites_login_help": (
+        "Bist du in diesem Browser dort eingeloggt, öffnet jede Suche die Seite direkt in deinem Konto.",
+        "If you are logged in there in this browser, every search opens the site right in your account.",
+    ),
 }
 
 STATUS_LABELS = {

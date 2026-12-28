@@ -27,6 +27,28 @@ _CALLS = {
     "Nicht erreicht": "Not reached",
 }
 _FIXED = {
+    "Die Sprachpakete lädt nur die Person, die ReachPilot betreibt.": "Only the person who runs ReachPilot can load the voice packs.",
+    "Bitte logge dich ein.": "Please log in.",
+    "Das ist keine gültige E-Mail-Adresse.": "This is not a valid email address.",
+    "Das Passwort braucht mindestens 10 Zeichen.": "The password needs at least 10 characters.",
+    "Das Passwort ist zu lang.": "The password is too long.",
+    "Dieses Passwort ist leicht zu erraten. Nimm zum Beispiel vier Wörter, die nichts miteinander zu tun haben.": "This password is easy to guess. "
+    "Take four words, for example, that have nothing to do with each other.",
+    "Zu viele Versuche. Bitte warte 15 Minuten.": "Too many tries. Please wait 15 minutes.",
+    "Bitte gib deinen Namen an.": "Please enter your name.",
+    "Von hier wurden gerade viele Konten angelegt. Bitte versuch es später noch einmal.": "Many accounts were just created from here. Please try "
+    "again later.",
+    "Zu dieser E-Mail-Adresse gibt es schon ein Konto. Du kannst dich einloggen.": "There is already an account for this email address. You can log "
+    "in.",
+    "E-Mail-Adresse oder Passwort stimmt nicht.": "The email address or the password is wrong.",
+    "E-Mail-Adresse oder Wiederherstellungs-Code stimmt nicht.": "The email address or the recovery code is wrong.",
+    "Hier lassen sich gerade keine neuen Konten anlegen.": "New accounts cannot be created here at the moment.",
+    "Das erste Konto gehört zur Datenbank dieses Computers und lässt sich hier nicht löschen.": "The first account belongs to the database of this "
+    "computer and cannot be deleted here.",
+    "Bei dir warten schon viele Suchen. Bitte warte, bis sie fertig sind.": "You already have many searches waiting. Please wait until they are "
+    "done.",
+    "Deine Unterlagen sind zusammen zu groß. Lösche zuerst eine Datei.": "Your documents are too large together. Delete a file first.",
+    "Diese Datei ist ausgepackt zu groß.": "This file is too large once unpacked.",
     "Keine Einwilligung – Werbung per E-Mail ist ohne vorherige Einwilligung nach § 7 UWG unzulässig, auch an Firmen. "
     "Dasselbe gilt für Nachrichten über LinkedIn oder Xing. Schick einen Brief, oder markiere eine Einwilligung.": "No consent: in Germany, "
     "advertising by email needs prior consent (section 7 UWG), also to companies. The same goes for messages on LinkedIn or Xing. "
@@ -241,6 +263,7 @@ _RULES = [
     (r"(.*)nicht erreichbar \((.*)\)", r"\1not reachable (\2)"),
     (r"Auswertung fehlgeschlagen: (.*)", r"Reading failed: \1"),
     (r"Nachricht konnte nicht geschrieben werden: (.*)", r"The message could not be written: \1"),
+    (r"Gerade suchen auch andere\. Vor dir: (\d+)", r"Others are searching too. Ahead of you: \1"),
     # history
     (r"Einwilligung am ([\d.]+) über (\S+): (.*)", r"Consent on \1 via \2: \3"),
     (r"Die Website lässt sich nicht lesen: (.*)", r"The website cannot be read: \1"),

@@ -17,8 +17,8 @@ from sqlmodel import Session, select
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData
 
-from reachpilot import watch
-from reachpilot.accounts import contacts_state, google_key, is_mine, load_mine, possible
+from reachpilot import linkedin, watch
+from reachpilot.accounts import contacts_state, google_key, is_mine, load_mine, login_page, possible
 from reachpilot.again import is_outdated
 from reachpilot.air import credits
 from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepare_in_background, run_in_background
@@ -41,7 +41,7 @@ from reachpilot.path import consent_of, plan
 from reachpilot.pictures import hello, picture, ready_for, world_of
 from reachpilot.profile import TargetProfile, missing_fields
 from reachpilot.quotes import euros
-from reachpilot.rag import add_document, extract_text
+from reachpilot.rag import add_document, clean_name, extract_text, keep_file
 from reachpilot.said import speaker
 from reachpilot.send.policy import advice, is_legal_person
 from reachpilot.services import user_agent
@@ -105,11 +105,15 @@ def language(request: Request) -> str:
 
 def render(request: Request, name: str, status: int = 200, **ctx) -> HTMLResponse:
     lang = language(request)
-    with Session(request.app.state.engine) as session:
-        waiting = desk(session).open  # for the number next to "Today"
-        companies = firms(session)
+    waiting, companies = 0, []
+    if hasattr(request.app.state, "engine"):  # nobody is logged in yet: there is nothing to count
+        with Session(request.app.state.engine) as session:
+            waiting = desk(session).open  # for the number next to "Today"
+            companies = firms(session)
     shared = {
         "lang": lang,
+        "user": getattr(request.app.state, "user", None),
+        "guest": not hasattr(request.app.state, "engine"),
         "t": translator(lang),
         "own": speaker(lang),
         "menu": lambda o: o.get("menu", ("", ""))[lang == "en"],  # what a restaurant serves
@@ -185,7 +189,8 @@ async def create(
     session: Session = Depends(get_session),
 ):
     if concept not in BY_ID and not mode and description.strip():  # sent before a goal was chosen: then the sentence decides
-        concept = next((h.id for h in find_goals(description, meaning=request.app.state.services.meaning)), "")
+        goals = await run_in_threadpool(find_goals, description, meaning=request.app.state.services.meaning)
+        concept = next((h.id for h in goals), "")
     if concept in BY_ID:
         mode = BY_ID[concept].mode
     mode = mode or "sales"
@@ -583,16 +588,14 @@ def documents(request: Request, session: Session = Depends(get_session), error: 
 @router.post("/documents")
 async def upload(request: Request, file: UploadFile = File(...), attach: str = Form(""), session: Session = Depends(get_session)):
     data = await file.read()
-    name = Path(file.filename or "dokument.txt").name
+    name = clean_name(file.filename)
     try:
-        text = extract_text(name, data)
+        text = await run_in_threadpool(extract_text, name, data)
+        path = keep_file(Path(request.app.state.settings.data_dir), name, data)
     except ValueError as e:
         return render(request, "documents.html", 422, page="docs", docs=session.exec(select(Document)).all(), error=str(e))
-    folder = Path(request.app.state.settings.data_dir)
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / name).write_bytes(data)
-    doc = add_document(session, name, text, request.app.state.services.embedder)
-    doc.path, doc.attach = str(folder / name), bool(attach)
+    doc = await run_in_threadpool(add_document, session, name, text, request.app.state.services.embedder)
+    doc.path, doc.attach = str(path), bool(attach)
     session.add(doc)
     session.commit()
     return RedirectResponse("/documents", status_code=303)
@@ -606,18 +609,23 @@ def settings_page(request: Request, session: Session = Depends(get_session), sav
 def show_settings(request: Request, session: Session, saved: str = "", contacts_error: str = "") -> HTMLResponse:
     s = request.app.state.settings
     services = request.app.state.services
+    user, mine = getattr(request.app.state, "user", None), load_mine(session)
     shown: dict[str, Blocked] = {}
     for b in session.exec(select(Blocked).order_by(Blocked.id.desc())):
         shown.setdefault(b.name, b)  # an organisation is blocked by domain and by name
     extra = {
         "me": load_me(session, services.sender_name),
         "sites": possible(),
-        "mine": load_mine(session),
+        "mine": mine,
         "known": contacts_state(session),
         "saved": saved,
         "contacts_error": contacts_error,
         "blocked": list(shown.values()),
         "google_key": google_key(session),
+        "linkedin": linkedin.connected(session),
+        "can_linkedin": user is not None and linkedin.possible(s),
+        "logins": [(a.name, login_page(a.id)) for a in possible() if a.id in mine],
+        "technical": user is None or user.owner,
         "can_backup": ":memory:" not in s.db_url and s.db_url != "sqlite://",
     }
     return render(request, "settings.html", 422 if contacts_error else 200, page="settings", s=s, usage=services.llm.usage, ua=user_agent(s), **extra)

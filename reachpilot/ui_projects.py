@@ -9,7 +9,7 @@ from reachpilot.api import delete_campaign
 from reachpilot.db import get_session
 from reachpilot.instant import places_in
 from reachpilot.models import Campaign, Document, Project
-from reachpilot.pipeline import look_again, polish, run_campaign
+from reachpilot.pipeline import look_again, polish, search_in_turn
 from reachpilot.projects import begin, kinds, overview, recognise
 from reachpilot.quotes import group_size
 from reachpilot.ui import render
@@ -54,7 +54,9 @@ def _run(app, project_id: int) -> None:
     """One search after the other: the map allows one question a second. The language model comes last, when all matches are there."""
     with Session(app.state.engine) as s:
         ids = list(s.exec(select(Campaign.id).where(Campaign.project_id == project_id, Campaign.status == "running").order_by(Campaign.id)))
-        for step in (run_campaign, look_again, polish):
+        for i in ids:
+            search_in_turn(s, i, app)
+        for step in (look_again, polish):
             for i in ids:
                 if s.get(Campaign, i):  # it may have been deleted meanwhile
                     step(s, i, app.state.services)

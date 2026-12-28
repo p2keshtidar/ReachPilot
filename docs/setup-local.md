@@ -82,6 +82,24 @@ dann in Briefen und unter Nachrichten. Dort siehst du auch, ob das Sprachmodell 
 Öffne danach „Unterlagen“ und lade deinen Lebenslauf (PDF) oder
 deine Produktbeschreibung hoch. Für Bewerbungen „bei Bewerbungen anhängen“ ankreuzen.
 
+## Konten
+
+Beim ersten Öffnen legst du ein Konto an. Es übernimmt alle bisherigen Suchen und Unterlagen. Schreib den Wiederherstellungs-Code auf. Weitere
+Personen registrieren sich auf derselben Seite und sehen nur ihre eigenen Daten. Diese Daten liegen in `data/user/accounts`, ein Ordner je Konto.
+Sichere diesen Ordner mit, wenn du deine Festplatte sicherst.
+
+```bash
+python -m reachpilot.users list                      # wer ein Konto hat
+python -m reachpilot.users reset anna@example.org    # neuer Wiederherstellungs-Code
+```
+
+| Einstellung in `.env` | Bedeutung |
+|---|---|
+| `REACHPILOT_REGISTER_OPEN=0` | Niemand kann sich mehr selbst registrieren. |
+| `REACHPILOT_SEARCHES_AT_ONCE=6` | So viele Suchen laufen nebeneinander. |
+| `REACHPILOT_ACCOUNTS=0` | Ohne Konten wie früher, nur für einen Computer, den niemand sonst benutzt. |
+| `REACHPILOT_LINKEDIN_CLIENT_ID`, `REACHPILOT_LINKEDIN_CLIENT_SECRET` | Aus einer eigenen App auf linkedin.com/developers mit dem Produkt „Sign In with LinkedIn using OpenID Connect“ und der Rückadresse `http://127.0.0.1:8000/connect/linkedin/back`. Dann erscheint in den Einstellungen „Mit LinkedIn verbinden“. |
+
 ## 7. E-Mail-Versand (nur für Bewerbungen oder Kontakte mit Einwilligung)
 
 Für Gmail: Google-Konto → Sicherheit → 2-Faktor aktivieren → „App-Passwörter“ → neues Passwort erzeugen. In `.env`:

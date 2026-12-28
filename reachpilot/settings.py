@@ -12,6 +12,11 @@ class Settings(BaseSettings):
     embed: str = "hash"  # hash | openai | ollama
     db_url: str = "sqlite:///./reachpilot.db"
     demo: bool = False
+    accounts: bool = True  # everybody registers and has searches of their own; without, whoever opens the app sees everything
+    searches_at_once: int = 6  # over all users; the others wait their turn, see docs/eval.md
+    register_open: bool = True  # 0: no new accounts, except with python -m reachpilot.users add
+    linkedin_client_id: str = ""  # an app made at linkedin.com/developers, for "connect LinkedIn" in the settings
+    linkedin_client_secret: str = ""
     data_dir: str = "./data/user"
 
     contact_email: str = ""  # used in the crawler User-Agent
@@ -39,7 +44,7 @@ class Settings(BaseSettings):
 
     fetch_delay_s: float = 1.0
     allowed_hosts: str = "localhost,127.0.0.1,testserver"  # names under which the app may be opened
-    allow_network: bool = False  # answer other computers too. There is no login: everybody who reaches the port could read everything
+    allow_network: bool = False  # answer other computers too. Only with accounts, and only behind https
 
 
 @lru_cache

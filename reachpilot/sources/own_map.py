@@ -105,7 +105,7 @@ class Area:
 
     def __init__(self, rows: list[tuple]) -> None:
         self.rows = rows  # kind, number, latitude, longitude
-        self.tags: list[dict[str, str]] = [json.loads(row[4]) for row in rows]
+        self.tags: list[dict[str, str]] = [json.loads(row[4]) if isinstance(row[4], str) else row[4] for row in rows]
         self._sorted: dict[str, dict[str, list[int]]] = {}
 
     SORTS = ("office", "amenity", "shop", "leisure", "tourism")
@@ -165,6 +165,8 @@ def _same_town(a: str, b: str) -> bool:
 
 
 class OwnMap(OSMSource):
+    patience = 1.5  # when many ask at once, the file knows nearly every town too
+    KEEP_FILES = 3000  # only where towns lie, no places
     """Asks the file instead of the servers. Everything else, such as the wider search, works as before."""
 
     def __init__(self, file: Path, client: httpx.Client | None = None, user_agent: str = "", cache: Path | None = None) -> None:
@@ -242,13 +244,15 @@ class OwnMap(OSMSource):
         return lat, lon, [dict(zip(("type", "id", "lat", "lon"), area.rows[i][:4], strict=True)) | {"tags": area.tags[i]} for i in found]
 
     def _around(self, lat: float, lon: float, km: float) -> list[tuple]:
+        """In one piece: read row by row, 40,000 places hand the interpreter to somebody else 40,000 times, and with six people searching at the
+        same time 0.2 seconds became more than nine."""
         north, east = km / 111, km / km_between(lat, lon, lat, lon + 1)
-        rows = self._ask(
-            "SELECT p.kind, p.number, p.lat, p.lon, p.tags FROM spot s JOIN place p ON p.id = s.id "
+        ((raw,),) = self._ask(
+            "SELECT json_group_array(json_array(p.kind, p.number, p.lat, p.lon, json(p.tags))) FROM spot s JOIN place p ON p.id = s.id "
             "WHERE s.south >= ? AND s.north <= ? AND s.west >= ? AND s.east <= ?",
             (lat - north, lat + north, lon - east, lon + east),
         )
-        return [row for row in rows if km_between(lat, lon, row[2], row[3]) <= km]
+        return [tuple(row) for row in json.loads(raw) if km_between(lat, lon, row[2], row[3]) <= km]
 
     def search(self, profile: TargetProfile, limit: int) -> list[Candidate]:
         """The nearest ones, but whoever has on the map what was asked for comes along from anywhere in the area."""

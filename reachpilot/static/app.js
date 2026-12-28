@@ -2,6 +2,7 @@
 async function api(method, url, body) {
   const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
   const data = r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text();
+  if (r.status === 401) location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`; // the login has ended
   if (!r.ok) throw new Error(typeof data === "string" ? data : typeof data.detail === "string" ? data.detail : "Das hat nicht geklappt. Prüfe deine Eingabe.");
   return data;
 }
@@ -314,4 +315,12 @@ if (undertaking) {
       if (now.parts.map((x) => x.status).join() !== before) { clearInterval(look); location.reload(); }
     } catch { /* the next look will tell */ }
   }, 1500);
+}
+
+// Somebody has logged in or out in another tab: what stands here belongs to somebody else, and a click would reach the wrong account.
+if ("guest" in document.body.dataset) { try { sessionStorage.clear(); } catch { /* private window */ } }
+const me = document.body.dataset.who || "", tabs = "BroadcastChannel" in window && (me || "guest" in document.body.dataset) && new BroadcastChannel("reachpilot-who");
+if (tabs) {
+  tabs.addEventListener("message", (e) => { if (e.data !== me) location.reload(); });
+  tabs.postMessage(me);
 }

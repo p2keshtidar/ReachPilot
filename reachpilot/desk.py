@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
-from sqlmodel import Session, select
+from sqlmodel import Session, func, select
 
 from reachpilot.concepts import get
 from reachpilot.hours import holidays
@@ -174,19 +174,22 @@ def desk(session: Session, today: date | None = None) -> Desk:
     """Everything that waits for the user, over all searches."""
     today = today or date.today()
     out = Desk(counts=dict.fromkeys(STATE_NAMES, 0))
+    # every page shows the number of open things: what waits for nobody is only counted, not loaded
+    known = select(Track.state, func.count()).join(Organisation, Organisation.id == Track.organisation_id)
+    out.counts |= dict(session.exec(known.join(Campaign, Campaign.id == Organisation.campaign_id).group_by(Track.state)).all())
     rows = session.exec(
         select(Track, Organisation, Campaign)
         .join(Organisation, Organisation.id == Track.organisation_id)
         .join(Campaign, Campaign.id == Organisation.campaign_id)
+        .where(Track.due != "")
         .order_by(Track.due, Track.id)
     ).all()
-    ids = [o.id for t, o, _ in rows if t.due]
+    ids = [o.id for _, o, _ in rows]
     contacts: dict[int, dict[str, str]] = {}
     for c in session.exec(select(Contact).where(Contact.organisation_id.in_(ids)).order_by(Contact.id)):
         contacts.setdefault(c.organisation_id, {}).setdefault(c.kind, c.value)
     for t, org, camp in rows:
-        out.counts[t.state] = out.counts.get(t.state, 0) + 1
-        if t.due and t.state not in ("won", "lost"):
+        if t.state not in ("won", "lost"):
             days = (today - date.fromisoformat(t.due)).days
             item = Due(org, camp, t, days, contacts.get(org.id, {}))
             if days >= 0:
@@ -203,18 +206,22 @@ def desk(session: Session, today: date | None = None) -> Desk:
             out.posts.append((post, camp))
         elif -7 <= days < 0:
             out.later_posts.append((post, camp))
-    for camp in session.exec(select(Campaign).order_by(Campaign.id.desc()).limit(30)):
+    latest = session.exec(select(Campaign).order_by(Campaign.id.desc()).limit(30)).all()
+    drafts = dict(
+        session.exec(
+            select(Organisation.campaign_id, func.count(Message.id))
+            .join(Message, Organisation.id == Message.organisation_id)
+            .join(Track, Track.organisation_id == Organisation.id, isouter=True)
+            .where(Organisation.campaign_id.in_([c.id for c in latest]), Message.status.in_(("draft", "approved")))
+            .where((Track.state == "open") | (Track.id.is_(None)))
+            .group_by(Organisation.campaign_id)
+        ).all()
+    )
+    for camp in latest:
         if camp.status == "intake":
             out.waiting.append((camp, "intake", 0))
-        elif camp.status == "ready" and camp.mode != "audience":
-            drafts = session.exec(
-                select(Message.id)
-                .join(Organisation, Organisation.id == Message.organisation_id)
-                .join(Track, Track.organisation_id == Organisation.id, isouter=True)
-                .where(Organisation.campaign_id == camp.id, Message.status.in_(("draft", "approved")), (Track.state == "open") | (Track.id.is_(None)))
-            ).all()
-            if drafts:
-                out.waiting.append((camp, "drafts", len(drafts)))
+        elif camp.status == "ready" and camp.mode != "audience" and camp.id in drafts:
+            out.waiting.append((camp, "drafts", drafts[camp.id]))
     out.waiting = out.waiting[:6]
     from reachpilot.watch import fresh
 

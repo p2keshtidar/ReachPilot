@@ -27,7 +27,7 @@ def month(day: str) -> str:
 
 def short(title: str, words: int = 14) -> str:
     """Titles of public contracts can run over three lines."""
-    parts = re.split(r"\s+[-–]\s+", re.sub(r"^[\d./_\-]{4,}\s+(?=\w)", "", title.strip(" .„“\"")))
+    parts = re.split(r"\s+[-–]\s+", re.sub(r"^[\d./_\-]{4,}\s+(?=\w)", "", title.strip(' .„“"')))
     parts = [p for p in parts if not _FILE_NUMBER.fullmatch(p)] or parts
     while len(parts) > 1 and len(" - ".join(parts).split()) > words:  # who builds what: the client comes first, the work last
         parts.pop(0)

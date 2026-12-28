@@ -3,20 +3,23 @@
 import re
 import threading
 import time
+import zlib
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from html import unescape
 from urllib.parse import urljoin, urlsplit
+from urllib.request import getproxies
 from urllib.robotparser import RobotFileParser
 
 import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
-from reachpilot.security import is_public
+from reachpilot.security import is_open, is_public
 from reachpilot.web.site import is_gone, is_shared, is_start, leads_to_the_same
 
 QUICKER = 0.5  # seconds between two visits to the website of a town, a chain or a portal
+MOST_LOADED = 6_000_000
 MAX_BYTES = 1_500_000  # the link to the imprint is often the last thing on a heavy page
 
 
@@ -214,9 +217,14 @@ class Fetcher:
         sleep: Callable[[float], None] = time.sleep,
         now: Callable[[], float] = time.monotonic,
         check_address: bool = False,
+        lines: list[httpx.Client] | None = None,
     ) -> None:
+        """lines: more clients to share the websites among. One alone looks through all its connections for every single page, and with ten
+        searches at the same time everybody stands in line there."""
+        self.lines = lines or [client]
         self.client, self.user_agent, self.delay_s = client, user_agent, delay_s
         self.sleep, self.now, self.check_address = sleep, now, check_address
+        self.check_peer = check_address and not getproxies()  # behind a proxy only the proxy is seen
         self._robots: dict[str, RobotFileParser | None] = {}
         self._last: dict[str, float] = {}
         self._locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
@@ -239,13 +247,33 @@ class Fetcher:
                     raise httpx.UnsupportedProtocol("Adresse im eigenen Netz")
                 if hop == 0:  # following a redirect is part of the same visit
                     self._wait(host)
-                r = self.client.get(url, headers={"User-Agent": self.user_agent}, timeout=patience, follow_redirects=False)
+                r = self._load_some(url, patience)
                 if not r.has_redirect_location:
                     return r
                 url = str(r.next_request.url)  # every hop is checked, a redirect could lead inside
                 if urlsplit(url).scheme not in ("http", "https"):
                     raise httpx.UnsupportedProtocol("Weiterleitung auf eine andere Adressart")
             raise httpx.TooManyRedirects("Zu viele Weiterleitungen", request=r.request)
+
+    def _load_some(self, url: str, patience: float) -> httpx.Response:
+        """At most MOST_LOADED of a page: a website can send for hours. And the address that has answered counts, not the one asked for before:
+        a name can lead to a public address at the first question and to the router at the second."""
+        line = self.lines[zlib.crc32((urlsplit(url).hostname or "").encode()) % len(self.lines)]
+        with line.stream("GET", url, headers={"User-Agent": self.user_agent}, timeout=patience, follow_redirects=False) as r:
+            wire = r.extensions.get("network_stream")
+            peer = wire.get_extra_info("server_addr") if wire and self.check_peer else None
+            if peer and not is_open(peer[0]):
+                raise httpx.UnsupportedProtocol("Adresse im eigenen Netz")
+            until, parts, size = time.monotonic() + 3 * patience, [], 0
+            for part in r.iter_bytes():
+                parts.append(part)
+                size += len(part)
+                if size > MOST_LOADED or time.monotonic() > until:
+                    break
+            headers = [(k, v) for k, v in r.headers.raw if k.lower() not in (b"content-encoding", b"content-length", b"transfer-encoding")]
+            whole = httpx.Response(r.status_code, headers=headers, content=b"".join(parts)[:MOST_LOADED], request=r.request)
+            whole.next_request = r.next_request
+            return whole
 
     def allowed(self, url: str, patience: float = 15) -> bool:
         parts = urlsplit(url)

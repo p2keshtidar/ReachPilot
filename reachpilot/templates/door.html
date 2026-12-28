@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t('door_' ~ kind) }} – ReachPilot{% endblock %}
+{% block hero %}{% import "_parts.html" as parts %}<div class="hero">{{ parts.scene(static_version, None, 'ReachPilot', 'Café Buchhandlung') }}</div>{% endblock %}
+{% macro line(key, kind='text', auto='', value='', hint='', more='') %}<label class="field" for="door-{{ key }}">{{ t('door_' ~ key) }}</label><input type="{{ kind }}" id="door-{{ key }}" name="{{ key }}" value="{{ value }}" autocomplete="{{ auto }}" required maxlength="200"{% if hint %} aria-describedby="door-{{ key }}-hint"{% endif %} {{ more }}>{% if hint %}<p class="hint" id="door-{{ key }}-hint">{{ hint }}</p>{% endif %}{% endmacro %}
+{% block main %}
+<h1 class="page">{{ t('door_' ~ kind) }}</h1>
+{% if kind == 'code' %}
+<div class="panel narrow entry">
+  <p>{{ t('door_code_help') }}</p>
+  <p class="door-code" id="door-code-text">{{ code }}</p>
+  <div class="actions last"><a class="button go" href="/">{{ t('door_code_kept') }}</a> <button type="button" class="secondary" data-copy="#door-code-text" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div>
+</div>
+{% elif kind == 'register' and not may %}
+<div class="panel narrow entry"><p>{{ t('door_first_here' if first else 'door_closed') }}</p><p><a href="/login">{{ t('door_to_login') }}</a></p></div>
+{% else %}
+{% if kind == 'register' and first %}<p class="lead">{{ t('door_first') }}</p>{% elif kind == 'register' %}<p class="lead">{{ t('door_register_help') }}</p>{% elif kind == 'recover' %}<p class="lead">{{ t('door_recover_help') }}</p>{% endif %}
+<form class="panel narrow entry" method="post" action="/{{ kind }}">
+  {% if error %}<p class="error" role="alert">{{ own(error) }}</p>{% endif %}
+  {% if next is defined %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if kind == 'register' %}{{ line('name', auto='name', value=person|default('')) }}{% endif %}
+  {{ line('email', 'email', 'username', email|default('')) }}
+  {% if kind == 'recover' %}{{ line('code', auto='off', more='spellcheck=false') }}{% endif %}
+  {% if kind == 'login' %}{{ line('password', 'password', 'current-password') }}{% else %}{{ line('password', 'password', 'new-password', hint=t('door_password_help'), more='minlength=10') }}{% endif %}
+  <div class="actions last"><button class="go">{{ t('door_' ~ kind) }}</button></div>
+</form>
+<p class="door-other">{% if kind == 'login' %}{% if may %}<a href="/register">{{ t('door_to_register') }}</a> {% endif %}<a href="/recover">{{ t('door_to_recover') }}</a>{% else %}<a href="/login">{{ t('door_to_login') }}</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ t('account_title') }} – ReachPilot{% endblock %}
+{% macro proof(key) %}<label class="field" for="{{ key }}-old">{{ t('account_old') }}</label><input type="password" id="{{ key }}-old" name="old" autocomplete="current-password" required maxlength="200">{% if at == key and error %}<p class="error" role="alert">{{ own(error) }}</p>{% endif %}{% endmacro %}
+{% block main %}
+<h1 class="page">{{ t('account_title') }}</h1>
+<div class="panel narrow"><p><strong>{{ user.name }}</strong><br>{{ user.email }}</p>
+  <p class="muted">{{ t('account_alone') }}</p>
+  <div class="actions last"><form method="post" action="/logout"><button class="go">{{ t('logout') }}</button></form>
+    <form method="post" action="/account/everywhere"><button class="secondary">{{ t('account_everywhere') }}{% if sessions > 1 %} ({{ sessions }}){% endif %}</button></form>
+    <a class="button secondary" href="/settings#sites">{{ t('account_sites') }}</a></div>
+</div>
+
+<h2 id="password">{{ t('account_password') }}</h2>
+{% if said and at == 'password' %}<p role="status"><strong>{{ t(said) }}</strong></p>{% endif %}
+<form class="panel narrow" method="post" action="/account/password#password">
+  <input type="hidden" name="username" value="{{ user.email }}" autocomplete="username">
+  {{ proof('password') }}
+  <label class="field" for="password-new">{{ t('account_new') }}</label><input type="password" id="password-new" name="password" autocomplete="new-password" required minlength="10" maxlength="200">
+  <p class="hint">{{ t('door_password_help') }}</p>
+  <div class="actions last"><button class="go">{{ t('save') }}</button></div>
+</form>
+
+<h2 id="code">{{ t('door_code') }}</h2>
+{% if code %}<div class="panel narrow entry"><p>{{ t('door_code_help') }}</p><p class="door-code" id="door-code-text">{{ code }}</p><div class="actions last"><button type="button" class="secondary" data-copy="#door-code-text" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div></div>
+{% else %}<form class="panel narrow" method="post" action="/account/code#code"><p>{{ t('account_code_help') }}</p>{{ proof('code') }}<div class="actions last"><button class="secondary">{{ t('account_code_new') }}</button></div></form>{% endif %}
+
+<h2 id="delete">{{ t('account_delete') }}</h2>
+{% if user.owner %}<div class="panel narrow"><p>{{ t('account_owner') }}</p></div>
+{% else %}<form class="panel narrow" method="post" action="/account/delete#delete"><p>{{ t('account_delete_help') }} <a href="/api/backup">{{ t('backup') }}</a></p>{{ proof('delete') }}<div class="actions last"><button class="secondary">{{ t('account_delete_do') }}</button></div></form>{% endif %}
+{% endblock %}

@@ -979,3 +979,15 @@ body:has(#city), body:has(#street) { overflow: hidden; height: 100svh; display: 
 .known-how { margin-top: 1rem; } .knows { margin: .3rem 0; font-size: .95rem; } .notice .knows { margin-top: 0; }
 @media (max-width: 34rem) { .pair.flip-end { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 34rem) { .door-list li { flex-direction: column; align-items: stretch; } .door-list .button { text-align: center; } }
+
+/* logging in and the own account */
+input[type=password] { width: 100%; font: inherit; color: inherit; padding: .7rem .85rem; border: 1px solid var(--muted); background: var(--surface); border-radius: 9px; }
+.entry { max-width: 30rem; }
+.entry .actions { margin-top: 1.5rem; }
+.door-other { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: 1.2rem; }
+.door-code { font-size: clamp(1rem, 4.4vw, 1.22rem); font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; padding: 1rem; border: 2px dashed var(--accent); border-radius: 9px; }
+.bar .who { font-weight: 700; color: inherit; text-decoration: none; white-space: nowrap; } .bar .who:hover, .bar .who[aria-current] { text-decoration: underline; }
+.login-links { margin-top: 1rem; }
+.logins { display: flex; flex-wrap: wrap; gap: .5rem; }
+.entry .error:first-child { margin-top: 0; }
+.panel > input[type=hidden] + .field { margin-top: 0; }

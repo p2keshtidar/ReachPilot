@@ -126,8 +126,11 @@ All of this is optional. ReachPilot works for private persons, clubs and compani
 - **Legal by design.** Advertising by email, and also by LinkedIn message, needs consent in Germany (§ 7 UWG). The block is in the code, not in
   a hint. Letters are the default, objections go on a list that every later search respects. Calls to sole traders carry a warning since the European
   Court of Justice decided in November 2026 that they, too, must have agreed beforehand (C-528/25).
-- **Closed to strangers.** There is no login, so other websites are kept out: cross-site requests and unknown hosts are refused, and the
-  crawler cannot be led into the home network.
+- **A room for everybody.** People register and log in, and each account has a database file of its own. No query has to remember whose data it
+  may show, because the data of others are not in the file it asks. Passwords are kept as scrypt hashes, guessing is stopped after five tries, and
+  connected accounts never hand over a password. Other websites, other computers and the home network stay out as well.
+- **Fast for several people.** Eight searches started in the same second are all done within 17 seconds on a laptop, twelve within 24
+  ([measurement](docs/eval.md#several-people-at-once)).
 
 ## How a search works
 
@@ -171,6 +174,8 @@ REACHPILOT_DEMO=1 uvicorn reachpilot.main:app
 # open http://localhost:8000
 ```
 
+The demo has no accounts. Otherwise the first account, made at the computer itself, takes over everything that was searched before.
+
 ### With a real model
 
 ```bash
@@ -185,6 +190,7 @@ cp .env.example .env
 docker compose --profile ollama up --build
 docker compose exec ollama ollama pull gemma4:e4b
 docker compose exec ollama ollama pull embeddinggemma
+docker compose exec app python -m reachpilot.users add you@example.org Your Name   # the first account
 ```
 
 All places of Germany fit into one file on your computer. With it the app no longer waits for the public map server and finds craftsmen too:
@@ -258,6 +264,9 @@ flowchart LR
 | `hours.py`, `tour.py` | Opening hours from the map with public holidays, and the order of a round of visits. |
 | `desk.py`, `replies.py`, `letters.py`, `watch.py` | Reminders and history, reading replies, letters for a window envelope, standing searches. |
 | `send/` | Which channel is allowed, and sending email. |
+| `users.py`, `gate.py`, `space.py`, `ui_users.py` | Accounts, passwords and sessions; the door in front of all pages; a database and services for each user. |
+| `linkedin.py` | Connecting LinkedIn by its official login. |
+| `turns.py` | Whose search is next when many are waiting. |
 | `security.py` | Keeps other websites and private network addresses out. |
 | `pipeline.py`, `api*.py`, `ui*.py`, `views.py` | Orchestration, JSON API, server-rendered pages. |
 
@@ -281,7 +290,10 @@ Measurements of the goal finder, the reply reader, the skimming and the ranking 
 ## Known limits
 
 - ReachPilot does not look up private individuals, publish posts, read social networks or send messages there. It opens the search, you look and write with your own account.
-- One user, no login: made for your own computer, not for a public server.
+- Accounts are ready for several people, but the app has only been run on one computer. A public server also needs https in front of it, a privacy
+  policy, and permission from the job boards, whose terms allow only searches of one's own (`REACHPILOT_BUSINESS=1` leaves them out).
+- Connecting LinkedIn tells the app a name and nothing else: LinkedIn opens neither its search nor contacts to such apps. Meetup asks for a paid
+  subscription before an app may connect. Searches open on these sites in your own browser, where you are logged in.
 - Messages from an 8B model need editing. Larger models write better.
 - Open data show who won a contract or joined a project, not who needs your offer. The occasion opens the conversation, no more.
 - For every second or third company from the open data no website is found. Then the letter goes to the official address.
