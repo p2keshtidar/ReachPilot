@@ -1,5 +1,6 @@
-// Which way is up in an all-round photo, beside the page. Whoever takes such photos wears the camera on a helmet or a bicycle, and it leans. Walls,
-// door frames and lamp posts stand upright, so the planes through the camera and their edges all meet in one line, and that line points to the sky.
+// Looks at a photo before it is shown, beside the page. All-round photos: which way is up. Whoever takes them wears the camera on a helmet or a
+// bicycle, and it leans. Walls, door frames and lamp posts stand upright, so the planes through the camera and their edges all meet in one line, and
+// that line points to the sky. Flat photos: whether they are any good. Many are shaken, taken through a wet window or at night.
 
 /** Softened a little: from a line of single steps nobody could tell how steep it is. */
 const soften = (grey, w, h) => {
@@ -47,16 +48,36 @@ const upright = (picture, w, h) => {
   return { up: best, sure };
 };
 
-self.onmessage = async ({ data: { id, blob } }) => {
-  const W = 1024, H = 512;
-  let lean = null, sure = 0;
+/** How steep the strongest edges are, from left to right and from top to bottom: about 0.75 in a good photo, below 0.55 in a shaken one. */
+const clear = (grey, w, h) => {
+  const strong = (step) => { // 97 of 100 differences are smaller
+    const many = new Uint32Array(256), from = Math.abs(step), rows = Math.floor(h * 0.75);
+    let all = 0;
+    for (let i = from; i < rows * w - from; i++) { many[Math.abs(grey[i + step] - grey[i - step])]++; all++; }
+    let v = 255;
+    for (let sum = many[v]; sum < all * 0.03 && v > 0; sum += many[--v]);
+    return v || 1;
+  };
+  return Math.min(strong(1) / strong(4), strong(w) / strong(4 * w));
+};
+const greyOf = async (blob, w, h) => {
+  const picture = await createImageBitmap(blob, { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" }), pen = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
+  pen.drawImage(picture, 0, 0);
+  const { data } = pen.getImageData(0, 0, w, h), grey = new Uint8Array(w * h);
+  for (let i = 0; i < grey.length; i++) grey[i] = (data[4 * i] * 77 + data[4 * i + 1] * 151 + data[4 * i + 2] * 28) >> 8;
+  return grey;
+};
+
+self.onmessage = async ({ data: { id, blob, flat } }) => {
+  const found = { id };
   try {
-    const picture = await createImageBitmap(blob, { resizeWidth: W, resizeHeight: H, resizeQuality: "medium" }), pen = new OffscreenCanvas(W, H).getContext("2d", { willReadFrequently: true });
-    pen.drawImage(picture, 0, 0);
-    const { data } = pen.getImageData(0, 0, W, H), grey = new Uint8Array(W * H);
-    for (let i = 0; i < grey.length; i++) grey[i] = (data[4 * i] * 77 + data[4 * i + 1] * 151 + data[4 * i + 2] * 28) >> 8;
-    const found = upright(grey, W, H), tilt = Math.asin(found.up[1]);
-    lean = [tilt, -Math.asin(found.up[0] / Math.cos(tilt))].map((v) => (v * 180) / Math.PI); sure = found.sure;
-  } catch { /* an old browser: the lean that the camera wrote down has to do */ }
-  self.postMessage({ id, lean, sure });
+    if (flat) {
+      const grey = await greyOf(blob, 512, 384);
+      Object.assign(found, { clear: clear(grey, 512, 384), bright: grey.subarray(0, 512 * 288).reduce((sum, v) => sum + v, 0) / (512 * 288) });
+    } else {
+      const { up, sure } = upright(await greyOf(blob, 1024, 512), 1024, 512), tilt = Math.asin(up[1]);
+      Object.assign(found, { sure, lean: [tilt, -Math.asin(up[0] / Math.cos(tilt))].map((v) => (v * 180) / Math.PI) });
+    }
+  } catch { /* an old browser: the photo is shown as it is, with the lean that the camera wrote down */ }
+  self.postMessage(found);
 };

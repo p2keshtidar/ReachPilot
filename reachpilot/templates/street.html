@@ -23,7 +23,7 @@
     <button type="button" class="round" data-act="next" aria-label="{{ t('city_next') }}">›</button>
     <div class="city-do"><a class="button go">{{ t('today_look') }}</a><a class="button secondary" data-google target="_blank" rel="noopener noreferrer">{{ t('street_google') }}</a></div>
   </div>
-  <p class="city-source small"><span data-by></span>, <a data-licence rel="noopener" target="_blank"></a>, <a href="https://panoramax.fr" rel="noopener" target="_blank">Panoramax</a></p>
+  <p class="city-source small"><span data-by></span>, <a data-licence rel="noopener" target="_blank"></a>, <a data-from rel="noopener" target="_blank"></a></p>
 </section>
 <script type="application/json" id="street-data">{{ street|tojson }}</script>
 {% endblock %}

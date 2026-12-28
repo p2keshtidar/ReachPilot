@@ -758,7 +758,7 @@ STRINGS: dict[str, tuple[str, str]] = {
         "north|north-east|east|south-east|south|south-west|west|north-west",
     ),
     "street_photo": ("Foto: %s", "Photo: %s"),
-    "street_none": ("Hier hat noch niemand ein freies Straßenfoto gemacht.", "Nobody has taken a free street photo here yet."),
+    "street_none": ("Dieses Haus zeigt noch kein freies Straßenfoto.", "No free street photo shows this house yet."),
     "street_failed": ("Die freien Straßenfotos antworten gerade nicht.", "The free street photos do not answer right now."),
     "street_weak": ("Dieser Browser kann die Rundum-Fotos nicht drehen.", "This browser cannot turn the all-round photos."),
     "street_near": ("Freies Foto, %s m weiter", "Free photo, %s m from here"),
@@ -777,9 +777,9 @@ STRINGS: dict[str, tuple[str, str]] = {
     "street_key_go": ("So geht das", "How it works"),
     "street_set_title": ("Straßenansicht", "Street view"),
     "street_set_help": (
-        "Freie Rundum-Fotos zeigt die App von selbst. Damit auch Google Street View direkt in der App erscheint, braucht sie einen Schlüssel aus "
+        "Freie Straßenfotos zeigt die App von selbst. Damit auch Google Street View direkt in der App erscheint, braucht sie einen Schlüssel aus "
         "deinem Google-Konto. Diese Ansicht ist bei Google kostenlos, verlangt aber ein Konto mit hinterlegter Zahlungsart.",
-        "The app shows free all-round photos by itself. For Google Street View to appear inside the app as well it needs a key from your Google "
+        "The app shows free street photos by itself. For Google Street View to appear inside the app as well it needs a key from your Google "
         "account. Google does not charge for this view, but asks for an account with a payment method.",
     ),
     "street_step_1": (

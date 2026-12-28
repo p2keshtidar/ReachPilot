@@ -1,23 +1,30 @@
-"""Real photos of a street, all around, as free as the map: Panoramax, to which everybody can add pictures. Where nobody has been yet there is
-Google Street View, which is opened with a link or, with a key of the user's own, shown inside the page.
+"""Real photos of a street, as free as the map: all around from Panoramax, to which everybody can add pictures, otherwise what people have
+filmed from cars and bicycles for KartaView. Where nobody has been yet there is Google Street View, which is opened with a link or, with a key
+of the user's own, shown inside the page.
 
-The photo service learns which corner of a town is looked at, about two hundred metres wide. It learns neither the house nor what for."""
+The photo services learn which corner of a town is looked at, about two hundred metres wide. They learn neither the house nor what for."""
 
 import json
 import math
 import re
+import statistics
 import threading
 import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from itertools import pairwise
 from pathlib import Path
 from urllib.parse import quote
 
 import httpx
 
 from reachpilot.city import ZOOM, City, tile_at
-from reachpilot.geo import Point, bearing
+from reachpilot.geo import Point, bearing, km_between
 from reachpilot.security import is_public
 
-API = "https://api.panoramax.xyz/api/search"
+API, RIDES = "https://api.panoramax.xyz/api/search", "https://api.kartaview.org/2.0/photo/"
+MOST_RIDES, PAGE = 5, 150
 CELL = 2**17  # corners of about two hundred metres
 EDGE = 0.45  # and so much of the neighbours, so that nobody stands in front of a wall at the edge
 KEEP_DAYS, MOST_FILES = 14, 400
@@ -26,7 +33,7 @@ NEAR = 60  # metres between a match and the street in front of it
 WALKED = {"primary", "secondary", "tertiary", "minor", "service", "trunk", "path", "track", "pedestrian"}
 DRIVEN = WALKED - {"path", "track", "service"}  # where the car with the camera goes
 KEY = re.compile(r"[\w-]{30,60}")  # what a key of Google looks like
-ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|k\d{1,15}")
 
 
 def cell_at(point: Point) -> tuple[int, int]:
@@ -57,13 +64,65 @@ def _photo(feature: dict) -> dict | None:
         "day": str(p.get("datetimetz") or p.get("datetime") or "")[:10],
         "by": next((x["name"] for x in feature.get("providers") or [] if x.get("name")), ""),
         "licence": str(p.get("license") or "").replace("CC-BY", "CC BY").replace("SA-", "SA ").replace("BY-4", "BY 4"),
+        "ride": str(feature.get("collection") or ""),
         "from": {"small": small},
     }
+    if not around and (large := (assets.get("hd") or {}).get("href")):
+        out["from"]["large"], out["large"] = large, True
     tiles = ((feature.get("asset_templates") or {}).get("tiles") or {}).get("href", "")
     grid = next(iter(((p.get("tiles:tile_matrix_sets") or {}).get("geovisio") or {}).get("tileMatrix") or []), None)
     if around and grid and "{TileCol}" in tiles:
         out["tiles"] = [int(grid[k]) for k in ("matrixWidth", "matrixHeight", "tileWidth", "tileHeight")]
         out["from"]["tiles"] = tiles
+    return out
+
+
+def _when(photo: dict) -> float:
+    try:
+        return datetime.fromisoformat(str(photo.get("shotDate"))[:19]).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def _ride(found: list[dict], centre: Point) -> list[dict]:
+    """The photos of one ride in a corner of the town. Only of somebody who drives or cycles: there the camera looks ahead, on foot it looks
+    anywhere. The compass of a phone in a car is often wrong, the way it moves is not."""
+    shown = [
+        p for p in found if p.get("visibility") == "public" and p.get("autoImgProcessingStatus") == "FINISHED" and p.get("projection") == "PLANE"
+    ]
+    way = [(p, (float(p["lat"]), float(p["lng"])), _when(p)) for p in sorted(shown, key=lambda p: (_when(p), int(p["sequenceIndex"])))]
+    speeds = [km_between(*a, *b) * 1000 / (t - s) for (_, a, s), (_, b, t) in pairwise(way) if 0 < s < t < s + 60]
+    if not speeds or statistics.median(speeds) < 5:  # metres per second, 18 km/h
+        return []
+    moving = way[:1]
+    for step in way[1:]:
+        if km_between(*moving[-1][1], *step[1]) > 0.003:  # nobody needs ten photos of the same traffic light
+            moving.append(step)
+    out = []
+    for i, (p, at, _) in enumerate(moving):
+        before, after = moving[max(0, i - 1)][1], moving[min(i + 1, len(moving) - 1)][1]
+        small, large = str(p.get("imageLthUrl") or ""), str(p.get("imageProcUrl") or "")
+        if km_between(*centre, *at) > 0.45 or before == after or not small or not str(p.get("id")).isdigit():
+            continue
+        if at not in (before, after) and abs((bearing(*at, *after) - bearing(*before, *at) + 180) % 360 - 180) > 25:
+            continue  # in a bend nobody knows where the camera looked
+        out.append(
+            {
+                "id": f"k{p['id']}",
+                "at": [round(at[0], 6), round(at[1], 6)],
+                "turn": bearing(*before, *after),
+                "round": False,
+                "wide": 68,
+                "lean": [0, 0],
+                "day": str(p["shotDate"])[:10],
+                "by": "© Grab and KartaView Contributors",
+                "licence": "CC BY-SA 4.0",
+                "ride": f"k{p['sequenceId']}",
+                "seen": f"https://kartaview.org/details/{int(p['sequenceId'])}/{int(p['sequenceIndex'])}/track-info",
+                "large": bool(large),
+                "from": {"small": small, "large": large},
+            }
+        )
     return out
 
 
@@ -101,19 +160,20 @@ class Street:
 
     def photos(self, x: int, y: int) -> list[dict]:
         """All pictures of a corner of the town, with the places they come from."""
-        file = self.folder / f"{x}-{y}.json"
+        return self._kept(f"{x}-{y}.json", lambda: self._free(x, y))
+
+    def more(self, x: int, y: int) -> list[dict]:
+        """What has been filmed in this corner from cars and bicycles, for places without a better photo."""
+        return self._kept(f"rides-{x}-{y}.json", lambda: self._rides(x, y))
+
+    def _kept(self, name: str, ask: Callable[[], list[dict]]) -> list[dict]:
+        file = self.folder / name
         try:
             if time.time() - file.stat().st_mtime < KEEP_DAYS * 86400:
                 return json.loads(file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
-        (north, west), (south, east) = _corner(x - EDGE, y - EDGE), _corner(x + 1 + EDGE, y + 1 + EDGE)
-        with self._lock:  # the service is run by volunteers: one question after the other
-            time.sleep(max(0.0, 0.25 - (time.monotonic() - self._last)))
-            r = self.client.get(API, params={"bbox": f"{west:.6f},{south:.6f},{east:.6f},{north:.6f}", "limit": 1000}, timeout=20)
-            self._last = time.monotonic()
-        r.raise_for_status()
-        found = [p for f in r.json().get("features", []) if (p := _photo(f))]
+        found = ask()
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
             part = file.with_suffix(f".{threading.get_ident()}.part")
@@ -125,13 +185,38 @@ class Street:
             pass  # shown all the same, only not kept
         return found
 
+    def _free(self, x: int, y: int) -> list[dict]:
+        (north, west), (south, east) = _corner(x - EDGE, y - EDGE), _corner(x + 1 + EDGE, y + 1 + EDGE)
+        with self._lock:  # the service is run by volunteers: one question after the other
+            time.sleep(max(0.0, 0.25 - (time.monotonic() - self._last)))
+            r = self.client.get(API, params={"bbox": f"{west:.6f},{south:.6f},{east:.6f},{north:.6f}", "limit": 1000}, timeout=20)
+            self._last = time.monotonic()
+        r.raise_for_status()
+        return [p for f in r.json().get("features", []) if (p := _photo(f))]
+
+    def _rides(self, x: int, y: int) -> list[dict]:
+        centre = _corner(x + 0.5, y + 0.5)
+
+        def ask(**what) -> list[dict]:
+            r = self.client.get(RIDES, params=what | {"itemsPerPage": PAGE}, timeout=20)
+            r.raise_for_status()
+            return (r.json().get("result") or {}).get("data") or []
+
+        near = ask(lat=f"{centre[0]:.5f}", lng=f"{centre[1]:.5f}", radius=190)  # one photo of every ride that came past
+        newest = sorted(near, key=_when, reverse=True)[:MOST_RIDES]
+        with ThreadPoolExecutor(3) as pool:
+            pages = pool.map(lambda p: ask(sequenceId=int(p["sequenceId"]), page=int(p["sequenceIndex"]) // PAGE + 1), newest)
+            return [photo for page in pages for photo in _ride(page, centre)]
+
     def picture(self, x: int, y: int, number: str, part: str) -> tuple[bytes, str]:
-        """The small picture, or one tile 'column_row' of the large one. Only what the list of this corner names is ever fetched."""
-        photo = next((p for p in self.photos(x, y) if p["id"] == number), None)
+        """The small or the large picture, or one tile 'column_row' of it. Only what the list of this corner names is ever fetched."""
+        photo = next((p for p in (self.more if number.startswith("k") else self.photos)(x, y) if p["id"] == number), None)
         if not photo:
             raise KeyError(number)
         url = photo["from"]["small"]
-        if part != "small":
+        if part == "large":
+            url = photo["from"]["large"]
+        elif part != "small":
             column, row = (int(n) for n in part.split("_"))
             columns, rows, *_ = photo["tiles"]
             if not (0 <= column < columns and 0 <= row < rows):

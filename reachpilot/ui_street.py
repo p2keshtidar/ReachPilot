@@ -1,5 +1,7 @@
 """Standing in the street in front of a match: real photos all around, and Google Street View where nobody has taken a free one yet."""
 
+from collections.abc import Callable
+
 import httpx
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -72,11 +74,21 @@ def lines(x: int, y: int, request: Request) -> Response:
 
 @router.get("/api/street/{x}/{y}")
 def photos(x: int, y: int, request: Request) -> list[dict]:
+    return _corner(x, y, _street(request).photos)
+
+
+@router.get("/api/street/more/{x}/{y}")
+def more(x: int, y: int, request: Request) -> list[dict]:
+    """Only asked for where a match has no photo of the first kind."""
+    return _corner(x, y, _street(request).more)
+
+
+def _corner(x: int, y: int, ask: Callable[[int, int], list[dict]]) -> list[dict]:
     if not (0 <= x < CELL and 0 <= y < CELL):
         raise HTTPException(404)
     try:
-        found = _street(request).photos(x, y)
-    except (httpx.HTTPError, ValueError) as e:
+        found = ask(x, y)
+    except (httpx.HTTPError, ValueError, KeyError) as e:
         raise HTTPException(502, "Die Straßenfotos antworten gerade nicht.") from e
     return [{k: v for k, v in p.items() if k != "from"} for p in found]
 

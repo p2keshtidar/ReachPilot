@@ -15,32 +15,34 @@ const stops = data.matches.map((m) => ({ ...m, at: spot(m.point) }));
 
 // --- photos, one corner of the town after the other ---------------------------------------------------------------------------------------------------
 const photos = new Map(), cells = new Map();
-const corner = ([x, y]) => {
-  const key = `${x}/${y}`;
-  if (!cells.has(key)) cells.set(key, fetch(`/api/street/${key}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((list) => {
+const corner = ([x, y], more = "") => { // 'more/': filmed from cars and bicycles, only where there is nothing better
+  const key = `${x}/${y}`, what = more + key;
+  if (!cells.has(what)) cells.set(what, fetch(`/api/street/${what}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((list) => {
     for (const p of list) if (!photos.has(p.id)) photos.set(p.id, { ...p, cell: key, xy: spot(p.at) });
     return list.length;
-  }).catch((e) => { cells.delete(key); throw e; }));
-  return cells.get(key);
+  }).catch((e) => { cells.delete(what); throw e; }));
+  return cells.get(what);
 };
 const years = (p) => (Date.now() - Date.parse(p.day || "2015-01-01")) / 31557600000;
-/** The best place to look at a house from: near, all around, and not too old. */
-const before = (at, stand) => {
-  let best = null, least = Infinity;
+/** The best place to look at a house from: near, all around, not too old, and with a flat photo only a sharp one by day. */
+const before = async (at, stand) => {
+  const found = [];
   for (const p of photos.values()) {
     const d = far(p.xy, at);
-    if (d > 60) continue;
-    const off = p.round ? 0 : Math.abs(short(way(p.xy, at) - p.turn));
-    if (!p.round && off > p.wide * 0.45) continue; // it looks somewhere else
-    const cost = Math.abs(d - 9) + (stand ? far(p.xy, stand) * 0.7 : 0) + (p.round ? 0 : 45) + Math.min(years(p), 8) * 1.2;
-    if (cost < least) { least = cost; best = p; }
+    if (d > 60 || p.poor) continue;
+    if (!p.round && Math.abs(short(way(p.xy, at) - p.turn)) > p.wide * 0.45) continue; // it looks somewhere else
+    found.push([Math.abs(d - 9) + (stand ? far(p.xy, stand) * 0.7 : 0) + (p.round ? 0 : 45) + Math.min(years(p), 8) * 1.2, p]);
   }
-  return best;
+  const best = found.sort((a, b) => a[0] - b[0]).slice(0, 5).map(([, p]) => p);
+  if (!best[0] || best[0].round) return best[0];
+  for (const p of best.slice(0, 3)) small(p).catch(() => {});
+  for (const p of best) { try { await small(p); } catch { continue; } if (!p.poor) return p; }
+  return null;
 };
 /** Nobody has been in front of the house: the nearest place somebody has been to. */
 const nearest = (at, most, flat = 60) => {
   let best = null, least = most;
-  for (const p of photos.values()) { const d = far(p.xy, at) + (p.round ? 0 : flat); if (d < least) { least = d; best = p; } }
+  for (const p of photos.values()) { const d = p.poor ? Infinity : far(p.xy, at) + (p.round ? 0 : flat); if (d < least) { least = d; best = p; } }
   return best;
 };
 /** Where one can go from here: at most one photo in every direction, about ten metres away. */
@@ -49,7 +51,7 @@ const onward = (p) => {
   for (const q of photos.values()) {
     const d = far(p.xy, q.xy);
     if (q === p || d < 4 || d > 42 || q.round !== p.round) continue;
-    found.push({ q, d, a: way(p.xy, q.xy), cost: Math.abs(d - 11) + (q.by === p.by && q.day === p.day ? 0 : 9) + (d > 25 ? 12 : 0) + (p.round ? 0 : Math.abs(short(q.turn - p.turn)) * 0.15) });
+    found.push({ q, d, a: way(p.xy, q.xy), cost: Math.abs(d - 11) + (q.ride === p.ride ? 0 : 9) + (d > 25 ? 12 : 0) + (p.round ? 0 : Math.abs(short(q.turn - p.turn)) * 0.15) });
   }
   const kept = [];
   for (const f of found.sort((a, b) => a.cost - b.cost)) if (kept.every((k) => Math.abs(short(k.a - f.a)) > 48)) kept.push(f);
@@ -110,16 +112,20 @@ const U = gl && program(), MOST = gl && Math.min(gl.getParameter(gl.MAX_TEXTURE_
 
 const load = async (p, part) => { const r = await fetch(`/api/street/${p.cell}/${p.id}/${part}`); if (!r.ok) throw new Error(r.status); return r.blob(); };
 const image = async (p, part, size) => createImageBitmap(await load(p, part), size ? { resizeWidth: size[0], resizeHeight: size[1], resizeQuality: "high" } : undefined);
-/** The camera leaned and mostly did not write it down: the upright walls in the picture tell how much. */
+/** Every photo is looked at before it is shown: the upright walls tell how much the camera leaned, the edges whether a flat one is shaken. */
 const helper = new Worker(new URL(`street-worker.js?v=${data.v}`, import.meta.url)), asked = new Map();
-helper.onmessage = ({ data: { id, lean, sure } }) => { asked.get(id)?.(lean && ((said) => said.map((v, i) => mix(v, lean[i], sure)))); asked.delete(id); };
-const straighten = (p, blob) => new Promise((done) => { asked.set(p.id, done); helper.postMessage({ id: p.id, blob }); setTimeout(done, 1500); }).then((better) => { if (better) p.lean = better(p.lean); });
+helper.onmessage = ({ data: found }) => { asked.get(found.id)?.(found); asked.delete(found.id); };
+const judge = async (p, blob) => {
+  const found = await new Promise((done) => { asked.set(p.id, done); helper.postMessage({ id: p.id, blob, flat: !p.round }); setTimeout(done, 1500); });
+  if (found?.lean) p.lean = p.lean.map((v, i) => mix(v, found.lean[i], found.sure));
+  if (found?.clear) p.poor = found.clear < 0.55 || found.bright < 80;
+};
 /** The small picture, once for every photo. The last ones are kept, so that going back takes no time. */
 const kept = [];
 const small = (p) => {
-  p.small ??= load(p, "small").then((blob) => Promise.all([createImageBitmap(blob), p.round && straighten(p, blob)])).then(([b]) => {
+  p.small ??= load(p, "small").then((blob) => Promise.all([createImageBitmap(blob), judge(p, blob)])).then(([b]) => {
     kept.push(p);
-    while (kept.length > 12) { const old = kept.findIndex((k) => k !== now.p && k !== next?.p); if (old < 0) break; const [q] = kept.splice(old, 1); if (q.picture) gl.deleteTexture(q.picture); q.picture = q.small = null; }
+    while (kept.length > 12) { const old = kept.findIndex((k) => k !== now.p && k !== next?.p); if (old < 0) break; const [q] = kept.splice(old, 1); if (q.picture) gl.deleteTexture(q.picture); q.picture = q.small = null; q.sharp = false; }
     p.ratio = b.width / b.height;
     p.picture = texture(4, p.round ? { wrap: gl.REPEAT } : { min: gl.LINEAR_MIPMAP_LINEAR });
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b);
@@ -337,19 +343,28 @@ const arrived = (p) => {
   });
   const day = p.day ? new Date(`${p.day}T12:00`).toLocaleDateString(document.documentElement.lang, { day: "numeric", month: "long", year: "numeric" }) : "";
   stage.querySelector("[data-by]").textContent = [say("photo").replace("%s", p.by || "Panoramax"), day].filter(Boolean).join(", ");
-  const licence = stage.querySelector("[data-licence]");
-  licence.textContent = p.licence; licence.href = `https://api.panoramax.xyz/#focus=pic&pic=${p.id}`;
+  const licence = stage.querySelector("[data-licence]"), from = stage.querySelector("[data-from]");
+  licence.textContent = p.licence; licence.href = p.seen || `https://api.panoramax.xyz/#focus=pic&pic=${p.id}`;
+  from.textContent = p.seen ? "KartaView" : "Panoramax"; from.href = p.seen ? "https://kartaview.org" : "https://panoramax.fr";
+  if (p.large && !p.sharp) image(p, "large").then((b) => { // a flat photo as sharp as the camera took it
+    p.sharp = true;
+    if (p.picture) { const wide = Math.min(b.width, MOST), whole = wide === b.width ? Promise.resolve(b) : createImageBitmap(b, { resizeWidth: wide, resizeHeight: Math.round((wide * b.height) / b.width), resizeQuality: "high" }); whole.then((c) => { if (!p.picture) return; gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, p.picture); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); c.close(); dirty = true; }); }
+  }).catch(() => {});
   for (const f of arrows.slice(0, 3)) small(f.q).catch(() => {}); // the next step takes no time
   const [x, y] = cellAt(p.at), key = `${x}/${y}`;
   streets(p.at);
-  if (key !== p.cell && !cells.has(key)) corner([x, y]).then(() => now.p === p && arrived(p)).catch(() => {});
+  const more = p.seen ? "more/" : "";
+  if (key !== p.cell && !cells.has(more + key)) corner([x, y], more).then(() => now.p === p && arrived(p)).catch(() => {});
   open();
 };
 /** Turns to where one wants to look. A flat photo shows only a part of the street: not past its edge. */
 const face = (p, toward) => {
-  const to = p.round ? toward : p.turn + clamp(short(toward - p.turn), -p.wide * 0.1, p.wide * 0.1);
-  goal.yaw = eye.yaw + short(to - eye.yaw);
-  goal.wide = p.round ? 88 : Math.min(88, p.wide * 1.06);
+  const shape = stage.clientWidth / stage.clientHeight, half = Math.tan((p.wide * RAD) / 2), high = half / (p.ratio || 1.33);
+  const wide = p.round ? 88 : clamp((2 * Math.atan(shape >= 1 ? Math.min(half, high * shape) : high * 1.1)) / RAD * 0.94, 40, 88);
+  const seen = shape >= 1 ? wide / 2 : Math.atan(Math.tan((wide * RAD) / 2) * shape * 1.25) / RAD, edge = Math.max(0, p.wide / 2 - seen);
+  goal.yaw = eye.yaw + short((p.round ? toward : p.turn + clamp(short(toward - p.turn), -edge, edge)) - eye.yaw);
+  goal.wide = wide;
+  goal.pitch = p.round ? goal.pitch : 0;
 };
 const walk = (p, toward) => {
   if (!p || next || p === now.p) return;
@@ -363,7 +378,7 @@ const walk = (p, toward) => {
     next.ready = true;
   }).catch(() => { if (next === was) next = null; dirty = true; if (!now.p) none("failed"); });
 };
-const turnTo = (m) => { face(now.p, way(now.p.xy, m.at)); goal.pitch = 2; };
+const turnTo = (m) => { goal.pitch = 2; face(now.p, way(now.p.xy, m.at)); };
 
 // --- the matches, one after the other -----------------------------------------------------------------------------------------------------------------------
 const card = stage.querySelector(".city-card"), frame = stage.querySelector("iframe");
@@ -409,7 +424,14 @@ const pick = async (m, quiet) => {
   if (!gl) { none("weak"); if (data.key) mode(true); return; } // without a graphics card nothing can be turned here
   try { await corner(m.here?.cell || cellAt(m.point)); } catch { if (chosen === m) { none("failed"); if (data.key) mode(true); } return; }
   if (chosen !== m) return;
-  const p = before(m.at, m.here?.turn === null || !m.here ? null : spot(m.here.stand));
+  const stand = m.here?.turn === null || !m.here ? null : spot(m.here.stand);
+  let p = await before(m.at, stand);
+  if (!p) {
+    try { await corner(m.here?.cell || cellAt(m.point), "more/"); } catch { /* then there is Google */ }
+    if (chosen !== m) return;
+    p = await before(m.at, stand);
+  }
+  if (chosen !== m) return;
   mode(!p && data.key);
   if (!p) { none("none"); return; }
   goal.pitch = 2;
@@ -451,7 +473,7 @@ const lift = (e) => {
     for (const q of photos.values()) {
       const gone = far(now.p.xy, q.xy);
       if (q === now.p || gone < 3 || gone > 60 || q.round !== now.p.round || Math.abs(short(way(now.p.xy, q.xy) - bearing)) > 30) continue;
-      const cost = far(q.xy, goalAt) + (q.by === now.p.by && q.day === now.p.day ? 0 : 6);
+      const cost = far(q.xy, goalAt) + (q.ride === now.p.ride ? 0 : 6);
       if (cost < least) { least = cost; best = q; }
     }
     if (best) walk(best);

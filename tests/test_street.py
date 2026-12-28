@@ -19,7 +19,7 @@ from reachpilot.city import SOURCE, ZOOM, City, tile_at
 from reachpilot.models import Campaign, Organisation
 from reachpilot.profile import TargetProfile
 from reachpilot.settings import Settings
-from reachpilot.street import API, CELL, Street, _photo, cell_at, google, nearest_on
+from reachpilot.street import API, CELL, RIDES, Street, _photo, _ride, cell_at, google, nearest_on
 from tests.test_city import TILE
 from tests.test_pipeline import make_services
 
@@ -126,6 +126,70 @@ def test_only_pictures_from_the_list_are_fetched(street):
     assert tile.called
 
 
+def ride(kmh: float = 36, many: int = 12, number: int = 77, bend: int = 99, **more) -> list[dict]:
+    """A ride to the north past the place, one photo every second. After 'bend' photos it turns to the east."""
+    step, out, lat, lon = kmh / 3.6 / 111195, [], HERE[0] - many * kmh / 3.6 / 111195 / 2, HERE[1]
+    for i in range(many):
+        lat, lon = (lat + step, lon) if i < bend else (lat, lon + step / math.cos(math.radians(HERE[0])))
+        p = {"id": str(1000 + i), "lat": f"{lat:.7f}", "lng": f"{lon:.7f}", "sequenceId": str(number), "sequenceIndex": str(i), "heading": "200"}
+        p |= {"shotDate": f"2025-06-01 12:00:{i:02}.000", "visibility": "public", "autoImgProcessingStatus": "FINISHED", "projection": "PLANE"}
+        out.append(p | {"imageLthUrl": f"https://photos.example/{i}/lth.jpg", "imageProcUrl": f"https://photos.example/{i}/proc.jpg"} | more)
+    return out
+
+
+def test_only_who_drives_or_cycles_looks_ahead():
+    found = _ride(ride(), HERE)
+    assert len(found) == 12 and {p["turn"] for p in found} == {0}  # as it moves, whatever the compass says
+    one = found[0]
+    assert (one["id"], one["round"], one["wide"], one["day"], one["ride"]) == ("k1000", False, 68, "2025-06-01", "k77")
+    assert one["by"] == "© Grab and KartaView Contributors" and one["licence"] == "CC BY-SA 4.0" and "/77/0/" in one["seen"]
+    assert _ride(ride(kmh=5), HERE) == [] == _ride([], HERE)  # on foot, and nothing at all
+    assert _ride(ride(shotDate="unknown"), HERE) == []
+
+
+@pytest.mark.parametrize("more", [{"visibility": "private"}, {"autoImgProcessingStatus": "NEW"}, {"projection": "SPHERE"}, {"imageLthUrl": None}])
+def test_photos_without_blurred_faces_are_never_shown(more):
+    assert _ride(ride(**more), HERE) == []
+
+
+def test_in_a_bend_nobody_knows_where_the_camera_looked():
+    found = _ride(ride(bend=6), HERE)
+    assert {p["turn"] for p in found} == {0, 90} and len(found) == 11
+    far = (HERE[0] + 0.02, HERE[1])
+    assert _ride(ride(), far) == []  # a ride goes on for kilometres, only this corner counts
+
+
+def test_a_traffic_light_is_one_photo():
+    waiting = ride()
+    for p in waiting[6:9]:
+        p["lat"], p["lng"] = waiting[5]["lat"], waiting[5]["lng"]
+    assert [p["id"] for p in _ride(waiting, HERE)] == [f"k{1000 + i}" for i in range(12) if i not in (6, 7, 8)]
+
+
+@respx.mock
+def test_the_newest_rides_past_a_corner(street):
+    def answer(request):
+        q = request.url.params
+        if "sequenceId" in q:
+            return httpx.Response(200, json={"result": {"data": ride(number=int(q["sequenceId"]))}})
+        near = [{"sequenceId": str(n), "sequenceIndex": "160", "shotDate": f"20{10 + n}-01-01 10:00:00"} for n in range(1, 9)]
+        return httpx.Response(200, json={"result": {"data": near}})
+
+    asked = respx.get(url__startswith=RIDES).mock(side_effect=answer)
+    jpg = httpx.Response(200, content=b"jpg", headers={"content-type": "image/jpeg"})
+    small, large = (
+        respx.get("https://photos.example/3/lth.jpg").mock(return_value=jpg),
+        respx.get("https://photos.example/3/proc.jpg").mock(return_value=jpg),
+    )
+    x, y = cell_at(HERE)
+    found = street.more(x, y)
+    assert {p["ride"] for p in found} == {"k8", "k7", "k6", "k5", "k4"} and street.more(x, y) == found and asked.call_count == 6
+    first = asked.calls[0].request.url.params
+    assert first["radius"] == "190" and abs(float(first["lat"]) - HERE[0]) < 0.0012 and first["lat"] != f"{HERE[0]:.5f}"  # the corner, not the house
+    assert all(c.request.url.params["page"] == "2" for c in asked.calls[1:])
+    assert street.picture(x, y, "k1003", "small")[0] == street.picture(x, y, "k1003", "large")[0] == b"jpg" and small.called and large.called
+
+
 def test_a_house_stands_on_the_street_and_not_on_the_footpath_behind_it():
     car, path = [1, 0, 100, 4096, 100], [0, 0, 70, 4096, 70]
     assert nearest_on([path, car], 500, 84, 60) == (500, 100)  # 16 to the street, 14 to the path
@@ -210,6 +274,8 @@ def test_the_page_gets_its_photos_from_this_computer(app):
     here = app.get(f"/api/street/at/{HERE[0]}/{HERE[1]}").json()
     assert here["cell"] == [x, y] and here["turn"] is None and here["frame"] == "" and "map_action=pano" in here["open"]
     assert app.get("/api/street/at/95/8").status_code == 404 and app.get("/api/street/lines/1/1").json() == []
+    respx.get(url__startswith=RIDES).mock(side_effect=[httpx.Response(200, json={"result": {"data": []}}), httpx.Response(500)])
+    assert app.get(f"/api/street/more/{x}/{y}").json() == [] and app.get(f"/api/street/more/{x + 1}/{y}").status_code == 502
 
 
 def test_a_key_of_the_own_google_account_opens_the_window_on_this_page_only(app):
@@ -236,9 +302,10 @@ def test_the_demo_has_no_photos_and_no_dead_buttons(tmp_path):
 
 
 def lean(*how) -> list[float]:
+    """What the page finds out about a painted photo, see fixtures/painted_street.js."""
     here = Path(__file__).parent
     worker = here.parent / "reachpilot" / "static" / "street-worker.js"
-    out = subprocess.run(["node", here / "fixtures" / "leaning_camera.js", worker, *map(str, how)], capture_output=True, text=True, timeout=60)
+    out = subprocess.run(["node", here / "fixtures" / "painted_street.js", worker, *map(str, how)], capture_output=True, text=True, timeout=60)
     return json.loads(out.stdout or json.dumps(out.stderr))
 
 
@@ -252,3 +319,9 @@ def test_a_leaning_camera_is_noticed_by_the_walls(tilt, roll):
 @pytest.mark.skipif(not shutil.which("node"), reason="without node")
 def test_where_nothing_stands_upright_the_picture_stays_as_it_is():
     assert lean(0, 0, "wood")[2] == 0
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="without node")
+def test_a_shaken_photo_is_noticed():
+    sharp, shaken = lean(0, 0, "flat"), lean(0, 0, "shaken")
+    assert sharp[0] > 0.7 and shaken[0] < 0.5
