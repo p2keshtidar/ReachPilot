@@ -2,6 +2,7 @@
 addicts, a sailmaker was any tailor and a balloon ride a museum. And what the map knows nowhere nearby may be eighty kilometres away."""
 
 import json
+from uuid import uuid4
 
 import pytest
 from sqlmodel import Session, select
@@ -21,7 +22,7 @@ def shown(tmp_path, kinds, goal, places, must=(), says="", km=25):
     """A whole search on a small map around Mainz. places: tags, or (tags, degrees to the north; 0.1 are eleven kilometres)."""
     places = [p if isinstance(p, tuple) else (p, n / 500) for n, p in enumerate(places, 1)]
     rows = [("node", n, 50.0 + north, 8.27, tags) for n, (tags, north) in enumerate(places, 1)]
-    file = tmp_path / f"{len(list(tmp_path.iterdir()))}.db"
+    file = tmp_path / f"{uuid4().hex}.db"
     write(file, rows, [("Mainz", 50.0, 8.27, 200_000)])
     services = make_services(Settings(data_dir=str(tmp_path / "data"), demo=False))
     services.sources["openstreetmap"], services.llm = OwnMap(file), None
