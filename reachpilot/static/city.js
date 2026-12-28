@@ -91,7 +91,7 @@ export const openCity = (stage, data) => {
       float a = fract(seed * 29.), b = fract(seed * 7.);
       wall = a < .5 ? mix(vec3(.80,.78,.73), vec3(.91,.89,.85), b) : a < .7 ? mix(vec3(.84,.76,.60), vec3(.90,.84,.71), b) : a < .8 ? mix(vec3(.78,.64,.54), vec3(.85,.74,.66), b) : a < .91 ? mix(vec3(.60,.61,.62), vec3(.76,.76,.75), b) : mix(vec3(.50,.31,.25), vec3(.60,.41,.33), b);
     }
-    if (church) { wall = mix(vec3(.80,.62,.52), vec3(.86,.78,.66), fract(seed * 7.)); top = mix(vec3(.33,.37,.43), vec3(.36,.50,.47), step(.7, fract(seed * 3.))); } // sandstone under slate or copper
+    if (church) { wall = uAirOn > .5 ? mix(vec3(.60,.47,.41), vec3(.74,.69,.61), fract(seed * 7.)) * (.94 + .1 * hash(floor(vWall.xy * vec2(.9, 1.6)) + seed)) : mix(vec3(.80,.62,.52), vec3(.86,.78,.66), fract(seed * 7.)); top = mix(vec3(.33,.37,.43), vec3(.36,.50,.47), step(.7, fract(seed * 3.))); } // sandstone under slate or copper
     top = mix(top, vec3(.93,.95,.99), uSnow * (tiled > .5 ? .22 + .25 * fract(seed * 23.) : .36 + .2 * fract(seed * 23.)));
     vec3 c = mix(wall, top, roof);
     if (match) c = uAirOn > .5 ? mix(c, vec3(.30,.52,1.), .55) : mix(vec3(.16,.36,.86), vec3(.35,.55,1.), roof);
@@ -102,10 +102,10 @@ export const openCity = (stage, data) => {
     if (roof < .5 && (uAirOn < .5 || church)) {
       c *= mix(.72, 1., smoothstep(0., 9., vPos.z)); // darker towards the street
       c += vec3(1.,.62,.28) * uNight * .17 * exp(-vPos.z * .16); // and warmed by the street lamps
-      vec2 cell = church ? vec2(vWall.x / 5.2, vWall.y / 11.) : vec2(vWall.x / 2.7, vWall.y / 3.1), f = fract(cell), id = floor(cell);
+      vec2 cell = church ? vec2(vWall.x / vLong * max(1., floor(vLong / 5.2 + .4)), vWall.y / 11.) : vec2(vWall.x / 2.7, vWall.y / 3.1), f = fract(cell), id = floor(cell);
       if (church) f.x = .5 + (f.x - .5) * 1.9; // few windows, tall and narrow
       float w = fwidth(cell.x) + fwidth(cell.y), sharp = 1. - smoothstep(.2, .75, w);
-      float pane = smoothstep(.24, .24 + w, f.x) * smoothstep(.76 + w, .76, f.x) * smoothstep(.3, .3 + w, f.y) * smoothstep(.82 + w, .82, f.y) * step(.1, vWall.y);
+      float pane = smoothstep(.24, .24 + w, f.x) * smoothstep(.76 + w, .76, f.x) * smoothstep(.3, .3 + w, f.y) * smoothstep(.82 + w, .82, f.y) * step(.1, vWall.y) * (church ? step(2.6, vLong) : 1.);
       float lit = step(match ? .12 : .66, hash(id + floor(seed * 911.)));
       vec3 glass = mix(vec3(.30,.38,.50) * light, mix(vec3(.045,.06,.11), mix(vec3(1.,.72,.33), vec3(1.,.9,.66), hash(id.yx + seed)), lit), uNight);
       c = mix(c, glass, mix(.28 * (.4 + .6 * lit), pane, sharp) * (match ? .95 : .9));
