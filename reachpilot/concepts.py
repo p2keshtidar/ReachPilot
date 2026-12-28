@@ -22,6 +22,7 @@ class Concept(BaseModel):
     questions: list[str] = Field(default_factory=list)
     industries: list[str] = Field(default_factory=list)  # suggested places, only filled in if the user named none
     ask: str = ""  # last sentence of a message
+    says: str = ""  # instead of the request, if that is nobody's business: a dancing school need not know what kind of partner somebody wishes for
     call: str = ""  # question at the end of a phone call
     kinds: list[str] = Field(default_factory=list)  # rhythm of a posting plan
     from_map: bool = False  # job applications to businesses from the map instead of the job board
@@ -50,6 +51,11 @@ class Concept(BaseModel):
     def plan(self) -> str:
         """Name of the base plan, also for entries of the tree."""
         return self.base or self.id
+
+    @property
+    def own_matter(self) -> bool:
+        """The sentence is about the user and not about the place: 'Unsere Bäckerei sucht eine Verkäuferin' looks for no bakery."""
+        return self.door == "people" and self.mode == "inquiry" and (self.base not in ("", "places", "local") or "ehrenamt" in self.id)
 
 
 ALL = [
@@ -485,6 +491,10 @@ def _with(concept: Concept, a: dict[str, str]) -> Concept:
         new["employment"] = a["type"]
     if "ex" in a:
         new["example"] = a["ex"]
+    if "ask" in a:  # on the phone the question alone is enough
+        new["ask"], new["call"] = a["ask"], a["ask"].partition("?")[0] + "?"
+    if "says" in a:
+        new["says"] = a["says"]
     if "tip" in a:
         german, _, english = a["tip"].partition(" / ")
         new["tip"] = (german.strip(), english.strip())

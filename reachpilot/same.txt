@@ -22,7 +22,7 @@ lymphdrainage, lymphtherapie, =mld
 verhaltenstherapie, verhaltenstherapeut, kognitive therapie
 jugendlich, =jugend, teenager, kinder- und jugend
 erwachsene, =erwachsenen, jeden alters, jedes alter, alle altersgruppen
-anfaenger, einsteiger, neueinsteiger, grundkurs, schnupper
+anfaenger, einsteiger, neueinsteiger > =anfaenger, =einsteiger, =neueinsteiger, =einsteigerinnen, =anfaengern, =anfaengerin, =anfaengerinnen, anfaengerkurs, anfaengergruppe, einsteigerkurs, grundkurs, schnupperkurs, =schnuppern, ohne vorkenntnisse, keine vorkenntnisse
 reptilien, reptil, exoten, schildkroet, echsen, =schlangen, terrarien, amphibien
 geige, geigen, violine, =viola, streichinstrument
 klavier, klaviere, piano, fluegel, pianist
@@ -30,12 +30,12 @@ gitarre, guitar
 schlagzeug, drums, percussion
 cello, violoncello
 gesang, gesangsunterricht, stimmbildung, =singen
-motorrad, zweirad, klasse a, =a1, =a2
+motorrad, zweirad > motorraeder, zweiraeder, klasse a, klassen a
 mathe, mathematik
 salsa, bachata
 ballett, ballet, klassischer tanz
 e-bike, ebike, e bike, pedelec, elektrofahrrad, elektrorad
-iphone, apple, smartphone, handyreparatur
+iphone, =apple, smartphone, handyreparatur
 display, displaytausch, displayreparatur, displayschaden
 iphone display, handy display, samsung display, smartphone display, ipad display, iphone akku, handy akku, display kaputt > iphone reparatur, iphone-reparatur, iphone repair, handy reparatur, handyreparatur, handy-reparatur, smartphone reparatur, smartphone-reparatur, smartphonereparatur, displayreparatur, display reparatur, display-reparatur, displaytausch, display tausch, display-tausch, displayschaden, reparatur von smartphones, reparatur von handys
 naehmaschine, naehmaschinen
@@ -75,7 +75,7 @@ wohnungsaufloesung, haushaltsaufloesung, entruempel, nachlass
 schimmel, schimmelpilz, schimmelbefall, schimmelsanierung
 kfz, fahrzeug, =auto, pkw
 unfall, unfallgutachten, unfallschaden, schadengutachten
-locken, curly, naturlocken, lockenschnitt, lockiges haar
+locken > =locken, curly, naturlocken, lockenschnitt, lockenkopf, lockenkoepfe, lockenmaehne, lockenpracht, lockenspezialist, lockenexperte, lockenfriseur, lockiges haar
 afro, braids, rasta, dreadlocks, cornrows, afrohaar, afrikanische friseure, afrikanische haare
 wimpernverlaengerung, =lashes, lash extensions, wimpernextensions, wimpernverdichtung
 montessori, montessoripaedagogik
@@ -84,7 +84,7 @@ demenz, alzheimer, gerontopsychiatr, demenzkranke, dementiell
 spielsucht, gluecksspiel, spielerberatung > suchtberatung, suchthilfe, drogenberatung, suchtkrankenhilfe
 suchtberatung, suchthilfe > drogenberatung, alkoholberatung, suchtkrankenhilfe, gluecksspielsucht
 medien > -medien, medienkompetenz, medienpaedagogik, medienbildung, medienerziehung, mediennutzung, medienkonsum, digitale medien, neue medien, soziale medien, medien und kinder, kinder und medien, umgang mit medien, bildschirmzeit
-schuldnerberatung, insolvenzberatung, privatinsolvenz, schulden
+schuldnerberatung, insolvenzberatung, privatinsolvenz, =schulden, ueberschuldung, entschuldung
 katze, katzen, stubentiger
 =hund, =hunde, =hunden, hundefreundlich, vierbeiner, haustier
 welpenkurs, welpen, welpenschule, welpengruppe, welpenspiel
@@ -104,7 +104,8 @@ fruehstueck, breakfast > fruehstuecksbuffet, brunch, sonntagsbrunch
 cocktail, cocktails, longdrinks
 originalfassung, originalversion, originalton, =omu, =ov, =omeu, englische fassung
 hot yoga, bikram
-frauen, damen, ladies, =lady, =women
+frauen, damen > =frauen, =damen, =ladies, =lady, =women, frauengruppe, frauenkurs, frauensport, frauenschwimmen, damenmode, damenbekleidung, damenschuhe, damenmannschaft, damengymnastik, maedchen und frauen
+herren, maenner > =herren, =maenner, =men, herrenmode, herrenbekleidung, herrenschuhe, herrenschnitt, herrenmannschaft, maennergruppe
 nur fuer frauen, frauenstudio, frauenfitness, frauen-fitness, damenstudio, ladies only, women only, for women, frauen vorbehalten, ausschliesslich frauen, reines frauen, nur fuer damen, damenfitness
 kinder, =kids, kinderfreundlich, familien
 klaviere, pianos, digitalpiano, e-piano
@@ -123,6 +124,7 @@ instagram, facebook, tiktok, social media > -instagram, -facebook, -tiktok, -soc
 lagerhalle, gewerbehalle, lagerflaeche, logistikflaeche
 cyberversicherung, cyber-versicherung, cyberrisiko, cyberschutz
 monteurzimmer, monteurunterkunft, monteure, handwerkerzimmer, monteurwohnung
+personalunterkunft, mitarbeiterunterkunft, personalwohnung, mitarbeiterwohnung, personalzimmer, mitarbeiterzimmer, personalhaus, dienstwohnung, wohnmoeglichkeit, kost und logis, unterkunft fuer mitarbeiter, unterkunft wird gestellt, unterkunft und verpflegung, hilfe bei der wohnungssuche, unterstuetzung bei der wohnungssuche
 kueche, kuechenzeile, selbstversorger, kochgelegenheit, kitchenette
 kuendigungsschutzklage, kuendigungsschutz, kuendigung
 scheidung, scheidungsrecht, familienrecht, ehescheidung
@@ -130,8 +132,9 @@ freiberufler, freie berufe, freiberuflich, selbststaendige, selbstaendige
 wohnungskauf, immobilienkauf, grundstueckskauf, kaufvertrag, immobilienrecht, grundstuecksrecht
 berufsunfaehigkeitsversicherung, berufsunfaehigkeit
 lohnabrechnung, lohnbuchhaltung, gehaltsabrechnung, lohn- und gehalt, baulohn
-probenraum, proberaum, probenraeume, uebungsraum, raumvermietung
-band > =band, =bands, bandraum, bandprobe, bandproben, rockband, musiker
+proberaum, bandraum > proberaeume, bandraeume, musikraum, musikraeume, =probenraum, =probenraeume, uebungsraum
+probenraum, probenraeume, uebungsraum, raumvermietung > proberaum, raeume mieten, raum mieten, raummiete, saalmiete, saalanmietung, saalvermietung, raumanfrage, raumbuchung, raeume zu vermieten, vermietung von raeumen, vermietung unserer raeume, vermietung der raeume
+band > =band, =bands, bandraum, bandprobe, bandproben, rockband, =musiker, =musikerinnen
 jazz > jazzkonzert, jazzabend, jazzclub, jam session, jamsession, swing
 rock > rockkonzert, rockmusik, rockabend, rockclub
 klassik > klassische musik, klassikkonzert, kammermusik, kammerkonzert
@@ -154,12 +157,19 @@ selbst naehen, selber naehen > naehkurs, naehkurse, naehcafe, naehwerkstatt, nae
 selbst toepfern, selber toepfern, selbst bemalen > toepferkurs, toepferkurse, keramikkurs, keramik bemalen, offene werkstatt
 selbst kochen, selber kochen > kochkurs, kochkurse, kochschule
 selbst pfluecken, selber pfluecken > selbstpfluecken, selbstpflueck, zum selbstpfluecken, selbsternte
-reparatur > =reparatur, =reparaturen, reparieren, repariert, reparaturservice, reparaturannahme, instandsetzung, meisterwerkstatt, servicewerkstatt, =werkstatt, uhrmacher, uhrmachermeister, feinmechaniker, naehmaschinenservice, uhrenservice, displaytausch, displayreparatur, handyreparatur, polsterarbeiten, aufpolstern, neu beziehen, aufarbeiten, aufarbeitung, restaurieren, restaurierung
+reparatur > reparieren, repariert, reparaturservice, reparaturannahme, instandsetzung, meisterwerkstatt, servicewerkstatt, =werkstatt, uhrmacher, uhrmachermeister, feinmechaniker, naehmaschinenservice, uhrenservice, displaytausch, displayreparatur, handyreparatur, polsterarbeiten, aufpolstern, neu beziehen, aufarbeiten, aufarbeitung, restaurieren, restaurierung
 turnhalle, sporthalle, mehrzweckhalle
 strickgruppe, stricken, strickcafe, handarbeit, haekeln
 bratwurst, bratwuerste, grillbuffet, grillstand, grillwagen, grillfest, grillcatering, grillservice, grillgut, spanferkel, =grillen, =grill, imbisswagen
 brauereibesichtigung, brauereifuehrung, brauereifuehrungen, =besichtigung, =besichtigungen, =fuehrungen, fuehrung durch
 barrierefrei, rollstuhlgerecht, barrierearm
+aufzug, fahrstuhl, personenaufzug, =lift
+einbaukueche > =ebk
+stellplatz > tiefgarage, =garage, =garagen, carport
+haustiere > hunde erlaubt, hunde willkommen, katzen erlaubt
+provisionsfrei > keine provision, keine kaeuferprovision, courtagefrei
+ruhige lage, ruhig gelegen, ruhige wohnlage, ruhiger lage, ruhige seitenstrasse, ruhigen seitenstrasse
+erdgeschoss > hochparterre, =parterre
 vegan, veganes, pflanzlich
 tagungsraum, tagungsraeume, konferenzraum, seminarraum, tagung
 hochzeit, hochzeiten, hochzeitsfeier, trauung
@@ -167,7 +177,7 @@ parkplatz, parkplaetze, stellplaetze, parkmoeglichkeit > parkhaus, tiefgarage
 terrasse, aussenterrasse, sonnenterrasse, aussenplaetze, freisitz > dachterrasse, biergarten, sommergarten
 dachterrasse, rooftop, dachgarten
 reihenhaus, reihenhaeuser, hausverkauf, haus verkaufen, immobilie verkaufen
-schwimmkurs, schwimmkurse, schwimmunterricht, schwimmschule, schwimmen lernen > seepferdchen, anfaengerschwimmen, babyschwimmen, kinderschwimmen
+schwimmkurs, schwimmkurse, schwimmunterricht, schwimmschule, schwimmen lernen > seepferdchen, anfaengerschwimmen, =babyschwimmen, =kinderschwimmen, =kleinkinderschwimmen
 armbanduhr, uhrenreparatur, uhrmacher, uhrenwerkstatt, =uhren, uhrenservice
 beglaubigt, beglaubigte, beeidigt, vereidigt, ermaechtigt
 sushi, japanisch
@@ -189,7 +199,7 @@ sauna, saunen > saunalandschaft, saunabereich, saunaclub
 freibad, waldbad, naturbad, strandbad, aussenbecken
 schwimmunterricht, schwimmkurs
 schimmel gutachter, schimmelgutachter, schimmelgutachten, schimmelpilz, schimmelanalyse, schimmelschaeden, schimmelschaden, schimmelbefall, schimmelsanierung
-besuch ohne termin > ohne termin, ohne voranmeldung, ohne anmeldung, ohne terminvereinbarung, keine terminvereinbarung, keine voranmeldung, walk-in, walk in, walk-ins, laufkundschaft, spontan vorbei, termin nicht noetig, termin nicht erforderlich
+besuch ohne termin > ohne termin, ohne voranmeldung, ohne anmeldung, ohne terminvereinbarung, keine terminvereinbarung noetig, keine terminvereinbarung erforderlich, keine terminvereinbarung notwendig, keine voranmeldung, walk-in, walk in, walk-ins, laufkundschaft, spontan vorbei, termin nicht noetig, termin nicht erforderlich
 separater raum, eigener raum, nebenraum, nebenzimmer, gesellschaftsraum, veranstaltungsraum, separee, extra raum, clubraum, private dining > festsaal, gesellschaftszimmer, bankettsaal, bankettraum
 hausbesuch, hausbesuche, hausbesuchen, kommen zu ihnen nach hause
 lieferung, lieferservice, lieferdienst, wir liefern, heimservice, bringdienst > blumenversand, fleurop
@@ -208,12 +218,12 @@ altfarbe, farbreste, altfarben, farben und lacke, lackreste > schadstoffmobil, s
 batteriespeicher, stromspeicher, energiespeicher, batterieforschung > batterie, batterien, battery, batteries, energy storage, lithium
 grundschule, grundschulen, =gs, primarstufe
 sofa, sessel, couch, polstermoebel > polsterei, polsterarbeiten, aufpolstern, polsterer, polstermoebel, neu beziehen
-handtasche, handtaschen, ledertasche, koffer, rucksack > taschenreparatur, lederreparatur, lederwaren, taschen, reissverschluss, lederarbeiten
+handtasche, handtaschen, ledertasche, koffer, rucksack > taschenreparatur, lederreparatur, lederwaren, =taschen, =handtaschen, =ledertaschen, =reisetaschen, =umhaengetaschen, reissverschluss, lederarbeiten
 kaffeemaschine, kaffeevollautomat, espressomaschine > kaffeemaschinen, kaffeevollautomaten, espressomaschinen
 goldkette, halskette, kette, ehering, ohrringe > goldschmied, goldschmiede, goldschmiedearbeiten, schmuckreparatur, schmuck
 kindergeburtstag > kindergeburtstag, kindergeburtstage, geburtstagskind, geburtstagskinder, geburtstag feiern, geburtstagsparty, kinderparty
 girls day > girlsday, girls'day, boys day, boysday, zukunftstag
-bachelorarbeit, masterarbeit, doktorarbeit > abschlussarbeit, abschlussarbeiten, bachelorarbeiten, masterarbeiten, bachelor- und master, bachelor- oder master, =thesis, promotion, doktorand
+bachelorarbeit, masterarbeit, doktorarbeit > abschlussarbeit, abschlussarbeiten, bachelorarbeiten, masterarbeiten, bachelor- und master, bachelor- oder master, =thesis, promovieren, =promotionen, doktorand
 praxissemester > praxissemester, praktikum, werkstudent, praxisphase
 fahrangst > angst vor dem fahren, angst vorm fahren, fahraengste, angsthasen, wiedereinsteiger, wiedereinstieg, auffrischung
 unterricht zu hause > nachhilfe zu hause, zu hause, bei dir zuhause, bei ihnen zuhause, nach hause, hausunterricht, hausbesuch
@@ -236,13 +246,13 @@ wohnungseigentumsrecht > wohnungseigentum, =weg-recht, wohnungseigentuemer
 gewerbemietrecht > gewerbliches mietrecht, gewerberaummiete, gewerberaummietrecht, gewerbemiete
 digitale buchhaltung > digitale buchfuehrung, digitale kanzlei, digitale finanzbuchhaltung, unternehmen online, digitale belege, papierlose, papierlos, belegaustausch, lexoffice, lexware office, sevdesk, digitalisierung der buchhaltung
 kryptowaehrungen > krypto, bitcoin, kryptowerte
-unabhaengige beratung > unabhaengig, ungebunden, versicherungsmakler, honorarberatung
+unabhaengige beratung > unabhaengiger makler, unabhaengiger versicherungsmakler, unabhaengiger berater, unabhaengig von versicherungen, unabhaengig von banken, unabhaengig von gesellschaften, bankenunabhaengig, produktunabhaengig, anbieterunabhaengig, konzernunabhaengig, mandanten unabhaengig, beraten unabhaengig, beraten sie unabhaengig, ungebunden, versicherungsmakler, honorarberatung
 feuchtigkeit > feuchteschaeden, feuchteschaden, feuchte waende, nasse waende, feuchtemessung
 bauabnahme > bauabnahmen, baubegleitung, abnahmebegleitung, qualitaetskontrolle
 hauskaufberatung > kaufberatung, immobilienkaufberatung, hauskauf, beratung beim hauskauf, ankaufspruefung
 leasingrueckgabe > leasingruecklaeufer, leasing-rueckgabe, leasing rueckgabe
 sicherungskasten > zaehlerschrank, zaehlerschraenke, unterverteilung, elektroverteilung, verteilerschrank, schaltschrank
-innenanstrich > innenraumgestaltung, wandgestaltung, raumgestaltung, anstricharbeiten, innenraeume, malerarbeiten
+innenanstrich > innenraumgestaltung, wandgestaltung, raumgestaltung, anstricharbeiten, innenraeume streichen, waende streichen, tapezier, innenarbeiten, malerarbeiten
 dachdaemmung > aufsparrendaemmung, zwischensparrendaemmung, waermedaemmung, daemmung
 kellerdeckendaemmung > kellerdaemmung, waermedaemmung, daemmung
 holzterrasse > holzterrassen, terrassenbau, terrassendielen
@@ -257,6 +267,7 @@ moeblierte wohnung > moeblierte, moebliert, moeblierte apartments, wohnen auf ze
 haushaltshilfe > haushaltshilfen, putzhilfe, reinigungshilfe, haushaltsreinigung, wohnungsreinigung, privathaushalt, privathaushalte, privatreinigung
 umzugsreinigung > endreinigung, auszugsreinigung, einzugsreinigung, wohnungsuebergabe, grundreinigung
 abholservice > abholung, holen ab, abhol- und, hol- und bring, abhol- und lieferservice
+hol- und bringdienst > hol- und bringservice, bring- und holservice, bring- und holdienst, bring- und abholservice, abhol- und bringservice, abholservice, abholdienst, tiertaxi, hundetaxi, shuttleservice
 ohne kaution > keine kaution, kautionsfrei, kautionsfreie
 erdwaerme > geothermie, sole-wasser, sole/wasser, erdsonden, erdsonde
 luft-wasser-waermepumpe > luftwaermepumpe, luft/wasser, luft-waermepumpe, waermepumpen, waermepumpe
@@ -265,7 +276,7 @@ schmiedeeisen > schmiedeeisern, kunstschmiede, geschmiedet, schmiedearbeiten
 umweltpapier > recyclingpapier, klimaneutral drucken, klimaneutraler druck, klimaneutral gedruckt, =fsc, blauer engel, nachhaltig drucken, nachhaltiger druck, oekologisch drucken
 kassenzulassung > kassenpatienten, kassensitz, alle kassen, alle krankenkassen, gesetzlich versicherte, gesetzliche krankenkassen, gesetzlichen krankenkassen, kassenaerztlich
 akutsprechstunde > psychotherapeutische sprechstunde, akutbehandlung, erstgespraech, sprechstunde
-freie plaetze > freie therapieplaetze, freier therapieplatz, freie kapazitaeten, plaetze frei, kurzfristige termine, warteliste
+freie plaetze > freie therapieplaetze, freier therapieplatz, freie kapazitaeten, =plaetze frei, kurzfristige termine
 augenlasern > augenlaser, =lasik, laserbehandlung, laserkorrektur, =smile
 tierphysiotherapie > physiotherapie, hundephysiotherapie
 schwangerschaftsmassage > schwangerenmassage, massage in der schwangerschaft, massage fuer schwangere
@@ -275,13 +286,13 @@ bilingual > zweisprachig, bilinguale, englischsprachig, immersion
 pfaendungsschutzkonto > p-konto, p-konten, p-konto-bescheinigung
 stromsperre > stromsperren, energieschulden, stromschulden, energieberatung
 umgangsrecht > umgangsberatung, begleiteter umgang, sorge- und umgangsrecht, trennung und scheidung
-alleinerziehende > alleinerziehend, alleinerziehenden, ein-eltern
+alleinerziehende > alleinerziehend, alleinerziehenden, =ein-eltern-familie, =ein-eltern-familien, einelternfamilie
 mediensucht > medienabhaengigkeit, computerspielsucht, internetsucht, onlinesucht, mediennutzung, medienkonsum
 anerkennungsberatung > anerkennung auslaendischer, anerkennung von abschluessen, anerkennung von zeugnissen, berufsanerkennung, anerkennung im ausland
 treppenlift > treppenlifte, treppenaufzug, plattformlift, homelift
 haltegriffe > haltegriff, stuetzgriffe, stuetzklappgriff, barrierefrei
-breitere tueren > tuerverbreiterung, barrierefreie tueren, schwellenlos, schwellenfrei, barrierefrei
-zuschuss der pflegekasse > pflegekasse, foerdermittel, foerderung, zuschuesse
+breitere tueren > tuerverbreiterung, barrierefreie tueren, schwellenlos, schwellenfrei, barrierefreier umbau, barrierefreies bauen, barrierefreies wohnen, wohnraumanpassung
+zuschuss der pflegekasse > pflegekasse, pflegekassen, wohnumfeldverbesser, zuschuesse, foerdermittel
 badewannentuer > wannentuer, badewanneneinstieg, wanne zur dusche, badewanne zur dusche, wanne raus
 reiterferien > ferienkurs, ferienkurse, ferienprogramm, ferienlager, ferienangebot
 freie trauung > freie trauungen, trauung im freien, trauzeremonie, freie trau
@@ -289,15 +300,16 @@ standesamtliche trauung > standesamt, standesamtlich, trauzimmer, trauungen vor 
 tischdekoration > tischdeko, tischschmuck, tischfloristik, raumdekoration, tischgestecke
 autoschmuck > brautauto, hochzeitsauto, autogesteck, hochzeitsfloristik
 bio-blumen > slowflower, slow flower, bioblumen, nachhaltige blumen, regionale blumen, saisonale blumen
-wanderreise > wanderreisen, aktivreisen, wanderurlaub, wandern
+wanderreise > wanderreisen, aktivreisen, wanderurlaub, =wandern, wanderung, wanderwoche
 fussball schauen > sky, fussball live, liveuebertragung, live-uebertragung, public viewing, bundesliga, sportsbar, =dazn
-tanzen > tanzflaeche, tanzabend, tanzveranstaltung, tanzkurs, =disco
+=tanzen > tanzflaeche, tanzabend, tanzveranstaltung, tanzkurs, =disco
 audioguide > audio-guide, audioguides, multimediaguide, mediaguide, app zum museum, museumsapp
 schwarzlicht > schwarzlicht, blacklight, black light
 ausruestung leihen > leihausruestung, ausruestung ausleihen, leihschuhe, leihmaterial, materialverleih, ausleihe, verleih
 westernreiten > =western, westernreitunterricht, westernreiter, westernreitstall
-brazilian jiu jitsu > =bjj, brazilian jiu-jitsu, jiu-jitsu, jiu jitsu, grappling
+brazilian jiu jitsu > =bjj, brazilian jiu-jitsu, brasilianisches jiu jitsu, grappling, luta livre
 faire mode > fair fashion, nachhaltige mode, faire kleidung, fair gehandelt, fairtrade, =gots, slow fashion
+fair gehandelt > fairtrade, fair trade, fairer handel, fairen handel, fair produziert, fair hergestellt, faire mode, fair fashion, faire kleidung, weltladen, weltlaeden, =gepa, =gots
 arbeitsschuhe > sicherheitsschuhe, berufsschuhe
 wanderschuhe > trekkingschuhe, outdoorschuhe, bergschuhe, wander- und trekking, wanderstiefel
 designermode > =designer, markenkleidung, markenmode, luxusmode, markenware
@@ -321,9 +333,9 @@ familiennachfolge > familieninterne nachfolge, nachfolge in der familie, generat
 unternehmensbewertung > firmenbewertung, unternehmenswert, bewertung von unternehmen
 gmbh-gruendung > gmbh gruenden, gruendung einer gmbh, gruendung von gesellschaften, unternehmensgruendung, firmengruendung, gesellschaftsgruendung, gesellschaftsrecht
 gesellschafterstreit > gesellschafterstreitigkeiten, streit unter gesellschaftern, gesellschafterkonflikt, gesellschafterversammlung, gesellschafterrechte
-umwandlung > umwandlungsrecht, umwandlungen, umstrukturierung
+umwandlung > umwandlungsrecht, umwandlungen, umstrukturierung, verschmelzung, rechtsformwechsel, =formwechsel
 datenschutzbeauftragter > datenschutzbeauftragten, datenschutzbeauftragte, externer datenschutz
-auftragsverarbeitung > auftragsverarbeitungsvertrag, av-vertrag, auftragsdatenverarbeitung
+auftragsverarbeitung > auftragsverarbeitungsvertrag, av-vertrag, auftragsdatenverarbeitung, =avv
 datenpanne > datenpannen, datenschutzverletzung, datenschutzvorfall, datenschutzverstoss
 mahnverfahren > mahnbescheid, mahnwesen, forderungseinzug, inkasso
 auslandsinkasso > internationales inkasso, inkasso im ausland, grenzueberschreitend
@@ -353,7 +365,7 @@ lesekreis > lesekreise, literaturkreis, buchclub, lesezirkel, literaturclub, bue
 sprachcafe > sprachcafes, sprachtreff, sprachtandem, sprachencafe, begegnungscafe
 repair cafe > repaircafe, repair-cafe, reparaturcafe, reparatur-cafe, reparaturtreff
 spieleabend > spieleabende, spieletreff, spielenachmittag, brettspielabend, spieleclub
-gassigehen > gassigaenger, gassi gehen, gassi-gehen, =gassi, hundeausfuehrer, ausfuehren
+gassigehen > gassigaenger, gassi gehen, gassi-gehen, =gassi, hundeausfuehrer, hunde ausfuehren, hund ausfuehren, hundespaziergang
 besuchsdienst > besuchsdienste, besuch von bewohnern, ehrenamtliche besuche, seniorenbegleitung, alltagsbegleitung
 hausaufgabenhilfe > hausaufgabenbetreuung, hausaufgaben, lernfoerderung, nachhilfe
 pflegestelle > pflegestellen, auf pflege
@@ -366,8 +378,8 @@ asbest > schadstoffe, schadstoffgutachten, schadstoffsanierung
 risse > =risse, rissbildung, rissschaeden, rissgutachten
 solarthermie > solaranlage, solaranlagen, solarenergie, solartechnik, thermische solar
 rechtsform > rechtsformwahl, gesellschaftsform, unternehmensform
-esstisch > esstische, tische, =tisch
-fine dining > sterne-restaurant, sternerestaurant, gourmet, feinschmecker, haute cuisine, menue
+esstisch > esstische, =tische, =tisch, holztisch, tischplatte, massivholztisch, couchtisch
+fine dining > sterne-restaurant, sternerestaurant, gourmet, feinschmecker, haute cuisine, degustationsmenue, gaenge-menue, mehrgang, gehobene kueche, tasting menu
 mittagessen > mittagsverpflegung, mittagstisch, schulverpflegung, verpflegung
 gruenpflege > gruenflaechenpflege, gruenanlagenpflege, gruenflaechen, pflege der gruen
 busverkehr > omnibus, busverkehrsleistung, linienverkehr, buslinie, linienbuendel, regionalbus
@@ -378,7 +390,7 @@ ganztag > ganztagsangebot, ganztagsbetreuung, ganztagsschule, ganztaegig
 bewachung > sicherheitsdienst, wachdienst, sicherheitsdienstleistung
 onlinekurs > online-kurs, onlinekurse, online-kurse, online-unterricht, onlineunterricht, online lernen, e-learning, webinar
 ferienkurs > ferienkurse, ferienintensivkurs, intensivkurs, crashkurs, ferienprogramm
-mehrere standorte > filialen, =filiale, unsere standorte, =standorte, niederlassungen, zweigstellen, zweigpraxis, zweigstelle
+mehrere standorte > filialen, =filiale, =unsere standorte, =standorte, niederlassungen, zweigstellen, zweigpraxis, zweigstelle
 wir suchen > stellenangebote, stellenangebot, offene stellen, stellenanzeigen, =karriere, =jobs, verstaerkung, bewirb dich, bewerben sie sich, mitarbeiter gesucht
 schnelles internet > glasfaser, highspeed, high-speed, schnelles wlan, =wlan
 ausbildungsmesse > berufsmesse, jobmesse, berufsinformationstag, berufsorientierungstag, berufsorientierung
@@ -386,24 +398,291 @@ veranstaltungstipps > veranstaltungskalender, veranstaltungen, =termine, =events
 gruppenraeume > gruppenraum, workshopraum, workshopraeume, besprechungsraeume, seminarraeume, breakout
 bahnhofsnaehe > hauptbahnhof, am bahnhof, nahe bahnhof, bahnhofsnah, zentral gelegen, zentrale lage, verkehrsguenstig
 verkostung > verkostungen, verkosten, bierprobe, weinprobe, tasting, degustation, kostprobe, kaeseprobe
-betriebsfuehrung > betriebsbesichtigung, besichtigung, besichtigungen, werksfuehrung, hoffuehrung, brauereifuehrung, fuehrungen, fuehrung durch
+betriebsfuehrung > betriebsbesichtigung, besichtigung, besichtigungen, werksfuehrung, hoffuehrung, brauereifuehrung, =fuehrungen, =fuehrung
 busparkplatz > busparkplaetze, parkplatz fuer busse, parkplaetze fuer busse, reisebus, reisebusse
 freizeitgruppe > hobbygruppe, freizeitmannschaft, hobbymannschaft, freizeitsport, breitensport
 eltern-kind > eltern-kind-turnen, mutter-kind, vater-kind, kinderturnen
-bindung > bindungen, buchbindung, hardcover, abschlussarbeiten binden, diplomarbeiten, bachelorarbeiten
+bindung > =bindung, =bindungen, buchbindung, spiralbindung, klebebindung, hardcover, softcover, abschlussarbeiten binden, diplomarbeiten, bachelorarbeiten
 # research projects of the EU are described in English
 energie > energy, energies
 medizintechnik > medical device, medical devices, medical technology, medtech, diagnostic, implant
 biotechnologie > biotechnology, biotech, bioprocess, bio-based
 werkstoffe > advanced materials, new materials, materials science, =materials, werkstoff
 robotik > robotics, robot, robots
-umwelttechnik > environmental, environment, circular economy, recycling, umweltschutz
+umwelttechnik > environmental, environment, circular economy, recycling, umweltschutz, umweltwissenschaft, umweltingenieur, umweltforschung, wassertechnik, erneuerbare energien
 umwelt > environment, environmental, umweltschutz
 mobilitaet > mobility, transport, vehicle, vehicles, automotive
 wasserstoff > hydrogen, h2, electrolys
 it-sicherheit > cybersecurity, cyber security, cyber-security, informationssicherheit, cybersicherheit
 sensoren > sensor, sensors, sensorik
-softwareentwicklung > software, softwareentwickler, individualsoftware
+softwareentwicklung > software-entwicklung, softwareentwickler, software-entwickler, software development, software engineer, softwarehaus, softwareloesungen, individualsoftware, app-entwicklung, programmierung
 nachhaltigkeit > nachhaltig, sustainability, sustainable, umweltschutz
-digitalisierung > digitalisation, digitalization, digital transformation, digitale transformation, digitaler wandel
+digitalisierung > digitalisation, digitalization, digital transformation, digitale transformation, digitaler wandel, digitalisiert, digitale verwaltung, online-dienste, serviceportal, e-government
 pharma > pharmaceutical, pharmazeutisch, drug, arzneimittel, medicines
+meisterbetrieb, meisterwerkstatt > meisterunternehmen, meisterfachbetrieb, meister-fachbetrieb, meisterteam, meistergefuehrt, handwerksmeister, meisterbrief, meistertitel, meisterpruefung, =meister des, =meister im, vom meister, elektromeister, elektrotechnikermeister, elektro-meister, malermeister, lackierermeister, lackiermeister, dachdeckermeister, klempnermeister, spenglermeister, installateurmeister, sanitaermeister, heizungsbaumeister, heizungsbauermeister, lueftungsbaumeister, tischlermeister, schreinermeister, zimmerermeister, zimmermeister, glasermeister, fliesenlegermeister, parkettlegermeister, parkettlegemeister, bodenlegermeister, raumausstattermeister, maurermeister, stuckateurmeister, geruestbaumeister, gaertnermeister, kfz-meister, kraftfahrzeugmeister, mechatronikermeister, zweiradmeister, friseurmeister, schneidermeister, schuhmachermeister, uhrmachermeister, goldschmiedemeister
+unverbindliches angebot, kostenloses angebot > =unverbindlich, unverbindliche beratung, unverbindliche anfrage, unverbindliches erstgespraech, unverbindlicher kostenvoranschlag, kostenlose beratung, kostenfreie beratung, kostenfreies angebot, kostenloser kostenvoranschlag, kostenlose besichtigung
+alles aus einer hand > =komplettanbieter, komplettservice, rundum-service, =rundumservice, aus einer hand
+=angeln > angelverein, anglerverein, angelclub, angelsport, sportangler, =angler, angelgewaesser, fischereiverein
+=rudern > ruderclub, ruderverein, rudergesellschaft, rudergemeinschaft, rudersport, ruderkurs
+ruderclub > ruderverein, rudergesellschaft, rudergemeinschaft, ruderriege, ruderabteilung, rudersport, rudern lernen
+=transporter, =transporters, =transportern, kleintransporter, kastenwagen, nutzfahrzeug, =sprinter
+=reiten > =reiter, reitverein, reiterverein, reitclub, reitstall, reiterhof, reitschule, reitunterricht, reitanlage, reithalle, reitsport, reitstunde, ausritt
+=segeln > segelclub, segelverein, segelschule, segelsport, segelkurs, =segler, yachtclub
+=wandern > =wandert, wanderverein, wandergruppe, =wanderung, =wanderungen, wandertour, wanderfreunde, wanderfuehrer, =alpenverein
+fotografie, fotografieren > fotoclub, fotoverein, fotogruppe, fotofreunde, fotokurs, fototreff
+=toepfern > toepferei, toepferkurs, keramikwerkstatt, keramikkurs, keramikatelier
+=naehen > naehcafe, naehkurs, naehschule, naehtreff, naehwerkstatt, naehworkshop
+=kochen > kochschule, kochkurs, kochkurse, kochevent, kochabend, kochstudio, kochgruppe, kochtreff
+=tanzen > tanztee, tanzkreis, tanzschule, tanzclub, tanzverein, tanzsport, tanzstudio, tanzgruppe, tanzunterricht
+=malen > malschule, malkurs, malgruppe, malworkshop, malerei, kunstkurs, kunstschule, aquarell
+zeichnen > =zeichnen, =zeichnung, =zeichnungen, zeichenkurs, zeichenschule, zeichengruppe, zeichenunterricht, aktzeichnen
+=laufen > =laeufer, =laufe, =laeuft, mitlaeuft, mitlaufen, lauftreff, laufgruppe, laufverein, laufteam, laufclub, laufsport, laufkurs, =joggen, jogging, =running, marathon, leichtathletik
+radfahren > radsport, radtour, fahrradtour, radgruppe, radfahrverein, radtreff, rennrad, mountainbike, =mtb, =adfc
+=chor > =choere, =chors, maennerchor, frauenchor, kinderchor, jugendchor, gospelchor, kirchenchor, kammerchor, gesangverein, singkreis, singgruppe, chorprobe, chorgesang, kantorei, gemeinsam singen
+=singen > =chor, =choere, =chors, maennerchor, frauenchor, kinderchor, jugendchor, gospelchor, kirchenchor, kammerchor, gesangverein, singkreis, singgruppe, chorprobe, kantorei
+=boxen > =boxer, boxclub, boxverein, boxtraining, boxsport, kickboxen, boxschule, boxstudio
+turnen, gymnastik > =turnen, turnverein, turngruppe, kinderturnen, geraetturnen, geraeteturnen, turnabteilung, turngemeinde, gymnastik
+kajak > =kanu, kanuverein, kanuverleih, paddeln, kajakfahren
+skifahren > skiclub, skiverein, skischule, skikurs, skifreizeit, =ski
+-lesen > lesekreis, lesung, literaturkreis, buchclub, lesetreff, lesegruppe, lesecafe, vorlesen
+=reisen > =reise, gruppenreise, studienreise, seniorenreise, reisegruppe, reiseangebot, busreise, rundreise, tagesfahrt, reisebuero, reiseveranstalter
+=putzen > putzhilfe, reinigungskraft, raumpflege, haushaltshilfe, =reinigung
+=einkaufen > einkaufshilfe, einkaufsservice, einkaufsdienst, botengaenge
+=tiere > =tier, tierheim, tierschutz, haustier, tierpension, tierpark, tierfreund
+vogelschutz > =nabu, =lbv, naturschutzbund, vogelkunde, vogelbeobachtung, nistkaesten, nistkasten, ornitholog
+naturschutz > =nabu, =lbv, umweltschutz, naturschuetzer, biotop, landschaftspflege
+ausfluege > =ausflug, tagesausflug, ausflugsfahrt, tagesfahrt, busfahrt
+tabletop > warhammer, tabletopspiele
+ehrenamt > ehrenamtlich, =freiwillige gesucht, freiwilligenarbeit, freiwilligendienst, freiwilligenagentur, freiwilliges engagement, freiwillige helfer, helfer gesucht, mithelfen, engagieren sie sich, engagier dich, buergerschaftliches engagement, zeitspende
+krabbelgruppe, spielgruppe > krabbelkreis, krabbeltreff, krabbelgruppen, spielkreis, eltern-kind-gruppe, eltern-kind-kreis, eltern-kind-treff, mutter-kind-gruppe, miniclub, babytreff, zwergentreff
+elterncafe > elterntreff, elternfruehstueck, stillcafe, familiencafe, babycafe, eltern-kind-cafe
+moebel > =sofa, =couch, =schrank, =schraenke, kleiderschrank, kommode, =regal, =regale, =bett, esstisch, sessel, =stuehle
+werkzeug > bohrmaschine, akkuschrauber, stichsaege, schleifmaschine, hochdruckreiniger, =leitern, rasenmaeher, heckenschere
+gefluechtete > fluechtling, =asyl, gefluechteten, migration, ankommen
+obdachlose > wohnungslose, bahnhofsmission, waermestube, tafel, kleiderkammer
+ankauf > an- und verkauf, ankaufen, =wir kaufen, inzahlungnahme, kommission
+gebraucht > second hand, secondhand, gebrauchte, gebrauchtware, antiquariat, refurbished, generalueberholt, an- und verkauf, troedel
+sachspenden > sachspende, kleiderspende, spendenannahme, spenden abgeben, moebelspende, kleidercontainer
+tauschring > tauschboerse, tauschkreis, tauschmarkt, tauschregal, kleidertausch, leihladen, bibliothek der dinge, repair cafe, reparaturcafe, verschenkmarkt, buechertausch, umsonstladen
+fundbuero > fundsachen, fundstelle, fundtier, fundamt, verlustmeldung, =fundsache
+senioren > alte menschen, alten menschen, aeltere menschen, aelteren menschen, seniorinnen, rentner, =60plus, generation 60
+spaziergang > spazieren gehen, spaziergaenge, spazierengehen
+=kita, kindertagesstaette, kindergarten > =kitas, kindertagesstaette, kindertageseinrichtung, kindergarten, kinderkrippe, =kinderhaus, kinderzentrum
+catering > partyservice, party-service, gemeinschaftsverpflegung, messegastronomie, mittagsverpflegung, veranstaltungsgastronomie, gemeinschaftsgastronomie
+webentwicklung > web-entwicklung, webentwickler, web development, webdevelopment, webanwendung, webapplikation, web-applikation, webdesign, web design, webseiten erstell, websites erstell, homepage erstell
+website > -website, webdesign, web design, webseiten erstell, website erstell, websites erstell, homepage erstell, internetauftritt, webentwicklung, webauftritt
+google ads > google adwords, adwords, suchmaschinenwerbung, suchmaschinenmarketing, performance marketing, google-werbung, google werbung
+=seo > suchmaschinenoptimierung, search engine optimization, suchmaschinenmarketing
+heilberufe > heilberufler, =aerzte, =zahnaerzte, =arztpraxen, =zahnarztpraxen, =apotheker, =apotheken, medizinische berufe
+lokales > =lokales, lokalnachrichten, lokalredaktion, lokalzeitung, lokalteil, regionalnachrichten, nachrichten aus der region
+selbstbedienung > sb-bereich, sb-laden, sb-markt, selbstbedienungsladen
+foerdermittel > foerdermittelberatung, foerderberatung, foerderprogramme, foerdergelder, zuschuesse, =bafa, =kfw
+betriebsunterbrechung > betriebsunterbrechungsversicherung, betriebsausfall, ertragsausfall, betriebsschliessung
+beteiligung > beteiligungskapital, eigenkapital, private equity, venture capital, minderheitsbeteiligung, mehrheitsbeteiligung
+regionale produkte > produkte aus der region, lebensmittel aus der region, spezialitaeten aus der region, zutaten aus der region, gemuese aus der region, alles aus der region, regionale lebensmittel, regionale spezialitaeten, regional erzeugt, regionale erzeuger, regionale waren, regionalitaet
+firmenkunden > geschaeftskunden, unternehmenskunden, gewerbekunden, businesskunden, =fuer unternehmen, =fuer firmen, =b2b, gewerbliche kunden
+startups, start-ups > =startup, start-up, start-ups, =gruender, =gruenderinnen, existenzgruend, junge unternehmen
+handelsmarke > private label, eigenmarken, eigenmarke, lohnherstellung, white label
+reinigungsmittel > reinigungsbedarf, hygieneartikel, putzmittel, reinigungschemie, hygienebedarf, reinigungsprodukte
+beamer > =projektor, =projektoren, =leinwand, praesentationstechnik, tagungstechnik, konferenztechnik, medientechnik, smartboard
+videosprechstunde > video-sprechstunde, onlinesprechstunde, online-sprechstunde, telemedizin, videobehandlung
+kundenkarte > bonuskarte, treuekarte, kundenclub, bonusprogramm, treueprogramm, treuepunkte
+innovation > innovativ, innovationen
+prozesskostenhilfe > beratungshilfe, verfahrenskostenhilfe, =pkh
+veranstaltungstechnik > eventtechnik, tontechnik, lichttechnik, buehnentechnik, buehnenbau, beschallung
+strasse > -strasse, strassenbau, strassensanierung, fahrbahn, gehweg, radweg, verkehrsweg, tiefbau
+wohnungsbau > wohnhaus, wohnhaeuser, wohngebaeude, wohnanlage, mehrfamilienhaus, mehrfamilienhaeuser, wohneinheiten, geschosswohnungsbau
+abmahnung > abmahnungen, abgemahnt, markenverletzung, unterlassungserklaerung
+tierschutz > tierheim, =tierhilfe, tierrettung, tierschuetzer, gnadenhof
+jugendarbeit > jugendtreff, jugendzentrum, jugendclub, jugendhaus, jugendsozialarbeit, jugendgruppe, jugendfoerderung
+export > exportieren, exportquote, exportanteil, kunden weltweit, weltweit im einsatz, international taetig, liefern weltweit, weltweit liefern, internationale kunden, kunden in aller welt
+gesundheitswesen > gesundheitswirtschaft, gesundheitsbranche, healthcare, health care, =krankenhaeuser, =kliniken, =arztpraxen, pflegeeinrichtungen
+gemeinnuetzigkeit > gemeinnuetzigkeitsrecht, vereinsrecht, stiftungsrecht, gemeinnuetzige organisationen, gemeinnuetzige vereine, vereine und stiftungen
+fahrdienst > fahrservice, personenbefoerderung, schuelerbefoerderung, krankenfahrt, krankenfahrten
+hebebuehne > arbeitsbuehne, hubarbeitsbuehne, scherenbuehne, gelenkbuehne, teleskopbuehne
+fuehrungskraefte > =fuehrungspositionen, executive search, fach- und fuehrungskraefte, headhunting
+klimaanlage > klimatisiert, klimatisierung, vollklimatisiert
+eingangsbereich > foyer, =lobby, eingangshalle
+mittelstand > mittelstaendisch, =kmu, kleine und mittlere unternehmen, kleinen und mittleren unternehmen
+business english > wirtschaftsenglisch, englisch fuer den beruf, berufsenglisch
+tablets > =ipad, =ipads, tablet-klasse, tabletklasse, digitale endgeraete, laptopklasse, laptop-klasse
+onlineshop > online-shop, webshop, web-shop, onlinestore, online-store, online store, =shop, warenkorb, online bestellen
+abendkurs > abendkurse, kurse am abend, abendunterricht, abendschule, berufsbegleitend
+einzelunterricht > einzelstunde, einzelstunden, privatunterricht, privatstunde, einzeltraining, einzelcoaching, personal training
+firmenkurse > firmenkurs, inhouse, firmenschulung, firmentraining, firmenunterricht, kurse fuer firmen, kurse fuer unternehmen, sprachkurse fuer unternehmen, business-training
+foerderverein > foerderkreis, freundeskreis, freunde und foerderer, verein der freunde, verein der foerderer
+integrationskurs > integrationskurse, orientierungskurs, =bamf
+intensivkurs > intensivkurse, crashkurs, kompaktkurs, intensive course, ferienintensivkurs
+ladenlokal > ladenflaeche, ladenlokale, einzelhandelsflaeche, verkaufsflaeche, gewerbeflaeche
+probestunde, schnupperstunde > probestunden, probetraining, schnupperstunde, schnupperstunden, probeunterricht, probelektion, probewoche, probemonat, schnuppertraining
+regionalverlag > regionalia, regionalkrimi, regionalliteratur, heimatverlag, regionalgeschichte, buecher aus der region
+rueckenschule > rueckenkurs, rueckentraining, rueckenfit, rueckengymnastik, wirbelsaeulengymnastik
+umweltschule > umweltbildung, umwelt-ag, klimaschule, nachhaltige schule
+=fuehrungen, =fuehrung > =fuehrungen, =fuehrung, stadtfuehrung, kellerfuehrung, museumsfuehrung, schlossfuehrung, brauereifuehrung, betriebsfuehrung, gruppenfuehrung, kinderfuehrung, kostuemfuehrung, werksfuehrung, besichtigung, rundgang, rundgaenge, guided tour
+=lesungen, =lesung > =lesungen, =lesung, autorenlesung, krimilesung, kinderlesung, literaturabend, buchvorstellung, buchpremiere
+=schulungen, =schulung > schulungsraum, schulungszentrum, schulungsangebot, produktschulung, mitarbeiterschulung, firmenschulung, anwenderschulung, einzelschulung, inhouse-schulung, weiterbildung, seminare
+tagungen > tagung, konferenz, kongress, =seminare, =meetings
+=bad, badezimmer > =bad, =baeder, =baedern, badezimmer, badsanierung, badrenovierung, badgestaltung, baderneuerung, badumbau, badausstattung, badplanung, badmoebel, badfliesen, komplettbad, traumbad, badkultur
+gruender, gruenderinnen > =gruender, =gruenderin, =gruenderinnen, existenzgruender, existenzgruendung, startup, start-up, unternehmensgruendung
+=bildung > =bildung, bildungsarbeit, bildungsprojekt, bildungsangebot, bildungsfoerderung, bildungschancen
+maerkte > =markt, =maerkte, =maerkten, wochenmarkt, weihnachtsmarkt, flohmarkt, ostermarkt, handwerkermarkt, kunstmarkt, jahrmarkt, hofmarkt, bauernmarkt
+=kuerzen, =kuerzung > =kuerzen, =gekuerzt, =kuerzungen, hosen kuerzen, =saum, =aenderungen, aenderungsschneiderei, aenderungsarbeiten
+agb > -agb, agb-pruefung, agb-recht, agb erstell, agb-check, agb fuer, allgemeine geschaeftsbedingungen erstell, vertragsrecht
+buecher > =buch, =buecher, =buechern, jugendbuecher, geschenkbuecher, buecherschrank, buchhandlung, buchladen, buecherei, buechertisch, hoerbuecher, kinderbuecher, sachbuecher, fachbuecher, bilderbuecher, kochbuecher, buecherregal, buechermarkt
+sprachen > =sprachen, sprachkurs, sprachunterricht, fremdsprachen, sprachschule, mehrsprachig, sprachreise
+=sup > =sup, =sups, stand-up-paddl, stand up paddl, standup-paddl, stehpaddel, sup-board
+queer > =queer, =queere, =queeren, =queerer, =lgbt, =lgbtq, =lsbtiq, =csd, =schwul, =schwule, =schwulen, schwul-lesbisch, lesbisch, regenbogenfamil
+latein > =latein, lateinisch, lateinunterricht, =latinum
+platin > =platin, platinring, platinschmuck
+trauer > =trauer, =trauern, trauerkarte, trauerredner, trauerrede, trauerhalle, traueranzeige, trauerberatung, trauerhilfe, trauerfeier, trauerbegleit, trauergruppe, trauerfall, trauernde, trauerbewaeltigung, trauercafe, trauerfloristik, trauerdruck
+mit fahrer > inkl. fahrer, inklusive fahrer, mit chauffeur, chauffeurservice, chauffeur
+flohmarkt > flohmaerkte, troedelmarkt, =troedel, =basar
+gesichtsbehandlung > gesichtsbehandlungen, gesichtspflege, gesichtsmassage, gesichtsreinigung, kosmetikbehandlung
+wurzelbehandlung > wurzelkanalbehandlung, wurzelkanal, endodontie, wurzelspitzenresektion, wurzelfuellung
+selbsthilfewerkstatt > mietwerkstatt, hobbywerkstatt, offene werkstatt, repair cafe, repair-cafe, reparaturcafe, selbst schrauben
+praeventionskurs > praeventionskurse, krankenkassen bezuschusst, krankenkasse bezuschusst, zentrale pruefstelle praevention, zpp, kassenzuschuss, krankenkassen anerkannt
+kletterkurs > kletterkurse, kletterschein, einsteigerkurs, schnupperkurs, vorstiegskurs, boulderkurs, kletterunterricht
+toepferkurs > toepferkurse, =toepfern, toepferworkshop, keramikkurs, keramikworkshop, toepferscheibe
+reifen > =reifen, winterreifen, sommerreifen, ganzjahresreifen, allwetterreifen, reifenwechsel, reifenservice, reifendienst, reifenhandel, autoreifen, reifenmontage, reifeneinlagerung, altreifen
+gelaender > =gelaender, =gelaendern, treppengelaender, balkongelaender, edelstahlgelaender, handlauf, gelaenderbau
+partner > =partner, =partnern, kooperationspartner, =partnerschaft, =partnerschaften, partnernetzwerk, partnerbetrieb
+messen > =messe, =messen, fachmesse, hausmesse, messestand, messeauftritt, jobmesse, ausbildungsmesse, kongresse
+tracht, trachten > =tracht, =trachten, trachtenmode, trachtenverein, =dirndl, lederhose
+aktionen > =aktion, =aktionen, sonderaktion, rabattaktion, spendenaktion, mitmachaktion, aktionstag, aktionswoche
+hort > =hort, =horte, hortbetreuung, kinderhort, schulhort, nachmittagsbetreuung, ganztagsbetreuung
+server > =server, serverraum, serverloesung, serversysteme, terminalserver, serverhosting
+gruppen > =gruppe, =gruppen, kindergruppe, jugendgruppe, seniorengruppe, selbsthilfegruppe, kleingruppe, besuchergruppe, gruppenunterricht, gruppengroesse, gruppenangebot, gruppenreise, gruppenbuchung, gruppenpreis, gruppenraum, gruppenermaessigung, reisegruppe, schulgruppe, vereinsgruppe
+wirtschaft > =wirtschaft, wirtschaftsredaktion, wirtschaftsteil, wirtschaftsnachrichten
+tausch > =tausch, =tauschen, tauschboerse, tauschring, tauschregal, kleidertausch, buechertausch, inzahlungnahme
+familien, familie > familienfreundlich, familienangebot, familienkarte, =kinder
+schreibwerkstatt > schreibwerkstaetten, schreibkurs, kreatives schreiben, schreibgruppe, schreibtreff, schreibworkshop, autorengruppe
+drucker > =drucker, laserdrucker, tintenstrahldrucker, druckerreparatur, multifunktionsgeraet, =kopierer
+=fahrer > =fahrern, =fahrerin, =kurierfahrer, =kraftfahrer, =berufskraftfahrer, =busfahrer, =auslieferungsfahrer
+kleid > =kleid, =kleider, =kleidern, brautkleid, abendkleid, sommerkleid, hochzeitskleid, ballkleid
+besohlen > sohlen, neubesohlung, besohlung, neue absaetze
+# --- what practices, trades, shops and clubs call the same thing
+augenarzt, augenaerztin > augenheilkunde, ophthalmolog, augenpraxis, augenklinik, augenzentrum
+hautarzt, hautaerztin > dermatolog, hautpraxis, hautheilkunde
+frauenarzt, frauenaerztin > gynaekolog, frauenheilkunde
+maennerarzt > androlog, maennergesundheit, maennerheilkunde, =urologe, =urologie, =urologin
+herzarzt, herzpraxis, herzspezialist > kardiolog
+allgemeinarzt > allgemeinmedizin, hausarztpraxis, hausaerztlich
+jugendarzt > jugendmedizin, kinder- und jugendarzt, kinder- und jugendaerzt
+durchgangsarzt > d-arzt, durchgangsaerzt, bg-sprechstunde, bg-unfaelle, arbeits- und wegeunfaelle, arbeits- und schulunfaelle, schul- und arbeitsunfaelle
+betriebsarzt, arbeitsmedizin > betriebsmedizin, betriebsaerzt, arbeitsmedizin, werksarzt, werksaerzt
+notdienstpraxis, notfallpraxis, bereitschaftspraxis, aerztlicher notdienst > bereitschaftspraxis, bereitschaftsdienst, notfalldienst, notdienstpraxis, notfallpraxis
+sportmediziner, sportarzt > sportmedizin, sportaerzt, sporttraumatolog
+reisemedizin, reiseimpfung, tropenmedizin > reisemedizin, reiseimpfung, tropenmedizin, gelbfieber
+schmerztherapeut, schmerztherapie, schmerzarzt > schmerztherap, schmerzmedizin, schmerzzentrum, schmerzpraxis
+schlaflabor, schlafmedizin > schlafmedizin, schlaflabor, schlafapnoe, polysomnograph
+hypnose, hypnosetherapie > =hypnose, hypnosetherap, hypnotherap, hypnosepraxis, hypnosebehandlung
+ayurveda > ayurved
+kinesiologie > kinesiologie, kinesiologin, kinesiologe
+tcm, traditionelle chinesische medizin > =tcm, chinesische medizin, akupunktur
+wellnessmassage, massagestudio > massagepraxis, wellnessmassage, ganzkoerpermassage
+podologe, podologie, fusspflege > podolog, fusspflege, pedikuere
+tagesmutter, tagesvater, kindertagespflege > kindertagespflege, tagesmuetter, tagesvaeter, tageseltern
+monteurzimmer, monteurunterkunft, monteurwohnung > monteurunterkunft, monteurwohnung, monteure, boardinghouse, wohnen auf zeit, langzeitgaeste
+boardinghouse > serviced apartment, wohnen auf zeit, apartment auf zeit, langzeitgaeste, long stay
+autolackierer, autolackierung > fahrzeuglackier, autolackier, lackiererei, lackierzentrum, kfz-lackier, karosserie- und lack, karosserie und lack
+lackierer > =lackierer, lackiererei, lackierarbeiten, fahrzeuglackier, autolackier
+kfz-gutachter, kfz-gutachten, kfz-sachverstaendiger, unfallgutachten, unfallgutachter, autogutachter > kfz-gutacht, kfz-sachverstaendig, fahrzeugbewertung, schadengutachten, schadensgutachten, unfallgutacht, unfallanalyse
+baugutachter, bausachverstaendiger, gebaeudegutachten > baugutacht, bausachverstaendig, bauschaeden, bauschadens, gebaeudegutacht, baumaengel
+schimmelgutachter > schimmelgutacht, schimmelanalyse, schimmelpilz, schimmelschaeden
+baumpflege, baumfaellung, baumfaeller, baumdienst > baumpflege, baumfaell, baumschnitt, baumdienst, baumkletter, seilklettertechnik
+gartenbau, landschaftsbau, garten- und landschaftsbau, galabau, gartengestaltung, landschaftsgaertner > gartengestalter
+abbruchunternehmen, abbrucharbeiten, abrissarbeiten > =abbruch, rueckbau, entkernung, abrissunternehmen
+abbruch, abriss > =abbruch, =abriss, abbrucharbeiten, abbruchunternehmen, rueckbau, abrissarbeiten, entkernung
+kellerabdichtung > bauwerksabdichtung, bautenschutz, kellersanierung, mauerwerkstrockenlegung, feuchte keller, kellerabdichtung
+bautrocknung > wasserschaden, wasserschaeden, trocknungstechnik, leckortung, leckageortung
+wasserschaden > wasserschaeden, bautrocknung, trocknungstechnik, leckortung, leckageortung, wasserschadensanierung
+textildruck, t-shirt-druck > textildruck, t-shirt-druck, shirtdruck, siebdruck, flockdruck, textilveredelung, bedruckte textilien
+photovoltaik, solaranlage, pv-anlage, solartechnik, solarteur > photovoltaik, solaranlage, pv-anlage, solarstrom, solartechnik, solarmodul
+entruempelung, haushaltsaufloesung, wohnungsaufloesung > entruempel, haushaltsaufloes, wohnungsaufloes, nachlassaufloes
+eventagentur, veranstaltungsagentur, eventplaner, eventmanagement > eventplanung, veranstaltungsplanung, veranstaltungsplaner, veranstaltungsmanagement, eventorganisation, veranstaltungsorganisation
+hochzeitsplaner, weddingplaner > hochzeitsplan, wedding planner, weddingplan, hochzeitsorganisation, hochzeitsagentur
+baufachhandel, baustoffhandel, baustoffe > baustoffe, baustoffhandel, baustofffachhandel, baufachhandel, baufachmarkt, bauzentrum
+fensterreinigung, fensterputzer, glasreinigung > fensterputz, glas- und gebaeudereinigung, glas- & gebaeudereinigung
+textilreinigung, chemische reinigung, kleiderreinigung > textilreinigung, textilpflege, chemische reinigung, oberhemden
+waschanlage, autowaesche, waschstrasse > autowaesche, waschstrasse, waschpark, waschanlage, waschbox
+buchbinder, buecher binden > buchbinderei, bindearbeiten, buchbindearbeiten
+bachelorarbeit binden, masterarbeit binden > =abschlussarbeiten, abschlussarbeit, hardcoverbindung, diplomarbeiten
+fotobox > photobooth, photo booth, fotoboxen
+energieberater, energieberatung > energieberat, sanierungsfahrplan, =isfp
+kinder- und jugendlichenpsychotherapeut, kinderpsychotherapeut, jugendpsychotherapeut > kinder- und jugendlichenpsychotherap, kinder- und jugendpsychotherap, psychotherapie fuer kinder
+unternehmensberatung, wirtschaftsberatung, managementberatung > unternehmensberat, managementberat, business consulting, betriebsberat
+wohnungsgesellschaft, wohnungsgenossenschaft, baugenossenschaft, wohnungsbaugesellschaft > wohnungsgesellschaft, wohnungsgenossenschaft, wohnungsbaugenossenschaft, baugenossenschaft, =bauverein, =bauvereins, wohnungsbaugesellschaft, wohnungsunternehmen
+schlosserei > =schlosser, metallbau, schlosserarbeiten, stahlbau, bauschlosserei
+schlosser > =schlosser, schlosserei, metallbau, schlosserarbeiten, stahlbau, bauschlosserei
+polsterei > =polsterer, polsterarbeiten, polstermoebel neu, neu beziehen, neubezug, aufpolsterung, aufpolstern, neupolsterung
+polsterer, sofa neu beziehen, sessel neu beziehen, stuehle neu beziehen, moebel beziehen > =polsterer, polsterei, polsterarbeiten, neu beziehen, neubezug, aufpolsterung, aufpolstern, neupolsterung
+innenarchitekt, innenarchitektin > innenarchitekt, interior design
+waermedaemmung, fassadendaemmung > =wdvs, waermedaemmverbund, aussendaemmung
+daemmung > waermedaemmung, fassadendaemmung, dachdaemmung, einblasdaemmung, =wdvs
+restaurator, restaurierung, moebelrestaurierung > restaurationsarbeiten, =restaurieren
+graveur, gravur > graviertechnik, =gravieren, gravierung
+gravieren > =gravieren, gravur, graveur, graviertechnik, gravierung
+klimatechnik, klimaanlage, klimageraet > klimaanlage, klimatechnik, klimageraet, klimatisierung, split-klima
+wintergarten, wintergartenbauer > wintergarten, wintergaerten, sommergarten, kaltwintergarten, glasanbau
+terrassendach, terrassenueberdachung > terrassendach, terrassenueberdachung, terrassendaecher, glasdach
+garagentor > garagentor, sektionaltor, schwingtor, rolltor
+estrich, estrichleger > estrich, estrichbau, estricharbeiten
+asbestsanierung, asbestentsorgung, asbest > asbest, schadstoffsanierung
+schimmelsanierung, schimmelbeseitigung, schimmelentfernung > schimmelsanier, schimmelbeseit, schimmelentfern, schimmelbekaempf
+rohrreinigung, abflussreinigung, kanalreinigung > rohrreinigung, abflussreinigung, kanalreinigung, rohrverstopfung, verstopfte rohre, verstopfter abfluss, kanalservice
+messerschleifer, messer schleifen, messer schaerfen > messer schleifen, messerschleif, schleifservice, schleiferei, scheren schleifen, schaerfdienst, scherenschleif
+autoglas, steinschlag, windschutzscheibe, autoscheibe > autoglas, steinschlag, scheibenreparatur, scheibenaustausch, windschutzscheibe, autoscheibe, frontscheibe
+autoaufbereitung, fahrzeugaufbereitung, fahrzeugpflege, autopflege, auto polieren > fahrzeugaufbereit, autoaufbereit, lackaufbereitung, =innenreinigung, fahrzeuginnenreinigung, autoinnenreinigung, fahrzeugreinigung
+reifenservice, reifenwechsel, raederwechsel, reifen wechseln > reifenwechsel, raederwechsel, reifenservice, reifendienst, radwechsel, reifenmontage, reifeneinlagerung
+hausmeisterservice, hausmeisterdienst > hausmeisterarbeiten, hausmeistertaetigkeit, facility management
+hausmeister > hausmeisterservice, hausmeisterdienst, hausmeisterarbeiten, facility management, objektbetreuung, hauswart
+it-dienstleister, it-service, edv-service, it-support, systemhaus > it-dienstleist, it-service, edv-service, it-support, systemhaus, it-systemhaus, it-betreuung, edv-betreuung, computerservice
+fernsehreparatur, tv-reparatur, fernseher reparieren > fernsehreparatur, tv-reparatur, fernsehtechnik, fernsehservice, reparatur von fernseh, radio- und fernseh, reparatur von tv
+rasenmaeher, maehroboter > rasenmaeher, maehroboter, rasentraktor, aufsitzmaeher
+waschsalon > waschcenter, sb-waschsalon, muenzwasch, waschautomat
+fotostudio, fotoatelier > fotostudio, fotoatelier, studioaufnahmen, studiofotograf, portraitstudio
+sozialkaufhaus, gebrauchtwarenkaufhaus > gebrauchtwarenkaufhaus, gebrauchtwaren, gebrauchtmoebel, gebrauchte moebel, fairkauf, second-hand-kaufhaus
+muenzhaendler, muenzen, muenzankauf > muenzhandel, muenzankauf, numismat, goldmuenzen, sammlermuenzen, anlagemuenzen, muenzhandlung
+briefmarken, briefmarkenhaendler > briefmarken, philatel
+gasflasche, propangas, campinggas > =flaschengas, =propan, fluessiggasflasche
+hanfladen > hanfprodukt, =cbd, hanfshop, hanfladen, hanfoel
+headshop > =bongs, =bong, vaporizer, raucherbedarf, raucherzubehoer, headshop, growshop
+growshop > growzubehoer, growbedarf, anbauzubehoer, growbox, homegrow, growshop
+copyshop > copy-shop, kopierladen, kopiercenter, kopierservice, fotokopien, farbkopien, kopien ab, kopien in, digitaldruck, drucken und kopieren, kopieren und drucken
+haustuer > =haustueren, haustuerbau, eingangstueren, aussentueren
+innentuer, zimmertuer > innentuer, zimmertuer
+alarmanlage > alarmanlage, einbruchmeldeanlage, alarmsystem, alarmtechnik
+videoueberwachung, ueberwachungskamera > videoueberwachungsanlage, kameraueberwachung, videosicherheit
+brennholz, kaminholz > brennholz, kaminholz, scheitholz, ofenholz
+pellets, holzpellets > holzpellet, =pellets
+tintenpatrone, druckerpatrone, toner, druckertinte > druckerpatrone, tintenpatrone, =toner, =tinte, tonerkartusche, druckerzubehoer
+milchtankstelle, rohmilch, milchautomat > milchautomat, milchtankstelle, rohmilch, frischmilch, milch ab hof
+kindermode, kinderkleidung, babymode, babykleidung > kinderbekleidung, kindermode, babymode, kinderkleidung, babykleidung, baby- und kindermode
+autoverwertung, autoentsorgung, autoverschrottung > autoverwertung, autoentsorgung, autoverschrottung, altauto, altfahrzeug, verwertungsnachweis, demontagebetrieb
+weltladen > fairtrade, fair trade, fairer handel, fair gehandelt, eine-welt
+presseladen, zeitschriftenladen > =zeitschriften, =zeitungen, pressefachgeschaeft, zeitungsverkauf
+sonnenstudio > =solarium, =solarien, braeunungsstudio, sonnenbank, braeunungsliege
+bauernmarkt > erzeugermarkt, wochenmarkt, hofmarkt
+betriebsrestaurant > =kantine, =kantinen, betriebsgastronomie, mitarbeiterrestaurant, betriebskantine
+euroshop, 1-euro-shop, ein-euro-shop > sonderposten, restposten, 1-euro-laden, 1 euro shop
+fahrradverleih, fahrradvermietung, fahrrad mieten, fahrrad leihen > leihrad, leihraeder, mietrad, mietraeder, e-bike-verleih, e-bikes mieten, e-bike mieten, radverleih, raeder mieten, bike rental, bikeverleih, rent a bike
+autovermietung, auto mieten, mietwagen > mietwagen, leihwagen, autoverleih, fahrzeugvermietung, pkw mieten, pkw-vermietung, transporter mieten, car rental, rent a car
+werkzeugverleih, werkzeug mieten, geraeteverleih > maschinenverleih, mietgeraete, =mietpark, maschinen mieten, geraete mieten, mietmaschinen, werkzeugvermietung
+baumaschinenverleih, bagger mieten, minibagger mieten > =mietpark, baggerverleih, baggervermietung, maschinen mieten, maschinenvermietung, mietmaschinen, mietbagger
+wohnmobilvermietung, wohnmobil mieten, camper mieten > reisemobile mieten, reisemobilvermietung, wohnmobile mieten, campervermietung, camper mieten, mietmobile, wohnmobil-vermietung
+partyverleih, eventverleih, festausstatter > veranstaltungsausstattung, eventausstattung, =mietmoebel, geschirrverleih, zeltverleih, zeltvermietung
+laufverein, lauftreff, laufgruppe > lauftreff, laufgruppe, laufgemeinschaft, laufsport, lauftraining, leichtathletik
+heimatverein > brauchtumsverein, trachtenverein, heimatpflege, heimatfreunde, heimatbund, heimatkunde, geschichtsverein
+geschichtsverein > heimatverein, altertumsverein, heimatgeschichte, stadtgeschichte, ortsgeschichte
+ringerverein > ringkampf, ringsport, ringerverband, athletenverein, ringerriege, ringertraining, ringerabteilung, =ringer
+ringen > =ringen, =ringer, ringkampf, ringsport, ringerverein, ringerverband, ringertraining
+gartenverein > kleingarten, schrebergarten
+mieterverein > mieterbund, mieterschutz, mieterschutzverein, mietervereinigung, mieterberatung, mieter helfen mietern
+zeichenkurs > zeichnen lernen, zeichenunterricht, aktzeichnen, zeichenschule, zeichnen und malen, malen und zeichnen, malkurs
+tischfussball, tischkicker, kickertisch, kickern > =kicker, =kickern, tischkicker, tischfussball, kickertisch, kickerturnier
+deutsches rotes kreuz, rotes kreuz, bayerisches rotes kreuz > =drk, =brk, rotes kreuz, roten kreuz, roten kreuzes
+holzhaus > holzhaus, holzhaeuser, blockhaus, holzrahmenbau
+=ihk, industrie- und handelskammer, handelskammer > =ihk, industrie- und handelskammer, handelskammer
+handwerkskammer > handwerkskammer, =hwk
+tierphysiotherapie, hundephysiotherapie > physiotherapie fuer hunde, physiotherapie fuer tiere, pferdephysiotherapie, =physiotherapie, tierosteopath, hundeosteopath
+parkett abschleifen, parkett schleifen, dielen abschleifen, dielen schleifen > parkettschleif, parkettboden abschleifen, abschleifen, schleifen und versiegeln, parkettrenovierung, parkettsanierung, parkettaufarbeitung, parkettveredelung, dielenschleif, bodenschleif, schleifen von parkett

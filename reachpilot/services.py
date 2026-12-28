@@ -6,6 +6,7 @@ from pathlib import Path
 
 import httpx
 
+from reachpilot.air import Air
 from reachpilot.city import City, SmallCity
 from reachpilot.embed import Embedder, make_embedder, make_matcher
 from reachpilot.live import Boards
@@ -20,6 +21,7 @@ from reachpilot.sources.base import Source
 from reachpilot.sources.open_data import AwardSource, CallSource, ResearchSource
 from reachpilot.sources.osm import OSMSource
 from reachpilot.sources.own_map import OwnMap, position
+from reachpilot.street import Street
 from reachpilot.voice import Voice
 from reachpilot.web.fetcher import Fetcher
 
@@ -44,6 +46,8 @@ class Services:
     business: bool = False  # for customers: only sources whose terms allow it
     voice: Voice | None = None  # hears and speaks on this computer, if installed
     city: City | SmallCity | None = None  # houses and streets for the flight over the town
+    air: Air | None = None  # aerial photos for the ground and the roofs of the town
+    street: Street | None = None  # real photos of the streets
     live: Boards = field(default_factory=Boards)  # what running searches are doing, for the moving radar
     free: threading.Event = field(default_factory=lambda: _set(threading.Event()))  # nobody is waiting for the language model
 
@@ -84,5 +88,8 @@ def make_services(settings: Settings) -> Services:
         meaning=make_meaning(make_matcher(settings)),
         quick=settings.quick,
         city=city,
+        # some survey offices never answer over IPv6, and nobody should wait for that
+        air=Air(httpx.Client(transport=httpx.HTTPTransport(local_address="0.0.0.0", retries=1)), Path(settings.data_dir) / "air"),
+        street=Street(client, Path(settings.data_dir) / "street", city),
         voice=Voice(Path(settings.data_dir) / "voice"),
     )

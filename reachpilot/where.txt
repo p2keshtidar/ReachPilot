@@ -11,6 +11,8 @@
 # sites=      the sites, best first. "linkedin-leute (Einkauf {was})" uses other words there.
 # not=        beginnings of sites that must never appear for this search, whatever is added above. A test checks it.
 # text=       the first message to somebody found there. [What stands in brackets] is left to the user. \n starts a new line.
+#             {Termin und Ort|Am [Datum] in [Ort].}: the answer with this name from the form (see fields.txt), or else what stands behind the |.
+#             {wahl|[Thema]}: what has been chosen in the form. Answers without a place of their own stand above the last greeting.
 
 # --- people by profession
 = linkedin-leute | LinkedIn: Personen | https://www.linkedin.com/search/results/people/?keywords={was}%20{wo} | yes | people
@@ -33,6 +35,8 @@ Zeigt zu einem Firmennamen Geschäftsführung, Größe und Handelsregister. | Sh
 Hersteller, Händler und Dienstleister für Firmenkunden, nach Produkt sortiert. | Manufacturers, dealers and services for business customers, sorted by product.
 = gelbeseiten | Gelbe Seiten | https://www.gelbeseiten.de/suche/{was}/{wo} | no | firms
 Kennt viele Betriebe mit Telefonnummer, die auf der Karte fehlen. | Knows many businesses with phone numbers that are missing on the map.
+= websuche | Google | https://www.google.com/search?q={was}%20{wo} | no | firms
+Für seltene Wünsche: Hier zählt jedes Wort, auch wenn es tief auf einer Website steht. | For rare wishes: every word counts here, even if it stands deep inside a website.
 = google-maps | Google Maps | https://www.google.com/maps/search/{was}%20{wo} | no | firms
 Zeigt Bewertungen und Öffnungszeiten, bevor du dich entscheidest. | Shows reviews and opening hours before you decide.
 = myhammer | MyHammer | https://www.my-hammer.de/ | some | firms
@@ -191,7 +195,7 @@ sites=google-maps, gelbeseiten, linkedin-leute (Marketing {was})
 
 [=offers]
 was={art}
-sites=google-maps, gelbeseiten
+sites=google-maps, gelbeseiten, websuche
 
 [=venue]
 was={art}
@@ -203,7 +207,7 @@ sites=google-news ({wahl}), linkedin-leute (Redakteur)
 
 [=advisor]
 was={art}
-sites=google-maps, gelbeseiten
+sites=google-maps, gelbeseiten, websuche
 
 [=appointment]
 was={art}
@@ -233,13 +237,13 @@ sites=meetup ({wahl}), facebook-gruppen, google-maps
 [=wanted]
 was={wahl}
 sites=kleinanzeigen, facebook-gruppen, nebenan, meetup
-text=Hallo [Name],\ndeine Anzeige hat mich angesprochen, weil [Grund]. Ich bin [dein Vorname] und suche [was du suchst]. Hast du Lust, dass wir uns [Tag] auf einen Kaffee treffen?\nViele Grüße\n[dein Vorname]
+text=Hallo [Name],\ndeine Anzeige hat mich angesprochen, weil [Grund]. Ich bin [dein Vorname] und suche jemanden für {wahl|[was du vorhast]}. Hast du Lust, dass wir uns [Tag] auf einen Kaffee treffen?\nViele Grüße\n[dein Vorname]
 
 [=dating]
 was=Singles
 sites=parship, finya, hinge, bumble, lemonswan, meetup (Singles)
 not=linkedin, xing
-text=Hallo [Name],\nin deinem Profil steht, dass du [etwas aus dem Profil]. Das hat mich neugierig gemacht: [eine Frage dazu]? Ich selbst [etwas, das euch verbindet].\nLiebe Grüße\n[dein Vorname]
+text=Hallo [Name],\nin deinem Profil steht, dass du [etwas aus dem Profil]. Das hat mich neugierig gemacht: [eine Frage dazu]? Ich selbst mag {wahl|[etwas, das euch verbindet]}.\nLiebe Grüße\n[dein Vorname]
 
 [=offer]
 was={wahl}
@@ -249,37 +253,37 @@ text=Hallo [Name],\nich habe gesehen, dass du [Gruppe oder Seite] betreust. Wir 
 [=event]
 was={wahl}
 sites=eventbrite, facebook-gruppen, meetup, google-news (Veranstaltungen)
-text=Hallo [Name],\nam [Datum] findet in [Ort] [Veranstaltung] statt. Ich glaube, das passt zu [Gruppe], weil [Grund]. Möchtet ihr kommen, oder magst du den Termin weitergeben?\nViele Grüße\n[dein Name]
+text=Hallo [Name],\nwir laden ein: [Veranstaltung]. {Termin und Ort|Sie findet am [Datum] in [Ort] statt.} Ich glaube, das passt zu [Gruppe], weil [Grund]. Möchtet ihr kommen, oder magst du den Termin weitergeben?\nViele Grüße\n[dein Name]
 
 [=hire]
 was={wahl}
 sites=linkedin-leute, bewerberboerse, xing-leute, kleinanzeigen (Stellengesuch {was})
-text=Guten Tag [Name],\nin Ihrem Profil habe ich gesehen, dass Sie [Erfahrung]. Wir suchen [Stelle] in [Ort], [Stunden] pro Woche, ab [Datum]. Wäre das etwas für Sie? Ich erzähle Ihnen gern am Telefon mehr.\nViele Grüße\n[dein Name]
+text=Guten Tag [Name],\nin Ihrem Profil habe ich gesehen, dass Sie [Erfahrung]. Wir suchen Verstärkung in [Ort]: {wahl|[Stelle]}. {Stunden, Beginn und Lohn|Es geht um [Stunden] pro Woche, ab [Datum].} Wäre das etwas für Sie? Ich erzähle Ihnen gern am Telefon mehr.\nViele Grüße\n[dein Name]
 
 [=visible]
 was=Recruiter {wahl}
 sites=linkedin-leute, xing-leute, bewerberboerse
-text=Guten Tag [Name],\nSie besetzen Stellen im Bereich [Bereich]. Ich bin [Beruf] und bringe [zwei Stärken] mit. Suchen Sie gerade jemanden mit diesem Profil? Meinen Lebenslauf schicke ich Ihnen gern.\nViele Grüße\n[dein Name]
+text=Guten Tag [Name],\nSie besetzen Stellen im Bereich {wahl|[Bereich]}. {Das bringe ich mit|Ich bin [Beruf] und bringe [zwei Stärken] mit.} Suchen Sie gerade jemanden mit diesem Profil? Meinen Lebenslauf schicke ich Ihnen gern.\nViele Grüße\n[dein Name]
 
 [=members]
 was={wahl}
 sites=nebenan, facebook-gruppen, meetup, vostel
-text=Hallo [Name],\nich habe gesehen, dass du dich für [Thema] interessierst. Wir sind [Gruppe] und treffen uns [Tag und Uhrzeit] in [Ort]. Komm doch einmal unverbindlich vorbei!\nViele Grüße\n[dein Name]
+text=Hallo [Name],\nich habe gesehen, dass du dich für [Thema] interessierst. Wir sind [Gruppe]. {Über uns|Wir treffen uns [Tag und Uhrzeit] in [Ort].} Komm doch einmal unverbindlich vorbei!\nViele Grüße\n[dein Name]
 
 [=topic]
 was={wahl}
 sites=linkedin-leute, podcasts, youtube, google-news
-text=Hallo [Name],\ndein Beitrag über [Thema] hat mir gefallen, besonders [Stelle]. Ich beschäftige mich mit [dein Thema] und könnte [Beitrag, Interview oder Beispiel] beisteuern. Passt das zu dir?\nViele Grüße\n[dein Name]
+text=Hallo [Name],\ndein Beitrag über [Thema] hat mir gefallen, besonders [Stelle]. {Mein Thema|Ich beschäftige mich mit [dein Thema].} Das könnte ich beisteuern: {wahl|[Beitrag, Interview oder Beispiel]}. Passt das zu dir?\nViele Grüße\n[dein Name]
 
 [=survey]
 was={wahl}
 sites=surveycircle, facebook-gruppen, reddit
-text=Hallo [Name],\nfür [Umfrage oder Studie] suche ich Menschen, die [Bedingung]. Es dauert [Minuten] Minuten, und du bekommst [Dank]. Machst du mit?\nViele Grüße\n[dein Name]
+text=Hallo [Name],\nfür [Umfrage oder Studie] suche ich Menschen, die [Bedingung]. {Dauer und Dankeschön|Es dauert [Minuten] Minuten, und du bekommst [Dank].} Machst du mit?\nViele Grüße\n[dein Name]
 
 [=donate]
 was={wahl}
 sites=deinestiftung, betterplace, startnext, linkedin-leute (Stiftung {was})
-text=Guten Tag [Name],\nwir sammeln für [Vorhaben], weil [Grund]. Uns fehlen noch [Betrag] bis [Datum]. Können Sie sich vorstellen, uns zu unterstützen?\nViele Grüße\n[dein Name]
+text=Guten Tag [Name],\nwir sammeln für [Vorhaben], weil [Grund]. {Betrag, Zweck und Termin|Uns fehlen noch [Betrag] bis [Datum].} Können Sie sich vorstellen, uns zu unterstützen?\nViele Grüße\n[dein Name]
 
 # =========================================================== goals: companies and offices
 
@@ -383,19 +387,19 @@ sites=booking, google-maps
 was={wahl}
 sites=meetup, facebook-gruppen, spontacts, google-maps ({art})
 not=linkedin, xing
-text=Hallo zusammen,\nich wohne in [Ort] und interessiere mich für [Thema]. Kann ich beim nächsten Treffen einfach einmal vorbeikommen, und was sollte ich mitbringen?\nViele Grüße\n[dein Vorname]
+text=Hallo zusammen,\nich wohne in [Ort] und interessiere mich für {wahl|[Thema]}. Kann ich beim nächsten Treffen einfach einmal vorbeikommen, und was sollte ich mitbringen?\nViele Grüße\n[dein Vorname]
 [person-gruppen-und-orte-finden--selbsthilfe]
 sites=nakos, google-maps (Selbsthilfe)
 [person-ehrenamt-finden]
 was=Ehrenamt {wahl}
 sites=aktion-mensch, vostel, nebenan, google-maps ({art})
 not=linkedin, xing
-text=Guten Tag,\nich möchte mich gern ehrenamtlich engagieren und habe [Tag und Uhrzeit] Zeit. Besonders interessiert mich [Aufgabe]. Darf ich mich einmal bei Ihnen vorstellen?\nViele Grüße\n[dein Name]
+text=Guten Tag,\nich möchte mich gern ehrenamtlich engagieren. {Zeit und Tage|Ich habe [Tag und Uhrzeit] Zeit.} Besonders interessiert mich: {wahl|[Aufgabe]}. Darf ich mich einmal bei Ihnen vorstellen?\nViele Grüße\n[dein Name]
 [person-freunde-finden]
 was=Freunde {wahl}
 sites=meetup ({wahl}), spontacts, nebenan, facebook-gruppen (neu in), kleinanzeigen (Freizeitpartner)
 not=linkedin, xing
-text=Hallo [Name],\nwir mögen beide [gemeinsames Interesse]. Ich bin [dein Vorname], wohne in [Ort] und suche Leute für [was du vorhast]. Hast du Lust, [Tag] mitzukommen?\nViele Grüße\n[dein Vorname]
+text=Hallo [Name],\nwir mögen beide [gemeinsames Interesse]. Ich bin [dein Vorname], wohne in [Ort] und suche Leute für {wahl|[was du vorhast]}. Hast du Lust, [Tag] mitzukommen?\nViele Grüße\n[dein Vorname]
 [person-freunde-finden--eltern-mit-kindern]
 sites=nebenan, facebook-gruppen (Eltern), meetup (Eltern Kinder), kleinanzeigen (Spielfreunde)
 [person-freunde-finden--ab-60]
@@ -441,22 +445,22 @@ not=linkedin, xing
 text=Guten Tag [Name],\nich schreibe über [Thema] und habe gesehen, dass Sie [Bezug dazu]. Darf ich Ihnen ein paar Fragen dazu stellen, am Telefon oder bei einem Besuch?\nViele Grüße\n[dein Name]
 [person-partner-fuers-leben-finden]
 not=linkedin, xing
-[person-partner-fuers-leben-finden--kontaktanzeige]
-sites=finya, kleinanzeigen (Partnerschaft), parship, hinge
+[person-partner-fuers-leben-finden--bei-kursen-und-treffen]
+sites=meetup (Singles), eventbrite, spontacts, google-maps (Tanzkurs), facebook-gruppen (Singles)
 [person-partner-fuers-leben-finden--neuanfang-nach-trennung]
 sites=parship, lemonswan, finya, meet5
 [person-mitbewohner-finden]
 was=WG Zimmer Gesuch
 sites=wg-gesucht, kleinanzeigen, facebook-gruppen (WG Zimmer), studentenwerk
 not=linkedin, xing
-text=Hallo [Name],\ndu suchst ein Zimmer in [Ort]. Bei uns wird ab [Datum] eines frei, [Größe] Quadratmeter für [Preis] Euro warm. Wir sind [wer ihr seid]. Magst du es dir am [Tag] ansehen?\nViele Grüße\n[dein Vorname]
+text=Hallo [Name],\ndu suchst ein Zimmer in [Ort]. Bei uns wird eines frei. {Einzug, Größe und Miete|Es hat [Größe] Quadratmeter, kostet [Preis] Euro warm und ist ab [Datum] zu haben.} Wir sind [wer ihr seid]. Magst du es dir am [Tag] ansehen?\nViele Grüße\n[dein Vorname]
 [person-mitbewohner-finden--wg-gruenden]
 was=WG gründen
 [person-nachmieter-finden]
 was=Wohnung gesucht {wahl}
 sites=kleinanzeigen, wg-gesucht, immoscout, facebook-gruppen (Wohnung)
 not=linkedin, xing
-text=Hallo [Name],\ndu suchst eine Wohnung in [Ort]. Ich ziehe zum [Datum] aus: [Zimmer] Zimmer, [Größe] Quadratmeter, [Preis] Euro warm. Der Vermieter entscheidet, aber ich schlage dich gern vor. Möchtest du sie sehen?\nViele Grüße\n[dein Name]
+text=Hallo [Name],\ndu suchst eine Wohnung in [Ort], und ich ziehe aus meiner aus. {Größe, Miete und Einzug|Sie hat [Zimmer] Zimmer und [Größe] Quadratmeter, kostet [Preis] Euro warm und wird zum [Datum] frei.} Der Vermieter entscheidet, aber ich schlage dich gern vor. Möchtest du sie sehen?\nViele Grüße\n[dein Name]
 [person-hilfe-suchen-oder-anbieten]
 sites=nebenan, kleinanzeigen, betreut, facebook-gruppen (Nachbarschaftshilfe)
 not=linkedin, xing
@@ -478,20 +482,20 @@ sites=kleinanzeigen, ebay, vinted, facebook-gruppen (Flohmarkt), nebenan
 not=linkedin, xing
 [person-etwas-verkaufen-oder-suchen--verkaufen]
 sites=kleinanzeigen (suche {wahl}), ebay, vinted, facebook-gruppen (Flohmarkt)
-text=Hallo [Name],\ndu suchst [Sache]. Ich habe [Beschreibung und Zustand] für [Preis] Euro abzugeben, Abholung in [Ort]. Soll ich dir Fotos schicken?\nViele Grüße\n[dein Vorname]
+text=Hallo [Name],\ndu suchst etwas, das ich abgeben möchte: {wahl|[Sache]}. {Zustand und Preis|Es ist [Zustand] und kostet [Preis] Euro.} Abholen kannst du es in [Ort]. Soll ich dir Fotos schicken?\nViele Grüße\n[dein Vorname]
 [person-etwas-verkaufen-oder-suchen--verschenken]
 sites=kleinanzeigen (suche {wahl}), nebenan, facebook-gruppen (zu verschenken)
 [person-vermisstes-wiederfinden]
 was=gefunden {wahl}
 sites=kleinanzeigen, nebenan, facebook-gruppen (Fundsachen)
 not=linkedin, xing
-text=Hallo [Name],\nSie haben [Fund] gemeldet. Ich vermisse seit [Datum] [Beschreibung]. Ein Merkmal, das nur ich kenne, nenne ich Ihnen gern am Telefon. Wann erreiche ich Sie?\nViele Grüße\n[dein Name]
+text=Hallo [Name],\nSie haben [Fund] gemeldet. Ich vermisse so etwas: {wahl|[Beschreibung]}. {Zuletzt gesehen|Zuletzt gesehen habe ich es am [Datum] in [Ort].} Ein Merkmal, das nur ich kenne, nenne ich Ihnen gern am Telefon. Wann erreiche ich Sie?\nViele Grüße\n[dein Name]
 [person-vermisstes-wiederfinden--entlaufenes-tier]
 was={wahl} zugelaufen
 sites=tasso, findefix, facebook-gruppen (Tiere vermisst gefunden), nebenan, kleinanzeigen
 [person-vermisstes-wiederfinden--etwas-gefunden]
 was=verloren {wahl}
-text=Hallo [Name],\nSie suchen [Sache]. Ich habe am [Datum] in [Ort] etwas gefunden, das passen könnte. Woran würden Sie es erkennen?\nViele Grüße\n[dein Name]
+text=Hallo [Name],\nSie suchen [Sache]. Ich habe etwas gefunden, das passen könnte. {Gefunden|Es lag am [Datum] in [Ort].} Woran würden Sie es erkennen?\nViele Grüße\n[dein Name]
 [person-netzwerk-aufbauen]
 sites=linkedin-leute, xing-leute, meetup, eventbrite
 [person-netzwerk-aufbauen--mentor-finden]
@@ -502,11 +506,11 @@ sites=podcasts, linkedin-leute (Speaker {wahl}), youtube
 was=suche Unterricht {wahl}
 sites=kleinanzeigen, superprof, nebenan, facebook-gruppen ({wahl})
 not=linkedin, xing
-text=Hallo [Name],\ndu suchst Unterricht in [Fach]. Ich unterrichte seit [Jahre] Jahren, am liebsten [Zielgruppe], und eine Stunde kostet [Preis] Euro. Wollen wir eine Probestunde ausmachen?\nViele Grüße\n[dein Name]
+text=Hallo [Name],\ndu suchst Unterricht in {wahl|[Fach]}. Ich unterrichte seit [Jahre] Jahren. {Für wen und zu welchem Preis|Am liebsten unterrichte ich [Zielgruppe], und eine Stunde kostet [Preis] Euro.} Wollen wir eine Probestunde ausmachen?\nViele Grüße\n[dein Name]
 [person-mitgruender-finden]
 was=Mitgründer {wahl}
 sites=yc-mitgruender, founderio, linkedin-leute, meetup (Startup)
-text=Hallo [Name],\nin deinem Profil steht, dass du [Erfahrung]. Ich arbeite an [Idee in einem Satz] und habe schon [Stand]. Mir fehlt jemand für [Aufgabe]. Hast du Lust auf ein kurzes Gespräch?\nViele Grüße\n[dein Name]
+text=Hallo [Name],\nin deinem Profil steht, dass du [Erfahrung]. Ich arbeite an [Idee in einem Satz]. {Stand der Idee|Ich habe schon [Stand].} Mir fehlt jemand für {wahl|[Aufgabe]}. Hast du Lust auf ein kurzes Gespräch?\nViele Grüße\n[dein Name]
 [person-lerngruppe-finden]
 was=Lerngruppe {wahl}
 sites=facebook-gruppen, discord, meetup (Lernen {wahl}), kleinanzeigen
@@ -522,7 +526,17 @@ not=linkedin, xing
 [person-klassentreffen-organisieren]
 was=Klassentreffen
 sites=stayfriends, facebook-gruppen (Ehemalige), nebenan
-text=Hallo [Name],\nerinnerst du dich an mich? Wir waren zusammen in [Klasse und Schule]. Am [Datum] treffen wir uns in [Ort] wieder. Kommst du, und kennst du noch Adressen von anderen?\nViele Grüße\n[dein Name]
+text=Hallo [Name],\nerinnerst du dich an mich? {Schule und Jahrgang|Wir waren zusammen in [Klasse und Schule].} Am [Datum] treffen wir uns in [Ort] wieder. Kommst du, und kennst du noch Adressen von anderen?\nViele Grüße\n[dein Name]
+[company-kunden-ueber-linkedin-gewinnen--einkauf]
+sites=linkedin-leute (Einkaufsleiter {was}), linkedin-firmen, xing-leute, northdata, wlw
+[company-kunden-ueber-linkedin-gewinnen--personal]
+sites=linkedin-leute (Personalleiter {was}), linkedin-firmen, xing-leute, northdata
+[company-kunden-ueber-linkedin-gewinnen--it-und-digitalisierung]
+sites=linkedin-leute (IT-Leiter {was}), linkedin-firmen, xing-leute, northdata
+[company-kunden-ueber-linkedin-gewinnen--technik-und-produktion]
+sites=linkedin-leute (Technischer Leiter {was}), linkedin-firmen, xing-leute, northdata, wlw
+[company-kunden-ueber-linkedin-gewinnen--marketing-und-vertrieb]
+sites=linkedin-leute (Marketingleiter {was}), linkedin-firmen, xing-leute, northdata
 [company-stammkunden-halten]
 sites=google-maps ({art}), nebenan, facebook-gruppen
 [company-aenderung-mitteilen]

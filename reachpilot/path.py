@@ -54,9 +54,10 @@ def person_of(contacts: list) -> str:
 
 
 def search_words(name: str, person: str, roles: list[str]) -> str:
-    """To type into the search field of LinkedIn."""
+    """To type into the search field of LinkedIn. The imprint names who runs the company: no help for somebody who looks for its buyer."""
+    leads = not roles or bool(re.match(r"Geschäftsführ|Inhab|Vorstand|Leitung$", roles[0]))
     firm = " ".join(re.sub(r"\s+(?:g?GmbH|UG|AG|KG|SE|OHG|eG|e\.V\.|mbH)\b.*$", "", re.split(r"\s[-–]\s", name)[0]).split()[:4])
-    return f"{with_titles(person).removeprefix('Dr. ')} {firm}" if person else f"{(roles or ['Geschäftsführung'])[0]} {firm}"
+    return f"{with_titles(person).removeprefix('Dr. ')} {firm}" if person and leads else f"{(roles or ['Geschäftsführung'])[0]} {firm}"
 
 
 def linkedin_link(name: str, person: str, roles: list[str]) -> str:

@@ -12,6 +12,7 @@ WHERE = {  # where a name is worth something: 'Tennis' in the name of a car park
     "gym": ['["club"]', '["leisure"~"^(sports_centre|sports_hall|fitness_centre|club|dance)$"]', '["shop"]'],
     "grocer": ['["shop"~"^(supermarket|convenience|deli|greengrocer|grocery|food|general|spices|seafood|butcher|variety_store|yes)$"]'],
     "shop": ['["shop"]', '["craft"]'],
+    "wear": ['["shop"~"^(clothes|boutique|fashion|fashion_accessories|underwear|lingerie|wedding|department_store|second_hand|general|yes)$"]'],
     "office": ['["office"]', '["craft"]'],
     "health": ['["amenity"~"^(doctors|clinic|dentist|hospital)$"]', '["healthcare"]'],
     "food": ['["amenity"~"^(restaurant|cafe|bar|pub|fast_food|biergarten|nightclub|hookah_lounge)$"]'],
@@ -48,10 +49,20 @@ class Exact:
     special: tuple[str, ...] = ()  # words that say more than the kind: not every dancing school teaches salsa
     sure: tuple[str, ...] = ()  # the rules that prove the kind; the others only make it possible
     club: bool = False  # only a club will do
+    weak: tuple[str, ...] = ()  # words that ask for the kind but prove nothing on a website: every family doctor speaks of allergies
 
     def said_in(self, low: str) -> list[str]:
         """The words of a folded text that ask for this kind."""
         return [m[0] for w in self.words for m in re.finditer(_pattern(w), low)]
+
+    @property
+    def telling(self) -> list[str]:
+        """The words that stand for the trade itself, without the star: 'schlosshotel*', but not 'schloss', which is also the way to it."""
+        return [w[:-1] for w in self.words if w[-1] == "*" and w not in self.special + self.weak]
+
+    def called(self, low: str) -> bool:
+        """Whether a folded name has one of these words."""
+        return any(re.search(rf"(?<!\w){re.escape(w)}", low) for w in self.telling)
 
     def says_more(self, low: str) -> bool:
         return any(re.search(_pattern(w), low) for w in self.special)
@@ -59,7 +70,9 @@ class Exact:
 
 @lru_cache(maxsize=4000)
 def _pattern(word: str) -> str:
-    """'tennis' stands alone or bent, 'tennisclub*' has any ending."""
+    """'tennis' stands alone or bent, 'tennisclub*' has any ending, and '=schloss' none: a 'Schlosser' lives in no castle."""
+    if word[0] == "=":
+        return rf"(?<![\w-]){re.escape(word[1:])}(?![\w-])"
     end = r"[\w-]*" if word.endswith("*") else r"(?:e|n|en|s|es|er|ern|in|innen)?"
     return rf"(?<![\w-]){re.escape(word.rstrip('*'))}{end}(?![\w-])"
 
@@ -90,8 +103,9 @@ def _read() -> tuple[dict[str, Exact], dict[str, Exact]]:
         sure = [r for way in ways if way[0] != "?" for r in _conditions(way)]
         rules = [*sure, *(r for way in ways if way[0] == "?" for r in _conditions(way[1:])), *_names(names)]
         words, alone, club, name = [w.strip() for w in words.split(",") if w.strip()], name[0] != "~", name[0] == "!", name.lstrip("~!")
-        said, special = tuple(w.lstrip("+") for w in words), tuple(w[1:] for w in words if w[0] == "+")
-        kind = Exact(name.lstrip("="), said, tuple(dict.fromkeys(rules)), never, alone, special, tuple(dict.fromkeys(sure)), club)
+        said, special = tuple(w.lstrip("+-") for w in words), tuple(w[1:] for w in words if w[0] == "+")
+        weak = tuple(w[1:] for w in words if w[0] == "-")
+        kind = Exact(name.lstrip("="), said, tuple(dict.fromkeys(rules)), never, alone, special, tuple(dict.fromkeys(sure)), club, weak)
         (words_only if name[0] == "=" else out)[fold(kind.name)] = kind
     return out, words_only
 

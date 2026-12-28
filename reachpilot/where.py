@@ -13,12 +13,16 @@ from urllib.parse import quote
 
 from pydantic import BaseModel, Field
 
+from reachpilot.agent.fit import is_absence
+from reachpilot.choices import notes_of, questions_of, state_of
 from reachpilot.concepts import ALL, TREE, Concept, get
 from reachpilot.embed import fold
 from reachpilot.named import asked
 from reachpilot.profile import TargetProfile
+from reachpilot.times import is_time
 
 _SLOTS = re.compile(r"\{(\w+)\}")
+_OR_ELSE = re.compile(r"\{([^{}|]+)\|([^{}]*)\}")
 _SITE = re.compile(r"([a-z0-9-]+)(?: \(([^()]*)\))?")
 WORDS = ("wahl", "art", "beruf")  # for the words of a search; "was" stands for those words once they are filled in
 
@@ -133,13 +137,25 @@ def _fill(pattern: str, words: dict[str, str]) -> str:
     return " ".join(_SLOTS.sub(lambda m: words.get(m[1], ""), pattern).split())
 
 
+def _chosen(profile: TargetProfile, plan: Concept) -> list[str]:
+    """What it is about, as it stands on the buttons: 'Fahrrad' and not the bicycle shop that buys it."""
+    now = state_of(profile).chosen if plan.door == "people" else {}
+    for q in questions_of(profile.concept, profile.mode) if now else ():
+        said = [c.label for c in q.choices if c.word in now[q.key] and (q.how in ("nice", "any", "all", "about") or c.label != c.word)]
+        if said:
+            return said
+    return [w for w in profile.picked if w.strip()]
+
+
 def _wish(profile: TargetProfile, plan: Concept) -> str:
     """What somebody has chosen in the form, or else the first thing they typed that says more than the goal."""
-    chosen = [w for w in profile.picked if w.strip()]
+    chosen = _chosen(profile, plan)
     if not chosen and plan.door == "people":
-        town = (profile.regions or [""])[0]
-        typed = asked(profile.offer_summary, plan.industries, town, [*plan.goal, *plan.micro])
-        chosen = typed.details or [w for w in plan.words if re.search(rf"\b{re.escape(fold(w))}", fold(profile.offer_summary))]
+        town, low = (profile.regions or [""])[0], fold(profile.offer_summary)
+        if plan.base in ("wanted", "hire", "members", "places"):  # "Verkäuferin", but not "frei" or "Tür" from an invitation
+            typed = asked(profile.offer_summary, plan.industries, town, [*plan.goal, *plan.micro])
+            chosen = [w for w in [*typed.details, *typed.soft, *typed.others] if w[:1].isupper()]
+        chosen = chosen or [w for w in plan.words if re.search(rf"\b{re.escape(fold(w))}", low)][:1]
     return " ".join((chosen or [plan.micro[0] if plan.micro[0] and not re.search(r" (?:und|oder) |,", plan.micro[0]) else ""])[:2])
 
 
@@ -177,8 +193,26 @@ def places(profile: TargetProfile, first: Callable[[Site], bool] = lambda site: 
     return sorted(out, key=lambda p: not first(p.site))
 
 
+def wider(profile: TargetProfile, town: str = "") -> list[Place]:
+    """Where to look on if nobody nearby shows what was asked for: in the directory for exactly this, and on the web with every word of it."""
+    was, home = searched(profile)
+    needs = [w.split(" oder ")[0] for w in profile.must_have if not is_absence(w) and not is_time(w)][:2]
+    words, everywhere = " ".join(dict.fromkeys([*was.split(), *needs])), ("websuche", "google-maps")
+    own = [p for p in places(profile) if p.site.id not in (*everywhere, "gelbeseiten")][:1]
+    return own + [Place(site=s, pattern="{was}", words=words, url=link(s, words, town or home)) for s in map(table().sites.get, everywhere)]
+
+
 def first_words(profile: TargetProfile) -> str:
-    """The first message to somebody found on one of these sites, with gaps for what only the user knows."""
-    text = search_of(profile.concept, profile.mode).text
+    """The first message to somebody found on one of these sites, with the answers from the form and gaps for what only the user knows."""
+    text, picked = search_of(profile.concept, profile.mode).text, _chosen(profile, get(profile.concept, profile.mode))[:3]
+    if not text:
+        return ""
+    # on LinkedIn a contact request comes first, and what an offer solves or costs would make it advertising
+    said = [] if profile.mode == "sales" else [x if x[-1] in ".!?" else f"{x}." for x in notes_of(profile)[0]]
+    known = {x.partition(": ")[0]: x for x in said} | ({"wahl": " und ".join(filter(None, [", ".join(picked[:-1]), picked[-1]]))} if picked else {})
+    *lines, bye, name = _OR_ELSE.sub(lambda m: known.get(m[1], m[2]), text).split("\n")
+    placed = {m[1] for m in _OR_ELSE.finditer(text)}
+    placed |= {q.said for q in questions_of(profile.concept, profile.mode) if q.how == "about"} if "wahl" in placed else set()
+    lines += [x for x in said if x.partition(": ")[0] not in placed]
     town = (profile.regions or [""])[0]
-    return text.replace("[Ort]", town) if town else text
+    return "\n".join([*lines, bye, name]).replace("[Ort]", town or "[Ort]")

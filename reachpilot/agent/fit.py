@@ -2,6 +2,7 @@
 
 import html
 import re
+from functools import lru_cache
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -13,6 +14,7 @@ from reachpilot.facts import denied, on_map
 from reachpilot.llm.base import LLMProvider
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import AGENCY_WISH, Candidate
+from reachpilot.sources.exact import CLUB
 from reachpilot.times import is_time, open_then
 from reachpilot.told import forbidden, how_often, is_negated, told
 
@@ -22,6 +24,7 @@ ANYBODY = {"Einzelhandel", "Handwerk", "Verein"}  # kinds so general that belong
 UNKNOWN_SHARE = 0.35  # an unproven criterion counts a little, a proven one fully
 ONCE = 0.75  # a need the website mentions a single time; a museum about railways names them again and again
 WAY = 0.35  # what the longest way takes off: half of it at the edge of the area
+INSTEAD = 0.8  # somebody who offers it among other things stands behind the place that is nothing else
 OWN_WISH = 0.15  # what the wishes in the user's own words add: "am liebsten vegane Küche"
 USUAL_WISH = 0.05  # what is missing if nothing shows that is good to have for everybody
 
@@ -341,9 +344,9 @@ def by_code(criterion: str, body: str) -> dict | None:
         return seats
     word = criterion.split(":")[-1].strip()
     if len(word.split()) == 1:
-        denied = re.search(rf"[^.!?\n]*\b(?:kein|keine|keinen|ohne)\s+{re.escape(word)}\b[^.!?\n]*", body, re.I)
-        if denied:
-            return {"verdict": "no", "evidence": denied.group(0).strip()[:200]}
+        if denied := re.search(rf"\b(?:kein|keine|keinen|ohne)\s+{re.escape(word)}\b", body, re.I):  # with the sentence around it
+            start = max(body.rfind(c, 0, denied.start()) for c in ".!?\n") + 1
+            return {"verdict": "no", "evidence": re.match(r"[^.!?\n]*", body[start:])[0].strip()[:200]}
     direct = "" if is_absence(criterion) or len(word.split()) > 4 else told(_one_word(criterion), body) or told(word, body)
     if direct:
         return {"verdict": "yes", "evidence": direct}
@@ -387,8 +390,32 @@ def proofs(needs: list[str], name: str, raw: dict) -> int:
     return total
 
 
+@lru_cache(maxsize=500)
+def _is_a_name(criterion: str) -> bool:
+    """'Handwerkskammer' and 'Rotes Kreuz': every guild and every sponsor mentions them, but only their own name makes them one."""
+    from reachpilot.named import kinds_in
+
+    return any(kind in ("Kammer", "Hilfsorganisation") for kind, _, _ in kinds_in(fold(criterion)))
+
+
+_ITS_MEMBERS = re.compile(r"\be\. ?v\b|\bunser\w* verein\b|\bvereins(?:mitglied|heim|leben|gelaende|satzung)")
+
+
+def _is_no_club(criterion: str, body: str, raw: dict) -> bool:
+    """'Laufverein' asks for a club: a gym with a treadmill is none."""
+    if not raw.get("name") or not re.search(r"\w{3}verein$", fold(criterion)):
+        return False
+    return not ("club" in raw or CLUB.search(raw["name"]) or CLUB.search(str(raw.get("operator") or "")) or _ITS_MEMBERS.search(fold(body)))
+
+
 def known_of(criterion: str, body: str, raw: dict) -> dict | None:
     """What the website says in so many words, or else what the map says."""
+    if _is_no_club(criterion, body, raw):
+        return None
+    if raw.get("name") and _is_a_name(criterion):
+        itself = "\n".join(str(raw[k]) for k in ("name", "official_name", "alt_name", "short_name", "operator", "brand") if raw.get(k))
+        said = on_map(criterion, raw) or told(criterion, itself)
+        return {"verdict": "yes", "evidence": said} if said else None
     if is_time(criterion):
         return open_then(criterion, raw, body)
     if work := _without_it(criterion, body):
@@ -417,7 +444,7 @@ def clearness(check: dict, name: str, body: str) -> float:
     """1 if the map or the name of the place says it, less for a word that stands on the page once."""
     if check["verdict"] != "yes" or not check["evidence"]:
         return 1.0
-    if re.match(r"Karte: |Website: |\w+=", check["evidence"]) or norm(check["evidence"]) in norm(name) or told(check["text"], name):
+    if re.match(r"(?:Laut )?Karte: |Website: ", check["evidence"]) or norm(check["evidence"]) in norm(name) or told(check["text"], name):
         return 1.0
     return ONCE + (1 - ONCE) * min(how_often(check["text"].split(":")[-1], body) - 1, 4) / 4
 
@@ -472,7 +499,8 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     if word:
         return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {word}")
     criteria = profile.criteria()
-    tags = "; ".join(f"{k}={v}" for k, v in cand.raw.items() if k in TAGS and isinstance(v, str) and v)
+    noted = [v for k, v in cand.raw.items() if k in TAGS and isinstance(v, str) and v]
+    tags = "\n".join(f"Laut Karte: {re.sub(r' *; *', ', ', v).replace('_', ' ')}" for v in noted)
     occasion = cand.raw.get("occasion") or {}
     said = f"{occasion['title']}\n{cand.raw.get('about', '')}\n" if occasion else ""  # from the open data
     body = f"{cand.title or ''}\n{cand.name}, {cand.city}\n{tags}\n{said}{text}"
@@ -547,13 +575,17 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
         return Fit(value=0.1, rejected=True, reason=f"Nicht belegt: {lacking}", criteria=result)
     wanted = " ".join([profile.offer_summary, *profile.job_titles])
     seen = " ".join([cand.name, cand.title or "", cand.city, *profile.regions, *profile.industries, "das die ein in"])
+    if (thing := cand.raw.get("_instead")) and not rejected:  # another kind of place was asked, because there are few of the right one
+        if not any(norm(thing) in norm(r["text"]) and r["verdict"] in ("yes", "likely") for r in result):
+            return Fit(value=0.1, rejected=True, reason=f"Nicht belegt: {thing}", criteria=result)
+        value *= INSTEAD
     share_of_wishes = 0.0
     said = quote_known or _sentence(raw, wanted, seen)
     if occasion and norm(occasion["title"]) in norm(said):  # it stands above already
         said = ""
     own, nice = profile.own_wishes(), []
     if own and not rejected:  # "am liebsten vegane Küche": whoever has it comes first, but nobody is left out
-        found = {w: known_of(w, body, cand.raw) or {} for w in own}
+        found = {profile.exactly(w): known_of(profile.exactly(w), body, cand.raw) or {} for w in own}
         nice = [{"text": w} | f for w, f in found.items() if f.get("verdict") == "yes"]
     if not advert:
         usual = [w for w in profile.nice_to_have if w not in own]

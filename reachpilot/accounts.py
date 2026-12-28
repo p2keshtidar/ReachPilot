@@ -15,8 +15,9 @@ from datetime import date
 from pydantic import BaseModel
 from sqlmodel import Session, delete, func, select
 
-from reachpilot.dedupe import registrable_domain, slug
+from reachpilot.dedupe import slug
 from reachpilot.models import Known, Setting
+from reachpilot.web.site import registrable_domain
 from reachpilot.where import Site, table
 
 MAX_FILE = 20 * 1024 * 1024  # unpacked: thirty thousand contacts, the most LinkedIn allows, take about five
@@ -56,6 +57,19 @@ def possible() -> list[Account]:
             domain = registrable_domain(site.url)
             found.setdefault(domain, Account(id=domain, name=_short(site.name)))
     return sorted(found.values(), key=lambda a: a.name.lower())
+
+
+def google_key(session: Session) -> str:
+    """The key somebody has made in a Google account of their own, for Street View inside the app."""
+    row = session.get(Setting, "google")
+    return row.value if row else ""
+
+
+def save_google_key(session: Session, key: str) -> None:
+    row = session.get(Setting, "google") or Setting(key="google")
+    row.value = key
+    session.add(row)
+    session.commit()
 
 
 def load_mine(session: Session) -> set[str]:

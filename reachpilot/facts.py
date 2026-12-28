@@ -110,6 +110,8 @@ def _kind(wish: str, raw: dict, i: int) -> str:
     from reachpilot.sources.own_map import kinds_on_map, named_so
 
     low = fold(wish)
+    if low.startswith("fachanwalt"):  # every one of them is a lawyer, but not the other way round
+        return ""
     asked = [k for k, a, b in kinds_in(low) if is_all_of(k, low[a:b])]
     if found := next((k for k in asked if kinds_on_map(k, raw)), ""):
         return (f"Karte: {found}", f"Map: {found}")[i]

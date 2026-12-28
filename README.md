@@ -30,17 +30,28 @@ goes on listening: "only those within five kilometres", "what about parking?", "
 speaks on your own computer (Whisper and Piper, optional), and it never invents an answer: rules and a small model understand the sentence, the
 local language model is asked only when both are unsure, and everything said about a match is taken from what was found.
 
-**Every search asks in its own picture.** A restaurant is chosen at a laid table, a roofer sits on the roof of a house, a move is loaded into a truck. Tap into
-the picture or on the answers: guests take their seats, the sun moves with the hour, the radius grows around the town sign.
+**Every search asks its own questions, in its own picture.** A table asks for the kitchen, the hour and the number of guests, a lawyer for the field of law and
+the language, a hobby for the sport. What you have typed is chosen already, and a number beside many answers says how many places nearby have it. No answer is
+decoration: it says where to look, what a match has to show, what comes first, or it stands in the message ("Budget: 8.000 €"). A restaurant is chosen at a
+laid table, a roofer sits on the roof of a house, a move is loaded into a truck. Tap into the picture or on the answers: guests take their seats, the sun moves
+with the hour, the radius grows around the town sign.
 
-**Your matches in the real town.** The list and the town belong together: rest on a match and the camera flies there. Name a town on the start page and the real one rises behind your sentence. Drag the sun down and the whole app turns to night. Or fly over the actual streets in 3D: houses, squares, rivers and heights from OpenStreetMap, drawn with WebGL and without a
-library. Street names run along their streets, churches have towers of sandstone, and one click turns the town into a map seen from straight
-above, north at the top, with house numbers. The houses of your matches glow, and a planned round of visits can be flown from the air. Where
-OpenStreetMap does not know a height, it is guessed from the neighbours. Roofs, colours and trees are made up.
+**Your matches in the real town.** The list and the town belong together: rest on a match and the camera flies there. The ground and the roofs
+are aerial photos, twenty centimetres to a pixel, which the survey offices of all sixteen German states, Austria and Switzerland give away. Houses
+and heights come from OpenStreetMap, and everything is drawn with WebGL and without a library. One click shows the photo from straight above,
+north at the top, with street names and house numbers. The houses of your matches glow, and a planned round of visits can be flown from the air.
+Another click turns the photo into a drawing with the light of the hour: drag the sun down and the whole app turns to night. Where OpenStreetMap does
+not know a height, it is guessed from the neighbours. The fronts of the houses are made up, with as many storeys as fit.
 
-![The real Frankfurt in 3D, with invented matches](docs/screenshot-city.png)
+![Frankfurt in 3D under its aerial photo, with invented matches](docs/screenshot-city.jpg)
 
-![The same town as a map from above](docs/screenshot-map.png)
+![The same place from straight above](docs/screenshot-map.jpg)
+
+**Stand in front of the door.** At every match a button leads down to the street, into a real photo: turn around, walk on with the arrows, zoom
+in on a sign. The all-round photos are those of Panoramax, otherwise what people have filmed from cars and bicycles for KartaView, both under free
+licences. A camera on a helmet leans, so the page looks for the upright walls in the picture and levels it; what is shaken or dark is left out.
+About every fourth place in German towns has such a photo ([measured at 200](docs/eval.md)). Everywhere else you see the house from above, and one
+click opens Google Street View at the same spot. With a key from your own Google account it appears inside the app.
 
 **Where is a café missing?** Choose a trade and a town, and the real town is coloured by where it suits and where there is still room. A small
 model has learned from 16 German towns what such businesses lie next to; on five towns it had never seen it tells real sites from any other house
@@ -90,9 +101,8 @@ All of this is optional. ReachPilot works for private persons, clubs and compani
 - **Two models, each for what it does well.** Finding the goal behind a sentence looks like work for a language model. A linear model that
   learns in half a second is just as good (68 % on unseen sentences, Llama 3.1 8B 69 %) and 2,000 times faster. Only when it is unsure, Llama
   is asked too, and both together reach 80 % ([how this was measured](docs/eval.md), including the test that was too kind at first).
-  Shrunk to 150 KB, the small model runs in the browser of the online demo.
 - **Every word counts.** A real user typed "persiches Resturant" and got the forty nearest restaurants. So each word of a request is now used up:
-  the town, the kind of place (240 exact ones, from orthodontist to bowling alley), and what is left over has to be shown by a match. Facts that
+  the town, the kind of place (almost 500 exact ones, from orthodontist to bowling alley), and what is left over has to be shown by a match. Facts that
   mappers note (terrace, dogs, stars, opening hours) count as proof, and so do other words for the same thing: a violin teacher answers "Geige".
   Among equals the nearer one comes first, and "gern Homeoffice" is a bonus, not a condition. Tested with 263
   real searches: 50 % of the matches shown first used to fit, now 93 % ([measurement](docs/eval.md)).
@@ -135,13 +145,14 @@ tick "Check thoroughly".
 1. **Describe.** The sentence leads to a goal, the goal brings its own questions, places and criteria. A language model turns your description
    into a form, you check it. The search does not start while a necessary detail such as the place is missing.
 2. **Find.** The words of the request decide which kinds of places are asked for, and which facts on the map. Public sources only: OpenStreetMap, public contracts and calls for offers, EU research projects, the job board of the
-   Bundesagentur für Arbeit (titles, and full texts for your must-haves), your own CSV. Duplicates are merged. The app knows more than 400
+   Bundesagentur für Arbeit (titles, and full texts for your must-haves), your own CSV. Duplicates are merged. The app knows almost 700
    kinds of places by name, from butcher to winery. The public map server is often busy, so the places are read from the map tiles
    meanwhile: with the server switched off, 162 dentists around Mainz stood there after 4.4 seconds, with it there are 166. For students every student job nearby is looked at and sorted by field of work,
    because no word of "DevOps" says "computer science".
 3. **Skim.** Start pages of up to 160 organisations are loaded side by side, respecting `robots.txt`. Code moves those to the front that name
    what you need, and those to the end that show what you do not want. If fewer than eight name it, pages about team and services are read too,
-   and if the map knows nobody nearby who has it, the nearest ones within 50 km are added.
+   and if the map knows nobody nearby who has it, the nearest ones within 50 km are added, and up to three of a rare kind within 100 km. For an application it is the page about jobs. Does nobody show it in the
+   end, the app says so and opens the directory where you can look for exactly this.
 4. **Read and check.** Homepage, pages about your criteria, contact and imprint. Each must-have criterion gets a verdict, with a quote where
    one was found.
 5. **Rank.** Criteria check plus a transparent rule score, plus a logistic regression that learns from your 👍/👎.
@@ -149,12 +160,6 @@ tick "Check thoroughly".
    model then writes what is in between, unless you have edited the text already.
 7. **Follow up.** Print, call or send, file what happened, get reminded, paste the answer. A search can also repeat itself once a day and
    tell only what is new.
-
-## Online demo
-
-`python scripts/build_demo.py` builds a static demo in `dist/`: invented businesses, real answers of Llama 3.1 that were recorded once
-(`--record`, or `--missing` for new answers only), and the goal finder running live in the browser. No server, nothing stored, nothing loaded from third parties.
-`.github/workflows/demo.yml` publishes it on GitHub Pages once Pages is switched on and the repository variable `DEMO` is `on`.
 
 ## Quick start (demo, no API key, no internet)
 
@@ -220,7 +225,8 @@ flowchart LR
 | `phrases.txt`, `intent.py`, `textmodel.py`, `agent/goals.py` | Finding the goal behind a sentence: small model and second opinion. |
 | `llm/` | One interface, four providers (Anthropic, OpenAI, Ollama, fake). JSON schema output, one repair attempt, cost meter. |
 | `named.py`, `kinds.txt`, `spelling.py` | What a request asks for, word by word: the kind of place, the town, and details that a match has to show. A new kind is one line of text. |
-| `told.py`, `same.txt`, `facts.txt`, `times.py`, `food.py` | Whether a website or the map shows it: other words for the same thing, 180 facts mappers note, opening hours, kitchens. |
+| `told.py`, `same.txt`, `unlike.txt`, `facts.txt`, `times.py`, `food.py` | Whether a website or the map shows it: other words for the same thing, words that only look like it, 180 facts mappers note, opening hours, kitchens. |
+| `fields.txt`, `choices.py`, `intake.py` | The questions of each search and what an answer does. A new question is one line of text. |
 | `again.py` | An older search read with today's eyes: matches nobody has touched make way for those that fit. |
 | `sources/`, `dedupe.py`, `addresses.py` | Job boards, OpenStreetMap (`kinds.py`: words for places, `tiles.py`: places from map tiles), open data, CSV; same organisation or not; postal addresses. |
 | `ask_all.py` | One question to every match. The model only points at a line of the website, so no quote can be invented. |
@@ -233,6 +239,8 @@ flowchart LR
 | `static/scene.js`, `static/travel.js` | The town above every page, without a library: seven layers with a camera, the light of the hour, the weather of the season, and the drive from one page to the next. |
 | `static/play.js`, `static/deck.js` | What can be touched: houses that stand for matches, the plane, the sun, the distance on the radar, and the matches as a pile of cards. |
 | `city.py`, `static/city.js`, `static/city-worker.js` | Reads vector tiles without a library; triangles, shaders, camera and flight over the real town. |
+| `air.py`, `static/city-air.js` | Aerial photos of 17 survey offices: which one is in charge, borders between two of them, three carpets of different fineness. |
+| `street.py`, `ui_street.py`, `static/street.js`, `static/street-worker.js` | Photos of the street from two free sources, turning and walking in them, levelling a leaning camera, Google Street View. |
 | `talk.py`, `orders.txt`, `ui_talk.py`, `voice.py`, `static/talk.js` | The assistant: what a sentence means, the conversation, hearing and speaking on this computer. |
 | `meaning.py`, `goals.npz`, `scripts/train_goals.py` | The goal of a sentence by its meaning: learned weights on top of a small embedding model. |
 | `audience.py`, `audiences.txt`, `campaign.py`, `ui_audience.py` | Who an offer fits, and a search for each audience. `campaign.py`: texts of campaigns made before. |
@@ -256,9 +264,10 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 2876 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 3900 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_searches.py             # do the matches fit? 263 requests as real searches, needs the map file and the internet
+python scripts/evaluate_choices.py               # does every answer in the form act on the search?
 python scripts/evaluate_goals.py
 python scripts/evaluate_models.py gemma4:e4b     # which local language model suits this computer
 python scripts/evaluate_replies.py
@@ -280,6 +289,8 @@ Measurements of the goal finder, the reply reader, the skimming and the ranking 
 - "No online booking" means that none was found on the pages read. A tool that is not known yet can be missed.
 - A place is called proven if the map or its website says so. Both can be out of date, and many small places have no website: those stay
   "not shown", even if they would fit.
+- Three of four places have no free photo of the street yet, and some photos are years old: the date stands below. The photo service learns which
+  corner of a town you look at, about two hundred metres wide, the survey office which square of the map. Neither learns what for.
 - Many postings on the job board have no employer website. ReachPilot then links you to the posting instead of guessing an address.
 - Texts and sources are German. The interface is also in English.
 
@@ -287,7 +298,8 @@ Measurements of the goal finder, the reply reader, the skimming and the ranking 
 
 - Only public business contact data, each with its source. From an imprint, the names of the management and nothing else about them.
 - LinkedIn, Xing and other platforms that forbid it are never opened or read. ReachPilot suggests what to type, you do it.
-- `robots.txt` is respected, at least one second between requests to the same site, a User-Agent with your contact address.
+- `robots.txt` is respected, at least one second between requests to the same site (half a second for the large sites of towns and chains, which
+  hold the pages of many places), a User-Agent with your contact address.
 - The interface of the job board is not an official product. Since 10 November 2026 the terms of the Bundesagentur für Arbeit forbid using
   interfaces without permission to collect data. ReachPilot asks it a few questions for your own job search and never for sales. Whoever
   wants to offer that to others needs the permission of the agency.
@@ -305,6 +317,10 @@ This is not legal advice. Check the rules that apply to you before contacting pe
 | [Bekanntmachungsservice](https://oeffentlichevergabe.de) of the federal government | Public contracts awarded, open calls | CC0 |
 | [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) | The little pictures on the answers | MIT, © Microsoft |
 | [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) | Houses, streets and names for the 3D town, and the places when the map server is busy | ODbL, © OpenStreetMap contributors |
+| Survey offices of the German states, [basemap.at](https://basemap.at), [swisstopo](https://www.swisstopo.admin.ch) | Aerial photos for the ground and the roofs of the 3D town | Open data: dl-de/by-2-0, dl-de/zero-2-0 or CC BY 4.0, the page names the office and its licence |
+| [Panoramax](https://panoramax.fr) | All-round photos of streets | CC BY-SA 4.0, the page names who took the photo |
+| [KartaView](https://kartaview.org) | Photos of streets, filmed from cars and bicycles | CC BY-SA 4.0, © Grab and KartaView Contributors |
+| [Google Street View](https://developers.google.com/maps/documentation/embed/get-started) | Opened with a link, or inside the app with a key of your own | Terms of Google, nothing is stored |
 | [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api) | A second job board, searched on your computer | Free public interface, every match links back; ask the makers before commercial use |
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | The typeface of the headlines | SIL Open Font License 1.1 |
 | [CORDIS](https://cordis.europa.eu) of the European Union | EU research projects and who works in them | CC BY 4.0, © European Union |

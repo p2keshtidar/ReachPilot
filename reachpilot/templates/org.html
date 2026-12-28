@@ -60,6 +60,7 @@
         {% else %}<span></span>{% endif %}
       </div>
       {% else %}<p class="muted first last">{{ t('no_contacts') }}</p>{% endfor %}
+      <div class="reach-row">{{ parts.there(o, o.campaign_id, t, street_photos) }}</div>
       {% if mode != 'job_application' %}<details class="to-whom"><summary>{{ t('person_set') }}</summary>
       <form data-json="/api/orgs/{{ o.id }}/person" data-method="PUT">
         <div class="pair even"><div><label class="field" for="person-name">{{ t('person_name') }}</label><input type="text" id="person-name" name="name" required minlength="3" maxlength="80" value="{{ person.split(', ')[0] }}"></div>

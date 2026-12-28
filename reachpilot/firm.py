@@ -14,12 +14,12 @@ from reachpilot.addresses import find_address, lines
 from reachpilot.agent.research import Reading, contacts_in
 from reachpilot.articles import SENTENCE
 from reachpilot.concepts import TREE, Concept
-from reachpilot.dedupe import registrable_domain
 from reachpilot.embed import fold
 from reachpilot.homepage import imprint_link, like
 from reachpilot.me import Me, load_me
 from reachpilot.models import Campaign, Sender
 from reachpilot.web.fetcher import Fetcher, PageResult, open_site
+from reachpilot.web.site import registrable_domain
 
 SELLING = ("clients", "customers", "resellers", "tenders")  # goals an offer can lead to
 _LEGAL_NAME = re.compile(

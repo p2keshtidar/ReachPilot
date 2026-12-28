@@ -185,12 +185,21 @@ Meine Kaffeemaschine ist defekt und ich will sie reparieren lassen
 My phone screen is cracked
 Get my suit altered
 Fix my laptop
+Unser Kühlschrank kühlt nicht mehr
+Der Fernseher geht nicht mehr an
+Die Waschmaschine läuft aus
+Die Festplatte ist kaputt und ich brauche die Daten
+Das Sofa ist durchgesessen und soll neu bezogen werden
 
 [firms-person-handwerker-finden]
 + Reparatur in der Wohnung, Reparatur im Haus, Fachmann für Heizung, Wartung der Heizung, Haus streichen, Wohnung streichen, Notfall im Haus, Installation, etwas im Haus reparieren, Garagentor, Küche montieren, Baumängel
 + Handwerker, Reparatur, reparieren, kaputt, defekt, undicht, tropft, Wasserhahn, Armatur, Rohr, Rohrbruch, Abfluss, verstopft, Toilette, Spülung, Klempner, Installateur, Badsanierung, Dusche, Badewanne, Heizung, Heizkörper, Therme, Boiler, Wärmepumpe, Warmwasser, Gasgeruch, Elektriker, Strom, Stromausfall, Sicherung, Steckdose, Lampe, Lichtschalter, Kabel, Leitung, Wallbox, Maler, streichen, tapezieren, Wandfarbe, Fassade, Dachdecker, Dach, Ziegel, Dachrinne, Regen kommt rein, Schreiner, Tischler, Schrank, Küche einbauen, Treppe, Parkett, Laminat, Boden verlegen, Fliesen, Fliesenleger, Fenster, Rollladen, Tür klemmt, Haustür, Schloss, Schlüssel verloren, ausgesperrt, Schlüsseldienst, Garten, Gärtner, Hecke, Baum fällen, Rasen, Zaun, Terrasse, Pflaster, Maurer, Trockenbau, Dämmung anbringen, Schimmel, Renovierung, renovieren, sanieren, Umbau, Montage, Möbel aufbauen, Waschmaschine anschließen, Waschmaschine läuft aus, Wasserschaden, plumber, electrician, painter, roofer, carpenter, repair, leaking
 Unsere Heizung ist kaputt
 Der Abfluss in der Küche ist verstopft
+Das Klo läuft über
+Unser Keller steht unter Wasser
+Am Balkon ist ein Wespennest
+Wir haben Mäuse im Haus und brauchen einen Kammerjäger
 Ich habe mich ausgesperrt
 Das Dach ist undicht
 Ich möchte mein Wohnzimmer streichen lassen
@@ -213,6 +222,9 @@ The tap is dripping
 No hot water since yesterday
 The power is out in my flat
 My toilet is blocked
+Unser Garten ist völlig verwildert
+Ein Ast droht auf das Haus zu fallen
+Der Rollladen klemmt
 
 [firms-person-auto-oder-fahrrad-reparieren]
 + Auto kaputt, Wagen kaputt gefahren, fährt nicht mehr, Problem mit dem Rad, Problem mit dem Auto, Unfallschaden am Auto, Auto in die Werkstatt, Autopanne
@@ -330,6 +342,8 @@ Physiotherapy for my back
 Ich brauche einen Termin beim Hautarzt
 Mein Knie tut weh und ich suche einen Orthopäden
 Der nächste Termin beim Augenarzt ist erst in vier Monaten
+Ich habe einen Hexenschuss
+Unser Hamster ist krank
 
 [firms-person-friseur-oder-kosmetik-finden]
 + schön machen lassen, Styling, Haarstyling, Haarpflege, Haare pflegen, neues Aussehen, gepflegt aussehen, verwöhnen lassen, Hautpflege
@@ -958,6 +972,10 @@ Ich suche die große Liebe
 Alleinerziehend und auf Partnersuche
 Nach langer Ehe wieder daten
 Freund gesucht, etwa in meinem Alter
+Ich suche eine Freundin
+Ich hätte gern eine Freundin
+Ich suche einen festen Freund
+Ich möchte eine Frau kennenlernen
 Looking for a serious relationship
 Write my dating profile
 
@@ -1595,6 +1613,7 @@ I need a cleaner for my flat
 Dry cleaning for a coat
 Wer putzt unser Büro und die Wohnung
 Jemand, der jede Woche bei uns putzt
+Ich schaffe den Haushalt nicht mehr allein
 
 [firms-person-entruempeln-und-entsorgen]
 + entrümpeln, Entrümpelung, wegbringen, abholen lassen, Sperrmüll, Müll loswerden, entsorgen, Entsorgung, Haushaltsauflösung, Wohnungsauflösung, Recyclinghof, Wertstoffhof, Elektroschrott, Bauschutt, Schrott, Altmetall, ausmisten, clear out, dispose, get rid of, junk
@@ -1668,6 +1687,8 @@ Where can we have dinner tonight
 Brunchen am Sonntag
 Sonntags brunchen gehen
 Zu zweit gut essen
+Wo kann ich mit Hund essen gehen
+Wir haben Hunger und suchen ein Lokal
 
 [firms-person-ausflug-planen]
 + Ausflug, Tagesausflug, Ausflugsziel, Unternehmung am Wochenende, Zoo, Tierpark, Freizeitpark, Erlebnispark, Museum besuchen, Kino, Theater besuchen, Escape Room, Bowling, Minigolf, Lasertag, Indoorspielplatz, Sehenswürdigkeit, was kann man unternehmen, day trip, zoo, things to do

@@ -166,7 +166,7 @@ def test_whom_a_sentence_is_after():
     assert kinds("Wir beliefern Eisdielen in Ulm mit Waffeln") == (["Eisdiele"], [])  # the waffles are ours
     assert kinds("Unsere Brauerei sucht Gaststätten in Bamberg als Kunden") == (["Restaurant"], [])  # not other breweries
     assert kinds("Ich fotografiere für Weingüter und Winzer in Mainz") == (["Weingut"], [])
-    assert kinds("Suche einen Chor in Bonn", "inquiry", "service") == (["Musikverein"], [])
+    assert kinds("Suche einen Chor in Bonn", "inquiry", "service") == (["Chor"], [])
     assert kinds("Brauche neue Reifen in Gießen", "inquiry", "service") == (["Reifenhandel"], [])
     assert kinds("Suche eine Metzgerei in Kassel mit Partyservice", "inquiry", "service") == (["Metzgerei"], ["Partyservice"])
     p = instant_profile("Ausbildung zum Fachinformatiker in Hanau", "job_application", "firms-person-stelle-finden")

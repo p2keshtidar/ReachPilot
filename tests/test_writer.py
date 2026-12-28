@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from reachpilot.agent.research import OrgFacts
-from reachpilot.concepts import ALL
+from reachpilot.concepts import ALL, BY_ID, TREE
 from reachpilot.llm.base import LLMError
 from reachpilot.llm.fake import FakeLLM
 from reachpilot.models import Chunk
@@ -223,3 +223,66 @@ def test_a_sentence_without_full_stop_is_finished_before_the_question():
         p, Candidate(name="A", source="openstreetmap", source_url="u"), None, [], FakeLLM({Letter: lambda u: Letter(subject="x", body="y")}), "Alex"
     )
     assert "Unsere Schule in Mainz sucht Sponsoren für ein Sommerfest. Wer entscheidet" in d.call_script
+
+
+def written(concept: str, text: str, *answers: str) -> Draft:
+    plan = BY_ID[concept]
+    profile = TargetProfile(mode=plan.mode, concept=concept, offer_summary=text, details="\n".join(answers), from_map=plan.from_map)
+    return write_message(profile, Candidate(name="A", source="openstreetmap", source_url="u"), None, [], FakeLLM(), "Alex Beispiel")
+
+
+def test_answers_from_the_form_stand_in_the_message_with_their_name():
+    d = written("firms-person-anwalt-finden", "Anwalt in Kassel", "Frist: bis Montag", "Worum es geht: ich wurde gekündigt", "Ich habe Zeit.")
+    assert "ich habe eine Anfrage: Anwalt in Kassel. Ich habe Zeit.\n\nFrist: bis Montag.\nWorum es geht: ich wurde gekündigt.\n" in d.body
+    assert "Ich habe eine Anfrage: Anwalt in Kassel. Übernehmen Sie" in d.call_script and "Montag" not in d.call_script
+    d = written("firms-company-kunden-gewinnen", "Wir bauen Solaranlagen und suchen Kunden", "Das können wir belegen: 120 Anlagen seit 2019")
+    assert "wir bauen Solaranlagen.\n\nDas können wir belegen: 120 Anlagen seit 2019.\n" in d.body
+
+
+def test_a_new_sentence_begins_with_a_capital_letter():
+    """After the quote stood a full stop, and then: "ich habe eine Anfrage"."""
+    goal = "firms-person-handwerker-finden--schreiner"
+    profile = TargetProfile(mode="inquiry", concept=goal, offer_summary="Schreiner für einen Einbauschrank", must_have=["Einbauschrank"])
+    page = "Wir fertigen nach Ihren Angaben jeden Einbauschrank genau nach Maß an."
+    d = write_message(profile, Candidate(name="A", source="openstreetmap", source_url="u"), None, [], FakeLLM(), "Alex Beispiel", text=page)
+    assert "genau nach Maß an“.\n\nIch habe eine Anfrage: Schreiner für einen Einbauschrank." in d.body
+
+
+def test_an_application_on_own_initiative_says_who_writes_and_when():
+    care = "firms-person-initiativ-bewerben--in-der-pflege"
+    answers = ("Das bringe ich mit: drei Jahre im Pflegeheim", "Beginn und Stunden pro Woche: ab März")
+    d = written(care, "ich suche eine Stelle in Kassel, ich bin Pflegefachkraft", *answers)
+    assert "ich bin Pflegefachkraft. Gern stelle ich mich" in d.body and "Das bringe ich mit: drei Jahre im Pflegeheim.\nBeginn" in d.body
+    assert "ich möchte mich initiativ bei Ihnen bewerben: Stelle als Koch in Kassel." in written(care, "Stelle als Koch in Kassel").body
+    d = written("firms-person-schnuppern-und-lernen", "Meine Tochter ist 15 und sucht im Mai einen Platz in Bamberg.")
+    assert "Gern kommen wir vorher einmal vorbei." in d.body and "Haben Sie in dieser Zeit einen Platz frei?" in d.body
+
+
+def test_nobody_else_learns_what_kind_of_partner_somebody_wishes_for():
+    d = written("people-person-partner-fuers-leben-finden", "Ich bin 41 und wünsche mir eine feste Beziehung.", "Das wünsche ich mir: Treue")
+    for text in (d.body, d.call_script, d.form_text, d.linkedin_text):
+        assert "neue Leute kennenlernen" in text and not re.search(r"41|Beziehung|Treue", text)
+
+
+@pytest.mark.parametrize(
+    ("typed", "said"),
+    [
+        ("Klempner in Fulda, Wasserhahn tropft", "ich habe eine Anfrage: Klempner in Fulda, Wasserhahn tropft."),
+        ("suche Wohnung in Kassel", "ich suche: Wohnung in Kassel."),
+        ("Suche eine Wohnung in Kassel", "ich suche eine Wohnung in Kassel."),
+        ("brauchen dringend einen Dachdecker", "wir brauchen dringend einen Dachdecker."),
+        ("Mein Vermieter hat mir gekündigt", "Mein Vermieter hat mir gekündigt."),
+        ("Reparieren Sie Fahrräder?", "Reparieren Sie Fahrräder?"),
+    ],
+)
+def test_what_was_typed_for_a_search_becomes_a_sentence(typed, said):
+    assert for_recipient(typed, "inquiry") == said
+
+
+def test_every_goal_closes_with_a_question_that_fits_it():
+    asks = {BY_ID[f"firms-person-{x}"].ask for x in ("tisch-reservieren", "kurs-oder-schule-finden", "freiwilliges-jahr-machen", "geschaeft-finden")}
+    assert len(asks) == 4 and "Tisch" in BY_ID["firms-person-tisch-reservieren--bar"].ask
+    for c in ALL + TREE:
+        assert not c.ask or "?" in c.ask, c.id
+        assert c.mode == "job_application" or c.call.endswith("?"), c.id
+    assert BY_ID["firms-person-kunst-ausstellen"].call == "Können Sie sich eine Ausstellung bei Ihnen vorstellen?"  # on the phone the question alone

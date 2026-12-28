@@ -5,10 +5,11 @@ import respx
 from sqlmodel import Session, select
 
 from reachpilot.agent.research import Reading
+from reachpilot.embed import alike
 from reachpilot.models import Campaign, Message, Organisation, Research
 from reachpilot.pipeline import polish, run_campaign
 from reachpilot.profile import TargetProfile, early_guess, named_fields
-from reachpilot.quick import plain_title, read_each, sort_by_words
+from reachpilot.quick import Hurry, plain_title, read_each, sort_by_words
 from reachpilot.rag import add_document
 from reachpilot.sources.base import Candidate
 from reachpilot.writer import Letter
@@ -36,6 +37,37 @@ def test_a_broken_small_model_does_not_stop_the_search():
     cands = [job("Backend-Entwickler"), job("Koch")]
     sort_by_words(JOB, cands, Broken())
     assert [c.match for c in cands] == ["exact", "different"]
+
+
+def test_words_never_look_alike_by_accident():
+    """In a small hash table 'Verkauf' met 'Informatik', and a student of computer science was offered jobs at the till."""
+    till, half, same = alike(["Verkauf", "Backend-Entwicklung", "Informatik"], ["Informatik", "Backend"])
+    assert till == 0 and 0.5 < half < 0.8 and round(float(same), 4) == 1
+
+
+def test_student_jobs_without_the_small_model():
+    p = TargetProfile(mode="job_application", offer_summary="x", job_titles=["Informatik"], employment_type="Werkstudent")
+    titles = {"DevOps Engineering": "exact", "Data Science": "exact", "IT Consulting Land & Special Operations": "related", "Verkauf": "different"}
+    titles |= {"Recruiting & Vertrieb": "different", "": "different"}
+    cands = [job(f"Werkstudent {t} (m/w/d)") for t in titles]
+    for c in cands:
+        c.raw["by_kind"] = True
+    sort_by_words(p, cands, None)
+    assert dict(zip(titles, (c.match for c in cands), strict=True)) == titles
+
+
+def test_the_small_model_is_woken_before_it_is_needed():
+    asked = []
+
+    class Sleeping:
+        def embed(self, texts, timeout=None):
+            asked.append(texts)
+
+    Hurry(Sleeping(), 2.5)
+    until = time.time() + 2
+    while not asked and time.time() < until:
+        time.sleep(0.01)
+    assert asked == [["wach"]]
 
 
 class Board(ListSource):

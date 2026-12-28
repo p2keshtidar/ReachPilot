@@ -132,7 +132,7 @@ self.onmessage = async ({ data }) => {
       fresh = next;
     }
 
-    const v = [], idx = []; // x, y, z, along the wall, height on the wall (-1 = roof), kind of house, match
+    const v = [], idx = []; // x, y, z, along the wall, height on the wall (-1 = roof), kind of house, match (+ height of the wall in kilometres), length of the wall
     let n = 0;
     map.houses.forEach(([tall, low, rings], i) => {
       const seed = chance(rings[0][0] * 0.37 + rings[0][1] * 0.91) + (sacred.has(i) ? 10 : 0), mark = own.get(i) ?? -1; // the same house looks the same from both squares
@@ -143,35 +143,34 @@ self.onmessage = async ({ data }) => {
         eaves = Math.max(tall - rise, 2.2);
         const at = (p, q, z) => [box.x + ux * p + wx * q, box.y + uy * p + wy * q, z], a = box.a / 2 + over, b = box.b / 2 + over;
         const c = [at(-a, -b, eaves), at(a, -b, eaves), at(a, b, eaves), at(-a, b, eaves), at(-a, 0, tall), at(a, 0, tall)];
-        for (const [x, y, z] of c) v.push(x * k, -y * k, z, 0, -2, seed, mark);
+        for (const [x, y, z] of c) v.push(x * k, -y * k, z, 0, -2, seed, mark, 0);
         idx.push(n, n + 1, n + 5, n, n + 5, n + 4, n + 2, n + 3, n + 4, n + 2, n + 4, n + 5);
         n += 6;
-        for (const [p, q, r] of [[c[0], c[3], c[4]], [c[1], c[2], c[5]]]) { for (const [x, y, z] of [p, q, r]) v.push(x * k, -y * k, z, 0, 0.05, seed, mark); idx.push(n, n + 1, n + 2); n += 3; }
+        for (const [p, q, r] of [[c[0], c[3], c[4]], [c[1], c[2], c[5]]]) { for (const [x, y, z] of [p, q, r]) v.push(x * k, -y * k, z, 0, 0.05, seed, mark, 0); idx.push(n, n + 1, n + 2); n += 3; }
       } else if (sacred.has(i) && rings.length === 1 && size2(rings[0]) < 260 && tall > 15) { // a spire
         const ring = rings[0], many = ring.length / 2;
         let cx = 0, cy = 0;
         for (let j = 0; j < ring.length; j += 2) { cx += ring[j] / many; cy += ring[j + 1] / many; }
         const top = tall + Math.min(26, Math.sqrt(size2(ring)) * 1.05);
         for (let j = 0; j < ring.length; j += 2) {
-          v.push(X(ring[j]), Y(ring[j + 1]), tall, 0, -1, seed, mark, X(ring[(j + 2) % ring.length]), Y(ring[(j + 3) % ring.length]), tall, 0, -1, seed, mark, X(cx), Y(cy), top, 0, -1, seed, mark);
+          v.push(X(ring[j]), Y(ring[j + 1]), tall, 0, -1, seed, mark, 0, X(ring[(j + 2) % ring.length]), Y(ring[(j + 3) % ring.length]), tall, 0, -1, seed, mark, 0, X(cx), Y(cy), top, 0, -1, seed, mark, 0);
           idx.push(n, n + 1, n + 2);
           n += 3;
         }
       } else {
         const [points, roof] = triangles(rings);
-        for (const [x, y] of points) v.push(X(x), Y(y), tall, 0, -1, seed, mark);
+        for (const [x, y] of points) v.push(X(x), Y(y), tall, 0, -1, seed, mark, 0);
         for (const t of roof) idx.push(n + t);
         n += points.length;
       }
+      const high = mark + Math.max(0, eaves - low) / 1000;
       for (const ring of rings) {
-        let along = 0;
         for (let j = 0; j < ring.length; j += 2) {
           const ax = ring[j], ay = ring[j + 1], bx = ring[(j + 2) % ring.length], by = ring[(j + 3) % ring.length], long = Math.hypot(bx - ax, by - ay) * k;
           if (long < 0.05) continue;
-          v.push(X(ax), Y(ay), low, along, 0, seed, mark, X(bx), Y(by), low, along + long, 0, seed, mark, X(ax), Y(ay), eaves, along, eaves - low, seed, mark, X(bx), Y(by), eaves, along + long, eaves - low, seed, mark);
+          v.push(X(ax), Y(ay), low, 0, 0, seed, high, long, X(bx), Y(by), low, long, 0, seed, high, long, X(ax), Y(ay), eaves, 0, eaves - low, seed, high, long, X(bx), Y(by), eaves, long, eaves - low, seed, high, long);
           idx.push(n, n + 1, n + 2, n + 2, n + 1, n + 3);
           n += 4;
-          along += long;
         }
       }
     });

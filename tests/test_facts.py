@@ -57,6 +57,10 @@ def test_not_every_dancing_school_teaches_salsa():
     school = {"name": "Tanzschule Beispiel", "amenity": "dancing_school"}
     assert on_map("Tanzschule", school) == "Karte: Tanzschule" and on_map("Salsa", school) == ""
     assert on_map("Zahnspange", {"healthcare:speciality": "orthodontics"}) == "Karte: Kieferorthopäde"
+    assert on_map("Rollstuhlsport", {"wheelchair": "yes"}) == "" and on_map("schnelles Internet", {"internet_access": "wlan"}) == ""
+    assert on_map("Geschirrspüler", {"name": "Porzellan Beispiel", "shop": "houseware"}) == ""
+    lawyer = {"office": "lawyer"}
+    assert on_map("Anwalt", lawyer) == "Karte: Anwalt" and on_map("Fachanwalt", lawyer) == ""  # a title that only an exam gives
     assert asked("Salsa in Nürnberg", ["Tanzschule"], "Nürnberg").details == ["Salsa"]
 
 
@@ -71,7 +75,8 @@ def test_a_hotel_with_a_sauna_is_a_hotel():
     assert found.kinds == ["Hotel"] and found.details == ["4 Sterne", "Sauna"]
     found = asked("Weihnachtsfeier mit Bowling in Kassel", ["Restaurant", "Eventlocation"], "Kassel", ["Weihnachtsfeier"])
     assert found.kinds == ["Bowlingbahn", "Restaurant", "Eventlocation"] and found.details == ["Bowling"]
-    assert asked("Lastenrad Werkstatt Freiburg", ["Fahrradladen"], "Freiburg").kinds == []  # the goal knows which workshop
+    found = asked("Lastenrad Werkstatt Freiburg", ["Fahrradladen"], "Freiburg")
+    assert found.kinds == ["Fahrradladen"] and found.details == ["Lastenrad"]  # and no workshop for cars
 
 
 def test_a_family_doctor_is_no_dentist_and_no_test_centre():

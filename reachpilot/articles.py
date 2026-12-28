@@ -8,9 +8,9 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field
 
-from reachpilot.dedupe import registrable_domain
 from reachpilot.embed import Embedder, fold
 from reachpilot.web.fetcher import Fetcher, PageResult, open_site
+from reachpilot.web.site import registrable_domain
 
 _JOURNAL = re.compile(r"journal|blog|magazin|ratgeber|news|aktuell|wissen|insight|artikel|beitraege|tipps|neuigkeit|geschichten|stories")
 _NO_ARTICLE = re.compile(

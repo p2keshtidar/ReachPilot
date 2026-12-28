@@ -42,10 +42,10 @@ hochstuhl|hochstuehl|kinderstuhl|kinderstuehl|high.?chair ; highchair ; Hochstuh
 wickel|changing table ; changing_table ; Wickeltisch ; changing table
 reservier|reservation ; reservation ; Reservierung ; reservations
 # --- everywhere
-rollstuhl(?!.?wc|.?toil)|barrierefrei(?!.*(?:wc|toil))|stufenlos|wheelchair ; wheelchair ; barrierefrei ; wheelchair access
+rollstuhl(?!.?wc|.?toil|.?sport|.?basket)|barrierefrei(?!.*(?:wc|toil))|stufenlos|wheelchair ; wheelchair ; barrierefrei ; wheelchair access
 (?:rollstuhl|barrierefrei|behindert).*(?:wc|toil) ; toilets:wheelchair, wheelchair:toilets ; barrierefreies WC ; accessible toilet
 \bwc\b|toilette ; toilets, amenity=^toilets ; Toilette ; toilet
-wlan|wifi|wi-fi|internet ; internet_access, wifi, wlan ; WLAN ; Wi-Fi
+wlan|wifi|wi-fi|^(?!.*schnell).*internet ; internet_access, wifi, wlan ; WLAN ; Wi-Fi
 karte (?:be)?zahl|kartenzahlung|kreditkarte|ec.?karte|girocard|card payment|credit card ; payment:cards, payment:credit_cards, payment:debit_cards, payment:girocard, payment:visa, payment:mastercard, payment:maestro ; Kartenzahlung ; card payment
 apple pay|google pay|kontaktlos|contactless ; payment:contactless, payment:apple_pay, payment:google_pay ; kontaktlos bezahlen ; contactless payment
 paypal ; payment:paypal ; PayPal ; PayPal

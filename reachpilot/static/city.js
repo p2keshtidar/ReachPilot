@@ -1,4 +1,6 @@
-// A flight over the real town. Houses, streets and heights are those of OpenStreetMap; the page draws them itself, without a library.
+// A flight over the real town. Houses, streets and heights are those of OpenStreetMap; the page draws them itself, without a library. The ground and
+// the roofs can wear aerial photos, see city-air.js.
+const { openAir, READ } = await import(`./city-air.js${new URL(import.meta.url).search}`);
 export const openCity = (stage, data) => {
   const canvas = stage.querySelector("canvas");
   const gl = canvas.getContext("webgl2", { stencil: true, antialias: true, powerPreference: "high-performance" });
@@ -18,6 +20,12 @@ export const openCity = (stage, data) => {
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
   const mix = (a, b, t) => a + (b - a) * t;
+
+  // --- the drawing can wear the photo of the land survey ---------------------------------------------------------------------------------------------
+  let photo = Boolean(data.air && window.OffscreenCanvas), shown = 0; // wished for, and how much of it is to be seen
+  try { photo &&= localStorage.getItem("reachpilot-photo") !== "off"; } catch { /* a private window */ }
+  const credit = stage.querySelector("[data-air]");
+  const air = data.air && window.OffscreenCanvas ? openAir(gl, { url: data.air.url, home, side: SIDE, changed: (offices) => { if (credit) credit.textContent = `${offices.map((o) => data.air.by[o]).join(", ")}, `; } }) : null;
 
   // --- programs ---------------------------------------------------------------------------------------------------------------------------------
   const LIGHT = `uniform vec3 uSun, uSunColour, uSky, uFog, uEye; uniform float uNight, uFar, uTime, uSnow;
@@ -40,9 +48,37 @@ export const openCity = (stage, data) => {
     for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(p, i); u[name.replace("[0]", "")] = gl.getUniformLocation(p, name); }
     return { p, u };
   };
-  const HOUSE = program(`layout(location=0) in vec3 aPos; layout(location=1) in vec4 aWall; uniform mat4 uView; uniform vec2 uMove; uniform float uGrow; out vec3 vPos; out vec4 vWall;
-  void main(){ vPos = vec3(aPos.xy + uMove, aPos.z * uGrow); vWall = aWall; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} in vec3 vPos; in vec4 vWall; uniform float uPick; out vec4 o;
+  // A front as it stands in a German street: storeys and windows that fit onto the wall, a door, sometimes a shop, a darker foot, shadow below the roof
+  const FRONT = `vec3 front(vec3 wall, vec2 at, float wide, float high, float seed, vec3 light){
+    float a = fract(seed * 37.), b = fract(seed * 61.), d = fract(seed * 97.), px = max(fwidth(at.x), fwidth(at.y)), sharp = 1. - smoothstep(.22, .8, px);
+    bool tower = high > 38.; // glass from top to bottom
+    if (tower) wall = mix(mix(vec3(.50,.54,.57), vec3(.72,.72,.69), a), wall, .12);
+    float floors = max(1., floor((high + .5) / 3.1)), tall = high / floors, many = floor(wide / mix(2.2, 3.2, a) + .3);
+    vec3 c = wall * mix(.80, 1., smoothstep(.35, .6, at.y)) * mix(1., .74, smoothstep(high - .9, high, at.y)) * (.97 + .06 * hash(floor(at * vec2(.7, .35)) + seed));
+    if (high < 2.3 || many < 1.) return c * light;
+    vec2 cell = vec2(at.x / wide * many, at.y / tall), id = floor(cell), f = fract(cell);
+    float room = wide / many, chance = hash(id + floor(seed * 911.)), low = step(id.y, .5);
+    bool shop = low > .5 && d > .62 && wide > 5. && high > 5., door = low > .5 && !shop && id.x == floor(hash(vec2(seed, 3.)) * many);
+    vec2 size = shop ? vec2(room * .84, tall * .72) : door ? vec2(1.1, 2.15) : vec2(min(mix(.95, 1.35, b), room * .62), min(mix(1.3, 1.65, d), tall * .56));
+    float sill = shop ? .3 : door ? 0. : tall * .27;
+    if (tower) { shop = door = false; size = vec2(room * mix(.62, .9, b), tall * .72); sill = tall * .16; }
+    vec2 p = vec2((f.x - .5) * room, f.y * tall - sill - size.y * .5), q = abs(p) - size * .5;
+    float edge = max(q.x, q.y), open = smoothstep(px * .7, -px * .7, edge), glass = smoothstep(px * .7, -px * .7, edge + .08) * (door ? 0. : 1.);
+    if (!shop && size.x > 1. && sharp > .5) glass *= smoothstep(.02, .02 + px, abs(p.x) - .02); // the bar in the middle
+    vec3 frame = tower ? wall * .9 : door ? mix(vec3(.24, .17, .12), vec3(.20, .27, .24), a) : b > .8 ? vec3(.26, .27, .29) : vec3(.90, .90, .88);
+    vec3 pane = mix(vec3(.10, .13, .17), vec3(.40, .48, .56), chance * chance * .8 + .15 * f.y); // the sky in some of them, a dark room in the others
+    if (tower) pane = mix(vec3(.16, .21, .27), vec3(.46, .56, .66), .25 + .35 * chance + .4 * at.y / high); // the higher, the more sky
+    else if (chance > .86 && !shop) pane = vec3(.62, .60, .56); // curtains
+    if (!shop && low < .5 && d < .4) c *= 1. + .12 * smoothstep(px, 0., abs(at.y - floor(cell.y + .5) * tall) - .06); // a ledge between the storeys
+    c *= light;
+    vec3 fine = mix(mix(c, frame * light * mix(1., .8, step(0., p.y - size.y * .5 + .1)), open), pane * (.55 + .45 * light), glass);
+    return mix(mix(c, (tower ? mix(vec3(.25, .31, .37), vec3(.42, .51, .60), at.y / high) : vec3(.27, .31, .36)) * light, size.x * size.y / (room * tall) * .8), fine, sharp);
+  }`;
+  const HOUSE = program(`layout(location=0) in vec3 aPos; layout(location=1) in vec4 aWall; layout(location=2) in float aLong; uniform mat4 uView; uniform vec2 uMove; uniform float uGrow; out vec3 vPos; out vec4 vWall; flat out float vLong;
+  void main(){ vPos = vec3(aPos.xy + uMove, aPos.z * uGrow); vWall = aWall; vLong = aLong; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} ${READ} in vec3 vPos; in vec4 vWall; flat in float vLong; uniform float uPick, uFlat; out vec4 o; ${FRONT}
   void main(){
+    if (uFlat > .5 && vWall.y > -.5) discard; // from straight above no wall can be seen
+    vec4 seen = air(vPos.xy);
     vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos))); if (dot(n, uEye - vPos) < 0.) n = -n;
     bool church = vWall.z > 5.; float seed = church ? vWall.z - 10. : vWall.z, roof = step(vWall.y, -.5), tiled = step(vWall.y, -1.5); bool match = vWall.w > -.5;
     vec3 wall = mix(mix(vec3(.93,.89,.82), vec3(.86,.78,.68), fract(seed * 7.)), mix(vec3(.80,.84,.90), vec3(.95,.93,.90), fract(seed * 13.)), step(.55, seed));
@@ -51,30 +87,36 @@ export const openCity = (stage, data) => {
       top = mix(mix(vec3(.47,.21,.14), vec3(.60,.33,.22), fract(seed * 31.)), mix(vec3(.29,.26,.27), vec3(.39,.25,.20), fract(seed * 41.)), step(.7, fract(seed * 5.)));
       float near = 1. - smoothstep(60., 260., length(vPos - uEye)); top *= 1. - near * .16 * smoothstep(.55, .95, fract(vPos.z * 3.4));
     }
-    if (church) { wall = mix(vec3(.80,.62,.52), vec3(.86,.78,.66), fract(seed * 7.)); top = mix(vec3(.33,.37,.43), vec3(.36,.50,.47), step(.7, fract(seed * 3.))); } // sandstone under slate or copper
+    if (uAirOn > .5) { // the colours of a street: most houses nearly white, some yellow or grey, a few of brick
+      float a = fract(seed * 29.), b = fract(seed * 7.);
+      wall = a < .5 ? mix(vec3(.80,.78,.73), vec3(.91,.89,.85), b) : a < .7 ? mix(vec3(.84,.76,.60), vec3(.90,.84,.71), b) : a < .8 ? mix(vec3(.78,.64,.54), vec3(.85,.74,.66), b) : a < .91 ? mix(vec3(.60,.61,.62), vec3(.76,.76,.75), b) : mix(vec3(.50,.31,.25), vec3(.60,.41,.33), b);
+    }
+    if (church) { wall = uAirOn > .5 ? mix(vec3(.60,.47,.41), vec3(.74,.69,.61), fract(seed * 7.)) * (.94 + .1 * hash(floor(vWall.xy * vec2(.9, 1.6)) + seed)) : mix(vec3(.80,.62,.52), vec3(.86,.78,.66), fract(seed * 7.)); top = mix(vec3(.33,.37,.43), vec3(.36,.50,.47), step(.7, fract(seed * 3.))); } // sandstone under slate or copper
     top = mix(top, vec3(.93,.95,.99), uSnow * (tiled > .5 ? .22 + .25 * fract(seed * 23.) : .36 + .2 * fract(seed * 23.)));
     vec3 c = mix(wall, top, roof);
-    if (match) c = mix(vec3(.16,.36,.86), vec3(.35,.55,1.), roof);
+    if (match) c = uAirOn > .5 ? mix(c, vec3(.30,.52,1.), .55) : mix(vec3(.16,.36,.86), vec3(.35,.55,1.), roof);
     float sun = max(dot(n, uSun), 0.);
     vec3 light = uSky * (.86 + .34 * n.z) + uSunColour * sun;
-    c *= light;
-    if (roof < .5) {
+    if (roof < .5 && uAirOn > .5 && !church) c = front(match ? mix(wall, vec3(.30,.52,1.), .55) : wall, vWall.xy, vLong, fract(vWall.w + 1.) * 1000., seed, light);
+    else c *= light;
+    if (roof < .5 && (uAirOn < .5 || church)) {
       c *= mix(.72, 1., smoothstep(0., 9., vPos.z)); // darker towards the street
       c += vec3(1.,.62,.28) * uNight * .17 * exp(-vPos.z * .16); // and warmed by the street lamps
-      vec2 cell = church ? vec2(vWall.x / 5.2, vWall.y / 11.) : vec2(vWall.x / 2.7, vWall.y / 3.1), f = fract(cell), id = floor(cell);
+      vec2 cell = church ? vec2(vWall.x / vLong * max(1., floor(vLong / 5.2 + .4)), vWall.y / 11.) : vec2(vWall.x / 2.7, vWall.y / 3.1), f = fract(cell), id = floor(cell);
       if (church) f.x = .5 + (f.x - .5) * 1.9; // few windows, tall and narrow
       float w = fwidth(cell.x) + fwidth(cell.y), sharp = 1. - smoothstep(.2, .75, w);
-      float pane = smoothstep(.24, .24 + w, f.x) * smoothstep(.76 + w, .76, f.x) * smoothstep(.3, .3 + w, f.y) * smoothstep(.82 + w, .82, f.y) * step(.1, vWall.y);
+      float pane = smoothstep(.24, .24 + w, f.x) * smoothstep(.76 + w, .76, f.x) * smoothstep(.3, .3 + w, f.y) * smoothstep(.82 + w, .82, f.y) * step(.1, vWall.y) * (church ? step(2.6, vLong) : 1.);
       float lit = step(match ? .12 : .66, hash(id + floor(seed * 911.)));
       vec3 glass = mix(vec3(.30,.38,.50) * light, mix(vec3(.045,.06,.11), mix(vec3(1.,.72,.33), vec3(1.,.9,.66), hash(id.yx + seed)), lit), uNight);
       c = mix(c, glass, mix(.28 * (.4 + .6 * lit), pane, sharp) * (match ? .95 : .9));
     }
+    if (roof > .5) c = mix(c, (match ? mix(seen.rgb, vec3(.30,.52,1.), .5) : seen.rgb) * (.86 + .2 * sun), seen.a); // the photo has its own sun
     float worth = uHeatBox.w > 0. ? heat(vPos.xy) : -1.;
     if (worth >= 0. && !match) { vec3 tint = warm(smoothstep(.15, .97, worth)); c = mix(c, tint * (light * .75 + .35 + .3 * worth), .78 * uHeatBox.w * (roof > .5 ? 1. : .72)); }
     if (match) { float me = 1. - step(.5, abs(vWall.w - uPick)); c += vec3(.28,.42,.95) * (.10 + .22 * me * (.6 + .4 * sin(uTime * 3.))) + vec3(1.,.8,.35) * uNight * .05; }
     o = vec4(foggy(c, vPos), 1.);
   }`);
-  const FLAT = program(`layout(location=0) in vec3 aPos; uniform mat4 uView; uniform vec2 uMove; out vec3 vPos; flat out float vKind; void main(){ vPos = vec3(aPos.xy + uMove, 0.); vKind = aPos.z; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} in vec3 vPos; flat in float vKind; out vec4 o;
+  const FLAT = program(`layout(location=0) in vec3 aPos; uniform mat4 uView; uniform vec2 uMove; out vec3 vPos; flat out float vKind; void main(){ vPos = vec3(aPos.xy + uMove, 0.); vKind = aPos.z; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} ${READ} in vec3 vPos; flat in float vKind; uniform vec3 uWorld; out vec4 o;
   void main(){
     vec3 c = vec3(.78,.80,.80);
     if (vKind < -.5) c = vec3(.70,.72,.64); else if (vKind < .5) c = vec3(.56,.72,.48); else if (vKind < 1.5) c = vec3(.38,.56,.38); else if (vKind < 2.5) c = vec3(.80,.78,.60);
@@ -94,6 +136,8 @@ export const openCity = (stage, data) => {
     if (vKind > 3.5 && vKind < 4.5) c += vec3(1.,.66,.30) * uNight * .30; // the street lamps
     float worth = uHeatBox.w > 0. && !water ? heat(vPos.xy) : -1.;
     if (worth >= 0.) c = mix(c, warm(smoothstep(.15, .97, worth)) * (uSky + uSunColour * .5 + .1), .3 * uHeatBox.w);
+    vec4 seen = air(vPos.xy * uWorld.x + uWorld.yz);
+    c = mix(c, seen.rgb, seen.a);
     o = vec4(foggy(c, vPos), 1.);
   }`);
   const SHADE = program(`layout(location=0) in vec3 aPos; uniform mat4 uView; uniform vec2 uMove; uniform float uGrow; uniform vec3 uFall; out vec3 vPos; void main(){ vPos = vec3(aPos.xy + uMove - uFall.xy * aPos.z * uGrow, 0.); gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} in vec3 vPos; uniform float uDark; out vec4 o; void main(){ float d = length(vPos - uEye); o = vec4(.03,.06,.16, uDark * (1. - smoothstep(uFar * .2, uFar * .8, d))); }`);
@@ -155,9 +199,11 @@ export const openCity = (stage, data) => {
     dawn: { sun: [0.85, -0.2, 0.22], colour: [0.95, 0.58, 0.36], sky: [0.46, 0.45, 0.56], fog: [0.98, 0.80, 0.66], high: [0.42, 0.55, 0.88], night: 0.25 },
     dusk: { sun: [-0.86, -0.3, 0.17], colour: [1.0, 0.45, 0.25], sky: [0.36, 0.34, 0.52], fog: [0.96, 0.56, 0.42], high: [0.20, 0.18, 0.46], night: 0.62 },
     night: { sun: [-0.35, 0.75, 0.42], colour: [0.24, 0.30, 0.46], sky: [0.15, 0.19, 0.31], fog: [0.075, 0.125, 0.26], high: [0.012, 0.025, 0.075], night: 1 },
+    photo: { sun: [0.38, -0.72, 0.78], colour: [0.60, 0.57, 0.50], sky: [0.50, 0.54, 0.60], fog: [0.78, 0.84, 0.90], high: [0.36, 0.56, 0.86], night: 0 }, // photographed around noon
   };
-  const now = structuredClone(HOURS[document.documentElement.dataset.time] || HOURS.night);
-  const drift = (t) => { const goal = HOURS[document.documentElement.dataset.time] || HOURS.night; for (const k in goal) { if (Array.isArray(goal[k])) goal[k].forEach((v, i) => { now[k][i] = mix(now[k][i], v, t); }); else now[k] = mix(now[k], goal[k], t); } };
+  const hourOf = () => (photo ? HOURS.photo : HOURS[document.documentElement.dataset.time] || HOURS.night);
+  const now = structuredClone(hourOf());
+  const drift = (t) => { const goal = hourOf(); for (const k in goal) { if (Array.isArray(goal[k])) goal[k].forEach((v, i) => { now[k][i] = mix(now[k][i], v, t); }); else now[k] = mix(now[k], goal[k], t); } };
   const winter = document.documentElement.dataset.season === "winter" ? 1 : 0;
   const LEAF = { winter: [0.42, 0.50, 0.46], spring: [0.66, 0.78, 0.42], summer: [0.32, 0.56, 0.30], autumn: [0.80, 0.48, 0.20] }[document.documentElement.dataset.season || "summer"];
 
@@ -170,7 +216,7 @@ export const openCity = (stage, data) => {
     const s = squares.get(d.key);
     if (!s) return;
     if (d.failed) { s.failed = performance.now(); return; }
-    s.house = shape([[d.v, 28, [[0, 3, 0], [1, 4, 12]]]], d.i);
+    s.house = shape([[d.v, 32, [[0, 3, 0], [1, 4, 12], [2, 1, 28]]]], d.i);
     s.flat = shape([[d.flat, 12, [[0, 3, 0]]]], d.fi);
     s.tree = shape([[crownBuffer, 16, [[0, 4, 0]]], [d.trees, 16, [[1, 4, 0]], true]]);
     s.trees = d.trees.length / 4;
@@ -231,7 +277,8 @@ export const openCity = (stage, data) => {
     gl.useProgram(p.p);
     gl.uniformMatrix4fv(p.u.uView, false, view);
     gl.uniform3fv(p.u.uSun, unit(now.sun)); gl.uniform3fv(p.u.uSunColour, now.colour); gl.uniform3fv(p.u.uSky, now.sky); gl.uniform3fv(p.u.uFog, now.fog); gl.uniform3fv(p.u.uEye, frame.eye);
-    gl.uniform1f(p.u.uNight, now.night); gl.uniform1f(p.u.uFar, frame.reach); gl.uniform1f(p.u.uTime, time); gl.uniform1f(p.u.uSnow, winter);
+    gl.uniform1f(p.u.uNight, now.night); gl.uniform1f(p.u.uFar, frame.reach); gl.uniform1f(p.u.uTime, time); gl.uniform1f(p.u.uSnow, winter * (1 - shown));
+    if (air && p.u.uAirOn) air.tell(p.u, shown);
     if (p.u.uHeatBox) gl.uniform4f(p.u.uHeatBox, -2560, 2560, 5120, heatMap && p !== TREE ? 1 : 0);
   };
   let over = false, seenNow = true;
@@ -264,6 +311,11 @@ export const openCity = (stage, data) => {
     }
 
     tele = calm() ? (level ? 12 : 1) : mix(tele, level ? 12 : 1, 1 - Math.exp(-dt * 4));
+    shown = Math.abs(shown - (photo ? 1 : 0)) < 0.004 || calm() ? (photo ? 1 : 0) : mix(shown, photo ? 1 : 0, 1 - Math.exp(-dt * 3));
+    if (air && shown) {
+      const cx = Math.cos(eye.yaw), cy = Math.sin(eye.yaw), back = eye.far * Math.cos(eye.pitch), across = lens ? lens[0] : 1;
+      air.update(eye.x, eye.y, eye.far, Boolean(flight), t, (x, y, r) => { const vx = x - eye.x + cx * back, vy = y - eye.y + cy * back, ahead = vx * cx + vy * cy; return tele > 1.5 || (ahead > -r && Math.abs(vy * cx - vx * cy) < Math.max(0, ahead) * across + r * 1.3); });
+    }
     const reach = Math.max(1500, Math.min(3400, eye.far * 2.6)), long = eye.far * tele, back = long * Math.cos(eye.pitch);
     const target = [eye.x, eye.y, Math.min(24, eye.far * 0.05)], from = [eye.x - Math.cos(eye.yaw) * back, eye.y - Math.sin(eye.yaw) * back, target[2] + long * Math.sin(eye.pitch)];
     need(eye.x + Math.cos(eye.yaw) * reach * 0.2, eye.y + Math.sin(eye.yaw) * reach * 0.2, calm() ? 1500 : Math.min(2300, reach * 0.72));
@@ -283,31 +335,31 @@ export const openCity = (stage, data) => {
     const wide = new Float32Array(view); // the plain ground reaches to the horizon
     for (let i = 0; i < 8; i++) wide[i] *= 9000;
     for (let i = 0; i < 4; i++) wide[12 + i] = view[i] * eye.x + view[4 + i] * eye.y + view[12 + i];
-    gl.uniform2f(FLAT.u.uMove, 0, 0);
+    gl.uniform2f(FLAT.u.uMove, 0, 0); gl.uniform3f(FLAT.u.uWorld, 9000, eye.x, eye.y);
     gl.uniformMatrix4fv(FLAT.u.uView, false, wide);
     gl.uniform3fv(FLAT.u.uEye, [(from[0] - eye.x) / 9000, (from[1] - eye.y) / 9000, from[2] / 9000]); gl.uniform1f(FLAT.u.uFar, frame.reach / 9000);
     gl.bindVertexArray(ground.a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.uniformMatrix4fv(FLAT.u.uView, false, view); gl.uniform3fv(FLAT.u.uEye, from); gl.uniform1f(FLAT.u.uFar, frame.reach);
+    gl.uniformMatrix4fv(FLAT.u.uView, false, view); gl.uniform3fv(FLAT.u.uEye, from); gl.uniform1f(FLAT.u.uFar, frame.reach); gl.uniform3f(FLAT.u.uWorld, 1, 0, 0);
     const seen = [...squares.values()].filter((s) => {
       if (!s.born) return false;
       const mx = s.move[0] + SIDE / 2 - from[0], my = s.move[1] - SIDE / 2 - from[1], d = Math.hypot(mx, my);
       return tele > 1.5 || d < frame.reach + SIDE && (d < SIDE * 1.5 || (mx * Math.cos(eye.yaw) + my * Math.sin(eye.yaw)) / d > 0.2);
     });
-    for (const s of seen) { gl.uniform2fv(FLAT.u.uMove, s.move); gl.bindVertexArray(s.flat.a); gl.drawElements(gl.TRIANGLES, s.flat.n, gl.UNSIGNED_INT, 0); }
+    if (shown < 1 || !air.whole) for (const s of seen) { gl.uniform2fv(FLAT.u.uMove, s.move); gl.bindVertexArray(s.flat.a); gl.drawElements(gl.TRIANGLES, s.flat.n, gl.UNSIGNED_INT, 0); }
 
     gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT);
     const grown = (s) => { const g = calm() ? 1 : Math.min(1, (t - s.born) / 900); return 1 - (1 - g) ** 3; }; // a new square grows out of the ground
     // Shadows: every house once more, laid flat on the ground away from the sun. The stencil sees to it that no spot gets dark twice.
     const s3 = unit(now.sun), fall = Math.min(1.7, Math.hypot(s3[0], s3[1]) / Math.max(s3[2], 0.05)), dir = Math.hypot(s3[0], s3[1]);
-    light(SHADE, time); gl.uniform3f(SHADE.u.uFall, (s3[0] / dir) * fall, (s3[1] / dir) * fall, 0); gl.uniform1f(SHADE.u.uDark, mix(0.34, 0.42, now.night));
+    light(SHADE, time); gl.uniform3f(SHADE.u.uFall, (s3[0] / dir) * fall, (s3[1] / dir) * fall, 0); gl.uniform1f(SHADE.u.uDark, mix(0.34, 0.42, now.night) * (1 - 0.6 * shown)); // the photo brings shadows of its own
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     gl.clear(gl.STENCIL_BUFFER_BIT); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
     for (const s of seen) { gl.uniform2fv(SHADE.u.uMove, s.move); gl.uniform1f(SHADE.u.uGrow, grown(s)); gl.bindVertexArray(s.house.a); gl.drawElements(gl.TRIANGLES, s.house.n, gl.UNSIGNED_INT, 0); }
     gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.clear(gl.DEPTH_BUFFER_BIT);
-    light(HOUSE, time); gl.uniform1f(HOUSE.u.uPick, pick);
+    light(HOUSE, time); gl.uniform1f(HOUSE.u.uPick, pick); gl.uniform1f(HOUSE.u.uFlat, tele > 6 && shown > 0.9 ? 1 : 0);
     for (const s of seen) { gl.uniform2fv(HOUSE.u.uMove, s.move); gl.uniform1f(HOUSE.u.uGrow, grown(s)); gl.bindVertexArray(s.house.a); gl.drawElements(gl.TRIANGLES, s.house.n, gl.UNSIGNED_INT, 0); }
     light(TREE, time); gl.uniform3fv(TREE.u.uLeaf, LEAF);
-    for (const s of seen) if (s.trees) { gl.uniform2fv(TREE.u.uMove, s.move); gl.uniform1f(TREE.u.uGrow, grown(s)); gl.bindVertexArray(s.tree.a); gl.drawArraysInstanced(gl.TRIANGLES, 0, crown.length / 4, s.trees); }
+    if (shown < 0.5) for (const s of seen) if (s.trees) { gl.uniform2fv(TREE.u.uMove, s.move); gl.uniform1f(TREE.u.uGrow, grown(s)); gl.bindVertexArray(s.tree.a); gl.drawArraysInstanced(gl.TRIANGLES, 0, crown.length / 4, s.trees); }
 
     if (plane.on && flight) { // it flies ahead of the camera
       const s = Math.min(1, flight.t * 1.04 + 0.05), e = s < 0.5 ? 4 * s ** 3 : 1 - (-2 * s + 2) ** 3 / 2;
@@ -320,7 +372,7 @@ export const openCity = (stage, data) => {
 
     // lights: cars, beams over the matches, the round of visits, snow
     const points = [], sheets = [], put = (list, x, y, z, s, red, green, blue, alpha) => list.push(x, y, z, s, red, green, blue, alpha);
-    if (eye.far < 1500) for (const s of seen) for (const car of s.cars) {
+    if (eye.far < 1500 && shown < 0.5) for (const s of seen) for (const car of s.cars) {
       if (!calm()) car.s += car.v * dt * car.way;
       if (car.s > car.long) car.s = 0; else if (car.s < 0) car.s = car.long;
       let rest = car.s;
@@ -349,7 +401,7 @@ export const openCity = (stage, data) => {
       const p = stops[i], n = stops[i + 1], d = Math.hypot(n.at[0] - p.at[0], n.at[1] - p.at[1]), high = Math.min(260, d * 0.22), many = Math.min(90, Math.ceil(d / 14));
       for (let k = 0; k <= many; k++) { const s = k / many, run = (s * many - time * 9) % 9; put(points, mix(p.at[0], n.at[0], s), mix(p.at[1], n.at[1], s), mix(p.tall, n.tall, s) + Math.sin(s * Math.PI) * high + 6, 3.2 * Math.max(1, eye.far / 500), 1, 0.8, 0.42, i === pick ? 0.95 : 0.25 + (Math.abs(run) < 1.5 ? 0.5 : 0)); }
     }
-    if (tele < 1.5) for (const s of flakes) { const L = 260, g = (v, o) => ((((v * L - o) % L) + L) % L) + o - L / 2; put(points, g(s[0] + time * 0.008 * s[3], from[0]), g(s[1], from[1]), g(s[2] - time * 0.02 * s[3], from[2]), 0.42 * s[3], 1, 1, 1, 0.75); }
+    if (tele < 1.5 && shown < 0.5) for (const s of flakes) { const L = 260, g = (v, o) => ((((v * L - o) % L) + L) % L) + o - L / 2; put(points, g(s[0] + time * 0.008 * s[3], from[0]), g(s[1], from[1]), g(s[2] - time * 0.02 * s[3], from[2]), 0.42 * s[3], 1, 1, 1, 0.75); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, now.night > 0.4 ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.useProgram(GLOW.p); gl.uniformMatrix4fv(GLOW.u.uView, false, view); gl.uniform1f(GLOW.u.uPixel, canvas.height * a * 0.5);
     gl.bindVertexArray(glowShape.a); gl.bindBuffer(gl.ARRAY_BUFFER, glowBuffer);
@@ -462,8 +514,9 @@ export const openCity = (stage, data) => {
     panel.querySelector("[data-rank]").textContent = m.rank;
     panel.querySelector("strong").textContent = m.name;
     panel.querySelector("[data-sub]").textContent = [m.sub, m.why].filter(Boolean).join(". ");
-    const link = panel.querySelector("a"), wish = panel.querySelector("[data-wish]");
+    const link = panel.querySelector("a"), wish = panel.querySelector("[data-wish]"), door = panel.querySelector("[data-street]");
     if (link) link.href = m.href;
+    if (door) door.href = door.dataset.street + m.id;
     if (wish) wish.value = wish.dataset.wish.replace("{near}", m.name && !/ \d$/.test(m.name) ? (document.documentElement.lang === "de" ? `, am liebsten nahe ${m.name}` : `, ideally near ${m.name}`) : "");
     panel.querySelector("[data-count]").textContent = m.i < stops.length ? `${m.i + 1}/${stops.length}` : "";
     stage.querySelectorAll("[data-show]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.show === m.i));
@@ -480,6 +533,7 @@ export const openCity = (stage, data) => {
     if (act === "next" || act === "back") { touring = false; stage.classList.remove("touring"); show((pick + (act === "next" ? 1 : stops.length - 1)) % stops.length); }
     if (act === "tour") { touring = !touring; stage.classList.toggle("touring", touring); if (touring) show(0); else wait = 0; }
     if (act === "level") flat();
+    if (act === "photo") { picture(); try { localStorage.setItem("reachpilot-photo", photo ? "on" : "off"); } catch { /* then only for this page */ } }
     if (act === "all") { touring = false; stage.classList.remove("touring"); overview(); }
   });
   stage.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => show(+b.dataset.show)));
@@ -512,19 +566,28 @@ export const openCity = (stage, data) => {
   const only = (ids) => { for (const m of stops) m.gone = Boolean(ids && !ids.has(String(m.id))); };
   const rank = (id, n) => { const m = stops.find((x) => String(x.id) === String(id)); if (m) { m.rank = n; m.sign.firstChild.textContent = n; } };
   const find = (id) => stops.findIndex((x) => String(x.id) === String(id));
-  const stop = () => { over = true; watch.disconnect(); workers.forEach((w) => w.terminate()); gl.getExtension("WEBGL_lose_context")?.loseContext(); };
+  const stop = () => { over = true; air?.stop(); watch.disconnect(); workers.forEach((w) => w.terminate()); gl.getExtension("WEBGL_lose_context")?.loseContext(); };
   const nearer = (by) => { mine(); goal.far = Math.max(90, Math.min(3600, goal.far * by)); };
   const flat = (on = !level) => {
     level = on;
     stage.classList.toggle("level", level);
+    stage.querySelectorAll('[data-act="level"]').forEach((b) => b.setAttribute("aria-pressed", level));
     mine();
     Object.assign(goal, level ? { yaw: eye.yaw + short(Math.PI / 2 - eye.yaw), pitch: 1.56, far: Math.min(Math.max(goal.far, 300), 900) } : { pitch: 0.5 });
     if (calm()) Object.assign(eye, goal);
     return level;
   };
-  const city = { show, overview, flat, only, rank, find, stop, nearer, look: (to) => { mine(); Object.assign(goal, to); }, tour: (on) => { if (on !== touring) stage.querySelector('[data-act="tour"]').click(); }, stops, get pick() { return pick; }, get state() { return { squares: squares.size, ready: [...squares.values()].filter((s) => s.born).length, density, slow, touring, eye }; } };
+  const picture = (on = !photo) => {
+    photo = on && Boolean(air);
+    stage.classList.toggle("photo", photo);
+    stage.querySelectorAll('[data-act="photo"]').forEach((b) => b.setAttribute("aria-pressed", photo));
+    if (credit) credit.hidden = !photo;
+    return photo;
+  };
+  picture(photo);
+  const city = { show, overview, flat, picture, only, rank, find, stop, nearer, look: (to) => { mine(); Object.assign(goal, to); }, tour: (on) => { if (on !== touring) stage.querySelector('[data-act="tour"]').click(); }, stops, get pick() { return pick; }, get state() { return { squares: squares.size, ready: [...squares.values()].filter((s) => s.born).length, density, slow, touring, eye, air: air?.state }; } };
   const asked = new URLSearchParams(location.search).get("at");
-  if (data.far) { eye.x = eye.y = goal.x = goal.y = 0; goal.far = data.far; } else show(Math.max(0, find(asked)), "still");
+  if (data.far) { eye.x = eye.y = goal.x = goal.y = 0; goal.far = data.far; } else show(data.first ?? Math.max(0, find(asked)), "still");
   requestAnimationFrame(draw);
   return city;
 };

@@ -1,9 +1,0 @@
-.demo-banner { background: var(--ink, #10223d); color: var(--bg, #fff); font-size: .85rem; padding: .45rem 2rem; }
-.demo-banner a { color: inherit; }
-[data-off]:is(a), form[data-off]:has(> button.secondary:only-child) { display: none; }
-a.concept { color: var(--ink); text-decoration: none; background: var(--accent-soft); border-color: transparent; padding: 1.2rem 1.3rem; }
-.demo-list { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
-@media print { .demo-banner { display: none; } }
-
-/* the assistant needs the server */
-.talk-open, .find-mic { display: none !important; }

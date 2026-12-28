@@ -18,8 +18,9 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData
 
 from reachpilot import watch
-from reachpilot.accounts import contacts_state, is_mine, load_mine, possible
+from reachpilot.accounts import contacts_state, google_key, is_mine, load_mine, possible
 from reachpilot.again import is_outdated
+from reachpilot.air import credits
 from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepare_in_background, run_in_background
 from reachpilot.choices import OPEN_DAYS, OPEN_HOURS, defaults, in_english, moved, questions_of, state_of
 from reachpilot.city import tile_at
@@ -32,7 +33,7 @@ from reachpilot.hours import odd_days
 from reachpilot.i18n import translator
 from reachpilot.instant import instant_profile
 from reachpilot.intake import filled, is_sibling, items, number, siblings
-from reachpilot.intent import micro_goal
+from reachpilot.intent import find_goals, micro_goal
 from reachpilot.me import load_me
 from reachpilot.models import MODES, TRACK_STATES, BlindRating, Blocked, Campaign, Document, Entry, Organisation, Post, Project
 from reachpilot.occasions import money
@@ -44,6 +45,7 @@ from reachpilot.rag import add_document, extract_text
 from reachpilot.said import speaker
 from reachpilot.send.policy import advice, is_legal_person
 from reachpilot.services import user_agent
+from reachpilot.short import in_short
 from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing, suitable
 from reachpilot.sources.base import Candidate
 from reachpilot.spelling import mended
@@ -52,7 +54,7 @@ from reachpilot.tour import centre_of, point_of
 from reachpilot.views import campaign_view, finds_of, progress_of, radar
 from reachpilot.ways import GROUPS, for_many, for_match, ways
 from reachpilot.ways import done as done_ways
-from reachpilot.where import first_words, places, searched
+from reachpilot.where import first_words, places, searched, wider
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 # after an update the browser must load the new scripts, not the ones it kept
@@ -176,18 +178,22 @@ def index(request: Request, session: Session = Depends(get_session)):
 @router.post("/campaigns")
 async def create(
     request: Request,
-    mode: str = Form("sales"),
+    mode: str = Form(""),
     concept: str = Form(""),
     description: str = Form(""),
     csv: UploadFile | None = File(None),
     session: Session = Depends(get_session),
 ):
+    if concept not in BY_ID and not mode and description.strip():  # sent before a goal was chosen: then the sentence decides
+        concept = next((h.id for h in find_goals(description, meaning=request.app.state.services.meaning)), "")
     if concept in BY_ID:
         mode = BY_ID[concept].mode
+    mode = mode or "sales"
     if mode not in MODES or not description.strip():
         chosen = {"concept": get(concept, mode).id, "description": description}
         return _index(request, session, 422, "Beschreibe bitte kurz, was du anbietest oder suchst.", chosen)
-    concept = micro_goal(mended(description), get(concept, mode).id)  # "Kitaplatz" said more than the goal that was clicked
+    read = mended(description) if mode == "job_application" else in_short(description)  # a job is called "Facharzt für Orthopädie"
+    concept = micro_goal(read, get(concept, mode).id)  # "Kitaplatz" said more than the goal that was clicked
     csv_text = ""
     if csv is not None and csv.filename:
         csv_text = (await csv.read()).decode("utf-8-sig", errors="replace")
@@ -222,6 +228,7 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
     extra = {
         "finds": finds_of(session, campaign_id),
         "elsewhere": _elsewhere(session, TargetProfile.model_validate_json(camp.profile_json)) if camp.profile_json else None,
+        "wider": wider(TargetProfile.model_validate_json(camp.profile_json)) if camp.profile_json and camp.mode != "job_application" else [],
         "new_since": new_since,
         "replies": len(
             set(
@@ -235,6 +242,7 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
         "around": radar(hits),
         "more": _unread(camp.progress) if camp.status != "running" else 0,
         "town": (town(request, hits) or {}) | {"part": True} if camp.status != "running" else None,
+        "street_photos": request.app.state.services.street is not None,
         "phones": len(has["phone"]) if camp.mode != "job_application" else 0,
         "outdated": camp.status == "ready" and bool(hits) and is_outdated(view["profile"]),
         "letters": sum(1 for o in has["address"] if o["message"] and o["message"]["body"] and o["message"]["channel"] == "letter"),
@@ -269,6 +277,7 @@ def town(request: Request, hits: list[dict], order: list[int] = (), most: int = 
         "start": centre_of(placed[0][1]["place"]) or placed[0][2],
         "matches": matches,
         "url": "/api/city/{x}/{y}?d=8",
+        "air": {"url": "/api/air/{z}/{x}/{y}", "by": credits()} if request.app.state.services.air else None,
         "v": templates.env.globals["static_version"],
         "only": only,
     }
@@ -556,6 +565,7 @@ def org(org_id: int, request: Request, session: Session = Depends(get_session)):
         "place": first.get("address", ""),
         "phone": first.get("phone", ""),
         "form": first.get("form", ""),
+        "street_photos": request.app.state.services.street is not None,
         "entries": (entries := history(session, org_id)),
         # who was only connected with has seen no offer yet: there the next step says what to write
         "again": ""
@@ -607,6 +617,7 @@ def show_settings(request: Request, session: Session, saved: str = "", contacts_
         "saved": saved,
         "contacts_error": contacts_error,
         "blocked": list(shown.values()),
+        "google_key": google_key(session),
         "can_backup": ":memory:" not in s.db_url and s.db_url != "sqlite://",
     }
     return render(request, "settings.html", 422 if contacts_error else 200, page="settings", s=s, usage=services.llm.usage, ua=user_agent(s), **extra)

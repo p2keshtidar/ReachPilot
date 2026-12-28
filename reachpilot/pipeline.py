@@ -18,7 +18,7 @@ from reachpilot.agent.research import OrgFacts, Reading, ResearchResult, contact
 from reachpilot.agent.skim import skim
 from reachpilot.agent.triage import sort_titles, suggest_terms
 from reachpilot.concepts import get, usual_places
-from reachpilot.dedupe import SHARED_DOMAINS, all_keys, call_title, dedupe_key, merge_candidates, name_key, registrable_domain
+from reachpilot.dedupe import all_keys, call_title, dedupe_key, every_firm_once, merge_candidates, name_key, same_house, slug
 from reachpilot.desk import blocked_keys, note, set_due, set_state, track_of
 from reachpilot.embed import Embedder, fold
 from reachpilot.facts import knows
@@ -29,7 +29,9 @@ from reachpilot.live import CHOSEN, FITS, NAMES, OUT, READ, Board
 from reachpilot.llm.turns import behind
 from reachpilot.me import Me
 from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score, Track
+from reachpilot.named import OFFICES, family, kinds_in, may_have
 from reachpilot.occasions import headline
+from reachpilot.opendata import NotYet
 from reachpilot.path import person_of
 from reachpilot.people import decision_makers, hello
 from reachpilot.power import HINT, on_battery
@@ -55,8 +57,10 @@ from reachpilot.send.policy import ALLOWED_EMAIL_BASIS, check_send, decide_chann
 from reachpilot.services import Services
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.csv_import import CSVSource
-from reachpilot.sources.exact import rules_of
+from reachpilot.sources.exact import EXACT, rules_of
+from reachpilot.sources.own_map import matches
 from reachpilot.web.fetcher import start_url
+from reachpilot.web.site import SHARED_DOMAINS, page_of, registrable_domain
 from reachpilot.writer import write_message
 
 log = logging.getLogger(__name__)
@@ -68,7 +72,24 @@ READERS = 6  # websites read at the same time
 RARE = 5  # with fewer places of a rare kind the search also asks the usual ones
 TRAVELS = 100  # km that a firm drives to a building site, if there is hardly any tender nearby
 NEARBY, FARTHEST = 10, 50  # km around a town. Who asks for less than ten wants something close by and gets nothing farther
+WEEKLY = {"sport", "school", "course", "social"}  # nobody trains that far away: shown only if there is nothing at all, but some trips are worth it
+TRIPS = {"Skigebiet", "Rodelbahn", "Wasserskianlage", "Pferderennbahn", "Kutschfahrten", "Ballonfahrten", "Flugschule", "Ferienlager", "Paintball"}
+ASK_THERE = dict.fromkeys(
+    ("Zulassungsstelle", "Ausländerbehörde", "Jugendamt", "Sozialamt", "Gesundheitsamt", "Veterinäramt", "Jobcenter", "Stadtwerke"), "Rathaus"
+) | {"Bereitschaftspraxis": "Notaufnahme", "Mieterverein": "Verbraucherzentrale"}
+CLOSE_BY = OFFICES | {"Mieterverein", "Bereitschaftspraxis", "Notaufnahme"}  # those of another county are not in charge or too far away
+TOWN_HALL = re.compile(r"rathaus|(?:stadt|gemeinde|kreis)verwaltung|b(?:ü|ue)rger(?:amt|b(?:ü|ue)ro|service)$|landratsamt|kreishaus", re.I)
+IN_TOWN = 15  # km
+FOR_A_CHILD = re.compile(r"\b(?:kind|kinder|kindern|kindes|baby|babys|saeugling\w*|sohn|tochter|enkel\w*|jugendlich\w*|teenager)\b|kinder")
+CHILDREN_ONLY = re.compile(r"kinder(?!wunsch)(?!.*erwachsen)|p(?:ä|ae)diat", re.I)
+NEAR_ENOUGH = "Weiter weg als nötig: In der Nähe gibt es genug"
+ANY_FACTORY = re.compile(r'\["man_made"~"[^"]*\(works\)[^"]*",i\]')  # it may make circuit boards or biscuits
+SCARCE, AFAR = 3, 100  # with fewer places of a kind within fifty km, the nearest ones within a hundred are shown too
 POOL = 400  # candidates taken from each source before the shortlist
+TO_A_FIRM = ("sponsors", "donate", "investors", "suppliers")  # bases of goals where somebody decides for all branches of a firm
+ASKING = 9.0  # seconds within which the map, the job boards and the open data have to answer a quick search
+LOOKING = 11.0  # seconds after which a quick search stops looking behind start pages: reading and checking has to fit into twenty
+DONE = 16.0  # and after which nobody waits for a website any more. Who has not answered by then would hardly have answered in time
 
 
 def _log(session: Session, camp: Campaign, line: str, progress: Callable[[str], None] | None) -> None:
@@ -81,6 +102,18 @@ def _log(session: Session, camp: Campaign, line: str, progress: Callable[[str], 
 
 NOT_FOR_CUSTOMERS = "Im Kundenmodus ist diese Quelle aus, denn ihre Regeln erlauben keine Arbeit für Kunden"
 PLACES = {"map": "openstreetmap", "awards": "vergabe", "research": "cordis", "calls": "ausschreibungen"}
+
+
+_ASKED = ThreadPoolExecutor(max_workers=16, thread_name_prefix="source")
+
+
+def _timely(find: Callable, until: float) -> Callable:
+    """A source that hangs must not hold up the search: whoever waits for matches gets what the others have found."""
+
+    def ask(profile: TargetProfile, limit: int) -> list[Candidate]:
+        return _ASKED.submit(find, profile, limit).result(timeout=max(3.0, until - time.monotonic()))
+
+    return ask
 
 
 def _sources_for(camp: Campaign, profile: TargetProfile, services: Services) -> list:
@@ -233,7 +266,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             profile.reading = READING
             camp.profile_json = profile.model_dump_json()
         _log(session, camp, f"Zielprofil: {profile.offer_summary}", progress)
-        said = " , ".join([profile.offer_summary if camp.mode == "inquiry" else "", *profile.must_have, *profile.keywords, *profile.nice_to_have])
+        # what would only be nice narrows nothing: whoever introduces themselves to the neighbours does not mean cafés with regional food
+        said = " , ".join([profile.offer_summary if camp.mode == "inquiry" else "", *profile.must_have, *profile.keywords])
         if (kinds := narrowed(profile.industries, said, freely=camp.mode == "inquiry")) != profile.industries:
             profile.industries = kinds  # whoever writes "persisches Restaurant" among the needs wants no other restaurants at all
             camp.profile_json = profile.model_dump_json()
@@ -241,7 +275,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     except Exception as e:
         raise _Abort(f"Zielprofil fehlgeschlagen: {e}") from e
 
-    limit = limit or profile.max_results
+    limit, began = limit or profile.max_results, time.monotonic()
     fast = services.quick and not profile.thorough
     board = services.live.start(camp.id)
     matcher = Hurry(services.matcher, 2.5) if fast and services.matcher else None
@@ -252,6 +286,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     for src in sources_now:
         try:
             find = getattr(src, "search_quick", src.search) if fast else src.search
+            if fast and not profile.supply:
+                find = _timely(find, began + ASKING)
             found = find(profile, POOL)
             _log(session, camp, f"{src.name}: {len(found)} Treffer", progress)
             if src.name == "openstreetmap" and len(found) < FEW and NEARBY <= profile.radius_km < FARTHEST:
@@ -260,14 +296,25 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
                 found += _proven_farther(session, camp, profile, find, found, progress)
             if src.name in ("ausschreibungen", "vergabe") and len(found) < RARE and NEARBY <= profile.radius_km < TRAVELS and not profile.supply:
                 found += _farther(session, camp, profile, find, found, progress, TRAVELS)
+            if src.name == "openstreetmap":
+                _others_have_to_show_it(profile, found)
             if src.name == "openstreetmap" and len(found) < RARE and (others := _others(camp, profile)):
                 found += _ask_others(session, camp, profile, others, find, found, progress)
+            if hasattr(src, "file") and 2 * NEARBY < profile.radius_km < AFAR:
+                found += _from_afar(session, camp, profile, find, found, progress)
+            if src.name == "openstreetmap" and camp.mode == "inquiry":
+                found += _ask_the_town_hall(session, camp, profile, find, found, progress)
+                found = _for_adults(camp, profile, found)
             if profile.keywords and found and found[0].raw.get("occasion"):
                 found = sort_by_topic(profile.keywords, found, matcher)
                 _log(session, camp, f"{len(found)} davon passen zum Thema {', '.join(profile.keywords[:3])}", progress)
             if found and found[0].raw.get("_partial"):
                 _log(session, camp, "Die Karte antwortet gerade langsam. Das ist eine Auswahl, eine spätere Suche findet mehr", progress)
             cands += found
+        except NotYet as e:
+            _log(session, camp, str(e), progress)
+        except TimeoutError:
+            _log(session, camp, f"{src.name}: antwortet gerade nicht", progress)
         except Exception as e:  # one failing source must not stop the run
             _log(session, camp, f"{src.name}: Fehler ({type(e).__name__}: {e})", progress)
 
@@ -300,13 +347,15 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     pool = [c for c in shortlist(cands, profile, services) if not (all_keys(c) & existing)]
     with_reason = [c for c in pool if c.raw.get("occasion")]
     pool = [c for c in pool if not c.raw.get("occasion")]
+    if camp.mode == "sales" or profile.from_map or get(camp.concept, camp.mode).base in TO_A_FIRM:
+        pool = every_firm_once(pool)
     if len(pool) > limit and any(c.source == "openstreetmap" for c in pool):
         _log(session, camp, "Ich überfliege die Startseiten und suche nach dem, was dir wichtig ist", progress)
         pool, read, good = skim(
             pool,
             profile,
             services.fetcher,
-            **({"seconds": SKIM_SECONDS} if fast else {}),
+            **({"seconds": SKIM_SECONDS, "until": began + LOOKING} if fast else {}),
             seen=lambda c, good: board.mark(c, NAMES if good else READ),
         )
         if read:
@@ -327,6 +376,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     sources = services.sources
     if fast:
         seconds = SEEK_SECONDS if any(c.raw.get("occasion") for c in new) else READ_SECONDS
+        seconds = max(3.5, min(seconds, DONE - (time.monotonic() - began)))
         if profile.supply and services.business:
             seconds = ORDER_SECONDS
         places = Places(new, services.sources, max(READ_SECONDS, seconds - 1.5))
@@ -336,17 +386,19 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             readings = _with_address(readings, new, limit, sources)
     else:
         readings = zip(new, _read_all(new, profile, services), strict=True)
-    homes: dict[str, str] = {}  # start page -> who came first
+    homes: dict[str, list[Candidate]] = {}  # start page -> whose it is
     for cand, reading in readings:
         try:
             read = reading.result()
             if cand.raw.get("occasion") and dedupe_key(cand) in existing:  # known only since its website was found
                 continue
-            if read.pages and not call_title(cand):  # two banks have merged, and both old addresses lead to the same website
-                first = homes.setdefault(read.pages[0].url.rstrip("/"), cand.name)
-                if first != cand.name:
-                    _log(session, camp, f"{cand.name}: gleiche Website wie {first}", progress)
+            home = page_of(read.pages[0].url if read.pages else cand.website)  # some websites do not want to be read, but their address says enough
+            if home and not call_title(cand):  # two banks have merged, and both old addresses lead to the same website
+                others = homes.setdefault(home, [])
+                if twin := next((c for c in others if c.name != cand.name and (camp.mode == "sales" or same_house(c, cand))), None):
+                    _log(session, camp, f"{cand.name}: gleiche Website wie {twin.name}", progress)
                     continue
+                others.append(cand)
             item = _check(session, camp, profile, cand, read, services, sources, fast, matcher)
             _show(session, camp, cand, board)
             if item:
@@ -355,6 +407,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         except Exception as e:  # one organisation must not stop the run
             session.rollback()
             _log(session, camp, f"✗ {cand.name}: {type(e).__name__}: {e}", progress)
+    if any(c.raw.get("_afar") for c in cands):
+        _no_farther_than_needed(session, camp)
     rescore_campaign(session, camp.id)
 
     to_write = sorted(to_write, key=lambda x: -x[0])[: None if fast else profile.max_drafts]  # without the model a text costs nothing
@@ -462,11 +516,15 @@ def shortlist(cands: list[Candidate], profile: TargetProfile, services: Services
 
 
 def _others(camp: Campaign, profile: TargetProfile) -> list[str]:
-    """The usual kinds of places of the goal, when somebody asked for a rarer one by name: a gym may have a court for badminton."""
-    plan = get(camp.concept, camp.mode)
-    rare = [i for i in profile.industries if rules_of(i)]
-    usual = [i for i in plan.industries or usual_places(camp.concept) if i not in profile.industries]
-    return usual if rare and len(rare) == len(profile.industries) and camp.mode == "inquiry" and len(rare) == 1 else []
+    """The usual kinds of places of the goal, when somebody asked for a rarer one by name: a gym may have a court for badminton, and an internist may
+    know about hormones. But no advice centre is an immigration office."""
+    if camp.mode != "inquiry" or len(profile.industries) != 1 or not rules_of(profile.industries[0]):
+        return []
+    rare = EXACT.get(fold(profile.industries[0]))
+    usual = get(camp.concept, camp.mode).industries or usual_places(camp.concept)
+    if rare.name in CLOSE_BY:  # every practice names the doctor on call, and is none
+        return []
+    return [i for i in usual if i not in profile.industries and (may_have(i, rare) or family(i) == "health")]
 
 
 def _ask_others(
@@ -474,7 +532,7 @@ def _ask_others(
 ) -> list[Candidate]:
     """Whoever offers it without being called so has to show it on the website: the rare kind becomes a need."""
     thing, known = profile.industries[0], {c.source_url for c in have}
-    if thing not in profile.must_have:
+    if not any(slug(thing) in slug(need) for need in profile.must_have):  # "Brazilian Jiu Jitsu" says it already
         profile.must_have = [*profile.must_have, thing]
         camp.profile_json = profile.model_dump_json()
     try:
@@ -484,7 +542,99 @@ def _ask_others(
         return []
     if more:
         _log(session, camp, f"Auf der Karte stehen nur wenige. Ich frage auch: {', '.join(others)}", progress)
+    for cand in more:
+        cand.raw["_instead"] = thing  # nobody is shown who says nothing about it
     return more
+
+
+def _for_adults(camp: Campaign, profile: TargetProfile, found: list[Candidate]) -> list[Candidate]:
+    """An adult gets no hormones from a paediatrician, even if the website speaks of endocrinology."""
+    kinds = [k for k in profile.industries if rules_of(k) and family(k) == "health"]
+    if not kinds or FOR_A_CHILD.search(fold(" ".join([camp.description, *profile.industries, *profile.must_have, *profile.nice_to_have]))):
+        return found
+
+    def children_only(c: Candidate) -> bool:
+        fields = {f.strip() for f in str(c.raw.get("healthcare:speciality") or "").split(";")}
+        return bool(CHILDREN_ONLY.search(c.name)) or fields <= {"paediatrics", "pediatrics", "child_psychiatry"}
+
+    return [c for c in found if not children_only(c)]
+
+
+def _others_have_to_show_it(profile: TargetProfile, found: list[Candidate]) -> None:
+    """Hypnosis was asked for, and the psychotherapists come along because some of them offer it: whoever does not say so is left out."""
+    rare = [k for k in profile.industries if rules_of(k)]
+    if profile.mode != "inquiry" or len(rare) != 1:
+        return
+    thing = next((w for w in profile.must_have if any(k == rare[0] for k, _, _ in kinds_in(fold(w)))), "")
+    if thing:
+        rules = [r for r in rules_of(rare[0]) if not ANY_FACTORY.fullmatch(r)]
+        for cand in found:
+            if not any(matches(r, cand.raw) for r in rules):
+                cand.raw["_instead"] = thing
+
+
+def _ask_the_town_hall(session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress) -> list[Candidate]:
+    """The office of the next county is not in charge. If the map knows none here, the town hall knows where it is."""
+    office = profile.industries[0] if len(profile.industries) == 1 else ""
+    if office not in ASK_THERE or profile.must_have or any((c.distance_km or 0) <= IN_TOWN for c in have):
+        return []
+    there = ASK_THERE[office]
+    try:
+        halls = find(profile.model_copy(update={"radius_km": IN_TOWN, "industries": [there]}), POOL)
+    except Exception as e:  # what was found is still good
+        log.warning("%s not asked: %s", there, e)
+        return []
+    known = {c.source_url for c in have}
+    halls = [c for c in halls if there != "Rathaus" or c.raw.get("amenity") == "townhall" or TOWN_HALL.search(c.name)]
+    more = sorted((c for c in halls if c.source_url not in known), key=lambda c: c.distance_km or 0)[:SCARCE]
+    if more:
+        _log(session, camp, f"{office} steht hier nicht auf der Karte. Wer weiterhilft: {there}", progress)
+    return more
+
+
+def _from_afar(session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress) -> list[Candidate]:
+    """Within fifty kilometres the map knows hardly any well driller. The nearest ones beyond are worth more than an empty page."""
+    rare = [k for k in profile.industries if rules_of(k)]
+    if not rare or camp.mode != "inquiry" or any(k in CLOSE_BY for k in rare):
+        return []
+    enough = 1 if any(family(k) in WEEKLY and k not in TRIPS for k in rare) else SCARCE
+    on_the_map = any(knows(w) for w in profile.must_have)
+
+    def right(c: Candidate) -> bool:
+        return map_proof(profile, c) > 0 if on_the_map else "_instead" not in c.raw
+
+    if sum(map(right, have)) >= enough:
+        return []
+    known = {c.source_url for c in have}
+    try:
+        wider = find(profile.model_copy(update={"radius_km": AFAR, "industries": rare}), POOL)
+    except Exception as e:  # what is nearby is still good
+        log.warning("search from afar failed: %s", e)
+        return []
+    more = sorted((c for c in wider if c.source_url not in known and right(c)), key=lambda c: c.distance_km or 0)[:SCARCE]
+    for cand in more:
+        cand.raw["_afar"] = True
+    if more:
+        _log(session, camp, f"Bis {FARTHEST} km gibt es davon kaum etwas, deshalb auch bis {AFAR} km gesucht ({len(more)} weitere)", progress)
+    return more
+
+
+def _no_farther_than_needed(session: Session, camp: Campaign) -> None:
+    """The websites nearby have been read, and some of them offer it although the map did not say so: then nobody has to drive eighty kilometres."""
+    both = select(Organisation, FitResult).join(FitResult, FitResult.organisation_id == Organisation.id)
+    near, afar = 0, []
+    for org, fit in session.exec(both.where(Organisation.campaign_id == camp.id)).all():
+        judged = Fit.model_validate_json(fit.data_json) if fit.data_json else None
+        if not judged or judged.rejected:
+            continue
+        if '"_afar": true' in org.raw_json:
+            afar.append((judged.value, fit, judged))
+        elif all(c["verdict"] in ("yes", "likely") for c in judged.criteria):
+            near += 1
+    for _, fit, judged in sorted(afar, key=lambda x: -x[0])[max(0, SCARCE - near) :]:
+        fit.data_json = judged.model_copy(update={"rejected": True, "value": 0.1, "reason": NEAR_ENOUGH}).model_dump_json()
+        session.add(fit)
+    session.commit()
 
 
 def _farther(session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress, most: int = 0) -> list[Candidate]:
@@ -520,7 +670,8 @@ def _next_door(
     farther = max(50, 2 * profile.radius_km) if titles == profile.job_titles else profile.radius_km
     wider, known = profile.model_copy(update={"job_titles": titles, "radius_km": farther}), {c.source_url for c in have}
     try:
-        found = [c for src in _sources_for(camp, profile, services) for c in src.search(wider, POOL) if c.source_url not in known]
+        boards = [_timely(src.search, time.monotonic() + 6) for src in _sources_for(camp, profile, services)]
+        found = [c for ask in boards for c in ask(wider, POOL) if c.source_url not in known]
     except Exception as e:  # what was found so far is still good
         log.warning("wider search failed: %s", e)
         return []
@@ -991,6 +1142,8 @@ def rescore_campaign(session: Session, campaign_id: int) -> bool:
             reasons = [r for r in reasons if r != "Sucht aktuell Personal"]
         fit = session.exec(select(FitResult).where(FitResult.organisation_id == org.id)).first()
         on_map = org.source == "openstreetmap" and not fitted  # thumbs up and down say more than the map
+        if shops := re.search(r'"_branches": (\d+)', org.raw_json):
+            reasons = [f"{shops[1]} Standorte in der Nähe", *reasons]
         value, reasons = _blend(value, reasons, fit.data_json if fit else None, '"occasion"' in org.raw_json, on_map)
         score.value, score.reasons_json = value, json.dumps(reasons, ensure_ascii=False)
         session.add(score)

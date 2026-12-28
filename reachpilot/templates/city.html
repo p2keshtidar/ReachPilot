@@ -8,15 +8,16 @@
   <p class="city-wait" role="status">{{ t('city_wait') }}</p>
   <div class="city-top">
     <a class="button secondary" href="/campaigns/{{ c.id }}">← {{ t('results') }}</a>
+    <div class="city-views">{% if city.air %}<button type="button" data-act="photo" aria-pressed="true" title="{{ t('town_photo_help') }}">{{ t('town_photo') }}</button>{% endif %}<button type="button" data-act="level" aria-pressed="false" title="{{ t('town_flat') }}">2D</button></div>
     <label class="city-hour"><span class="sr">{{ t('city_hour') }}</span><span aria-hidden="true">☾</span><input type="range" min="0" max="1" step="0.01"><span aria-hidden="true">☀</span></label>
   </div>
   <div class="city-card">
     <button type="button" class="round" data-act="back" aria-label="{{ t('city_back') }}">‹</button>
     <div class="city-who" aria-live="polite"><p><b data-rank></b> <strong></strong> <span class="muted small" data-count></span></p><p class="muted small" data-sub></p></div>
     <button type="button" class="round" data-act="next" aria-label="{{ t('city_next') }}">›</button>
-    <div class="city-do"><a class="button go">{{ t('today_look') }}</a><button type="button" class="secondary" data-act="tour"><span class="off">{{ t('city_tour') }}</span><span class="on">{{ t('city_stop') }}</span></button><button type="button" class="secondary" data-act="all">{{ t('city_all') }}</button><button type="button" class="secondary flat-map" data-act="level" title="{{ t('town_flat') }}">2D</button></div>
+    <div class="city-do"><a class="button go">{{ t('today_look') }}</a>{% if street_photos %}<a class="button secondary" data-street="/campaigns/{{ c.id }}/street?at=">{{ t('reach_street') }}</a>{% endif %}<button type="button" class="secondary" data-act="tour"><span class="off">{{ t('city_tour') }}</span><span class="on">{{ t('city_stop') }}</span></button><button type="button" class="secondary" data-act="all">{{ t('city_all') }}</button></div>
   </div>
-  <p class="city-source small">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org" rel="noopener">OpenMapTiles</a>, <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a></p>
+  <p class="city-source small"><span data-air></span>© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org" rel="noopener">OpenMapTiles</a>, <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a></p>
   <p class="city-none">{{ t('city_none') }}</p>
 </section>
 <script type="application/json" id="city-data">{{ city|tojson }}</script>

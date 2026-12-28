@@ -4,10 +4,10 @@
 # widened, because they called right matches wrong: "Schildkröten" for reptiles, "Flachdächer" for "Flachdach". After every match of a run had been
 # read by eye, 49 patterns were rewritten, most of them stricter, because they called wrong matches right: any "Beratung" for a consultant.
 firms-person-stelle-finden	Teilzeit	Buchhalterin Teilzeit in Kassel, gern Homeoffice	buchhalt|accounting|finanz
-firms-person-stelle-finden	Werkstudent	Werkstudent Informatik Frankfurt	informatik|software|\bit\b|entwickl|data|daten
+firms-person-stelle-finden	Werkstudent	Werkstudent Informatik Frankfurt	informati|software|\bit\b|entwickl|data|daten|devops|systems|digital|cyber|cloud|\bki\b|\bai\b|\btech
 firms-person-stelle-finden	Minijob	Minijob als Kellner in Mainz am Wochenende	kellner|service|gastro|bedienung
 firms-person-stelle-finden	Ausbildung	Ausbildung Mechatroniker in Dortmund	mechatronik
-firms-person-stelle-finden	Praktikum	Pflichtpraktikum Marketing in Hamburg	marketing
+firms-person-stelle-finden	Praktikum	Pflichtpraktikum Marketing in Hamburg	marketing|social media|content|kommunikation|communication
 firms-person-stelle-finden		Ich bin Pflegefachkraft und suche eine Stelle in Mainz, ohne Nachtdienst	pflege
 firms-person-initiativ-bewerben	Im Handwerk	Zimmerer in Freiburg	zimmer|holzbau|"craft": "carpenter
 firms-person-initiativ-bewerben	In der Gastronomie	Koch in Leipzig, am liebsten vegane Küche	vegan

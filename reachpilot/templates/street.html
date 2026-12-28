@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ t('street_title') }} – ReachPilot{% endblock %}
+{% block main %}
+<h1 class="sr">{{ t('street_title') }}: {{ c.description }}</h1>
+<section class="city street" id="street" aria-label="{{ t('street_title') }}" data-go="{{ t('street_go') }}" data-winds="{{ t('street_winds') }}" data-photo="{{ t('street_photo') }}" data-none="{{ t('street_none') }}" data-failed="{{ t('street_failed') }}" data-weak="{{ t('street_weak') }}" data-near="{{ t('street_near') }}">
+  <div class="city street-above"><canvas></canvas><div class="city-signs"></div><p class="city-source small"><span data-air></span>© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org" rel="noopener">OpenMapTiles</a>, <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a></p></div>
+  <canvas class="street-photo" tabindex="0" role="application" aria-label="{{ t('street_keys') }}"></canvas>
+  <div class="city-signs own"></div>
+  <div class="street-ways"></div>
+  {% if street.key %}<iframe title="Google Street View" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen allow="fullscreen; accelerometer; gyroscope"></iframe>{% endif %}
+  <p class="city-wait" role="status">{{ t('street_wait') }}</p>
+  <div class="street-none"><strong></strong><p><span class="from-above">{{ t('street_above') }}</span><span class="from-google">{{ t('street_google_has') }}</span></p>
+    <p><a class="button go" data-google target="_blank" rel="noopener noreferrer">{{ t('street_google') }}</a> <button type="button" class="secondary" data-act="near" hidden></button></p>
+    {% if not street.key %}<p class="small">{{ t('street_key_hint') }} <a href="/settings#streets">{{ t('street_key_go') }}</a></p>{% endif %}</div>
+  <div class="city-top">
+    <a class="button secondary" href="/campaigns/{{ c.id }}">← {{ t('results') }}</a>
+    {% if street.key %}<div class="street-mode" role="group" aria-label="{{ t('street_source') }}"><button type="button" data-mode="free" aria-pressed="true">{{ t('street_free') }}</button><button type="button" data-mode="google" aria-pressed="false">Google</button></div>{% endif %}
+    <div class="street-tools"><button type="button" class="round" data-act="north" aria-label="{{ t('street_north') }}" title="{{ t('street_north') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="n" d="M16 4 21 16H11Z"/><path d="M16 28 11 16h10Z"/></svg></button><button type="button" class="round" data-act="in" aria-label="{{ t('street_in') }}">+</button><button type="button" class="round" data-act="out" aria-label="{{ t('street_out') }}">−</button></div>
+  </div>
+  <canvas class="street-plan" role="img" aria-label="{{ t('street_plan') }}" title="{{ t('street_plan') }}"></canvas>
+  <div class="city-card">
+    <button type="button" class="round" data-act="back" aria-label="{{ t('city_back') }}">‹</button>
+    <div class="city-who" aria-live="polite"><p><b data-rank></b> <strong></strong> <span class="muted small" data-count></span></p><p class="muted small" data-sub></p></div>
+    <button type="button" class="round" data-act="next" aria-label="{{ t('city_next') }}">›</button>
+    <div class="city-do"><a class="button go">{{ t('today_look') }}</a><a class="button secondary" data-google target="_blank" rel="noopener noreferrer">{{ t('street_google') }}</a></div>
+  </div>
+  <p class="city-source small"><span data-by></span>, <a data-licence rel="noopener" target="_blank"></a>, <a data-from rel="noopener" target="_blank"></a></p>
+</section>
+<script type="application/json" id="street-data">{{ street|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/street.js?v={{ static_version }}"></script>{% endblock %}

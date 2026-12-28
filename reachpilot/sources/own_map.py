@@ -16,7 +16,6 @@ from pathlib import Path
 import httpx
 
 from reachpilot.addresses import from_tags
-from reachpilot.dedupe import registrable_domain
 from reachpilot.embed import fold
 from reachpilot.geo import Point, at_postcode, at_town, km_between
 from reachpilot.homepage import plain, split_name
@@ -27,6 +26,7 @@ from reachpilot.sources.exact import EXACT, is_other, is_strict
 from reachpilot.sources.kinds import NAMED, of_kind, osm_filters
 from reachpilot.sources.osm import OSMSource
 from reachpilot.sources.tiles import GROUPS, conditions
+from reachpilot.web.site import registrable_domain
 
 log = logging.getLogger(__name__)
 STATES = set(
@@ -82,6 +82,9 @@ def matches(rule: str, tags: dict[str, str]) -> bool:
     return bool(tests) and all(k in tags and (not how or (tags[k] == v if how == "=" else v.search(tags[k]))) for k, how, v in tests)
 
 
+MOST_KM = 100  # a file answers that in a second or two, the public servers do not
+
+
 def kinds_on_map(kind: str, tags: dict[str, str]) -> bool:
     """Whether the map files a place under this kind. What only its name suggests does not count here, nor what is merely possible."""
     exact = EXACT.get(fold(kind))
@@ -90,9 +93,9 @@ def kinds_on_map(kind: str, tags: dict[str, str]) -> bool:
 
 def named_so(kind: str, tags: dict[str, str]) -> bool:
     """Whether the name of a place says that it is of this kind, and nothing speaks against it. Where others offer the same (~ in the table), the
-    names are only a guess: a piano shop may move pianos."""
+    patterns are only a guess, a piano shop may move pianos: there the name has to say the word itself, as "Musterhaus" does."""
     exact = EXACT.get(fold(kind))
-    if not exact or not exact.alone or not tags.get("name") or is_other([kind], tags):
+    if not exact or not tags.get("name") or is_other([kind], tags) or not (exact.alone or exact.called(fold(tags["name"]))):
         return False
     return any('"name"' in r and matches(r, tags) for r in exact.rules)
 
@@ -234,7 +237,7 @@ class OwnMap(OSMSource):
 
     def _elements(self, region: str, profile: TargetProfile) -> tuple[float, float, list[dict]]:
         lat, lon = self._geocode(region)
-        area = Area(self._around(lat, lon, min(profile.radius_km, 50)))
+        area = Area(self._around(lat, lon, min(profile.radius_km, MOST_KM)))
         found = sorted(area.of(profile.industries, profile.keywords))
         return lat, lon, [dict(zip(("type", "id", "lat", "lon"), area.rows[i][:4], strict=True)) | {"tags": area.tags[i]} for i in found]
 
@@ -268,7 +271,7 @@ class OwnMap(OSMSource):
         from reachpilot.agent.fit import proofs  # both need the names of the map
         from reachpilot.facts import knows, on_map
 
-        rows = {row[:2]: row for region in profile.regions[:3] for row in self._around(*self._geocode(region), min(profile.radius_km, 50))}
+        rows = {row[:2]: row for region in profile.regions[:3] for row in self._around(*self._geocode(region), min(profile.radius_km, MOST_KM))}
         area, needs = Area(list(rows.values())), profile.must_have
         found = [area.tags[i] for i in area.of(profile.industries, profile.keywords)]
         return {

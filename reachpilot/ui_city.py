@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from sqlmodel import Session
 
+from reachpilot.air import LEVELS
 from reachpilot.city import ZOOM
 from reachpilot.concepts import get
 from reachpilot.db import get_session
@@ -24,7 +25,24 @@ def city(campaign_id: int, request: Request, session: Session = Depends(get_sess
     if not data:
         raise HTTPException(404, "Bei dieser Suche kennt die Karte keine Orte.")
     camp = session.get(Campaign, campaign_id)
-    return render(request, "city.html", page="campaign", c=view, city=data, door=get(camp.concept, camp.mode).door)
+    photos = request.app.state.services.street is not None
+    return render(request, "city.html", page="campaign", c=view, city=data, door=get(camp.concept, camp.mode).door, street_photos=photos)
+
+
+@router.get("/api/air/{z}/{x}/{y}")
+def photo(z: int, x: int, y: int, request: Request, n: int = 0) -> Response:
+    """An aerial photo of a square of the map, of the first, second ... office that has photographed there."""
+    source = request.app.state.services.air
+    if source is None or z not in LEVELS or not (0 <= x < 2**z and 0 <= y < 2**z) or not 0 <= n < 4:
+        raise HTTPException(404)
+    try:
+        office, content, others = source.photo(z, x, y, n)
+    except IndexError as e:
+        raise HTTPException(404) from e
+    except (httpx.HTTPError, ValueError) as e:
+        raise HTTPException(502, "Das Luftbild lädt gerade nicht.") from e
+    whose = {"X-Office": office, "X-Others": str(others)}
+    return Response(content, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=604800"} | whose)
 
 
 @router.get("/api/city/{x}/{y}")

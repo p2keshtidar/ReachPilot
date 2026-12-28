@@ -18,7 +18,7 @@ data/*.db
 .vscode/
 .idea/
 
-# online demo, built by scripts/build_demo.py
+# built packages
 dist/
 
 # map squares for scripts/train_spots.py, loaded again when needed

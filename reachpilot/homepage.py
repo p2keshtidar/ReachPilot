@@ -9,10 +9,10 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, wait
 from urllib.parse import urlsplit
 
-from reachpilot.dedupe import SHARED_DOMAINS, registrable_domain
 from reachpilot.embed import fold
 from reachpilot.security import is_public
 from reachpilot.web.fetcher import Fetcher, PageResult
+from reachpilot.web.site import SHARED_DOMAINS, registrable_domain
 
 _FORM = r"(?:g?gmbh|mbh|ag|kgaa|kg|ohg|ug|se|eg|gbr|e\.? ?k\.?|e\.? ?v\.?|ltd|inc|b\.?v|kdoer|aoer|gesellschaft mit beschraenkter haftung)"
 _LEGAL = re.compile(rf"\b{_FORM}(?: ?& ?co\.? ?{_FORM})?(?=[\s,.)]|$)")

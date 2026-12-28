@@ -4,12 +4,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exception_handlers import http_exception_handler
 
-from reachpilot import __version__, intent, replies, watch
+from reachpilot import __version__, watch
 from reachpilot.db import init_db
 from reachpilot.said import speaker
 from reachpilot.security import LocalOnly
 from reachpilot.services import Services, make_services
 from reachpilot.settings import Settings, get_settings
+from reachpilot.start import read_everything
 
 
 def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
@@ -35,8 +36,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
 
             with Session(app.state.engine) as session:
                 seed_demo_documents(session, app.state.services.embedder)
-        for learn in (intent.model, replies.model):  # half a second each, so that the first sentence typed is answered at once
-            threading.Thread(target=learn, daemon=True).start()
+        threading.Thread(target=read_everything, daemon=True).start()
         stop = watch.start(app)
         yield
         stop.set()
@@ -63,6 +63,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     from reachpilot.ui_projects import router as projects_router
     from reachpilot.ui_report import router as report_router
     from reachpilot.ui_spots import router as spots_router
+    from reachpilot.ui_street import router as street_router
     from reachpilot.ui_talk import router as talk_router
     from reachpilot.ui_train import router as train_router
 
@@ -72,6 +73,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     app.include_router(desk_router)
     app.include_router(ui_desk_router)
     app.include_router(city_router)
+    app.include_router(street_router)
     app.include_router(talk_router)
     app.include_router(spots_router)
     app.include_router(audience_router)

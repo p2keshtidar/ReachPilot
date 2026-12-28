@@ -15,7 +15,7 @@ import numpy as np
 
 from reachpilot.agent.research import Reading
 from reachpilot.agent.skim import skim
-from reachpilot.embed import Embedder, HashEmbedder, fold
+from reachpilot.embed import Embedder, alike, fold
 from reachpilot.profile import TargetProfile
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.kinds import INDUSTRY_NAMES, is_known_industry
@@ -28,7 +28,6 @@ ORDER_SECONDS = 75.0  # the report for a customer may take longer: every missing
 READERS = 48  # different websites at the same time; one website never gets two requests at once
 PAGES = 3
 TITLES = 150  # titles compared by meaning; the word comparison before it takes all
-WORDS = HashEmbedder()
 KNOWN = {  # abbreviations share no letters with what they stand for
     "ki": "Künstliche Intelligenz Machine Learning Data Science",
     "ai": "Künstliche Intelligenz Machine Learning Data Science",
@@ -115,15 +114,31 @@ def neighbours(titles: list[str]) -> list[str]:
     return list(dict.fromkeys(x for g in groups for x in g if fold(x) not in asked))[:7]
 
 
+def other_names(wanted: list[str]) -> list[str]:
+    """What the field of a student is called in titles: 'Informatik' is also 'Softwareentwicklung', 'IT', 'DevOps' and 'KI'."""
+    asked = [part for w in wanted for f in SUBJECTS.get(fold(w), [w]) for part in f.split(", ")]
+    low = {fold(a) for a in asked}
+    names = [*asked, *(n for f in FIELDS if low & {fold(n) for n in f.split(", ")} for n in f.split(", ")), *neighbours(asked)]
+    return list(dict.fromkeys([*names, *(short.upper() for short, long in KNOWN.items() if any(n in long for n in names))]))
+
+
 _NOISE = re.compile(r"\((?:[mwdfxiMWDFX*,/| ]|gn)+\)|\b(?:Teilzeit|Vollzeit|Werkstudent\S*|Praktikant\S*|Praktikum|Minijob|ab sofort)\b", re.I)
 
 
 class Hurry:
     """The small model with a purse of seconds. While the big model occupies the graphics card, a question can take long:
-    when the purse is empty, the words alone decide the rest."""
+    when the purse is empty, the words alone decide the rest. Ollama puts a model to sleep after five minutes, and waking it takes
+    longer than the purse lasts. So it is woken at once, while the sources are still being asked."""
 
     def __init__(self, matcher: Embedder, seconds: float) -> None:
         self.matcher, self.left = matcher, seconds
+        threading.Thread(target=self._wake, daemon=True).start()
+
+    def _wake(self) -> None:
+        try:
+            self.matcher.embed(["wach"])
+        except Exception as e:
+            log.warning("small model does not wake up: %s", e)
 
     def embed(self, texts: list[str]) -> np.ndarray:
         if self.left <= 0.1:
@@ -163,9 +178,9 @@ def sort_by_words(profile: TargetProfile, cands: list[Candidate], matcher: Embed
     titles = [plain_title(c.title or c.name) for c in cands]
     if not titles:
         return
-    score = (WORDS.embed(titles) @ WORDS.embed(wanted).T).max(axis=1)
-    exact, related = 0.35, 0.17
-    if matcher and fold(profile.employment_type) in STUDENTS:
+    score = alike(titles, wanted)
+    exact, related, students = 0.35, 0.12, fold(profile.employment_type) in STUDENTS
+    if matcher and students:
         try:
             field = _by_field(titles, [f for w in wanted for f in SUBJECTS.get(fold(w), [w])], matcher)
             for cand, words, value in zip(cands, score, field, strict=True):
@@ -177,6 +192,13 @@ def sort_by_words(profile: TargetProfile, cands: list[Candidate], matcher: Embed
         except Exception as e:
             log.warning("small model not available: %s", e)
             matcher = None
+    if students:  # without the small model "DevOps" has to be known as a name for "Informatik"
+        names = other_names(wanted)
+        named = re.compile("|".join(rf"(?<!\w){re.escape(fold(n))}(?!\w)" for n in names))
+        for cand, title, value in zip(cands, titles, alike(titles, names), strict=True):
+            near = cand.raw.get("names") or named.search(fold(title)) or (value >= 0.3 and not cand.raw.get("by_kind"))
+            cand.match = "exact" if value >= exact else "related" if near else "different"
+        return
     if matcher:
         first = np.argsort(-score)[:TITLES]
         try:
@@ -184,7 +206,7 @@ def sort_by_words(profile: TargetProfile, cands: list[Candidate], matcher: Embed
             told = matcher.embed([f"title: none | text: {titles[i]}" for i in first])
             meaning = np.zeros(len(titles))
             meaning[first] = (told @ asked.T).max(axis=1)
-            score, exact, related = score + 0.5 * meaning, 0.5, 0.31
+            score, exact, related = score + 0.5 * meaning, 0.5, 0.29
         except Exception as e:  # without the small model the words alone still do well
             log.warning("small model not available: %s", e)
     for cand, value in zip(cands, score, strict=True):
@@ -199,8 +221,7 @@ def sort_by_topic(topics: list[str], cands: list[Candidate], matcher: Embedder |
     if not texts:
         return []
     asked = [KNOWN.get(t.lower(), t) for t in topics]
-    score = (WORDS.embed(texts) @ WORDS.embed(asked).T).max(axis=1)
-    enough = 0.12
+    score, enough = alike(texts, asked), 0.12
     if matcher:
         first = sorted(range(len(cands)), key=lambda i: (-score[i], -cands[i].raw["occasion"]["strength"]))[:TITLES]
         try:

@@ -1,7 +1,11 @@
+import threading
+import time
+
 import httpx
 import respx
 from fastapi.testclient import TestClient
 
+from reachpilot import pipeline
 from reachpilot.agent.fit import FitCheck
 from reachpilot.agent.research import OrgFacts
 from reachpilot.app import create_app
@@ -211,3 +215,57 @@ def test_two_names_with_one_website_are_asked_once(settings):
         data = client.get(f"/api/campaigns/{cid}").json()
     assert len(data["organisations"]) == 1 and "gleiche Website wie" in data["progress"]
     assert [c["value"] for c in data["organisations"][0]["contacts"] if c["kind"] == "email"] == ["info@neue-bank.example"]
+
+
+def test_a_club_asks_a_bank_for_support_once_and_not_each_of_its_branches(settings):
+    raw = [{"_place": {"lat": 51.3 + i / 100, "lon": 9.5, "km": i}, "brand": "Kreditus"} for i in range(3)]
+    banks = [Candidate(name=f"Kreditus {n}", source="openstreetmap", source_url=n, raw=r) for n, r in zip(("Mitte", "", "Nord"), raw, strict=True)]
+    for goal, names in (("firms-group-sponsoren-finden", 2), ("firms-group-raum-finden", 3)):  # a room is looked for in every house
+        services = make_services()
+        services.sources = {"openstreetmap": ListSource("openstreetmap", banks)}
+        profile = TargetProfile(mode="inquiry", concept=goal, offer_summary="Turnier", industries=["Bank"], regions=["Kassel"]).model_dump()
+        with TestClient(create_app(settings, services=services)) as client:
+            asked = {"mode": "inquiry", "concept": goal, "description": "Turnier in Kassel", "profile": profile}
+            cid = client.post("/api/campaigns", json=asked).json()["id"]
+            client.post(f"/api/campaigns/{cid}/run")
+            data = client.get(f"/api/campaigns/{cid}").json()
+        assert len(data["organisations"]) == names, goal
+
+
+def test_a_source_that_hangs_does_not_hold_up_the_search(settings, monkeypatch):
+    class Hangs(ListSource):
+        def search(self, profile, limit):
+            waiting.wait(30)
+            return []
+
+    waiting, real = threading.Event(), pipeline._timely
+    monkeypatch.setattr(pipeline, "_timely", lambda find, until: lambda p, n: pipeline._ASKED.submit(find, p, n).result(timeout=0.2))
+    services = make_services()
+    services.quick = True
+    services.sources = {"arbeitsagentur": Hangs("arbeitsagentur", []), "arbeitnow": ListSource("arbeitnow", CANDS[:1])}
+    with TestClient(create_app(settings, services=services)) as client:
+        cid = client.post("/api/campaigns", json={"mode": "job_application", "description": "Werkstudent Python"}).json()["id"]
+        client.post(f"/api/campaigns/{cid}/run")
+        data = client.get(f"/api/campaigns/{cid}").json()
+    waiting.set()
+    assert "arbeitsagentur: antwortet gerade nicht" in data["progress"] and "arbeitnow: 1 Treffer" in data["progress"]
+    assert real(lambda p, n: [p, n], time.monotonic())(1, 2) == [1, 2]
+
+
+@respx.mock
+def test_shops_of_one_firm_are_asked_once_even_if_their_website_wants_no_visitors(settings):
+    respx.get(url__regex=r".*/robots.txt").mock(return_value=httpx.Response(200, text="User-agent: *\nDisallow: /"))
+    services = make_services()
+    services.fetcher = Fetcher(httpx.Client(follow_redirects=True), user_agent="t", delay_s=0, sleep=lambda s: None)
+    names = ("Bäckerei Krumig", "Café Krumig", "Kaffeestube am Markt")
+    shops = [
+        Candidate(name=n, city="Fulda", website="https://krumig.example/laeden", source="openstreetmap", source_url=n, raw={"_place": spot})
+        for n, spot in zip(names, ({"lat": 50.5 + i / 100, "lon": 9.7, "km": i} for i in range(3)), strict=True)
+    ]
+    services.sources = {"openstreetmap": ListSource("openstreetmap", shops)}
+    with TestClient(create_app(settings, services=services)) as client:
+        cid = client.post("/api/campaigns", json={"mode": "sales", "description": "Kassen für Bäckereien"}).json()["id"]
+        client.post(f"/api/campaigns/{cid}/run")
+        data = client.get(f"/api/campaigns/{cid}").json()
+    assert [(o["name"], o["why"][-1]) for o in data["organisations"]] == [("Bäckerei Krumig", "2 Standorte in der Nähe")]
+    assert "Kaffeestube am Markt: gleiche Website wie Bäckerei Krumig" in data["progress"]

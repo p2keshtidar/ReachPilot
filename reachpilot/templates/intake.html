@@ -28,7 +28,7 @@
 </fieldset>
 {% else %}
 {% set first = q.choices|selectattr('word', 'in', chosen)|list + q.choices|rejectattr('word', 'in', chosen)|list %}{% set most = 16 if first|length < 20 else 14 %}
-<fieldset class="asks" data-how="{{ q.how }}"><legend>{{ w(q.text) }}{% if q.how in ['any', 'all', 'nice', 'not'] %} <small>{{ t('how_' ~ q.how) }}</small>{% endif %}</legend>
+<fieldset class="asks" data-how="{{ q.how }}"><legend>{{ w(q.text) }}{% if q.how in ['any', 'all', 'nice', 'not', 'about'] %} <small>{{ t('how_' ~ q.how) }}</small>{% endif %}</legend>
   <div class="choices">{% if q.how == 'one' %}<label class="choice"><input type="radio" name="{{ q.key }}" value=""{% if not chosen %} checked{% endif %}><span>{{ t('f_any') }}</span></label>{% endif %}
     {% for c in first[:most] %}{{ choice(q, c, chosen) }}{% endfor %}</div>
   {% if first|length > most %}<details class="more-choices"><summary>{{ t('f_rest') % (first|length - most) }}</summary><div class="choices">{% for c in first[most:] %}{{ choice(q, c, chosen) }}{% endfor %}</div></details>{% endif %}

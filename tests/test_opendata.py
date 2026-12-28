@@ -2,6 +2,8 @@
 
 import csv
 import io
+import threading
+import time
 import zipfile
 from datetime import date, timedelta
 from pathlib import Path
@@ -19,12 +21,13 @@ from reachpilot.geo import at_postcode, at_town, bearing, km_between
 from reachpilot.homepage import find_homepage, guesses, like, named_in, proves, spelled, split_name
 from reachpilot.models import Campaign, Organisation
 from reachpilot.occasions import greeting, headline, opener, short
-from reachpilot.opendata import CORDIS, NOTICES, OpenData, spot
+from reachpilot.opendata import CORDIS, NOTICES, NotYet, OpenData, spot
 from reachpilot.people import decision_makers, hello, with_titles
 from reachpilot.profile import TargetProfile, topics_in, trades_in
 from reachpilot.quick import sort_by_topic
 from reachpilot.said import in_english
 from reachpilot.settings import Settings
+from reachpilot.sources import open_data
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.open_data import NOTICE, AwardSource, CallSource, ResearchSource, buyer_name, deadline_in, nice_name, town
 from reachpilot.web.fetcher import Fetcher, about_line, html_to_text
@@ -172,6 +175,34 @@ def test_a_broken_archive_does_not_stop_the_search(tmp_path):
     old.mock(return_value=httpx.Response(200, text="not ready yet"))
     with pytest.raises(zipfile.BadZipFile):
         empty.update("notices")
+
+
+def test_nobody_waits_for_a_download_longer_than_for_a_slow_website(data, monkeypatch):
+    """On a slow network the first search of the day took 28 seconds, because the archive of the running month came first."""
+    d, mock = data
+    source, slow, load = AwardSource(d, httpx.Client()), threading.Event(), d._load
+    monkeypatch.setattr(d, "_load", lambda *a: slow.wait(20) and load(*a))
+    monkeypatch.setattr(open_data, "ALONE", 0.05)
+    with pytest.raises(NotYet) as said:
+        source.search_quick(profile(sources=["awards"]), 20)
+    assert in_english(str(said.value)).startswith("The official data are being loaded")
+    slow.set()
+    d.update("notices")  # waits until the other one is ready
+    found = source.search_quick(profile(sources=["awards"]), 20)
+    assert len(found) == 3 and d.stale("notices") == []
+
+    slow.clear()  # the next day: yesterday's awards are there at once, and the news come next to them
+    with d._open() as db:
+        db.execute("update state set at = at - 100000")
+    db.close()
+    began = time.monotonic()
+    assert d.stale("notices") and [c.name for c in source.search_quick(profile(), 20)] == [c.name for c in found] and time.monotonic() - began < 2
+    slow.set()
+    for _ in range(100):
+        if not d.stale("notices"):
+            break
+        time.sleep(0.05)
+    assert d.stale("notices") == []
 
 
 def test_the_last_version_of_a_notice_counts_and_archives_are_loaded_once(data):
@@ -351,6 +382,7 @@ def test_the_company_decides_how_it_is_spelled():
 def test_what_a_site_says_about_itself():
     assert about_line('<meta property="og:description" content="Wir bauen Messger&auml;te f&uuml;r Labore.">') == "Wir bauen Messgeräte für Labore."
     assert about_line('<meta name="description" content="Start">') == ""
+    assert about_line('<meta name="description" content="Wert ersetzen durch die gemeinsame Beschreibung">') == ""
     signs = '<meta name="description" content="Ihr Partner für Netzwerke ▷ Beratung ✓ Planung, ✅ Einbau ✅ ">'
     assert about_line(signs) == "Ihr Partner für Netzwerke. Beratung, Planung, Einbau"
     text, _ = html_to_text("<html><head><title>Falk Elektro</title></head><body><div id='app'></div></body></html>", "https://x.example/")
