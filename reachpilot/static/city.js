@@ -51,6 +51,8 @@ export const openCity = (stage, data) => {
   // A front as it stands in a German street: storeys and windows that fit onto the wall, a door, sometimes a shop, a darker foot, shadow below the roof
   const FRONT = `vec3 front(vec3 wall, vec2 at, float wide, float high, float seed, vec3 light){
     float a = fract(seed * 37.), b = fract(seed * 61.), d = fract(seed * 97.), px = max(fwidth(at.x), fwidth(at.y)), sharp = 1. - smoothstep(.22, .8, px);
+    bool tower = high > 38.; // glass from top to bottom
+    if (tower) wall = mix(mix(vec3(.50,.54,.57), vec3(.72,.72,.69), a), wall, .12);
     float floors = max(1., floor((high + .5) / 3.1)), tall = high / floors, many = floor(wide / mix(2.2, 3.2, a) + .3);
     vec3 c = wall * mix(.80, 1., smoothstep(.35, .6, at.y)) * mix(1., .74, smoothstep(high - .9, high, at.y)) * (.97 + .06 * hash(floor(at * vec2(.7, .35)) + seed));
     if (high < 2.3 || many < 1.) return c * light;
@@ -59,16 +61,18 @@ export const openCity = (stage, data) => {
     bool shop = low > .5 && d > .62 && wide > 5. && high > 5., door = low > .5 && !shop && id.x == floor(hash(vec2(seed, 3.)) * many);
     vec2 size = shop ? vec2(room * .84, tall * .72) : door ? vec2(1.1, 2.15) : vec2(min(mix(.95, 1.35, b), room * .62), min(mix(1.3, 1.65, d), tall * .56));
     float sill = shop ? .3 : door ? 0. : tall * .27;
+    if (tower) { shop = door = false; size = vec2(room * mix(.62, .9, b), tall * .72); sill = tall * .16; }
     vec2 p = vec2((f.x - .5) * room, f.y * tall - sill - size.y * .5), q = abs(p) - size * .5;
     float edge = max(q.x, q.y), open = smoothstep(px * .7, -px * .7, edge), glass = smoothstep(px * .7, -px * .7, edge + .08) * (door ? 0. : 1.);
     if (!shop && size.x > 1. && sharp > .5) glass *= smoothstep(.02, .02 + px, abs(p.x) - .02); // the bar in the middle
-    vec3 frame = door ? mix(vec3(.24, .17, .12), vec3(.20, .27, .24), a) : b > .8 ? vec3(.26, .27, .29) : vec3(.90, .90, .88);
+    vec3 frame = tower ? wall * .9 : door ? mix(vec3(.24, .17, .12), vec3(.20, .27, .24), a) : b > .8 ? vec3(.26, .27, .29) : vec3(.90, .90, .88);
     vec3 pane = mix(vec3(.10, .13, .17), vec3(.40, .48, .56), chance * chance * .8 + .15 * f.y); // the sky in some of them, a dark room in the others
-    if (chance > .86 && !shop) pane = vec3(.62, .60, .56); // curtains
+    if (tower) pane = mix(vec3(.16, .21, .27), vec3(.46, .56, .66), .25 + .35 * chance + .4 * at.y / high); // the higher, the more sky
+    else if (chance > .86 && !shop) pane = vec3(.62, .60, .56); // curtains
     if (!shop && low < .5 && d < .4) c *= 1. + .12 * smoothstep(px, 0., abs(at.y - floor(cell.y + .5) * tall) - .06); // a ledge between the storeys
     c *= light;
     vec3 fine = mix(mix(c, frame * light * mix(1., .8, step(0., p.y - size.y * .5 + .1)), open), pane * (.55 + .45 * light), glass);
-    return mix(mix(c, vec3(.27, .31, .36) * light, size.x * size.y / (room * tall) * .8), fine, sharp);
+    return mix(mix(c, (tower ? mix(vec3(.25, .31, .37), vec3(.42, .51, .60), at.y / high) : vec3(.27, .31, .36)) * light, size.x * size.y / (room * tall) * .8), fine, sharp);
   }`;
   const HOUSE = program(`layout(location=0) in vec3 aPos; layout(location=1) in vec4 aWall; layout(location=2) in float aLong; uniform mat4 uView; uniform vec2 uMove; uniform float uGrow; out vec3 vPos; out vec4 vWall; flat out float vLong;
   void main(){ vPos = vec3(aPos.xy + uMove, aPos.z * uGrow); vWall = aWall; vLong = aLong; gl_Position = uView * vec4(vPos, 1.); }`, `${LIGHT} ${READ} in vec3 vPos; in vec4 vWall; flat in float vLong; uniform float uPick, uFlat; out vec4 o; ${FRONT}
