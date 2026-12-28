@@ -42,7 +42,7 @@ def street(campaign_id: int, request: Request, at: int = 0, session: Session = D
         "street.html",
         page="campaign",
         c=view,
-        street={"matches": data["matches"], "at": at, "key": bool(key), "v": data["v"]},
+        street={k: data[k] for k in ("matches", "v", "url", "air")} | {"at": at, "key": bool(key)},
         door=get(camp.concept, camp.mode).door,
     )
     if key:  # only this page may show a window of Google

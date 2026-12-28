@@ -1,6 +1,6 @@
 // Standing in the street in front of a match, with real photos all around. The page turns the pictures itself, without a library.
 const stage = document.getElementById("street"), data = JSON.parse(document.getElementById("street-data").textContent);
-const canvas = stage.querySelector(".street-photo"), signs = stage.querySelector(".city-signs"), ways = stage.querySelector(".street-ways"), say = (key) => stage.dataset[key];
+const canvas = stage.querySelector(".street-photo"), signs = stage.querySelector(".city-signs.own"), ways = stage.querySelector(".street-ways"), say = (key) => stage.dataset[key];
 const gl = canvas.getContext("webgl2", { antialias: false, powerPreference: "high-performance" });
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || "still" in document.documentElement.dataset;
 const RAD = Math.PI / 180, EYES = 2.1, REACH = 90; // metres from the camera to the street, and how far away a sign can still be read
@@ -395,6 +395,7 @@ const none = (why) => {
   go.hidden = !near;
   if (near) go.textContent = say("near").replace("%s", Math.round(far(near.xy, chosen.at)));
   plan();
+  if (gl && data.url) above(chosen);
 };
 const open = () => { // the same view at Google: from here and in this direction
   const at = now.p ? point(now.p.xy) : chosen.here?.stand || chosen.point, turn = now.p ? Math.round((eye.yaw % 360 + 360) % 360) : chosen.here?.turn;
@@ -404,6 +405,18 @@ const open = () => { // the same view at Google: from here and in this direction
 let wish = data.key ? "google" : "free";
 try { if (data.key) wish = localStorage.getItem("reachpilot-street") || wish; } catch { /* a private window */ }
 const mode = (google) => { stage.classList.toggle("google", google); stage.querySelectorAll("[data-mode]").forEach((b) => { b.ariaPressed = String((b.dataset.mode === "google") === google); }); if (google && chosen.here?.frame && frame.src !== chosen.here.frame) frame.src = chosen.here.frame; dirty = true; };
+// Nobody has taken a photo here: then the house is seen from above, with the photos of the land survey on the ground and the roofs
+let town = null, wanted = null;
+const above = async (m) => {
+  wanted = m;
+  if (!town) {
+    town = import(`./city.js${new URL(import.meta.url).search}`).then(({ openCity }) => openCity(stage.querySelector(".street-above"), { start: m.point, matches: data.matches, first: stops.indexOf(m), url: data.url, air: data.air, v: data.v })).catch(() => null);
+  }
+  const city = await town;
+  if (!city || wanted !== m || !stage.classList.contains("no-photo")) return;
+  stage.classList.add("above");
+  city.show(stops.indexOf(m));
+};
 let near = null;
 const pick = async (m, quiet) => {
   chosen = m;

@@ -20,6 +20,7 @@ from starlette.datastructures import FormData
 from reachpilot import watch
 from reachpilot.accounts import contacts_state, google_key, is_mine, load_mine, possible
 from reachpilot.again import is_outdated
+from reachpilot.air import credits
 from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepare_in_background, run_in_background
 from reachpilot.choices import OPEN_DAYS, OPEN_HOURS, defaults, in_english, moved, questions_of, state_of
 from reachpilot.city import tile_at
@@ -276,6 +277,7 @@ def town(request: Request, hits: list[dict], order: list[int] = (), most: int = 
         "start": centre_of(placed[0][1]["place"]) or placed[0][2],
         "matches": matches,
         "url": "/api/city/{x}/{y}?d=8",
+        "air": {"url": "/api/air/{z}/{x}/{y}", "by": credits()} if request.app.state.services.air else None,
         "v": templates.env.globals["static_version"],
         "only": only,
     }

@@ -40,9 +40,9 @@
   <canvas tabindex="0" role="application" aria-label="{{ t('city_keys') }}"></canvas>
   <div class="city-signs"></div>
   <p class="city-wait" role="status">{{ t('city_wait') }}</p>
-  <div class="town-tools"><button type="button" class="round" data-near=".7" aria-label="{{ t('town_closer') }}">+</button><button type="button" class="round" data-near="1.43" aria-label="{{ t('town_further') }}">−</button><button type="button" class="round flat-map" data-act="level" aria-label="{{ t('town_flat') }}" title="{{ t('town_flat') }}">2D</button><button type="button" class="round" data-act="all" aria-label="{{ t('city_all') }}" title="{{ t('city_all') }}">⤢</button></div>
+  <div class="town-tools"><button type="button" class="round" data-near=".7" aria-label="{{ t('town_closer') }}">+</button><button type="button" class="round" data-near="1.43" aria-label="{{ t('town_further') }}">−</button><button type="button" class="round flat-map" data-act="level" aria-label="{{ t('town_flat') }}" title="{{ t('town_flat') }}">2D</button>{% if data.air %}<button type="button" class="round air-photo" data-act="photo" aria-pressed="true" aria-label="{{ t('town_photo_help') }}" title="{{ t('town_photo_help') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17.5 9 10l4 5 2.500-3 5 5.500ZM16.500 6.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600Z"/></svg></button>{% endif %}<button type="button" class="round" data-act="all" aria-label="{{ t('city_all') }}" title="{{ t('city_all') }}">⤢</button></div>
   <a class="button secondary town-full" href="/campaigns/{{ c.id }}/city">{{ t('town_full') }}</a>
-  <p class="city-source small">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org" rel="noopener">OpenMapTiles</a>, <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a></p>
+  <p class="city-source small"><span data-air></span>© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org" rel="noopener">OpenMapTiles</a>, <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a></p>
 </section>
 <script type="application/json" id="town-data">{{ data|tojson }}</script>
 {% endmacro %}
