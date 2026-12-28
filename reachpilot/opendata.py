@@ -78,6 +78,13 @@ def spot(postcode: str, city: str, country: str = "DE") -> tuple[float, float, s
     return (*point, city) if point else None
 
 
+class NotYet(Exception):
+    """The archives have never been on this computer and are still on their way."""
+
+    def __init__(self) -> None:
+        super().__init__("Die amtlichen Daten werden gerade zum ersten Mal geladen. Such in ein paar Minuten noch einmal, dann sind sie dabei")
+
+
 class OpenData:
     def __init__(self, client: httpx.Client, folder: Path, today: Callable[[], date] = date.today) -> None:
         self.client, self.file, self.today = client, folder / "open.db", today
@@ -127,22 +134,46 @@ class OpenData:
     def update(self, kind: str) -> bool:
         """Loads what is missing. Two searches at the same time share one download. Shortly after midnight the server has no archive for a while:
         then the search goes on with what is there already and tries again some minutes later."""
+        if self._locks[kind].locked() and self._has(kind):  # somebody is loading the news, and until then the state of yesterday is good enough
+            return False
         with self._locks[kind]:
-            todo, failed = self.stale(kind), None
-            if todo and self._has(kind) and time.time() - self._failed[kind] < AGAIN:
-                return False
-            for step in todo:
-                try:
-                    if kind == "projects":
-                        self._projects(self._load(CORDIS))
-                    else:
-                        self._notices(step, self._load(NOTICES, {"pubMonth": step, "format": "csv.zip"}))
-                except (httpx.HTTPError, zipfile.BadZipFile) as e:
-                    failed, self._failed[kind] = e, time.time()
-                    log.warning("%s could not be loaded: %s", step, type(e).__name__)
-            if failed and not self._has(kind):
-                raise failed
-            return bool(todo)
+            return self._update(kind)
+
+    def beside(self, kind: str, seconds: float) -> None:
+        """For somebody who waits for matches: what is old is renewed next to the search. Only what has never been here is waited for, not longer
+        than this."""
+        lock = self._locks[kind]
+        if self.stale(kind) and lock.acquire(blocking=False):
+            threading.Thread(target=self._renew, args=(kind,), daemon=True).start()
+        if not self._has(kind) and lock.acquire(timeout=seconds):
+            lock.release()
+        if not self._has(kind):
+            raise NotYet
+
+    def _renew(self, kind: str) -> None:
+        try:
+            self._update(kind)
+        except Exception as e:  # the next search tries again
+            log.warning("%s could not be loaded: %s", kind, type(e).__name__)
+        finally:
+            self._locks[kind].release()
+
+    def _update(self, kind: str) -> bool:
+        todo, failed = self.stale(kind), None
+        if todo and self._has(kind) and time.time() - self._failed[kind] < AGAIN:
+            return False
+        for step in todo:
+            try:
+                if kind == "projects":
+                    self._projects(self._load(CORDIS))
+                else:
+                    self._notices(step, self._load(NOTICES, {"pubMonth": step, "format": "csv.zip"}))
+            except (httpx.HTTPError, zipfile.BadZipFile) as e:
+                failed, self._failed[kind] = e, time.time()
+                log.warning("%s could not be loaded: %s", step, type(e).__name__)
+        if failed and not self._has(kind):
+            raise failed
+        return bool(todo)
 
     def _has(self, kind: str) -> bool:
         if not self.file.exists():

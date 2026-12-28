@@ -174,6 +174,11 @@ _RULES = [
     (r"vergabe: (\d+) Treffer", r"Public contracts awarded: \1 companies"),
     (r"ausschreibungen: (\d+) Treffer", r"Open calls for offers: \1"),
     (r"cordis: (\d+) Treffer", r"EU research projects: \1 organisations"),
+    (r"(\w+): antwortet gerade nicht", r"\1: does not answer at the moment"),
+    (
+        r"Die amtlichen Daten werden gerade zum ersten Mal geladen. Such in ein paar Minuten noch einmal, dann sind sie dabei",
+        "The official data are being loaded for the first time. Search again in a few minutes, then they are included",
+    ),
     (r"(\d+) davon passen zum Thema (.*)", r"\1 of them match the topic \2"),
     (r"Keine Website gefunden", "No website found"),
     (r"Zweiter Blick: (\d+) weitere Websites gefunden", r"Second look: \1 more websites found"),

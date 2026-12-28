@@ -75,6 +75,8 @@ def main() -> None:
     read_everything()  # a table that somebody changes during the run belongs to the next one
     services = make_services(Settings(data_dir=str(folder), demo=False))
     services.sources["openstreetmap"] = OwnMap(Path("data/places.db"))
+    for name in ("vergabe", "ausschreibungen", "cordis"):
+        services.sources[name].warm()  # the archives are downloaded once, and not while the first search is measured
     skim_module.MOST = 80  # a search in the app looks at twice as many start pages
     engine, results = init_db(f"sqlite:///{folder}/evaluation.db"), []
     goals = [c for c in TREE if c.mode != "audience" and (c.mode != "job_application" or c.from_map) and only in c.id]

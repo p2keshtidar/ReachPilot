@@ -30,6 +30,7 @@ from reachpilot.llm.turns import behind
 from reachpilot.me import Me
 from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score, Track
 from reachpilot.occasions import headline
+from reachpilot.opendata import NotYet
 from reachpilot.path import person_of
 from reachpilot.people import decision_makers, hello
 from reachpilot.power import HINT, on_battery
@@ -70,6 +71,7 @@ RARE = 5  # with fewer places of a rare kind the search also asks the usual ones
 TRAVELS = 100  # km that a firm drives to a building site, if there is hardly any tender nearby
 NEARBY, FARTHEST = 10, 50  # km around a town. Who asks for less than ten wants something close by and gets nothing farther
 POOL = 400  # candidates taken from each source before the shortlist
+ASKING = 9.0  # seconds within which the map, the job boards and the open data have to answer a quick search
 LOOKING = 11.0  # seconds after which a quick search stops looking behind start pages: reading and checking has to fit into twenty
 DONE = 16.0  # and after which nobody waits for a website any more. Who has not answered by then would hardly have answered in time
 
@@ -84,6 +86,18 @@ def _log(session: Session, camp: Campaign, line: str, progress: Callable[[str], 
 
 NOT_FOR_CUSTOMERS = "Im Kundenmodus ist diese Quelle aus, denn ihre Regeln erlauben keine Arbeit für Kunden"
 PLACES = {"map": "openstreetmap", "awards": "vergabe", "research": "cordis", "calls": "ausschreibungen"}
+
+
+_ASKED = ThreadPoolExecutor(max_workers=16, thread_name_prefix="source")
+
+
+def _timely(find: Callable, until: float) -> Callable:
+    """A source that hangs must not hold up the search: whoever waits for matches gets what the others have found."""
+
+    def ask(profile: TargetProfile, limit: int) -> list[Candidate]:
+        return _ASKED.submit(find, profile, limit).result(timeout=max(3.0, until - time.monotonic()))
+
+    return ask
 
 
 def _sources_for(camp: Campaign, profile: TargetProfile, services: Services) -> list:
@@ -256,6 +270,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     for src in sources_now:
         try:
             find = getattr(src, "search_quick", src.search) if fast else src.search
+            if fast and not profile.supply:
+                find = _timely(find, began + ASKING)
             found = find(profile, POOL)
             _log(session, camp, f"{src.name}: {len(found)} Treffer", progress)
             if src.name == "openstreetmap" and len(found) < FEW and NEARBY <= profile.radius_km < FARTHEST:
@@ -272,6 +288,10 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             if found and found[0].raw.get("_partial"):
                 _log(session, camp, "Die Karte antwortet gerade langsam. Das ist eine Auswahl, eine spätere Suche findet mehr", progress)
             cands += found
+        except NotYet as e:
+            _log(session, camp, str(e), progress)
+        except TimeoutError:
+            _log(session, camp, f"{src.name}: antwortet gerade nicht", progress)
         except Exception as e:  # one failing source must not stop the run
             _log(session, camp, f"{src.name}: Fehler ({type(e).__name__}: {e})", progress)
 
@@ -529,7 +549,8 @@ def _next_door(
     farther = max(50, 2 * profile.radius_km) if titles == profile.job_titles else profile.radius_km
     wider, known = profile.model_copy(update={"job_titles": titles, "radius_km": farther}), {c.source_url for c in have}
     try:
-        found = [c for src in _sources_for(camp, profile, services) for c in src.search(wider, POOL) if c.source_url not in known]
+        boards = [_timely(src.search, time.monotonic() + 6) for src in _sources_for(camp, profile, services)]
+        found = [c for ask in boards for c in ask(wider, POOL) if c.source_url not in known]
     except Exception as e:  # what was found so far is still good
         log.warning("wider search failed: %s", e)
         return []

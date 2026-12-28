@@ -1,7 +1,11 @@
+import threading
+import time
+
 import httpx
 import respx
 from fastapi.testclient import TestClient
 
+from reachpilot import pipeline
 from reachpilot.agent.fit import FitCheck
 from reachpilot.agent.research import OrgFacts
 from reachpilot.app import create_app
@@ -211,6 +215,26 @@ def test_two_names_with_one_website_are_asked_once(settings):
         data = client.get(f"/api/campaigns/{cid}").json()
     assert len(data["organisations"]) == 1 and "gleiche Website wie" in data["progress"]
     assert [c["value"] for c in data["organisations"][0]["contacts"] if c["kind"] == "email"] == ["info@neue-bank.example"]
+
+
+def test_a_source_that_hangs_does_not_hold_up_the_search(settings, monkeypatch):
+    class Hangs(ListSource):
+        def search(self, profile, limit):
+            waiting.wait(30)
+            return []
+
+    waiting, real = threading.Event(), pipeline._timely
+    monkeypatch.setattr(pipeline, "_timely", lambda find, until: lambda p, n: pipeline._ASKED.submit(find, p, n).result(timeout=0.2))
+    services = make_services()
+    services.quick = True
+    services.sources = {"arbeitsagentur": Hangs("arbeitsagentur", []), "arbeitnow": ListSource("arbeitnow", CANDS[:1])}
+    with TestClient(create_app(settings, services=services)) as client:
+        cid = client.post("/api/campaigns", json={"mode": "job_application", "description": "Werkstudent Python"}).json()["id"]
+        client.post(f"/api/campaigns/{cid}/run")
+        data = client.get(f"/api/campaigns/{cid}").json()
+    waiting.set()
+    assert "arbeitsagentur: antwortet gerade nicht" in data["progress"] and "arbeitnow: 1 Treffer" in data["progress"]
+    assert real(lambda p, n: [p, n], time.monotonic())(1, 2) == [1, 2]
 
 
 @respx.mock

@@ -341,9 +341,9 @@ def by_code(criterion: str, body: str) -> dict | None:
         return seats
     word = criterion.split(":")[-1].strip()
     if len(word.split()) == 1:
-        denied = re.search(rf"[^.!?\n]*\b(?:kein|keine|keinen|ohne)\s+{re.escape(word)}\b[^.!?\n]*", body, re.I)
-        if denied:
-            return {"verdict": "no", "evidence": denied.group(0).strip()[:200]}
+        if denied := re.search(rf"\b(?:kein|keine|keinen|ohne)\s+{re.escape(word)}\b", body, re.I):  # with the sentence around it
+            start = max(body.rfind(c, 0, denied.start()) for c in ".!?\n") + 1
+            return {"verdict": "no", "evidence": re.match(r"[^.!?\n]*", body[start:])[0].strip()[:200]}
     direct = "" if is_absence(criterion) or len(word.split()) > 4 else told(_one_word(criterion), body) or told(word, body)
     if direct:
         return {"verdict": "yes", "evidence": direct}

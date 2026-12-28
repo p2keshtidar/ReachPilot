@@ -114,6 +114,9 @@ def codes_for(industries: list[str], extra: list[str]) -> list[str]:
     return list(dict.fromkeys(c for i in industries for c in known.get(fold(i)[:7], "").split())) or extra
 
 
+PATIENCE, ALONE = 5.0, 8.0  # seconds a search waits for archives that were never here: next to the map, and if there is no other source
+
+
 class _OpenSource:
     name = ""
     kind = "notices"
@@ -124,6 +127,12 @@ class _OpenSource:
 
     def warm(self) -> None:
         self.data.update(self.kind)
+
+    def search_quick(self, profile: TargetProfile, limit: int) -> list[Candidate]:
+        """Downloads take as long as the network wants. Only an order of a customer waits for the news of today."""
+        if not profile.supply:
+            self.data.beside(self.kind, PATIENCE if len(profile.sources) > 1 else ALONE)
+        return self.search(profile, limit)
 
     def _centres(self, profile: TargetProfile) -> list[tuple[str, tuple[float, float]]]:
         out = []

@@ -57,6 +57,8 @@ def main() -> None:
     services = make_services(Settings(data_dir=str(folder), demo=False))
     own = OwnMap(Path("data/places.db"))
     services.sources["openstreetmap"] = own
+    for name in ("vergabe", "ausschreibungen", "cordis"):
+        services.sources[name].warm()  # the archives are downloaded once, and not while the first search is measured
     skim_module.MOST = 80  # a search in the app looks at twice as many start pages
     texts: dict[str, str] = {}
     read = pipeline._read

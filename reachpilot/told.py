@@ -292,9 +292,10 @@ def _says_no(answer: str) -> bool:
 
 def forbidden(wish: str, text: str) -> str:
     """'Hunde sind auf unserem Gelände nicht zugelassen' is an answer too, and so is 'haustierfrei' or a no to the question."""
-    pattern, lines = ways(wish), text.splitlines()
-    for number, line in enumerate(lines):
-        low = fold(line)
+    pattern, (whole, lines, folded) = ways(wish), _page(text)
+    if not pattern.search(whole):
+        return ""
+    for number, (line, low) in enumerate(zip(lines, folded, strict=True)):
         for m in pattern.finditer(low):
             word = re.match(r"\w*", low[m.start() :])[0]
             if _FORBIDDEN.search(low[m.end() :]) or (_FREE_OF.fullmatch(word) and "frei" not in fold(wish)):
@@ -335,7 +336,7 @@ def _means_something_else(wish: str, x: Found) -> bool:
         return True
     if _NO_CONTENT.search(f"{x.before[-90:]}{x.word}{x.after[:60]}") and not _NO_CONTENT.search(low) or re.match(r"[\w.+-]*@", x.after):
         return True  # "medien@beispiel.de" says nothing about media
-    if low in _ALSO_VERBS and not x.begun and x.own[:1].islower() and x.line != x.line.lower():
+    if low in _ALSO_VERBS and x.word.startswith(low[:4]) and x.own[:1].islower() and x.line != x.line.lower():
         return True
     if x.word == "baden" and re.match(r"[\s-]+(?:wue?rt|baden\b)", x.after):  # "Baden-Württemberg"
         return True
@@ -369,6 +370,14 @@ def _is_the_castle(word: str, before: str, its_name: bool) -> bool:
     return bool(_WITHIN.search(before)) or (its_name and not _NEARBY.search(before[-45:]))
 
 
+@lru_cache(maxsize=200)
+def _page(text: str) -> tuple[str, list[str], list[str]]:
+    """A page as folded text, its lines, and the lines folded. One page is asked for many words, and nothing takes longer than folding it."""
+    lines = text.splitlines()
+    folded = [fold(line) for line in lines]
+    return "\n".join(folded), lines, folded
+
+
 def told(wish: str, text: str) -> str:
     """The words around the place where a text says it, or nothing. 'Kein Brunch' does not count. The first two lines name the place itself."""
     return next(_all_told(wish, text), "")
@@ -384,14 +393,16 @@ def _all_told(wish: str, text: str) -> Iterator[str]:
         for part in wish.split(" oder "):
             yield from _all_told(part, text)
         return
-    pattern, whole, passed, lines = ways(wish), fold(text), 0, text.splitlines()
+    pattern, (whole, lines, folded), passed = ways(wish), _page(text), 0
+    if not pattern.search(whole):  # most pages do not say it at all
+        return
     castle = bool(_CASTLE.fullmatch(fold(wish)))
-    for number, line in enumerate(lines):
-        low, at, words, more = fold(line), passed, line.split(), ""
+    for number, (line, low) in enumerate(zip(lines, folded, strict=True)):
+        at, words, more = passed, line.split(), ""
         passed += len(low) + 1
         if line.startswith("### http"):  # the address of a page is no sentence on it
             continue
-        if _ASKED.fullmatch(low) and pattern.search(low):
+        if "?" in low and _ASKED.fullmatch(low) and pattern.search(low):
             more = _answer(lines, number)
             if _says_no(more) or not (more or _ABOUT_YOU.match(low)):
                 continue

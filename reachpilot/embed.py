@@ -14,12 +14,13 @@ from reachpilot.settings import Settings
 
 _FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 _TOKEN = re.compile(r"[a-z0-9+#]+")
+_MARKS = re.compile(f"[{''.join(chr(c) for c in range(0x300, 0x10000) if unicodedata.combining(chr(c)))}]+")  # accents that stand alone
 
 
 def fold(text: str) -> str:
     """For comparing: 'Café' and 'cafe', 'Müller' and 'mueller' are the same."""
     plain = text.lower().translate(_FOLD)
-    return plain if plain.isascii() else "".join(c for c in unicodedata.normalize("NFKD", plain) if not unicodedata.combining(c))
+    return plain if plain.isascii() else _MARKS.sub("", unicodedata.normalize("NFKD", plain))
 
 
 def _normalise(m: np.ndarray) -> np.ndarray:

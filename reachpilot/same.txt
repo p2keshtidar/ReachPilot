@@ -75,7 +75,7 @@ wohnungsaufloesung, haushaltsaufloesung, entruempel, nachlass
 schimmel, schimmelpilz, schimmelbefall, schimmelsanierung
 kfz, fahrzeug, =auto, pkw
 unfall, unfallgutachten, unfallschaden, schadengutachten
-locken > =locken, curly, naturlocken, lockenschnitt, lockenkopf, lockiges haar
+locken > =locken, curly, naturlocken, lockenschnitt, lockenkopf, lockenkoepfe, lockenmaehne, lockenpracht, lockenspezialist, lockenexperte, lockenfriseur, lockiges haar
 afro, braids, rasta, dreadlocks, cornrows, afrohaar, afrikanische friseure, afrikanische haare
 wimpernverlaengerung, =lashes, lash extensions, wimpernextensions, wimpernverdichtung
 montessori, montessoripaedagogik
