@@ -9,6 +9,7 @@ from itertools import islice
 from pathlib import Path
 
 from reachpilot.embed import fold
+from reachpilot.sources.exact import EXACT
 
 _END = re.compile(r"(?:innen|erin|ern|en|er|es|em|in|e|n|s)$")
 _NOT = re.compile(r"\b(?:kein\w*|nicht(?! nur)|(?<!oder )ohne|weder|leider)\b(?:\W+\w+){0,3}\W*$")
@@ -85,6 +86,23 @@ _ASIDE = [
         ),
         (r"sozial\w*", r"(?!)", r"^\W+(?:netzwerk\w*|medien|media|profile?|kanaele\w*|plattform\w*)\b"),
         (r"anonym", r"(?!)", r"^\W+(?:\w+\W+)?(?:statisti\w*|auswertung\w*|nutzung\w*|daten\w*)"),
+        # what else is called like a boat, a trailer and a dive
+        (r"boot\w*", r"\b(?:chelsea|desert|ankle|snow|winter|leder|biker|combat|cowboy|western|stiefel\w*)[\s-]+$", r"(?!)"),
+        (
+            r"(?:\w*-)?anhaenger\w*",
+            r"(?:schluessel|kett\w*|schmuck|gold|silber|perlen|herz|taschen)[\s-]*(?:(?:mit|und|&|als)\s+)?$",
+            r"^\w*kupplung",
+        ),
+        (r"tauch\w*", r"\b(?:ein|ab|unter)-?$", r"^\w*(?:\W+\w+){0,3}?\W+(?:ein|ab|auf)\b"),
+        (r"kinesiologie", r"(?!)", r"^[\s-]*(?:tap|band|pflaster)"),
+        (r"psychosomat\w*", r"(?!)", r"^\s+grundversorgung"),  # every family doctor has it
+        (r"accessoires?", r"\bein\w*\s+(?:\w+\s+)?$", r"(?!)"),  # "mehr als nur ein Accessoire" says the jeweller
+        (  # who buys a gun has to show it
+            r"jagdschule|jagdschein",
+            r"\b(?:auf|mit|ohne|gueltig\w*|ihr\w*|nur|gegen|eines)\s+(?:\w+\s+)?$",
+            r"^\W*(?:inhaber|besitzer|vorlage|pflicht|erforderlich|noetig|/)",
+        ),
+        (r"ringen|ringerverein", r"\b(?:lange\w*|zaehe\w*|nach|mit|um|haende)\s+$", r"^\s+(?:um|mit|nach)\b"),
         # the kitchen of a restaurant is none to cook in
         (
             r"kueche",
@@ -149,14 +167,20 @@ _EMPTY_END = set(
 _WIDE_START = {
     "schwimm", "tanz", "musik", "fahr", "reit", "sprach", "koch", "sport", "mal", "kunst", "hunde", "kinder", "computer", "yoga", "tennis", "schreib",
 }  # fmt: skip
-_TEACHING = r"\w*[\s-]*(?:kurs|unterricht|stunde|lehr|schul|training|lern|coach)"
+_TEACHING = (
+    r"\w*(?:[\s-]*(?:kurs|unterricht|stunde|lehr|schul|training|coach|ausbild|scheine?\b|pruefung)|"
+    r"[\s-]+(?:(?:fahren|laufen|spielen)\s+)?(?:er)?lern)"  # and not "bei unseren Künstlern"
+)
 # the first half of these says nothing alone: "Online-Buchung" is no online course and "jeden Abend" no evening class
 _EMPTY_START = set(
     """abend morgen wochenend ferien einzel gruppen eltern kinder senioren firmen online probe schnell intensiv kompakt grund gesamt hoch haupt real
     berufs volks foerder integration regional umwelt ruecken roll laden leih work gross super fach meister privat haus tier akutsprech naeh foto
-    ruder toepfer schnupper gesicht wurzel selbsthilfe praevention floh kletter videosprech""".split()
+    ruder toepfer schnupper gesicht wurzel selbsthilfe praevention floh kletter videosprech mieter dorf allgemein augen alten bauern bereitschaft
+    betriebs durchgang euro ein-euro 1-euro frauen maenner jugend garten geschicht haut herz internet land lauf miet heimat ringer nacht notdienst
+    notfall presse sonnen strand voll welt eine-welt wochen zeichen head grow copy handy techno""".split()
 )
 _TEACH_END = set("unterricht kurs kurse kursus stunde stunden lehrer lehrerin trainer schule schulen studio studios".split())
+_RENTAL = re.compile(r"(?:verleih|vermiet|(?:aus)?leih(?:en|e)$|miet(?:en|e)$)")  # "Anhängerverleih", "Boot mieten"
 # their vowel stays as it is: "Kuchen" is baked in a "Küche", and "Gründer" stand in no "Grundbuch"
 _STIFF = set("kuch kuech ford hort druck fug fugen kraeut toepf naeh kuerz anfaeng gruend queer grund strom".split())
 _SMALL = set("wir mit ohne nur vor zum zur aus von fuer in im am an auf bei".split())  # "mit Fahrer" is not "wir fahren mit"
@@ -221,6 +245,29 @@ def _pattern(word: str) -> str:
     return rf"(?<!\w){_either(root)}{after}"
 
 
+def _to_rent(thing: str) -> list[str]:
+    """Whoever lends boats writes "Bootsverleih", "Boote mieten", "Mietboote" or "Vermietung von Booten"."""
+    it = rf"{_either(re.sub(r'(?<=...)(?:e[nrs]?|n|s)$', '', thing))}(?:e|en|er|ern|n|s|es|se|sen)?"
+    return [
+        rf"{it}(?:-?|[ -]+)(?:zu )?(?:ver|aus)?(?:miet|leih)\w*",
+        rf"{it}[ ,/&]+(?:[\w-]+[ ,/&]+){{1,2}}?(?:zu )?(?:ver|aus)?(?:mieten|leihen)\b",  # "Boote und Kajaks mieten"
+        rf"{it}-(?: ?[,/]| (?:und|oder|&)) (?:[\w-]+[ ,/&]+){{0,3}}?\w*(?:verleih|vermiet)",  # "Ski- und Snowboardverleih"
+        rf"(?<!\w)(?:miet|leih)-?{it}(?!\w)",
+        rf"(?:verleih\w*|vermiet\w*|ausleih\w*|mietpark|mietstation)\W+(?:[\w-]+\W+){{0,4}}?\w*{it}(?!\w)",
+    ]
+
+
+def _of_the_kind(name: str) -> list[str]:
+    """The name of a kind of places is met by the words people ask for it with: a 'Wintergartenbauer' by 'Wintergärten', a 'Schadstoffsanierung'
+    by 'Asbestsanierung'. But 'Baumaschinen' alone rents nothing out."""
+    kind = EXACT.get(name)
+    if not kind:
+        return []
+    rents = _RENTAL.search(name)
+    words = [re.escape(w) for w in kind.telling if not rents or re.search(r"verleih|vermiet|^miet", w)]
+    return [rf"(?<!\w)(?:{'|'.join(words)})\w*"] if words else []  # as it is written there: a "Zimmerer" is found in no "Wohnzimmer"
+
+
 def _bare(phrase: str) -> list[str]:
     """'mit separatem Raum' and 'separater Raum' are the same wish."""
     return [stem(w) for w in fold(phrase).split() if w not in ("mit", "ein", "eine", "einem", "einer")]
@@ -247,17 +294,25 @@ def _said(wish: str) -> tuple[str, ...]:
     said, wide = [f"={low}" if low in BRANDS else low], []  # a "Ford" is no "Förderung", a "Mini" no "Minijob"
     if " " not in low:
         first, end = split_compound(low)
-        if first in _WIDE_START and end in _TEACH_END:
+        if _RENTAL.match(end) and len(first) > 2:
+            wide = _to_rent(first)
+        elif end in ("schule", "schulen") and len(first) > 2 and first not in _EMPTY_START:  # a shop for divers is no school for them
+            wide = [rf"(?<!\w){_either(first)}{_TEACHING}"]
+        elif first in _WIDE_START and end in _TEACH_END:
             wide = [rf"(?<!\w){re.escape(first)}{_TEACHING}"]
         elif end in _EMPTY_END and len(first) >= 4 and first not in _EMPTY_START | _WIDE_START:
             said.append(first)
+    elif len(words := low.split()) == 2 and _RENTAL.match(words[1]):
+        wide = _to_rent(words[0])
+    wide += _of_the_kind(low)
     own = {stem(w.lstrip("=")) for w in said}
     for wishes, group in _groups():
         if any(stem(w.lstrip("=-")) in own for w in wishes):
             said = [w for w in [*said, *group] if f"={w}" not in group and f"-{w}" not in group]  # "=hund": and not "hundert"
     if " " in low:
         words = [w for w in low.split() if len(w) > 2]
-        said += [w for wishes, g in _groups() if any(_bare(x) == _bare(low) for x in wishes) for w in g]
+        same = [g for wishes, g in _groups() if any(_bare(x) == _bare(low) for x in wishes)]
+        said += [w for g in same for w in g if f"={w}" not in g and f"-{w}" not in g]
         if len(words) == 2 and words[0] not in _SMALL:  # "Was auf den Teller kommt, suchen wir selbst aus"
             said.append(f"{words[1]} {words[0]}")
     said = [w for w in said if w[0] != "-" and f"-{w}" not in said]
@@ -361,6 +416,8 @@ def _means_something_else(wish: str, x: Found) -> bool:
         return True
     if "frei" not in low and _FREE_OF.fullmatch(x.word):  # "eine haustierfreie Wohnung"
         return True
+    if re.search(r"\bhttps?://[^\s\"<>]*$", x.before):  # "https://zeitung.example/laden-in-der-altstadt" is an address
+        return True
     if _NO_CONTENT.search(f"{x.before[-90:]}{x.word}{x.after[:60]}") and not _NO_CONTENT.search(low) or re.match(r"[\w.+-]*@", x.after):
         return True  # "medien@beispiel.de" says nothing about media
     if low in _ALSO_VERBS and x.word.startswith(low[:4]) and x.own[:1].islower() and x.line != x.line.lower():
@@ -405,6 +462,12 @@ def _page(text: str) -> tuple[str, list[str], list[str]]:
     return "\n".join(folded), lines, folded
 
 
+@lru_cache(maxsize=4000)
+def _mentions(wish: str, text: str) -> bool:
+    """Asked several times of the same page: when it is sorted, when the pages behind it are looked for, and when the match is checked."""
+    return bool(ways(wish).search(_page(text)[0]))
+
+
 def told(wish: str, text: str) -> str:
     """The words around the place where a text says it, or nothing. 'Kein Brunch' does not count. The first two lines name the place itself."""
     return next(_all_told(wish, text), "")
@@ -420,9 +483,9 @@ def _all_told(wish: str, text: str) -> Iterator[str]:
         for part in wish.split(" oder "):
             yield from _all_told(part, text)
         return
-    pattern, (whole, lines, folded), passed = ways(wish), _page(text), 0
-    if not pattern.search(whole):  # most pages do not say it at all
+    if not _mentions(wish, text):  # most pages do not say it at all
         return
+    pattern, (whole, lines, folded), passed = ways(wish), _page(text), 0
     castle = bool(_CASTLE.fullmatch(fold(wish)))
     for number, (line, low) in enumerate(zip(lines, folded, strict=True)):
         at, words, more = passed, line.split(), ""

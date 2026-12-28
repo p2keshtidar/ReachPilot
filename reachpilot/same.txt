@@ -560,3 +560,128 @@ drucker > =drucker, laserdrucker, tintenstrahldrucker, druckerreparatur, multifu
 =fahrer > =fahrern, =fahrerin, =kurierfahrer, =kraftfahrer, =berufskraftfahrer, =busfahrer, =auslieferungsfahrer
 kleid > =kleid, =kleider, =kleidern, brautkleid, abendkleid, sommerkleid, hochzeitskleid, ballkleid
 besohlen > sohlen, neubesohlung, besohlung, neue absaetze
+# --- what practices, trades, shops and clubs call the same thing
+augenarzt, augenaerztin > augenheilkunde, ophthalmolog, augenpraxis, augenklinik, augenzentrum
+hautarzt, hautaerztin > dermatolog, hautpraxis, hautheilkunde
+frauenarzt, frauenaerztin > gynaekolog, frauenheilkunde
+maennerarzt > androlog, maennergesundheit, maennerheilkunde, =urologe, =urologie, =urologin
+herzarzt, herzpraxis, herzspezialist > kardiolog
+allgemeinarzt > allgemeinmedizin, hausarztpraxis, hausaerztlich
+jugendarzt > jugendmedizin, kinder- und jugendarzt, kinder- und jugendaerzt
+durchgangsarzt > d-arzt, durchgangsaerzt, bg-sprechstunde, bg-unfaelle, arbeits- und wegeunfaelle, arbeits- und schulunfaelle, schul- und arbeitsunfaelle
+betriebsarzt, arbeitsmedizin > betriebsmedizin, betriebsaerzt, arbeitsmedizin, werksarzt, werksaerzt
+notdienstpraxis, notfallpraxis, bereitschaftspraxis, aerztlicher notdienst > bereitschaftspraxis, bereitschaftsdienst, notfalldienst, notdienstpraxis, notfallpraxis
+sportmediziner, sportarzt > sportmedizin, sportaerzt, sporttraumatolog
+reisemedizin, reiseimpfung, tropenmedizin > reisemedizin, reiseimpfung, tropenmedizin, gelbfieber
+schmerztherapeut, schmerztherapie, schmerzarzt > schmerztherap, schmerzmedizin, schmerzzentrum, schmerzpraxis
+schlaflabor, schlafmedizin > schlafmedizin, schlaflabor, schlafapnoe, polysomnograph
+hypnose, hypnosetherapie > =hypnose, hypnosetherap, hypnotherap, hypnosepraxis, hypnosebehandlung
+ayurveda > ayurved
+kinesiologie > kinesiologie, kinesiologin, kinesiologe
+tcm, traditionelle chinesische medizin > =tcm, chinesische medizin, akupunktur
+wellnessmassage, massagestudio > massagepraxis, wellnessmassage, ganzkoerpermassage
+podologe, podologie, fusspflege > podolog, fusspflege, pedikuere
+tagesmutter, tagesvater, kindertagespflege > kindertagespflege, tagesmuetter, tagesvaeter, tageseltern
+monteurzimmer, monteurunterkunft, monteurwohnung > monteurunterkunft, monteurwohnung, monteure, boardinghouse, wohnen auf zeit, langzeitgaeste
+boardinghouse > serviced apartment, wohnen auf zeit, apartment auf zeit, langzeitgaeste, long stay
+autolackierer, autolackierung > fahrzeuglackier, autolackier, lackiererei, lackierzentrum, kfz-lackier, karosserie- und lack, karosserie und lack
+lackierer > =lackierer, lackiererei, lackierarbeiten, fahrzeuglackier, autolackier
+kfz-gutachter, kfz-gutachten, kfz-sachverstaendiger, unfallgutachten, unfallgutachter, autogutachter > kfz-gutacht, kfz-sachverstaendig, fahrzeugbewertung, schadengutachten, schadensgutachten, unfallgutacht, unfallanalyse
+baugutachter, bausachverstaendiger, gebaeudegutachten > baugutacht, bausachverstaendig, bauschaeden, bauschadens, gebaeudegutacht, baumaengel
+schimmelgutachter > schimmelgutacht, schimmelanalyse, schimmelpilz, schimmelschaeden
+baumpflege, baumfaellung, baumfaeller, baumdienst > baumpflege, baumfaell, baumschnitt, baumdienst, baumkletter, seilklettertechnik
+gartenbau, landschaftsbau, garten- und landschaftsbau, galabau, gartengestaltung, landschaftsgaertner > gartengestalter
+abbruchunternehmen, abbrucharbeiten, abrissarbeiten > =abbruch, rueckbau, entkernung, abrissunternehmen
+abbruch, abriss > =abbruch, =abriss, abbrucharbeiten, abbruchunternehmen, rueckbau, abrissarbeiten, entkernung
+kellerabdichtung > bauwerksabdichtung, bautenschutz, kellersanierung, mauerwerkstrockenlegung, feuchte keller, kellerabdichtung
+bautrocknung > wasserschaden, wasserschaeden, trocknungstechnik, leckortung, leckageortung
+wasserschaden > wasserschaeden, bautrocknung, trocknungstechnik, leckortung, leckageortung, wasserschadensanierung
+textildruck, t-shirt-druck > textildruck, t-shirt-druck, shirtdruck, siebdruck, flockdruck, textilveredelung, bedruckte textilien
+photovoltaik, solaranlage, pv-anlage, solartechnik, solarteur > photovoltaik, solaranlage, pv-anlage, solarstrom, solartechnik, solarmodul
+entruempelung, haushaltsaufloesung, wohnungsaufloesung > entruempel, haushaltsaufloes, wohnungsaufloes, nachlassaufloes
+eventagentur, veranstaltungsagentur, eventplaner, eventmanagement > eventplanung, veranstaltungsplanung, veranstaltungsplaner, veranstaltungsmanagement, eventorganisation, veranstaltungsorganisation
+hochzeitsplaner, weddingplaner > hochzeitsplan, wedding planner, weddingplan, hochzeitsorganisation, hochzeitsagentur
+baufachhandel, baustoffhandel, baustoffe > baustoffe, baustoffhandel, baustofffachhandel, baufachhandel, baufachmarkt, bauzentrum
+fensterreinigung, fensterputzer, glasreinigung > fensterputz, glas- und gebaeudereinigung, glas- & gebaeudereinigung
+textilreinigung, chemische reinigung, kleiderreinigung > textilreinigung, textilpflege, chemische reinigung, oberhemden
+waschanlage, autowaesche, waschstrasse > autowaesche, waschstrasse, waschpark, waschanlage, waschbox
+buchbinder, buecher binden > buchbinderei, bindearbeiten, buchbindearbeiten
+bachelorarbeit binden, masterarbeit binden > =abschlussarbeiten, abschlussarbeit, hardcoverbindung, diplomarbeiten
+fotobox > photobooth, photo booth, fotoboxen
+energieberater, energieberatung > energieberat, sanierungsfahrplan, =isfp
+kinder- und jugendlichenpsychotherapeut, kinderpsychotherapeut, jugendpsychotherapeut > kinder- und jugendlichenpsychotherap, kinder- und jugendpsychotherap, psychotherapie fuer kinder
+unternehmensberatung, wirtschaftsberatung, managementberatung > unternehmensberat, managementberat, business consulting, betriebsberat
+wohnungsgesellschaft, wohnungsgenossenschaft, baugenossenschaft, wohnungsbaugesellschaft > wohnungsgesellschaft, wohnungsgenossenschaft, wohnungsbaugenossenschaft, baugenossenschaft, =bauverein, =bauvereins, wohnungsbaugesellschaft, wohnungsunternehmen
+schlosserei > =schlosser, metallbau, schlosserarbeiten, stahlbau, bauschlosserei
+schlosser > =schlosser, schlosserei, metallbau, schlosserarbeiten, stahlbau, bauschlosserei
+polsterei > =polsterer, polsterarbeiten, polstermoebel neu, neu beziehen, neubezug, aufpolsterung, aufpolstern, neupolsterung
+polsterer, sofa neu beziehen, sessel neu beziehen, stuehle neu beziehen, moebel beziehen > =polsterer, polsterei, polsterarbeiten, neu beziehen, neubezug, aufpolsterung, aufpolstern, neupolsterung
+innenarchitekt, innenarchitektin > innenarchitekt, interior design
+waermedaemmung, fassadendaemmung > =wdvs, waermedaemmverbund, aussendaemmung
+daemmung > waermedaemmung, fassadendaemmung, dachdaemmung, einblasdaemmung, =wdvs
+restaurator, restaurierung, moebelrestaurierung > restaurationsarbeiten, =restaurieren
+graveur, gravur > graviertechnik, =gravieren, gravierung
+gravieren > =gravieren, gravur, graveur, graviertechnik, gravierung
+klimatechnik, klimaanlage, klimageraet > klimaanlage, klimatechnik, klimageraet, klimatisierung, split-klima
+wintergarten, wintergartenbauer > wintergarten, wintergaerten, sommergarten, kaltwintergarten, glasanbau
+terrassendach, terrassenueberdachung > terrassendach, terrassenueberdachung, terrassendaecher, glasdach
+garagentor > garagentor, sektionaltor, schwingtor, rolltor
+estrich, estrichleger > estrich, estrichbau, estricharbeiten
+asbestsanierung, asbestentsorgung, asbest > asbest, schadstoffsanierung
+schimmelsanierung, schimmelbeseitigung, schimmelentfernung > schimmelsanier, schimmelbeseit, schimmelentfern, schimmelbekaempf
+rohrreinigung, abflussreinigung, kanalreinigung > rohrreinigung, abflussreinigung, kanalreinigung, rohrverstopfung, verstopfte rohre, verstopfter abfluss, kanalservice
+messerschleifer, messer schleifen, messer schaerfen > messer schleifen, messerschleif, schleifservice, schleiferei, scheren schleifen, schaerfdienst, scherenschleif
+autoglas, steinschlag, windschutzscheibe, autoscheibe > autoglas, steinschlag, scheibenreparatur, scheibenaustausch, windschutzscheibe, autoscheibe, frontscheibe
+autoaufbereitung, fahrzeugaufbereitung, fahrzeugpflege, autopflege, auto polieren > fahrzeugaufbereit, autoaufbereit, lackaufbereitung, =innenreinigung, fahrzeuginnenreinigung, autoinnenreinigung, fahrzeugreinigung
+reifenservice, reifenwechsel, raederwechsel, reifen wechseln > reifenwechsel, raederwechsel, reifenservice, reifendienst, radwechsel, reifenmontage, reifeneinlagerung
+hausmeisterservice, hausmeisterdienst > hausmeisterarbeiten, hausmeistertaetigkeit, facility management
+hausmeister > hausmeisterservice, hausmeisterdienst, hausmeisterarbeiten, facility management, objektbetreuung, hauswart
+it-dienstleister, it-service, edv-service, it-support, systemhaus > it-dienstleist, it-service, edv-service, it-support, systemhaus, it-systemhaus, it-betreuung, edv-betreuung, computerservice
+fernsehreparatur, tv-reparatur, fernseher reparieren > fernsehreparatur, tv-reparatur, fernsehtechnik, fernsehservice, reparatur von fernseh, radio- und fernseh, reparatur von tv
+rasenmaeher, maehroboter > rasenmaeher, maehroboter, rasentraktor, aufsitzmaeher
+waschsalon > waschcenter, sb-waschsalon, muenzwasch, waschautomat
+fotostudio, fotoatelier > fotostudio, fotoatelier, studioaufnahmen, studiofotograf, portraitstudio
+sozialkaufhaus, gebrauchtwarenkaufhaus > gebrauchtwarenkaufhaus, gebrauchtwaren, gebrauchtmoebel, gebrauchte moebel, fairkauf, second-hand-kaufhaus
+muenzhaendler, muenzen, muenzankauf > muenzhandel, muenzankauf, numismat, goldmuenzen, sammlermuenzen, anlagemuenzen, muenzhandlung
+briefmarken, briefmarkenhaendler > briefmarken, philatel
+gasflasche, propangas, campinggas > =flaschengas, =propan, fluessiggasflasche
+hanfladen > hanfprodukt, =cbd, hanfshop, hanfladen, hanfoel
+headshop > =bongs, =bong, vaporizer, raucherbedarf, raucherzubehoer, headshop, growshop
+growshop > growzubehoer, growbedarf, anbauzubehoer, growbox, homegrow, growshop
+copyshop > copy-shop, kopierladen, kopiercenter, kopierservice, fotokopien, farbkopien, kopien ab, kopien in, digitaldruck, drucken und kopieren, kopieren und drucken
+haustuer > =haustueren, haustuerbau, eingangstueren, aussentueren
+innentuer, zimmertuer > innentuer, zimmertuer
+alarmanlage > alarmanlage, einbruchmeldeanlage, alarmsystem, alarmtechnik
+videoueberwachung, ueberwachungskamera > videoueberwachungsanlage, kameraueberwachung, videosicherheit
+brennholz, kaminholz > brennholz, kaminholz, scheitholz, ofenholz
+pellets, holzpellets > holzpellet, =pellets
+tintenpatrone, druckerpatrone, toner, druckertinte > druckerpatrone, tintenpatrone, =toner, =tinte, tonerkartusche, druckerzubehoer
+milchtankstelle, rohmilch, milchautomat > milchautomat, milchtankstelle, rohmilch, frischmilch, milch ab hof
+kindermode, kinderkleidung, babymode, babykleidung > kinderbekleidung, kindermode, babymode, kinderkleidung, babykleidung, baby- und kindermode
+autoverwertung, autoentsorgung, autoverschrottung > autoverwertung, autoentsorgung, autoverschrottung, altauto, altfahrzeug, verwertungsnachweis, demontagebetrieb
+weltladen > fairtrade, fair trade, fairer handel, fair gehandelt, eine-welt
+presseladen, zeitschriftenladen > =zeitschriften, =zeitungen, pressefachgeschaeft, zeitungsverkauf
+sonnenstudio > =solarium, =solarien, braeunungsstudio, sonnenbank, braeunungsliege
+bauernmarkt > erzeugermarkt, wochenmarkt, hofmarkt
+betriebsrestaurant > =kantine, =kantinen, betriebsgastronomie, mitarbeiterrestaurant, betriebskantine
+euroshop, 1-euro-shop, ein-euro-shop > sonderposten, restposten, 1-euro-laden, 1 euro shop
+fahrradverleih, fahrradvermietung, fahrrad mieten, fahrrad leihen > leihrad, leihraeder, mietrad, mietraeder, e-bike-verleih, e-bikes mieten, e-bike mieten, radverleih, raeder mieten, bike rental, bikeverleih, rent a bike
+autovermietung, auto mieten, mietwagen > mietwagen, leihwagen, autoverleih, fahrzeugvermietung, pkw mieten, pkw-vermietung, transporter mieten, car rental, rent a car
+werkzeugverleih, werkzeug mieten, geraeteverleih > maschinenverleih, mietgeraete, =mietpark, maschinen mieten, geraete mieten, mietmaschinen, werkzeugvermietung
+baumaschinenverleih, bagger mieten, minibagger mieten > =mietpark, baggerverleih, baggervermietung, maschinen mieten, maschinenvermietung, mietmaschinen, mietbagger
+wohnmobilvermietung, wohnmobil mieten, camper mieten > reisemobile mieten, reisemobilvermietung, wohnmobile mieten, campervermietung, camper mieten, mietmobile, wohnmobil-vermietung
+partyverleih, eventverleih, festausstatter > veranstaltungsausstattung, eventausstattung, =mietmoebel, geschirrverleih, zeltverleih, zeltvermietung
+laufverein, lauftreff, laufgruppe > lauftreff, laufgruppe, laufgemeinschaft, laufsport, lauftraining, leichtathletik
+heimatverein > brauchtumsverein, trachtenverein, heimatpflege, heimatfreunde, heimatbund, heimatkunde, geschichtsverein
+geschichtsverein > heimatverein, altertumsverein, heimatgeschichte, stadtgeschichte, ortsgeschichte
+ringerverein > ringkampf, ringsport, ringerverband, athletenverein, ringerriege, ringertraining, ringerabteilung, =ringer
+ringen > =ringen, =ringer, ringkampf, ringsport, ringerverein, ringerverband, ringertraining
+gartenverein > kleingarten, schrebergarten
+mieterverein > mieterbund, mieterschutz, mieterschutzverein, mietervereinigung, mieterberatung, mieter helfen mietern
+zeichenkurs > zeichnen lernen, zeichenunterricht, aktzeichnen, zeichenschule, zeichnen und malen, malen und zeichnen, malkurs
+tischfussball, tischkicker, kickertisch, kickern > =kicker, =kickern, tischkicker, tischfussball, kickertisch, kickerturnier
+deutsches rotes kreuz, rotes kreuz, bayerisches rotes kreuz > =drk, =brk, rotes kreuz, roten kreuz, roten kreuzes
+holzhaus > holzhaus, holzhaeuser, blockhaus, holzrahmenbau
+=ihk, industrie- und handelskammer, handelskammer > =ihk, industrie- und handelskammer, handelskammer
+handwerkskammer > handwerkskammer, =hwk
+tierphysiotherapie, hundephysiotherapie > physiotherapie fuer hunde, physiotherapie fuer tiere, pferdephysiotherapie, =physiotherapie, tierosteopath, hundeosteopath

@@ -187,6 +187,11 @@ _RULES = [
     (r"Gesucht wird: (.*)", r"Looking for: \1"),
     (r"Auf der Karte stehen nur wenige\. Ich frage auch: (.*)", r"The map knows only a few. Also asking: \1"),
     (r"In der Nähe zeigt die Karte das nirgends, bis (\d+) km aber (\d+)-mal", r"The map shows it nowhere nearby, but \2 times within \1 km"),
+    (r"(.*) steht hier nicht auf der Karte. Wer weiterhilft: (.*)", r"\1 is not on the map here. Who can help: \2"),
+    (
+        r"Bis (\d+) km gibt es davon kaum etwas, deshalb auch bis (\d+) km gesucht \((\d+) weitere\)",
+        r"There is hardly any within \1 km, so I also looked up to \2 km away (\3 more)",
+    ),
     (r"Küche laut Karte: (.*)", r"Kitchen according to the map: \1"),
     (rf"((?:Karte|Website): (?:{'|'.join(DAY_NAMES)}|24 Stunden).*)", lambda m: time_in_english(m[1])),
     (f"({SHAPE})", lambda m: time_in_english(m[1])),

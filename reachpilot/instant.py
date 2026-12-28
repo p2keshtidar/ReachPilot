@@ -318,7 +318,10 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         no = []
     must += both
     # "Uhrmacher in Mainz": whoever names the trade and no damage wants the shop, and need not see the word "Reparatur" there
-    own = [] if wish.kinds and plan.must == ["Reparatur"] and not (_TROUBLE.search(low) or "repar" in low) else plan.must
+    # and "Uhrenreparatur" says it already
+    own = plan.must
+    if wish.kinds and own == ["Reparatur"] and (not (_TROUBLE.search(low) or "repar" in low) or any("repar" in fold(m) for m in must)):
+        own = []
     if mode == "inquiry" and not plan.own_matter:
         if plan.base in PROVIDES and _BROUGHT.search(low) and not any("iefer" in m for m in must):
             must.append("Lieferung")

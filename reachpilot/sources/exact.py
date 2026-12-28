@@ -49,10 +49,20 @@ class Exact:
     special: tuple[str, ...] = ()  # words that say more than the kind: not every dancing school teaches salsa
     sure: tuple[str, ...] = ()  # the rules that prove the kind; the others only make it possible
     club: bool = False  # only a club will do
+    weak: tuple[str, ...] = ()  # words that ask for the kind but prove nothing on a website: every family doctor speaks of allergies
 
     def said_in(self, low: str) -> list[str]:
         """The words of a folded text that ask for this kind."""
         return [m[0] for w in self.words for m in re.finditer(_pattern(w), low)]
+
+    @property
+    def telling(self) -> list[str]:
+        """The words that stand for the trade itself, without the star: 'schlosshotel*', but not 'schloss', which is also the way to it."""
+        return [w[:-1] for w in self.words if w[-1] == "*" and w not in self.special + self.weak]
+
+    def called(self, low: str) -> bool:
+        """Whether a folded name has one of these words."""
+        return any(re.search(rf"(?<!\w){re.escape(w)}", low) for w in self.telling)
 
     def says_more(self, low: str) -> bool:
         return any(re.search(_pattern(w), low) for w in self.special)
@@ -93,8 +103,9 @@ def _read() -> tuple[dict[str, Exact], dict[str, Exact]]:
         sure = [r for way in ways if way[0] != "?" for r in _conditions(way)]
         rules = [*sure, *(r for way in ways if way[0] == "?" for r in _conditions(way[1:])), *_names(names)]
         words, alone, club, name = [w.strip() for w in words.split(",") if w.strip()], name[0] != "~", name[0] == "!", name.lstrip("~!")
-        said, special = tuple(w.lstrip("+") for w in words), tuple(w[1:] for w in words if w[0] == "+")
-        kind = Exact(name.lstrip("="), said, tuple(dict.fromkeys(rules)), never, alone, special, tuple(dict.fromkeys(sure)), club)
+        said, special = tuple(w.lstrip("+-") for w in words), tuple(w[1:] for w in words if w[0] == "+")
+        weak = tuple(w[1:] for w in words if w[0] == "-")
+        kind = Exact(name.lstrip("="), said, tuple(dict.fromkeys(rules)), never, alone, special, tuple(dict.fromkeys(sure)), club, weak)
         (words_only if name[0] == "=" else out)[fold(kind.name)] = kind
     return out, words_only
 

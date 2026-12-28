@@ -3,6 +3,7 @@
 # map: key=value|value, several conditions with &, several ways to map it with ;    sport=x means clubs, halls and centres for x, no single pitch
 # a fifth column names what such a place must not be called or tagged; ~ before a name: others offer it too, so the usual kinds of the goal stay in
 # + before a word: not every such place has it, so a match has to show it (salsa at a dancing school)
+# - before a word: it asks for the kind, but on a website it proves nothing (every dentist has X-rays, and is no radiologist)
 # ? before a way to map it: such a place may have it, so it has to show it (a tattoo studio and piercings)
 # where: sport gym grocer shop office health food fun school stay (see WHERE in exact.py), several with +
 # = before a word: only this form of it ("schloss", and no "Schlosser")
@@ -37,7 +38,7 @@ Padel | padel* | sport=padel | sport: (^|[^a-zäöüß])padel
 !Turnverein | turnen, turnverein*, kinderturnen, turnclub*, gymnastik*, +seniorengymnastik*, +eltern-kind-turnen*, +mutter-kind-turnen*, +rhythmische sportgymnastik | sport=gymnastics | sport: turn(verein|gemeinde|club|er)|\b(TV|TSV|TuS|TG|MTV)\b
 !Leichtathletik | leichtathletik* | sport=athletics | sport: leichtathletik|\bLG\b
 Ruderclub | rudern, ruderclub*, ruderverein* | sport=rowing | sport: (^|[^bt])ruder
-~Kanuverleih | kanu, kanus, kanuverleih*, kajak*, kanutour*, paddeln, paddelboot*, +standup*, +stand-up*, +=sup | amenity=canoe_hire; amenity=boat_rental; ?sport=canoe | sport+shop+fun+rental: (^|[^a-zäöüß])(kanu|kajak|paddel)|bootsverleih | club\b|verein|\be\. ?v\b|freunde|kanufahrer|kanuten
+~Kanuverleih | kanu, kanus, kanuverleih*, kajak*, kanutour*, paddeln, paddelboot*, +standup*, +stand-up*, +=sup | amenity=canoe_hire; amenity=boat_rental; ?sport=canoe | sport+shop+fun+rental: (^|[^a-zäöüß])(kanu|kajak|paddel)|bootsverleih | club\b|klub|verein|\be\. ?v\b|freunde|kanufahrer|kanuten|abteilung|st(ü|ue)tzpunkt|rennsport|\b(ESV|USV|TSV|SV|TV|SC|WSV|WSC|KC|KV|SG|VfL|RV)\b
 Segelschule | segeln, segelschule*, segelclub*, +segelkurs*, +segelschein* | amenity=sailing_school; ?sport=sailing | sport+office+shop: segel(schule|club|verein)|yacht.?(schule|club)
 Surfschule | surfen, surfschule*, +windsurf*, +kitesurf*, +wellenreiten | amenity=surf_school; sport=surfing|windsurfing|kitesurfing | sport+shop: surf|(^|[^s])kite | roadsurfer|terrasse
 Schützenverein | schuetzenverein*, schiessen, schiesssport*, schiessstand*, schuetzenhaus* | sport=shooting | sport: sch(ü|ue)tzen|schie(ß|ss)
@@ -68,21 +69,21 @@ Hausarzt | hausarzt*, hausaerzt*, allgemeinarzt*, allgemeinmedizin* | healthcare
 HNO-Arzt | hno*, hals-nasen*, hals nasen ohren arzt*, hals nasen ohren*, hals nasen*, ohrenarzt*, ohrenaerzt* | healthcare:speciality=otolaryngology | health: \bHNO\b|hals.nasen|ohren(arzt|(ä|ae)rzt)
 Internist | internist*, innere medizin | healthcare:speciality=internal | health: internist|innere medizin
 Chirurg | chirurg*, unfallchirurg*, unfallarzt*, +durchgangsarzt*, +durchgangsaerzt*, +d-arzt* | healthcare:speciality=surgery|trauma | health: chirurg
-Radiologe | radiolog*, +mrt, roentgen* | healthcare:speciality=radiology|diagnostic_radiology | health: radiolog|r(ö|oe)ntgen|\bMRT\b
+Radiologe | radiolog*, +mrt, -roentgen* | healthcare:speciality=radiology|diagnostic_radiology | health: radiolog|r(ö|oe)ntgen|\bMRT\b
 Gastroenterologe | gastroenterolog*, magenspiegelung*, darmspiegelung* | healthcare:speciality=gastroenterology | health: gastroenterolog|(^|[^a-zäöüß])magen
-Allergologe | allergolog*, allergie*, allergietest* | healthcare:speciality=allergology | health: allergolog
+Allergologe | allergolog*, -allergie*, allergietest* | healthcare:speciality=allergology | health: allergolog
 Onkologe | onkolog*, krebspraxis*, haematolog*, +chemotherapie* | healthcare:speciality=oncology | health: onkolog
 Lungenarzt | lungenarzt*, lungenaerzt*, pneumolog*, pulmolog* | healthcare:speciality=pulmonology | health: (^|[^a-zäöüß])lungen|pneumolog
 Nephrologe | nephrolog*, nierenarzt*, dialyse* | healthcare:speciality=nephrology|dialysis; healthcare=dialysis | health: nephrolog|dialyse|(^|[^a-zäöüß]|kinder)nieren
 Diabetologe | diabetolog*, diabetespraxis*, diabetes | healthcare:speciality=diabetology|endocrinology | health: diabet
-Rheumatologe | rheuma* | healthcare:speciality=rheumatology | health: rheuma
+Rheumatologe | rheumatolog*, -rheuma* | healthcare:speciality=rheumatology | health: rheuma
 Schönheitschirurg | schoenheitschirurg*, plastische chirurgie, plastischer chirurg, schoenheits-op | healthcare:speciality=plastic_surgery | health: plastische|(ä|ae)sthetische chirurgie
 ~Akupunktur | akupunktur*, tcm, traditionelle chinesische medizin | healthcare:speciality=acupuncture|traditional_chinese_medicine | health+office: akupunktur|\bTCM\b
 Homöopath | homoeopath* | healthcare:speciality=homeopathy; ?healthcare=alternative | health+office: hom(ö|oe)opath
 Chiropraktiker | chiroprakt* | healthcare:speciality=chiropractic | health+office: chiroprak
 Osteopath | osteopath* | healthcare:speciality=osteopathy | health+office: osteopath | hund|pferd|tier
-Fußpflege | fusspfleg*, podolog*, eingewachsene* | healthcare=podiatrist; office=podologist; ?shop=beauty|cosmetics | health+shop+office: podolog|fu(ß|ss)pflege
-Gefäßarzt | gefaess*, krampfader*, venenarzt*, phlebolog*, angiolog* | healthcare:speciality=vascular_surgery|angiology | health: gef(ä|ae)(ß|ss)|venen|phlebolog
+Fußpflege | fusspfleg*, podolog*, -eingewachsene* | healthcare=podiatrist; office=podologist; ?shop=beauty|cosmetics | health+shop+office: podolog|fu(ß|ss)pflege
+Gefäßarzt | -gefaess*, gefaesschirurg*, gefaessmedizin*, gefaesspraxis*, -krampfader*, venenarzt*, phlebolog*, angiolog* | healthcare:speciality=vascular_surgery|angiology | health: gef(ä|ae)(ß|ss)|venen|phlebolog
 Kieferchirurg | kieferchirurg*, oralchirurg*, weisheitszahn*, weisheitszaehne | healthcare:speciality=dental_oral_maxillo_facial_surgery | health: kieferchirurg|oralchirurg|\bMKG\b
 Kinderzahnarzt | kinderzahn* | healthcare:speciality=paediatric_dentistry | health: kinderzahn|kids.?dent
 Kieferorthopäde | kieferorth*, zahnspange*, +invisalign*, +aligner* | healthcare:speciality=orthodontics | health: kieferorth | ^(?!.*kiefer).*orthop(ä|ae)d
@@ -124,7 +125,7 @@ Stoffladen | stoffladen*, stofflaeden, stoffe, stoffgesch*, stoffe kaufen, naehb
 Wollladen | =wolle, wollladen*, strickwolle*, garn, garne, haekelgarn* | shop=wool; ?shop=sewing | shop: \bwoll(?!ert|en|ner|mann|weber|ny|schl|er\b)|maschen|strick(?!er\b)
 Gewürzladen | gewuerze, gewuerzladen*, gewuerzhaendler*, gewuerzhandel*, gewuerzgesch* | shop=spices | shop: gew(ü|ue)rz
 Käseladen | kaeseladen*, kaesegesch*, kaesetheke*, kaesefachgesch*, kaesespezialitaet* | shop=cheese | shop: k(ä|ae)se
-Badstudio | badstudio*, badausstellung*, badezimmermoebel, badausstattung*, badmoebel*, badezimmerausstatt*, badewanne kaufen, bad kaufen | shop=bathroom_furnishing | shop+office: badstudio|badausstell|bad.?design|badsanier|badeinricht|badambiente|badwerk|badwelt|b(ä|ae)der|(&|und|\+) ?bad\b|\bbad ?(&|und|\+)|\bbad (heizung|fliesen|sanit|k(ü|ue)che|ausstell) | schwimmb(ä|ae)der|pastoral|turnerbund|b(ä|ae)derbetrieb
+Badstudio | badstudio*, badausstellung*, badezimmermoebel, badausstattung*, -badmoebel*, badezimmerausstatt*, badewanne kaufen, bad kaufen | shop=bathroom_furnishing | shop+office: badstudio|badausstell|bad.?design|badsanier|badeinricht|badambiente|badwerk|badwelt|b(ä|ae)der|(&|und|\+) ?bad\b|\bbad ?(&|und|\+)|\bbad (heizung|fliesen|sanit|k(ü|ue)che|ausstell) | schwimmb(ä|ae)der|pastoral|turnerbund|b(ä|ae)derbetrieb
 Gardinenladen | gardinen*, vorhaenge*, +rollos, +plissee* | shop=curtain|window_blind | shop: gardinen|vorh(ä|ae)ng|sonnenschutz|plissee
 Perückenladen | peruecke*, zweithaar* | shop=wigs | shop: per(ü|ue)cke|zweithaar
 Dessousladen | dessous*, unterwaesche*, +bh, +bhs, +bademode* | shop=clothes & clothes=underwear | wear: dessous|unterw(ä|ae)sche|(^|[^a-zäöüß]|damen|herren|lieblings)w(ä|ae)sche(?!rei)|lingerie|(^|[^h])mieder | mangel|mietw(ä|ae)sche|w(ä|ae)scheservice|waschsalon|w(ä|ae)schecenter
@@ -144,17 +145,17 @@ Pokale | pokal* | shop=trophy | shop: pokal
 Goldankauf | goldankauf*, gold verkaufen, altgold* | shop=gold_buyer | shop: goldankauf
 Piercingstudio | piercing* | shop=piercing; ?shop=tattoo | shop: piercing
 Barbershop | barbershop*, barber*, barbier*, herrenfriseur* | shop=hairdresser & hairdresser=barber; shop=hairdresser & male=yes & female=no | shop: barber|barbier|herrenfris|gentle?m[ae]n
-~Wimpernstudio | wimper*, lash*, augenbrauen*, microblading, permanent make-up | beauty=eyelash|lashes|brows | shop: wimper|\blash|eyelash|\bbrows?\b
+~Wimpernstudio | wimper*, lash*, +augenbrauen*, microblading, permanent make-up | beauty=eyelash|lashes|brows | shop: wimper|\blash|eyelash|\bbrows?\b
 ~Permanent-Make-up | permanent-make-up* |  | shop: permanent
 ~Massagestudio | massage*, +fussreflex*, +shiatsu*, +thai-massage*, +thaimassage*, +hot stone*, +lomi lomi* | shop=massage; healthcare:speciality=massage_therapy | shop+health: massage|wellness
 Motorradwerkstatt | motorradwerkstatt*, motorradreparatur* | shop=motorcycle_repair; ?shop=motorcycle | shop: motorr(ad|(ä|ae)der)|moto.?(bike|shop|center|technik)|\bharley\b|\bducati\b
-~Autolackierer | autolack*, lackierer*, +beulendoktor*, +smart repair, +karosserie*, +dellen* | craft=car_painter; shop=car_repair & service:vehicle:painting=yes | shop+office: lackier|(auto|fahrzeug)lack|karosserie|beulen|smart.?repair|dellen
-TÜV-Prüfstelle | tuev, hauptuntersuchung*, +dekra, pruefstelle*, tuev-pruef*, tuev pruef* | amenity=vehicle_inspection | shop+office: \bT(Ü|UE)V\b|DEKRA|\bGT(Ü|UE)\b|\bK(Ü|UE)S\b
+~Autolackierer | autolack*, lackierer*, +beulendoktor*, +smart repair, +karosserie*, +dellen* | craft=car_painter; shop=car_repair & service:vehicle:painting=yes | shop+office: lackier|(auto|fahrzeug)lack|karosserie|beulen|smart.?repair|dellen | \bmaler|m(ö|oe)bel|holz|k(ü|ue)che|fassade
+TÜV-Prüfstelle | tuev, -hauptuntersuchung*, +dekra, -pruefstelle*, tuev-pruef*, tuev pruef* | amenity=vehicle_inspection | shop+office: \bT(Ü|UE)V\b|DEKRA|\bGT(Ü|UE)\b|\bK(Ü|UE)S\b
 ~Kfz-Gutachter | kfz gutachter*, kfz-gutachter*, kfz sachverst*, kfz-sachverst*, unfallgutacht*, autogutacht*, autoschaden*, gutachter autoschaden | | shop+office: (kfz|auto|fahrzeug|unfall).{0,24}(gutacht|sachverst)|(gutacht|sachverst).{0,24}(kfz|fahrzeug|unfall)|ingenieurb(ü|ue)ro.{0,30}(kfz|fahrzeug)
 ~Baugutachter | baugutachter*, bausachverst*, schimmelgutacht*, schimmel gutacht*, gebaeudegutacht* | | shop+office: bau.{0,20}(gutacht|sachverst)|(gutacht|sachverst).{0,30}(bau|geb(ä|ae)ude|immobil|schimmel)
-Vermessungsbüro | vermesser*, vermessung* | office=surveyor|geodesist | office: vermess
+Vermessungsbüro | vermesser*, vermessung* | office=geodesist; ?office=surveyor | office: vermess|geod(ä|ae)|\b(ö|oe)bvi\b|kataster | kfz|gutacht|sachverst(?!.*vermess)|museum
 ~Baumpflege | baumpfleg*, baumfaell*, baeume faellen, baum faellen, baumdienst*, baumschnitt*, baumkletter* | craft=arborist|tree_surgeon | office+shop: baum(pfleg|dienst|f(ä|ae)ll|kletter|service|chirurg)
-~Garten- und Landschaftsbau | galabau*, gartenbau*, landschaftsbau*, gartengestaltung*, landschaftsgaertner*, gartengestalt*, gartenplan*, +pflasterarbeit*, +pflasterer*, +einfahrt pflastern, +hof pflastern, +terrasse bauen | craft=gardener|landscape_gardener | office+shop: garten.{0,20}(bau|gestalt|pfleg)|landschafts|galabau | winterg(a|ä|ae)rten|baumaschinen|baumarkt
+~Garten- und Landschaftsbau | galabau*, gartenbau*, landschaftsbau*, gartengestaltung*, landschaftsgaertner*, gartengestalt*, gartenplan*, +pflasterarbeit*, +pflasterer*, +einfahrt pflastern, +hof pflastern, +terrasse bauen | craft=gardener|landscape_gardener | office+shop: garten.{0,20}(bau|gestalt|pfleg)|landschafts|galabau | winterg(a|ä|ae)rten|baumaschinen|baumarkt|baumschul|\bamt\b|amt,|friedhofs-|verband|schutz
 ~Trockenbauer | trockenbau*, +innenausbau* | craft=drywall; ?craft=plasterer|interior_work | office+shop: trockenbau
 Stuckateur | stuckateur*, stukkateur*, gipser*, verputzer*, putzarbeiten | craft=plasterer | office+shop: stuck|gips|(^|[^a-zäöüß]|ver|innen|au(ß|ss)en|maschinen|edel|bau)putz | reinig|putzmittel|putzfee|putzteufel|putzservice|putzfrau|anwalt|kanzlei|notar|geschenk
 Rollladenbauer | rollladen*, rolladen*, rolllaeden, rollaeden, jalousie*, markise*, raffstore*, sonnenschutz* | craft=sun_protection; shop=window_blind | office+shop: rolll?(a|ä|ae)den|markise|jalousie|sonnenschutz
@@ -185,10 +186,11 @@ Carsharing | carsharing*, car-sharing* | amenity=car_sharing |
 ~Klaviertransport | klaviertransport*, fluegeltransport* | | office+shop: klavier|piano
 ~Entrümpelung | entruempel*, haushaltsaufloes*, wohnungsaufloes*, haushaltsaufloesung* | | office+shop: entr(ü|ue)mpel|(haushalts|wohnungs)aufl
 ~Eventagentur | eventagentur*, veranstaltungsagentur*, eventplaner*, eventmanag*, partyplaner* | | office+shop: event.{0,12}(agentur|service|management)|veranstaltungs(service|agentur)
+Hochzeitsplaner | hochzeitsplan*, weddingplan*, wedding plan*, hochzeitsagentur*, hochzeitsorganis* | office=wedding_planner; ?office=event_management|event_agency|event_manager | office+shop: wedding.?(plan|design|event|agen)|hochzeitsplan|hochzeitsagentur|hochzeits- (und|&) event
 Veranstaltungstechnik | veranstaltungstechnik*, +tontechnik*, +lichttechnik*, +buehnentechnik*, eventtechnik*, +lautsprecher mieten, +beamer mieten, +musikanlage mieten, +lichtanlage*, +pa-anlage* |  | office+shop: veranstaltungstechnik|event.?technik|licht.{0,10}ton|(^|[^a-zäöüß])b(ü|ue)hnen
 ~Proberaum | proberaum*, proberaeume*, bandraum* | amenity=music_rehearsal_place | office+fun+shop: probe(n)?r(aum|(ä|ae)ume)|rehearsal|(^|[^a-zäöüß])rock.?haus|musikfabrik
 ~Musikclub | musikclub*, konzerthalle*, +jazzclub*, live club* | amenity=music_venue|concert_hall; ?live_music=yes | food+fun: (^|[^a-zäöüß])jazz|konzert|\blive\b|musik.?(club|halle)
-~Baufachhandel | baufachhandel*, baustoffhandel*, baustoffe | shop=trade & trade=building_supplies; shop=building_materials | shop+office: baustoff|baufach|bauzentrum
+~Baufachhandel | baufachhandel*, baustoffhandel*, baustoffe* | shop=trade & trade=building_supplies; shop=building_materials | shop+office: baustoff|baufach|bauzentrum
 Autoteilehändler | autoteile*, ersatzteile auto | shop=car_parts | shop: autoteile|kfz.?teile
 Gebrauchtwagenhändler | gebrauchtwagen* | shop=car & second_hand=yes|only; shop=car & service:vehicle:used_car_sales=yes | shop: gebrauchtwagen|automobile|autohandel
 ~Maschinenbau | maschinenbau*, maschinenbauer*, anlagenbau* | industrial=machine_shop|engineering & man_made=works | office+works: maschinenbau|anlagenbau|apparatebau|formenbau|werkzeugbau|maschinenfabrik | fachgruppe|fachschaft|universit|hochschul|student|verband|institut|museum
@@ -216,7 +218,7 @@ Farbenfachgeschäft | farbengeschaeft*, farben kaufen, wandfarbe kaufen, tapeten
 Selfstorage | lagerraum*, lagerbox*, selfstorage*, self-storage*, self storage, moebel einlagern, moebellager* | shop=storage_rental | shop+office: storage|lagerbox|lagerraum|(^|[^a-zäöüß])einlager
 Tabakladen | tabakladen*, tabakwaren*, tabakgeschaeft*, +zigarren* | shop=tobacco | shop: tabak|zigarren|cigar
 Vape-Shop | vape*, e-zigarette*, ezigarette* | shop=e-cigarette | shop: \bvap|dampf(er|shop|laden)|e-?zigarette
-~Lotto-Annahmestelle | lottoladen*, lottoannahme*, lotto, lotto-annahme* | shop=lottery; lottery=yes; ?shop=newsagent|kiosk|tobacco | shop: (^|[^a-zäöüß]|west|sachsen|bayern)lotto
+~Lotto-Annahmestelle | lottoladen*, lottoannahme*, lotto*, lotto-annahme* | shop=lottery; lottery=yes; ?shop=newsagent|kiosk|tobacco | shop: (^|[^a-zäöüß]|west|sachsen|bayern)lotto
 Partybedarf | partybedarf*, kostuem*, karnevalskostuem*, luftballon*, faschingskostuem*, partyartikel*, partydeko*, +heliumballon* | shop=party | shop: \bparty(?!.?service)|kost(ü|ue)m|ballon|karneval|fasching
 Pfandleihhaus | pfandleih*, pfandhaus*, leihhaus*, leihhaeuser | shop=pawnbroker | shop: pfand(haus|leih|kredit)|(^|[^a-zäöüß])leihhaus
 Wechselstube | geldwechsel*, wechselstube*, geld wechseln, waehrung wechseln, geld umtauschen | amenity=bureau_de_change; currency_exchange=yes; office=bureau_de_change | shop+office: wechselstube|geldwechsel|reisebank|exchange
@@ -263,7 +265,7 @@ Grillplatz | grillplatz*, grillplaetze*, grillhuette* | amenity=bbq; leisure=fir
 Lebensmittelladen | lebensmittel, lebensmittelladen*, lebensmittelgeschaeft*, lebensmittelmarkt*, lebensmittelhaendler* | shop=supermarket|convenience|deli|grocery|food|greengrocer | grocer: lebensmittel|feinkost
 Radio | radio, radiosender*, radiostation*, hoerfunk*, lokalradio* | studio=radio | fun+office: \bradio|h(ö|oe)rfunk|\brundfunk|\bFM\b | tonstudio|film|video|records|technik|taxi|museum|fernseh|elektro|handel|shop
 Investor | investor*, venture capital*, risikokapital*, wagniskapital*, beteiligungsgesellschaft*, business angel* | office=venture_capital|investment | office: \bventures?\b|venture.?capital|beteiligungs(gesell|manage|kapital)|kapitalbeteilig|private.?equity|business.?angel|gr(ü|ue)nderfonds|innovationsfonds|investitionsbank|f(ö|oe)rderbank|seed.?(fonds|capital)|\bkapital\b|\bcapital\b | bauspar|\bLBS\b|baufi|finanzberat|verm(ö|oe)gens|versicher|immobil|real.?estate|container|wohn|property|leasing|human.?capital|\bIoT\b|corestate
-Rathaus | rathaus*, stadtverwaltung*, gemeindeverwaltung*, buergeramt*, buergerbuero*, gruenflaechenamt*, stadtplanungsamt*, ordnungsamt*, bauamt*, standesamt*, einwohnermeldeamt*, meldeamt*, buergerservice*, reisepass*, personalausweis*, fuehrungszeugnis*, meldebescheinigung*, wohnsitz anmelden, wohnsitz ummelden, wohnung anmelden | amenity=townhall | office: (stadt|gemeinde|orts)verwaltung|rathaus|b(ü|ue)rger(amt|b(ü|ue)ro|service)|(gr(ü|ue)nfl(ä|ae)chen|stadtplanungs|umwelt|kultur|bau|ordnungs|sport|jugend|tiefbau|liegenschafts|standes)amt | finanzamt|zulassung|zoll|gericht|polizei|altes rathaus
+Rathaus | rathaus*, stadtverwaltung*, gemeindeverwaltung*, buergeramt*, buergerbuero*, gruenflaechenamt*, stadtplanungsamt*, -ordnungsamt*, -bauamt*, -standesamt*, einwohnermeldeamt*, meldeamt*, buergerservice*, -reisepass*, -personalausweis*, -fuehrungszeugnis*, -meldebescheinigung*, wohnsitz anmelden, wohnsitz ummelden, wohnung anmelden | amenity=townhall | office: (stadt|gemeinde|orts)verwaltung|rathaus|b(ü|ue)rger(amt|b(ü|ue)ro|service)|(gr(ü|ue)nfl(ä|ae)chen|stadtplanungs|umwelt|kultur|bau|ordnungs|sport|jugend|tiefbau|liegenschafts|standes)amt | finanzamt|zulassung|zoll|gericht|polizei|altes rathaus|erzbisch|bisch(ö|oe)fl|diakon|autobahn|wasserstra
 Energieberatung | energieberat*, +energieausweis*, +energiepass*, +sanierungsfahrplan* | ?craft=chimney_sweeper; ?office=engineer|architect | office+shop: energieberat|energieagentur|geb(ä|ae)udeenergie|energieeffizienz|energie.{0,3}ausweis | stadtwerke|versorg|mineral(ö|oe)l|verkehr|vermess|geotech|maschinenbau
 Tierheim | tierheim*, tierschutzverein*, tierauffang* | amenity=animal_shelter | site: ^tierheim|tierheim$ | parkplatz|haltestelle|freunde
 Kletterhalle | klettern, kletterhalle*, kletterzentrum*, bouldern, boulderhalle*, boulder* | sport=climbing|bouldering | sport+fun: kletter|boulder | wald|park\b|seil|fels|natur|^die |feuerwehr
@@ -296,7 +298,7 @@ Unternehmensberatung | unternehmensberat*, wirtschaftsberat*, managementberat*, 
 =Elektronikmarkt | elektrogesch*, elektroladen*, elektrofachgesch*, fernseher kaufen, unterhaltungselektronik*
 =Lederwaren | taschengesch*, taschenladen*, handtasche*, koffer, koffer kaufen, koffergesch*, reisegepaeck*, schulranzen*, portemonnaie*, geldboerse*
 =Ofenbauer | kaminofen*, kaminoefen*, kamine, kaminbau*, pelletofen*, kachelofen*, kacheloefen*, ofenstudio*, kaminstudio*
-=Bioladen | reformhaus*, reformhaeuser*, bio-supermarkt*, biosupermarkt*, bio supermarkt*, bio-markt*, naturkost*, bio-laden*
+=Bioladen | bio-supermarkt*, biosupermarkt*, bio supermarkt*, bio-markt*, naturkost*, bio-laden*
 =Bodenleger | teppich verlegen*, teppichboden*, bodenbelag*, bodenbelaeg*, parkett, parkett kaufen, parkettleger*, parkettboden*, laminat*, vinylboden*, fussboden verlegen, +parkett abschleifen*
 =Töpferei | keramik, keramikwerkstatt*, toepferwaren*, +toepferkurs*, +toepfern, +keramik bemalen*, +keramikmalerei*
 =Schuhmacher | schuster*, schuhreparatur*, schuhe reparieren, schuhsohle*, +schluessel und schuh*
@@ -313,9 +315,9 @@ Unternehmensberatung | unternehmensberat*, wirtschaftsberat*, managementberat*, 
 =Architekt | architekturbuero*, architektenbuero*, architektin*, +bauzeichn*
 =Ingenieurbüro | +statiker*, +statik, +tragwerksplan*, +baustatik*
 =Reisebüro | reiseveranstalter*, reiseagentur*
-=Taxiunternehmen | taxi, taxis, taxizentrale*, taxiruf*, taxistand*, flughafentransfer*, +krankenfahrt*, +rollstuhltaxi*, +grossraumtaxi*
+Taxiunternehmen | taxi, taxis, taxiuntern*, taxibetrieb*, taxizentrale*, taxiruf*, taxistand*, flughafentransfer*, +krankenfahrt*, +rollstuhltaxi*, +grossraumtaxi* | office=taxi|taxi_service; amenity=taxi & phone=.+; amenity=taxi & contact:phone=.+ | office: \btax(i|en)\b|taxi.?(zentrale|ruf|betrieb|untern|funk) | imbiss|elterntaxi|rikscha
 =Werbeagentur | marketingagentur*, werbebuero*, seo-agentur*, social-media-agentur*, onlinemarketing*, online-marketing*
-=Detektei | privatdetektiv*, detektiv*
+Detektei | detektei*, privatdetektiv*, detektiv*, privatermittler* | office=private_investigator|detective | office: detekt(ei|iv) | energiespar|\bbau|cardetek|natur|kita|museum
 =Bank | sparkasse*, volksbank*, raiffeisenbank*, bankfiliale*, hausbank*
 =Partei | partei, parteibuero*, politische partei
 =Neurologe | nervenarzt*, nervenaerzt*
@@ -340,37 +342,37 @@ Unternehmensberatung | unternehmensberat*, wirtschaftsberat*, managementberat*, 
 =Campingplatz | zeltplatz*, zeltplaetze*, zelten, camping, campen
 =Tierpension | hundehotel*, hundetagesst*, hundekita*, hundepension*, hundebetreuung*, hundesitter*, dogsitter*, +katzenhotel*
 =Sprachschule | sprachkurs*, sprachunterricht*, +deutschkurs*, +deutschunterricht*, +integrationskurs*, +englischkurs*, +englischunterricht*, +spanischkurs*, +spanischunterricht*, +franzoesischkurs*, +italienischkurs*, +russischkurs*, +tuerkischkurs*, +arabischkurs*, +polnischkurs*, +portugiesischkurs*, +chinesischkurs*, +japanischkurs*
-=Musikverein | orchester, blaskapelle*, blasorchester*, spielmannszug*, stadtkapelle*, posaunenchor*, +big band*
+=Musikverein | blaskapelle*, spielmannszug*, stadtkapelle*, posaunenchor*, blasmusik*, musikkapelle*, +fanfarenzug* | | | (?<!posaunen)chor(?!eo)|gesang|s(ä|ae)nger|\bMGV\b|liederkranz|liedertafel|cantat|\bclub 17
 =Gemeindezentrum | stadtteilzentrum*, stadtteilzentren, stadtteilbuero*, stadtteiltreff*, nachbarschaftshaus*, nachbarschaftstreff*, buergerhaus*, buergerhaeuser*, buergertreff*, dorfgemeinschaftshaus*, quartiersmanag*
 =Großhandel | grosshaendler*
 =Fahrradladen | +e-bike*, +ebike*, +pedelec*, +lastenrad*, +lastenfahrrad*, fahrradwerkstatt*, fahrradgesch*, +fahrradreparatur*
 # --- authorities and advice
-Finanzamt | finanzamt*, finanzaemter | office=government & government=tax | office: ^(haupt)?finanzamt|finanzamt
+Finanzamt | finanzamt*, finanzaemter | office=government & government=tax | office: finanzamt | steueramt|landesamt|ministerium|direktion|k(ä|ae)mmerei|zollamt|gemeinde|stadtkasse|bauordnung|forsthaus|fahndung|steuerfahn
 Jobcenter | jobcenter*, job-center*, job center, arbeitsagentur*, arbeitsamt*, agentur fuer arbeit | office=government & government=employment_agency | office: job.?center|agentur f(ü|ue)r arbeit|arbeitsagentur | beruf|bildung|schulung|systemhaus|direktion
 Zulassungsstelle | zulassungsstelle*, kfz-zulassung*, kfz zulassung*, auto anmelden, auto ummelden, strassenverkehrsamt*, fuehrerscheinstelle* | | office: zulassungs(stelle|beh)|stra(ß|ss)enverkehrsamt|kfz.?zulassung|fahrerlaubnis|f(ü|ue)hrerscheinstelle
-Ausländerbehörde | auslaenderbehoerde*, auslaenderamt*, migrationsamt*, einbuergerungsbehoerde* | office=government & government=migration|immigration | office: ausl(ä|ae)nder(beh|amt)|migrationsamt|landesamt f(ü|ue)r einwanderung|einb(ü|ue)rgerung
-Jugendamt | jugendamt*, jugendaemter | office=government & government=youth_welfare_department | office: jugendamt|jugend und familie
-Sozialamt | sozialamt*, sozialbuero*, wohngeldstelle*, wohngeld | office=government & government=social_services|social_welfare | office: sozialamt|sozialb(ü|ue)ro|wohngeld|amt f(ü|ue)r soziales
-Gesundheitsamt | gesundheitsamt*, gesundheitsaemter | office=government & government=healthcare | office: gesundheitsamt | tiergesund|veterin
-Veterinäramt | veterinaeramt* | office=government & government=veterinary | office: veterin(ä|ae)r
-Zollamt | zollamt*, zoll | office=government & government=customs | office: zollamt | ehem
+Ausländerbehörde | auslaenderbehoerde*, auslaenderamt*, migrationsamt*, einbuergerungsbehoerde* | office=government & government=migration|immigration | office: ausl(ä|ae)nder(beh|amt)|migrationsamt|einwanderung|zuwanderung|einb(ü|ue)rgerung|aufenthalt | kfz|beirat|integrationszentr|interkult|unterbring|aufnahme|ankunft|warteraum|welcome|verein|\be\. ?v\b|museum|beratung
+Jugendamt | jugendamt*, jugendaemter | office=government & government=youth_welfare_department | office: jugendamt|jugend und familie | musikschul|jugendring|haus des kindes
+Sozialamt | sozialamt*, sozialbuero*, wohngeldstelle*, wohngeld | office=government & government=social_welfare | office: sozialamt|sozialb(ü|ue)ro|wohngeld|amt f(ü|ue)r soziales|sozialhilfe|grundsicherung | jobcenter|landesamt|verband
+Gesundheitsamt | gesundheitsamt*, gesundheitsaemter | office=government & government=healthcare | office: gesundheitsamt|amt f(ü|ue)r gesundheit | tiergesund|(?<!und )veterin|landesamt|bundes|institut|senator|sozialpsych|vereinigung|stacja
+Veterinäramt | veterinaeramt* | office=government & government=veterinary | office: veterin(ä|ae)r | institut|universit|klinik|praxis|(ä|ae)rzt|anstalt|untersuchung
+Zollamt | zollamt*, zoll | office=government & government=customs | office: zollamt | ehem|fahndung|direktion|grenzwacht|kontrolleinheit|zirkus
 Familienkasse | familienkasse*, kindergeldstelle* | | office: familienkasse
-Forstamt | forstamt*, foerster*, revierfoerster*, forstrevier* | office=forestry; office=government & government=forestry | office: forst(amt|revier|betrieb)|f(ö|oe)rsterei | ehemalig|parkplatz
-Stadtwerke | stadtwerke*, stadtwerk, energieversorger*, stromanbieter*, gasanbieter*, wasserversorger* | office=energy_supplier|water_utility|utility | office: stadtwerke|energieversorg | lade
+Forstamt | forstamt*, -foerster*, revierfoerster*, forstrevier* | office=forestry; office=government & government=forestry | office: forst(amt|revier|betrieb)|f(ö|oe)rsterei | ehemalig|parkplatz|gr(ü|ue)nfl|stadtgr(ü|ue)n|nationalpark|genetik|sortenamt|sitzung|amt f(ü|ue)r landwirtschaft$
+Stadtwerke | stadtwerke*, stadtwerk, energieversorger*, stromanbieter*, gasanbieter*, wasserversorger* | office=energy_supplier|water_utility|utility | office: stadtwerke|energieversorg | lade|\bBKK\b|krankenkasse|versicherung(?!s)
 Mieterverein | mieterverein*, mieterbund*, mieterschutz*, mieterberatung* | office=tenant_counselling | office+sport: (^|[^r])mieter(verein|bund|schutz)
 Verbraucherzentrale | verbraucherzentrale*, verbraucherberat*, verbraucherschutzverein* | | office: verbraucher(zentrale|berat)
-Kammer | =kammer, handwerkskammer*, ihk, industrie- und handelskammer*, handelskammer*, +aerztekammer*, +rechtsanwaltskammer*, +architektenkammer*, +landwirtschaftskammer* | office=chamber | office: kammer\b|\bIHK\b|\bHWK\b | versicherungskammer|klosterkammer|forstamt|versuchs|kunst|schatz|wein
-Hilfsorganisation | hilfsorganisation*, +rotes kreuz, +roten kreuz, +drk, +johanniter*, +malteser*, +arbeiter-samariter*, +caritas*, +diakonie*, +awo, +arbeiterwohlfahrt*, +lebenshilfe | | office: rote[sn]? kreuz|\bDRK\b|johanniter|malteser|\bASB\b|arbeiter.samariter|caritas|diakoni|\bAWO\b|arbeiterwohlfahrt|lebenshilfe
+Kammer | =kammer, +handwerkskammer*, +ihk, +industrie- und handelskammer*, +handelskammer*, +steuerberaterkammer*, +apothekerkammer*, +aerztekammer*, +rechtsanwaltskammer*, +architektenkammer*, +landwirtschaftskammer* | office=chamber | office: kammer\b|\bIHK\b|\bHWK\b | versicherungskammer|klosterkammer|forstamt|versuchs|kunst|schatz|wein
+Hilfsorganisation | hilfsorganisation*, +deutsches rotes kreuz, +bayerisches rotes kreuz, +rotes kreuz, +roten kreuz, +drk, +johanniter*, +malteser*, +arbeiter-samariter*, +caritas*, +diakonie*, +awo, +arbeiterwohlfahrt*, +lebenshilfe | | office: rote[sn]? kreuz|\bDRK\b|johanniter|malteser|\bASB\b|arbeiter.samariter|caritas|diakoni|\bAWO\b|arbeiterwohlfahrt|lebenshilfe
 Technisches Hilfswerk | thw, technisches hilfswerk | | office: technisches hilfswerk|\bTHW\b
 Wasserrettung | dlrg, wasserwacht*, rettungsschwimm*, wasserrettung* | office=lifeguard | office+sport+fun: \bDLRG\b|wasserwacht|wasserrettung
 ~Erste-Hilfe-Kurs | erste-hilfe-kurs*, erste-hilfe*, erste hilfe kurs*, erste hilfe, ersthelfer* | healthcare:speciality=first_aid_training; ?office=association & association=aid|emergency | office+school+shop: erste.?hilfe|rote[sn]? kreuz|\bDRK\b|johanniter.unfall|malteser hilfsdienst|\bASB\b|arbeiter.samariter|\bM.?A.?U.?S\b | kita|kinder|senior|pflege|klinik|jugend|secondhand|kleider
 Obdachlosenhilfe | obdachlosen*, wohnungslosen*, notunterkunft*, notschlafstelle*, notuebernachtung*, bahnhofsmission* | amenity=social_facility & social_facility:for=homeless | office: obdachlos|wohnungslos|notschlaf|bahnhofsmission|w(ä|ae)rmestube
 Wohnungsgesellschaft | wohnungsgesellschaft*, wohnungsgenossensch*, wohnungsbaugesellsch*, wohnungsbaugenossensch*, baugenossenschaft*, wohnbau* | ?office=property_management | office: wohn(ungs)?.{0,12}(genossensch|gesellsch|bau|verein|st(ä|ae)tten)|baugenossensch|bauverein|\bGWG\b|gewoba|vonovia|gagfah | verwaltungsgericht|heim
 Werkstatt für Menschen mit Behinderung | behindertenwerkstatt*, behindertenwerkstaett*, werkstatt fuer behinderte*, werkstatt fuer menschen mit behinderung*, wfbm | social_facility=workshop | office+works: werkst(a|ä|ae)tten? f(ü|ue)r (menschen|behind)|\bWfbM\b|lebenshilfe.{0,12}werk
-Wohngruppe | wohngruppe*, betreute wohngruppe*, pflege-wg*, +demenz-wg* | social_facility=group_home | office: wohngruppe|\bWG\b|wohngemeinschaft
+Wohngruppe | wohngruppe*, betreute wohngruppe*, pflege-wg*, +demenz-wg* | social_facility=group_home | office: wohngruppe|\bWG\b|wohngemeinschaft | senior|alten|pflegeheim|werbe|consult|asyl|fl(ü|ue)chtl|residenz|wohnpark|studenten|studierend
 # --- health
-Kinderwunschzentrum | kinderwunsch*, reproduktionsmedizin*, kuenstliche befruchtung* | healthcare:speciality=fertility | health: kinderwunsch|fertilit|reproduktion|\bIVF\b
-Endokrinologe | endokrinolog*, schilddruese*, hormonpraxis*, hormonspezialist*, hormonarzt* | healthcare:speciality=endocrinology | health: endokrin|schilddr(ü|ue)s|hormon
+Kinderwunschzentrum | -kinderwunsch*, kinderwunschzentr*, kinderwunschpraxis*, kinderwunschklinik*, kinderwunschbehandlung*, reproduktionsmedizin*, kuenstliche befruchtung* | healthcare:speciality=fertility | health: kinderwunsch|fertilit|reproduktion|\bIVF\b
+Endokrinologe | endokrinolog*, -schilddruese*, hormonpraxis*, hormonspezialist*, hormonarzt* | healthcare:speciality=endocrinology | health: endokrin|schilddr(ü|ue)s|hormon
 Nuklearmedizin | nuklearmedizin*, szintigra*, +pet-ct* | healthcare:speciality=nuclear | health: nuklearmed
 Strahlentherapie | strahlentherap*, bestrahlung*, radioonkolog* | healthcare:speciality=radiotherapy | health: strahlenther|radioonko|\bMVZ.*strahlen
 Neurochirurg | neurochirurg*, neurochirurgie | healthcare:speciality=neurosurgery | health: neurochirurg
@@ -378,7 +380,7 @@ Proktologe | proktolog*, enddarm*, haemorrhoid* | healthcare:speciality=proctolo
 Geriater | geriat*, altersmedizin* | healthcare:speciality=geriatrics | health: geriatr|altersmedizin
 Palliativmedizin | palliativ* | healthcare:speciality=palliative | health+office: palliativ|\bSAPV\b
 Anästhesist | anaesthes*, narkosearzt*, narkosepraxis* | healthcare:speciality=anaesthetics | health: an(ä|ae)sthes|narkose
-Betriebsarzt | betriebsarzt*, betriebsaerzt*, arbeitsmedizin* | healthcare:speciality=occupational | health+office: arbeitsmedizin|betriebs(arzt|(ä|ae)rzt)|\bB.?A.?D\b (gmbh|gesundheit)
+Betriebsarzt | betriebsarzt*, betriebsaerzt*, arbeitsmedizin* | amenity=doctors|clinic & healthcare:speciality=occupational | health+office: arbeitsmedizin|betriebs(arzt|(ä|ae)rzt|medizin)|werks(arzt|(ä|ae)rzt)|\bB.?A.?D\b (gmbh|gesundheit)|\bBG prevent | training|physio|ergother|kosmetik|zahn
 Sportmediziner | sportmedizin*, sportarzt*, sportaerzt* | healthcare:speciality=sports|sports_medicine|sportmedizin|sport; ?healthcare:speciality=orthopaedics | health: sportmed|sport(arzt|orthop)|orthop.{0,20}sport
 Reisemedizin | reisemedizin*, reiseimpf*, tropenmedizin*, tropeninstitut*, gelbfieber*, impfzentrum*, impfpraxis*, impfstelle* | healthcare:speciality=vaccination|tropical|travel_medicine; ?healthcare:speciality=infectious_diseases | health+office: tropen|reisemedizin|impf(zentrum|praxis|stelle)
 Schmerztherapeut | schmerztherap*, schmerzzentrum*, schmerzpraxis*, schmerzambulanz*, schmerzmedizin*, schmerzarzt* | healthcare:speciality=pain_medicine|pain_control|schmerztherapie; ?healthcare:speciality=anaesthetics | health: schmerz
@@ -389,37 +391,37 @@ Ernährungsberatung | ernaehrungsberat*, ernaehrungstherap*, diaetassist*, diaet
 Ayurveda | ayurved* | healthcare:speciality=ayurveda; ?healthcare=alternative; ?shop=massage | health+shop+office: ayurved
 Kinesiologie | kinesiolog* | healthcare:speciality=applied_kinesiology|kinesiology; ?healthcare=alternative | health+office+shop: kinesiolog
 Ärztehaus | aerztehaus*, aerztehaeuser, aerztezentrum*, mvz, medizinisches versorgungszentrum, medizinische versorgungszentren, gesundheitszentrum*, facharztzentrum* | healthcare=centre | health+office: \bMVZ\b|versorgungszentrum|(ä|ae)rzte(haus|zentrum)|gesundheitszentrum|facharztzentrum | therapie|sport|fitness
-Bereitschaftspraxis | bereitschaftspraxis*, notfallpraxis*, notdienstpraxis*, aerztlicher bereitschaftsdienst*, aerztlicher notdienst*, bereitschaftsdienst arzt | amenity=doctors & healthcare:speciality=emergency | health: bereitschafts?.?(praxis|dienst)|notfall.?praxis|notdienst | zahn|dentist|tier|palliativ
+Bereitschaftspraxis | bereitschaftspraxis*, notfallpraxis*, notdienstpraxis*, aerztlicher bereitschaftsdienst*, aerztlicher notdienst*, bereitschaftsdienst arzt | | health: bereitschafts?.?(praxis|dienst|zentrale)|notfall.?(praxis|dienst|zentrum)|notdienst | zahn|dentist|tier|palliativ|pflege|seelsorge|apotheke
 Notaufnahme | notaufnahme*, unfallklinik*, notfallambulanz* | amenity=hospital & emergency=yes | health: notaufnahme|unfallklinik
-Tierphysiotherapie | tierphysio*, hundephysio*, pferdephysio*, tierosteopath*, hundeosteopath*, tierheilprakt* | | shop+office+health+site: (tier|hunde?|pferde?).{0,8}(physio|osteo|heilprakt)
+Tierphysiotherapie | tierphysio*, hundephysio*, pferdephysio*, tierosteopath*, hundeosteopath*, tierheilprakt* | ?amenity=veterinary | shop+office+health+site: (tier|hunde?|pferde?).{0,8}(physio|osteo|heilprakt)
 # --- trades
 Schlosserei | schlosser*, schlosserei*, +schweisser*, +schweissarbeit* | craft=metal_construction|locksmith|blacksmith; ?craft=metal_works | office+shop+works: schlosserei|metallbau|stahlbau|schwei(ß|ss)
 Polsterei | polsterei*, polsterer*, sofa neu beziehen, sessel neu beziehen, stuehle neu beziehen, moebel beziehen*, aufpolster* | craft=upholsterer; ?shop=interior_decoration | shop+office: polsterei|polster(er|werkst)|raumausstatt
-Innenarchitekt | innenarchitekt*, raumgestaltung*, einrichtungsberat*, interior design* | office=interior_design; ?office=architect | office: innenarchitekt|interior|raumkonzept ;; shop: innenarchitekt
+Innenarchitekt | innenarchitekt*, +raumgestaltung*, +einrichtungsberat*, interior design* | office=interior_design; ?office=architect | office: innenarchitekt|interior|raumkonzept ;; shop: innenarchitekt
 ~Dämmung | daemmung*, daemmen, waermedaemm*, fassadendaemm*, dachdaemm*, kellerdeckendaemm*, isolierer* | craft=insulation; ?craft=roofer|painter|plasterer|carpenter | office+shop: d(ä|ae)mm(stoff|tech|ung|isol|bau)|isolier(ung|tech)
 Mosterei | mosterei*, kelterei*, saft pressen, aepfel pressen, apfelsaft pressen, lohnmost* | craft=juice_bottler | shop+office+works+food: mosterei|kelterei|fruchtsaft|saft(laden|presse|werk)
 Brunnenbauer | brunnenbau*, brunnen bohren*, brunnenbohr*, geothermiebohr*, erdwaermebohr* | craft=water_well_drilling | office+shop: brunnenbau|brunnen.?bohr|bohrtechnik|geothermie
 Korbflechter | korbflecht*, korbmacher*, korbwaren*, stuhlflecht*, wiener geflecht | craft=basket_maker | shop+office: korb(flecht|mach|war|m(ö|oe)bel)|flechtwerk|stuhlflecht
 Restaurator | restaurator*, restaurierung*, restaurieren, moebelrestaur*, gemaelderestaur* | craft=restoration; ?craft=cabinet_maker|joiner|carpenter; ?shop=antiques | shop+office: restaur(ator|ier)
 Segelmacher | segelmacher*, persenning*, bootsplane* | craft=sailmaker | shop+office: segelmach|persenning
-Graveur | graveur*, gravur*, gravieren*, +stempel, +stempelherst*, +firmenstempel*, +stempelmacher* | craft=engraver; ?shop=trophy|locksmith; ?craft=key_cutter|jeweller | shop+office: grav(ur|eur|ier)|stempel
+Graveur | graveur*, gravur*, gravieren, +stempel, +stempelherst*, +firmenstempel*, +stempelmacher* | craft=engraver; ?shop=trophy|locksmith; ?craft=key_cutter|jeweller | shop+office: grav(ur|eur|ier)|stempel
 Drechsler | drechsler*, drechseln, drechselarbeit* | craft=turner | shop+office: drechslerei|drechslermeister|drechseln|drechselei
 ~Klimatechnik | klimaanlage*, klimaanlagen, klimatechnik*, klimageraet*, kaeltetechnik*, kaelteanlage*, kaeltetechnik*, klimatisierung* | ?craft=hvac|plumber|electrician|heating_engineer | office+shop: klima(technik|anlage|service|bau|center|zentrum|\b)|k(ä|ae)lte(?!r) | institut|klimaschutz|meteorolog|allianz|b(ü|ue)ndnis
-~Fertighausanbieter | fertighaus*, fertighaeuser*, blockhaus*, blockhaeuser*, hausbaufirma*, massivhaus*, massivhaeuser*, musterhaus*, haus bauen lassen, schluesselfertig* | ?office=construction_company; ?craft=builder | office+shop: fertigh(a|ä|ae)us|massivh(a|ä|ae)us|blockh(a|ä|ae)us|(^|[^c])hausbau|musterh(a|ä|ae)us|town ?(&|und) ?country|bien.?zenker|allkauf.?haus|danhaus
-~Wintergartenbauer | wintergarten*, wintergaerten*, terrassendach*, terrassendaecher*, terrassenueberdach*, carport*, vordach*, vordaecher* | ?craft=window_construction|joiner|metal_construction|carpenter|sun_protection|glaziery | office+shop: winterg(a|ä|ae)rt|terrassend|(ü|ue)berdach|carports|carport.?(bau|holz|&|und)
+~Fertighausanbieter | fertighaus*, fertighaeuser*, blockhaus*, blockhaeuser*, hausbaufirma*, massivhaus*, massivhaeuser*, musterhaus*, haus bauen lassen, schluesselfertig* | ?office=construction_company; ?craft=builder | office+shop: fertigh(a|ä|ae)us|massivh(a|ä|ae)us|blockh(a|ä|ae)us|(^|[^c])hausbau|musterh(a|ä|ae)us|town ?(&|und) ?country|bien.?zenker|allkauf.?haus|danhaus | k(ü|ue)che|b(ü|ue)ro|bauzentrum
+~Wintergartenbauer | wintergarten*, wintergaerten*, +terrassendach*, +terrassendaecher*, +terrassenueberdach*, +carport*, +vordach*, +vordaecher* | ?craft=window_construction|joiner|metal_construction|carpenter|sun_protection|glaziery | office+shop: winterg(a|ä|ae)rt|terrassend|(ü|ue)berdach|carports|carport.?(bau|holz|&|und)
 ~Torbauer | garagentor*, hoftor*, rolltor*, einfahrtstor*, torbau*, tore und tueren | ?craft=metal_construction|sun_protection|window_construction|door_construction; shop=garage_doors | office+shop: t(ü|ue)r.{0,14}\btore?\b|\btore?.{0,12}(t(ü|ue)r|antrieb|z(a|ä|ae)un|system|technik)|torbau|garagentor
 Estrichleger | estrich* | ?craft=floorer|tiler|builder | office+shop: estrich
 Betonbohren | betonbohr*, kernbohr*, betonsaeg*, betonschneid* | craft=concrete_cutting | office+shop: betonbohr|kernbohr|diamant.?(bohr|tech|s(ä|ae)g)|beton.{0,10}(s(ä|ae)g|bohr|trenn)
 ~Schadstoffsanierung | asbest*, schadstoffsanier*, schimmelsanier*, schimmelbeseit*, schimmelentfern*, brandschadensanier*, brandschaden* | ?craft=builder|painter|demolition | office+shop: asbest|schadstoff|schimmel.{0,3}(sanier|beseit|entfern|schutz|bek(ä|ae)mpf)|(brand|wasser).{0,8}schaden|sanierungstechnik
 ~Rohrreinigung | rohrreinig*, kanalreinig*, abflussreinig*, kanalsanier*, kanalservice* | craft=drain_cleaning; ?craft=plumber | office+shop: kanal.{0,12}(reinig|tech|service|sanier|schacht)|rohr.?(reinig|frei|service|sanier|frosch)|abfluss
 Hutgeschäft | hutgesch*, hutladen*, hutmacher*, modistin*, huete, hut kaufen, muetzen kaufen | shop=hat|hats; craft=milliner|hatter; ?shop=fashion_accessories | shop: (^|[^a-zäöüß])h(u|ü|ue)t(e|h(a|ä|ae)us|laden|mach|gesch|salon|atelier|mode)|modist
-Kürschner | kuerschner*, pelz*, pelzgesch* | craft=furrier; shop=fur|furs | shop+office: pelz|k(ü|ue)rschn | ankauf|pelzerhaken|stiftung
+Kürschner | kuerschner*, pelz*, pelzgesch* | craft=furrier; shop=fur|furs | shop+office: \bpelze?\b|pelz(haus|mode|atelier|gesch|laden|studio|verarb|n(ä|ae)h|design)|k(ü|ue)rschn | ankauf|pelzerhaken|stiftung
 Messerschleifer | messerschleif*, messer schleifen*, messer schaerfen*, schaerfdienst*, schleiferei*, scheren schleifen* | craft=grinder|sharpener; ?shop=houseware|hardware|locksmith|knives; ?craft=key_cutter | shop+office: (^|[^a-zäöüß])schleif(erei|service|dienst)|(messer|scheren|werkzeug).{0,8}schl(ei|i)f|sch(ä|ae)rf(dienst|service)|messer.?(laden|gesch(ä|ae)ft)
 Autoglas | autoglas*, steinschlag*, windschutzscheibe*, frontscheibe*, autoscheibe*, heckscheibe*, +scheibentoenung* | ?shop=car_repair | shop+office: auto.?glas|car.?glass|scheiben(doktor|klinik|service|center|profi)|junited|wintec|kfz.?glas
 Autoaufbereitung | autoaufbereit*, fahrzeugaufbereit*, autopflege*, fahrzeugpflege*, autopolitur*, auto polieren*, innenreinigung auto, car detailing | ?amenity=car_wash; ?shop=car_repair|car_painter | shop+office: (auto|fahrzeug|kfz|pkw|car).{0,12}aufbereit|(^|[^a-zäöüß])aufbereitung|(auto|fahrzeug|kfz).?pflege|car.?(care|detail|clean)|smart.?repair | wasser
 ~Lkw-Werkstatt | lkw-werkstatt*, lkw werkstatt*, nutzfahrzeugwerkstatt*, lkw-reparatur*, lkw reparatur* | shop=truck_repair; ?shop=truck | shop+office: \bLKW\b|nutzfahrzeug|\btrucks?\b|truck.?(cent|serv|werk) | spedition|logist|trucking
 Reifenservice | reifenwechsel*, raederwechsel*, radwechsel*, reifen wechseln, raeder wechseln, reifenservice*, reifendienst*, +reifeneinlagerung* | shop=tyres; ?shop=car_repair | shop: (^|[^a-zäöüß]|auto|winter)reifen
-Hausmeisterservice | hausmeister*, gebaeudeservice*, facility management*, objektbetreuung*, +winterdienst* | office=facility_management; ?craft=cleaning|gardener; ?office=property_management | office+shop: hausmeister|facility|geb(ä|ae)ude(service|manag|dienst)|objektbetreu
+Hausmeisterservice | -hausmeister*, hausmeisterservice*, hausmeisterdienst*, -gebaeudeservice*, -facility management*, -objektbetreuung*, +winterdienst* | office=facility_management; ?craft=cleaning|gardener; ?office=property_management | office+shop: hausmeister|facility|geb(ä|ae)ude(service|manag|dienst)|objektbetreu
 IT-Dienstleister | it-dienstleister*, it dienstleister*, it-service*, it service*, systemhaus*, edv-service*, edv service*, edv, computerservice*, computerhilfe*, pc-hilfe*, pc hilfe*, pc-service*, it-firma*, it firma*, it-support*, it support* | office=it; ?shop=computer; ?craft=electronics_repair | office+shop: \bIT\b|\bEDV\b|systemhaus|computer|pc.?(hilfe|service|doktor|notdienst|klinik)
 Fernsehreparatur | fernsehreparatur*, fernseher reparieren*, fernseher reparatur*, tv-reparatur*, tv reparatur*, radioreparatur*, radio reparieren* | shop=radiotechnics; ?craft=electronics_repair; ?shop=electronics|hifi | shop: fernseh|\bTV\b|radio(?!akt)|(ü|ue)w?.?elektron
 ~Gartengeräte | rasenmaeher*, motorsaege*, kettensaege*, gartengeraet*, motorgeraet*, laubblaeser*, rasentraktor*, maehroboter*, freischneider* | shop=groundskeeping; craft=agricultural_engines; ?shop=power_tools|garden_centre|doityourself|agricultural_engines | shop+office: motorger(ä|ae)t|gartenger(ä|ae)t|gartentechnik|rasenm(ä|ae)her|motors(ä|ae)ge|stihl|husqvarna|forsttechnik
@@ -434,11 +436,11 @@ Zeitschriftenladen | zeitschriftenladen*, zeitschriftenlaeden, zeitungsladen*, z
 Fotofachgeschäft | fotogesch*, fotoladen*, fotofach*, kamera kaufen, kamerageschaeft*, objektiv kaufen, +fotoentwicklung*, +filmentwicklung* | shop=camera|photo | shop: foto(?!graf|studio|atelier)|photo(?!graph|studio)|kamera
 ~Fotostudio | fotostudio*, fotoatelier*, fotografiestudio* | shop=photo_studio; craft=photographer; ?shop=photo | shop+office: (foto|photo).?(studio|atelier)|fotograf|photograph
 Sozialkaufhaus | sozialkaufh*, gebrauchtwarenkaufh*, gebrauchtwaren*, moebelboerse*, gebrauchte moebel, moebel gebraucht, +moebelspende* | shop=charity; ?shop=second_hand | shop: sozial.?(kauf|waren)|gebrauchtwaren|fairkauf|oxfam|m(ö|oe)bel.?(b(ö|oe)rse|lager)|caritas|diakonie
-Landhandel | landhandel*, futtermittel*, raiffeisen*, saatgut*, +huehnerfutter*, +pferdefutter* | shop=agrarian | shop: raiffeisen|landhandel|futtermittel|agrar | bank|tank
+Landhandel | landhandel*, futtermittel*, raiffeisen*, saatgut*, +huehnerfutter*, +pferdefutter* | shop=agrarian | shop: raiffeisen|landhandel|futtermittel|agrar | bank|tank|baustoff
 Uhrengeschäft | uhrengesch*, uhrenladen*, uhrenlaeden, uhren kaufen, uhr kaufen | shop=watches; ?shop=jewelry | shop: \buhren
 Accessoires | accessoires*, modeschmuck*, halstuecher, guertel kaufen | shop=fashion_accessories; ?shop=jewelry|gift|boutique | wear: accessoires|bijou|modeschmuck
 Wohnmobilhändler | wohnmobilhaendler*, wohnmobilhandel*, wohnmobil kaufen, wohnmobile kaufen, wohnwagen kaufen, wohnwagenhaendler*, wohnwagenhandel*, caravanhaendler*, caravanhandel*, reisemobil* | shop=caravan | shop+office: caravan|wohnmobil|wohnwagen|reisemobil | stellplatz
-Münzhändler | muenzhaendler*, muenzhandel*, muenzen, muenzankauf*, briefmarke*, briefmarkenhaendler*, sammlermuenze* | shop=collector|coins|stamps | shop+office: m(ü|ue)nz(en|handel|h(ä|ae)ndl|fach|kabinett|ankauf|shop|galerie|haus)(?!berg|loher)|briefmarken|philatel|numismat | getr(ä|ae)nke|tattoo|standesamt|gemeinde
+Münzhändler | muenzhaendler*, muenzhandel*, muenzen, muenzankauf*, briefmarke*, briefmarkenhaendler*, sammlermuenze* | shop=coins|stamps; ?shop=collector | shop+office: m(ü|ue)nz(en|handel|h(ä|ae)ndl|fach|kabinett|ankauf|shop|galerie|haus)(?!berg|loher)|briefmarken|philatel|\bphila\b|numismat|notaphil | getr(ä|ae)nke|tattoo|standesamt|gemeinde
 ~Gasflaschen | gasflasche*, propangas*, campinggas*, fluessiggas*, co2-flasche*, gas kaufen | shop=gas; ?shop=doityourself|fuel|agrarian | shop+office: propan|fl(ü|ue)ssiggas|\bgase\b|gasflasch|camping.{0,6}gas|linde gas|(^|[^a-zäöüß]|fl(ü|ue)ssig)gas.?(center|zentrum|handel|vertrieb|shop) | install|heizung|sanit|abf(ü|ue)ll
 Hanfladen | hanfladen*, hanflaeden, cbd*, growshop*, headshop*, hanfshop* | shop=cannabis|hemp; ?shop=hookah|tobacco | shop: hanf|\bCBD\b|head.?shop|grow.?shop|cannabis
 ~Türenhändler | tuerenhaendler*, tueren kaufen, haustuer*, innentuer*, zimmertuer*, tuerenfach*, tuerenstudio* | shop=doors; craft=door_construction; ?craft=joiner|window_construction; ?shop=doityourself | shop+office: t(ü|ue)ren
@@ -463,9 +465,10 @@ Anhängerhändler | anhaenger kaufen, anhaengerhaendler*, anhaengerhandel*, anha
 ~Gartenmöbel | gartenmoebel*, strandkorb*, strandkoerbe, sonnenschirm*, sonneninsel* | shop=garden_furniture; ?shop=garden_centre|furniture|doityourself | shop: gartenm(ö|oe)bel|strandk(o|ö|oe)rb|outdoor.?living | vermiet|kiosk|imbiss
 Grillfachgeschäft | grillgesch*, grillshop*, grillladen*, grill kaufen, gasgrill*, grillfachgesch*, grillbedarf*, grillkurs* | shop=bbq; ?shop=garden_centre|doityourself|hardware|fireplace | shop: \bgrill(shop|welt|fach|center|store|profi|meister|zubeh)|\bbbq\b|weber store
 Skiverleih | skiverleih*, ski leihen, ski mieten, skiservice*, skigesch*, ski kaufen, skischuhe*, snowboard* | amenity=ski_rental; shop=ski; ?shop=sports | shop+rental: \bski\b|\bski(verleih|service|shop|schule|sport|werk|center|laden|haus|depot|h(ü|ue)tte|manu)|snowboard
-Skischule | skischule*, skikurs*, skilehrer*, snowboardkurs* | amenity=ski_school | school+sport+shop+office: ski.?schule|snow.?school|schneesport
-Skigebiet | skihalle*, skigebiet*, skilift*, skipiste*, skifahren, ski fahren, indoor-ski* | leisure=sports_centre & sport=skiing; ?club=sport & sport=skiing | sport+fun: ski.?(halle|welt|dome|arena|hang|lift|gebiet|zentrum)|snow.?(dome|world)
+Skischule | skischule*, skikurs*, skilehrer*, snowboardkurs* | amenity=ski_school | school+sport+shop+office: (^|[^a-zäöüß])ski.?schule|snow.?school|schneesport
+Skigebiet | skihalle*, skigebiet*, skilift*, skipiste*, skifahren, ski fahren, indoor-ski* | landuse=winter_sports; leisure=sports_centre & sport=skiing | sport+fun+site: ski.?(halle|welt|dome|arena|hang|lift|gebiet|zentrum|piste|langlauf)|snow.?(dome|world)|schlepplift | \b(SSV|SV|SC|TSV|TV|TuS|VfL|FC|WSV)\b|verein|h(ü|ue)tte|schanze|\bK ?\d
 ~Weltladen | weltladen*, weltlaeden, eine-welt-laden*, eine welt laden, fairtrade-laden*, fairtrade laden, fairer handel laden | fair_trade=only | shop: welt.?l(a|ä|ae)den|eine.?welt|fair.?trade|contigo|\bel puente
+Reformhaus | reformhaus*, reformhaeuser*, reformwaren*, reformkost* | shop=health_food | shop: reformh(a|ä|ae)us|vita nova|liwell | hanf|sport|\bcbd\b
 Übergrößenmode | uebergroess*, grosse groessen, xxl mode, xxl-mode, plus size, plus-size, mode fuer mollige, mode in grossen groessen | clothes=oversize|plus_size|large_sizes; ?shop=clothes | wear: ulla popken|gro(ß|ss)e gr(ö|oe)(ß|ss)en|\bxxl\b|happy.?size|(ü|ue)bergr(ö|oe)(ß|ss)|m\. ?i\. ?a\b
 Kindermode | kindermode*, kinderkleidung*, kinderbekleidung*, babymode*, babykleidung*, +kinderschuh* | clothes=children|babies|kids; shop=clothes & clothes=children.*; ?shop=baby_goods|shoes|toys | wear+shop: kinder(mode|kleid|laden|bekleid|schuh|moden)|\bkids\b|jako.?o|ernsting|petit bateau
 Osteuropäische Lebensmittel | russischer laden, russische lebensmittel, russischer supermarkt, polnischer laden, polnische lebensmittel, polnischer supermarkt, rumaenischer laden, rumaenische lebensmittel, ukrainischer laden, osteuropaeische lebensmittel, mix markt* | shop=supermarket|convenience|deli & cuisine=russian|polish|romanian|ukrainian; shop=supermarket|convenience|deli & origin=russian|polish|romanian|eastern_european | grocer: mix.?markt|kalinka|polsk|russisch|polnisch|rum(ä|ae)nisch|osteurop|matr(j|y)osch|stolitsch|\bukrain
@@ -478,7 +481,7 @@ Containerdienst | containerdienst*, container mieten*, container bestellen*, mul
 # --- eating and going out
 Burgerrestaurant | burger, burgerladen*, burgerlaeden, burgerrestaurant*, hamburger restaurant, smashburger* | cuisine=burger | food: (^|[^a-zäöüß]|ham|smash|beef|cheese)burger | hamburger (hof|haus|str|fisch|berg|stub)|b(ü|ue)rger(stube|haus|treff|hof|br(ä|ae)u)
 Teehaus | teehaus*, teehaeuser, teestube*, teesalon* | cuisine=tea; ?amenity=cafe | food: tee(haus|stube|salon|laden|garten)|\btea\b | bubble|boba
-Straußwirtschaft | strausswirtschaft*, besenwirtschaft*, heckenwirtschaft*, gutsausschank*, buschenschank* | amenity=restaurant|pub & cuisine=wine; ?craft=winery; ?shop=wine | food+shop: strau(ß|ss)(wirt|i\b)|besen(wirt|stub)|heckenwirt|gutsaussch(a|ä)nk|gutssch(ä|ae)nke
+Straußwirtschaft | strausswirtschaft*, besenwirtschaft*, heckenwirtschaft*, gutsausschank*, buschenschank* | amenity=restaurant|pub & cuisine=wine; ?craft=winery | food+shop: strau(ß|ss)(wirt|i\b)|besen(wirt|stub)|heckenwirt|gutsaussch(a|ä)nk|gutssch(ä|ae)nke
 Brauhaus | brauhaus*, brauhaeuser*, brauereigaststaett*, hausbrauerei*, gasthausbrauerei*, brauereigasthof* | microbrewery=yes; amenity=restaurant|pub & brewery=yes | food: brauh(a|ä|ae)us|br(ä|ae)u(haus|stub|keller)?\b|brauerei|braustub
 Bubble-Tea-Laden | bubble tea*, bubble-tea*, bubbletea* | cuisine=bubble_tea; ?cuisine=tea | food+shop: bubble.?tea|\bboba\b|boboq|comebuy|gong ?cha
 Saftbar | saftbar*, smoothie*, saftladen*, juice bar* | cuisine=juice|smoothie; amenity=juice_bar | food+shop: \bsaft|juice|smoothie | tattoo|kellerei|burger
@@ -489,19 +492,19 @@ Konzerthaus | konzerthaus*, konzerthaeuser, konzertsaal*, konzertsaele*, philhar
 Stadion | stadion*, stadien, fussballstadion* | leisure=stadium | sport+fun: stadion
 Aussichtspunkt | aussichtspunkt*, aussichtsturm*, aussichtstuerm*, aussichtsplattform*, schoene aussicht | tourism=viewpoint; man_made=tower & tower:type=observation | fun: aussicht
 Park | =park, =parks, stadtpark*, schlosspark*, parkanlage*, kurpark*, gruenanlage* | leisure=park | fun: (stadt|volks|kur|schloss|b(ü|ue)rger|hof|rosenstein|luisen)park\b|\bparkanlage | tier|wild|ferien|erlebnis|freizeit|kletter|\b(am|im|zum) 
-Botanischer Garten | botanischer garten, botanischen garten, botanische gaerten, palmengarten*, arboretum* | leisure=garden & garden:type=botanical; ?leisure=garden | fun: botanisch|arboretum|palmengarten|rosengarten|orchideen
+Botanischer Garten | botanischer garten, botanischen garten, botanische gaerten, palmengarten*, arboretum* | ?leisure=garden & garden:type=botanical | fun: botanisch|arboretum|palmengarten|orchideen|alpengarten | schmetterling|spielplatz|verein
 Kloster | kloster, kloester, klosterkirche*, abtei, abteien, klosterladen* | amenity=monastery; historic=monastery | fun+office: \bkloster(?!mey|pfort|sch(ä|ae)nk|wiese|berg|gart|eck|stra|br(ä|ae)u|hof|m(ü|ue)hle|stub|keller|kammer)|abtei\b | forst|museum
 Aquarium | aquarium, aquarien, sea life*, meeresaquarium* | tourism=aquarium; ?tourism=zoo; ?shop=pet | fun: aquarium|sea ?life|ozeaneum
-~Schifffahrt | schifffahrt*, schiffahrt*, bootsfahrt*, schiffsfahrt*, schiffstour*, schiffsausflug*, flussfahrt*, hafenrundfahrt*, dampferfahrt*, ausflugsschiff*, rheinfahrt* | ?amenity=ferry_terminal; ?tourism=attraction | office+fun+shop: schiff.?fahrt|personenschiff|reederei|k(ö|oe)ln.?d(ü|ue)sseldorfer|primus.?linie|wei(ß|ss)e flotte|rundfahrt|\bfahrgastschiff | amt\b|verwaltung|museum
+~Schifffahrt | schifffahrt*, schiffahrt*, bootsfahrt*, schiffsfahrt*, schiffstour*, schiffsausflug*, flussfahrt*, hafenrundfahrt*, dampferfahrt*, ausflugsschiff*, rheinfahrt* | ?amenity=ferry_terminal | office+fun+shop: schiff.?fahrt|personenschiff|reederei|k(ö|oe)ln.?d(ü|ue)sseldorfer|primus.?linie|wei(ß|ss)e flotte|rundfahrt|\bfahrgastschiff | amt\b|verwaltung|museum
 ~Stadtführer | stadtfuehrer*, gaestefuehrer*, stadtfuehrung*, stadtrundgang*, stadtrundfahrt*, stadtrundgaenge, +nachtwaechterfuehrung* | office=guide; ?tourism=information & information=office | office+fun+shop: (stadt|g(ä|ae)ste|erlebnis).?f(ü|ue)hr|stadtrundfahrt|sightseeing|city.?tour|tourist.?info
 ~Kutschfahrten | kutschfahrt*, kutsche*, planwagen*, pferdekutsche* | ?leisure=horse_riding | office+shop+fun+sport: kutsch(en?.?)?(fahrt|betrieb|verleih|unternehm)|(pferde|hochzeits)kutsch|planwagen
-~Alpakahof | alpaka*, lama, lamas, lamawander*, lamatrekking*, eselwander* | | shop+office+fun+sport+site+stay: alpaka|\blamas?\b|esel(wander|hof|park)
+~Alpakahof | alpaka*, lama, lamas, lamawander*, lamatrekking*, eselwander* | | shop+office+fun+sport+site+stay: alpaka|\blamas?\b|esel(wander|hof|park) | gehege|anlage|tapir|ziege|streichel|^(die )?(alpakas?|lamas?)$
 Falknerei | falkner*, falknerei*, greifvogel*, flugschau* |  | fun: falknerei|greifv(o|ö|oe)gel|adlerwarte|falkenhof|flugschau
 Rodelbahn | rodelbahn*, sommerrodel*, rodeln, schlitten fahren*, alpine coaster* | sport=toboggan; attraction=summer_toboggan | sport+fun: rodel|coaster|toboggan
 Ferienbauernhof | bauernhofurlaub*, urlaub auf dem bauernhof, ferien auf dem bauernhof, ferienhof*, ferienbauernhof* | ?tourism=apartment|guest_house|chalet | stay: (bauern|ferien|reiter|pony|kinder|erlebnis)hof|(ferien|urlaub) auf dem
-Ferienlager | ferienlager*, feriencamp*, ferienfreizeit*, jugendfreizeit*, sommercamp*, zeltlager*, schullandheim* | leisure=summer_camp; ?tourism=hostel|camp_site | stay+fun+office: ferien(lager|camp|dorf)|zeltlager|jugend.?camp|schullandheim|landschulheim|sommercamp
+Ferienlager | ferienlager*, feriencamp*, ferienfreizeit*, jugendfreizeit*, sommercamp*, zeltlager*, schullandheim* | leisure=summer_camp; ?tourism=hostel|camp_site | stay+fun+office: ferien(lager|camp)|zeltlager|jugend.?camp|schullandheim|landschulheim|sommercamp
 ~Virtual-Reality-Halle | virtual reality*, virtual-reality*, vr-brille*, vr-arcade*, vr arcade*, vr-spiele*, vr spiele* | ?leisure=escape_game|amusement_arcade | fun+sport+shop: \bVR.?(caf|arcade|nation|lounge|world|center|games|escape|experience|erlebn|raum)|virtual.?reality|holodeck|timeride
-Spielbank | casino*, spielbank*, spielcasino*, spielkasino* | amenity=casino | fun: spielbank | halle
+Spielbank | spielbank*, casino, casinos, spielcasino, spielkasino | amenity=casino & name=.*spielbank.*; ?amenity=casino | fun: spielbank | halle|spielothek|automat
 Segway-Touren | segway* | | shop+office+fun+rental+sport: segway
 ~Ballonfahrten | ballonfahr*, heissluftballon*, ballonflug* | sport=ballooning | office+shop+fun+sport: ballon.?(fahr|team|sport|flug|crew)|hei(ß|ss)luft
 Zirkus | zirkus*, circus* | amenity=circus | fun+office+school+sport: [cz]ir[ck]us | flohzirkus|flohcirkus
@@ -515,10 +518,10 @@ Umsonstladen | umsonstladen*, umsonstlaeden, verschenkemarkt*, verschenkeladen*,
 Makerspace | makerspace*, hackerspace*, fablab*, fab lab*, offene werkstatt, offene werkstaetten, offene holzwerkstatt*, repair cafe*, repair-cafe* | leisure=hackerspace; ?amenity=community_centre | fun+office+shop+school: maker.?space|fab.?lab|hack(er)?.?space|offene werkstatt|werk.?raum|repair.?(caf|treff)
 Mietwerkstatt | mietwerkstatt*, mietwerkstaett*, hobbywerkstatt*, selbsthilfewerkstatt*, auto-selbsthilfe*, kfz-selbsthilfe*, auto selbst reparieren | ?shop=car_repair | shop+office: (auto|kfz).{0,12}selbsthilfe|selbsthilfe.{0,12}(werkst|kfz|auto)|mietwerkst|hobbywerkst
 # --- sport
-Radsportverein | radsport*, radsportverein*, radverein*, rennrad fahren, +mountainbiken, +mountainbike-verein* | sport=cycling; club=cycling|bicycle; ?sport=mtb | sport+office: (^|[^r])rad(sport|verein|club|fahrer|renn)|\bRS[VC]\b.{0,30}rad|\bADFC\b|mountainbike.?(club|verein)|\bMTB\b.{0,12}(club|verein|park)
+Radsportverein | radsport*, radsportverein*, radverein*, rennrad fahren, +mountainbiken, +mountainbike-verein* | sport=cycling; club=cycling|bicycle; ?sport=mtb | sport+office: (^|[^r])rad(sport|verein|club|fahrer|renn)|\bRS[VC]\b.{0,30}rad|\bADFC\b|mountainbike.?(club|verein)|\bMTB\b.{0,12}(club|verein|park) | service|verwaltung|infoladen|strecke|funpark
 Modellflugverein | modellflug*, modellflieger*, modellflugverein*, modellflugplatz* | sport=model_aerodrome | sport+office: modell.?(flug|flieg|sport)
 BMX-Bahn | bmx*, pumptrack*, dirtpark*, dirt-park* | sport=bmx; leisure=pitch|track|park & sport=bmx | sport+fun+playground: \bbmx\b|pump.?track|dirt.?(park|bike)
-Laufverein | lauftreff*, laufgruppe*, laufverein*, laufclub*, joggen, joggingtreff*, +marathon* | sport=running; ?sport=athletics | sport+office: lauf(treff|club|verein|gemein|freunde|sport|team)|leichtathletik|marathon|runners|\bLG\b
+Laufverein | laufverein*, lauftreff*, laufgruppe*, laufclub*, joggen, joggingtreff*, +marathon* | sport=running; ?sport=athletics | sport+office: lauf(treff|club|verein|gemein|freunde|sport|team)|leichtathletik|marathon|runners|\bLG\b
 Eisstockverein | eisstock*, stockschiessen*, stockschuetz* | sport=ice_stock | sport+fun: eisstock|stock(sch(ü|ue)tz|schie|sport|bahn|halle)|\bESC\b
 Flugschule | flugschule*, flugsport*, luftsport*, pilotenschein*, rundflug*, +segelflieg*, +segelflug*, +gleitschirm*, +paraglid*, +fallschirm*, +ultraleicht*, +drachenflieg*, +tandemsprung*, +hubschrauber* | sport=gliding|free_flying|paragliding|ultralight_aviation|parachuting|skydiving|hang_gliding|aviation; amenity=flight_school|flying_school; club=aviation|gliding | sport+office+fun+school+shop: flug(schule|sport|zentrum)|(^|[^i])luftsport|aero.?club|segelflug|gleitschirm|paragl|fallschirm|flieger(club|verein|schule|gruppe)|skydive | modell?.?fl|\bRC\b|modell
 Motorsportclub | motorsport*, motorsportverein*, motocross*, +enduro*, +speedway* | sport=motor|motocross|motorsports|motorcycle; club=motorsports | sport: motor.?sport|moto.?cross|\bM(S|C)C\b|\bAMC\b ;; office: motor.?sport|moto.?cross|\bADAC\b.{0,30}(orts|club)
@@ -527,12 +530,12 @@ Rollschuhbahn | rollschuh*, inlineskat*, inline-skat*, inline skat*, rollerskat*
 Baseballverein | baseball*, softball* | sport=baseball|softball | sport: baseball|softball
 American Football | american football*, american-football*, flag football*, flagfootball* | sport=american_football | sport: american football|(^|[^a-z])football
 Rugbyverein | rugby* | sport=rugby|rugby_union|rugby_league | sport: rugby
-Tischfußball | tischfussball*, tischkicker*, kickern, kickertisch*, kickerturnier* | sport=table_soccer | sport+food+fun: tischfu(ß|ss)ball|kicker(?!s)
+Tischfußball | tischfussball*, tischkicker*, kickern, kickertisch*, kickerturnier* | sport=table_soccer | sport+food+fun: tischfu(ß|ss)ball|kicker(?!s|t\b)
 Wasserskianlage | wasserski*, wakeboard*, wakepark* | sport=water_ski|wakeboarding; leisure=sports_centre & sport=water_ski | sport+fun: wasserski|wake.?(board|park)|cable.?(park|ski)
 Pferderennbahn | pferderennen*, pferderennbahn*, galopprenn*, trabrenn*, rennbahn* | sport=horse_racing; leisure=stadium|track & sport=horse_racing | sport+fun+office: (pferde|galopp|trab).?renn|(^|[^a-zäöüß])rennverein | radrenn|hunderenn
 Hundesportverein | hundesport*, hundeverein*, agility*, schutzhund* | club=dog; sport=dog_training|dog_agility|dog_sport|agility | sport+shop+office: hunde(sport|verein|freunde)|sch(ä|ae)ferhund|agility
-Calisthenics | calisthenics*, trimm-dich*, trimm dich*, outdoor-fitness*, outdoor fitness*, fitnessparcours*, fitness-parcours*, fitness im freien | leisure=fitness_station; sport=calisthenics | sport+fun: calisthenics|trimm.?dich|trimm.?pfad|fitness.?(parcours|pfad)|street.?workout
-Parkour | parkour*, freerunning*, +ninja* | sport=parkour | sport+gym: parkour|freerun|ninja
+Calisthenics | calisthenics*, trimm-dich*, trimm dich*, outdoor-fitness*, outdoor fitness*, fitnessparcours*, fitness-parcours*, fitness im freien | sport=calisthenics; ?leisure=fitness_station | sport+fun+playground: cal+ist+h?enics|trimm.?dich|trimm.?pfad|fitness.?(parcours|pfad|park|anlage)|street.?workout|outdoor.?(gym|fitness)
+Parkour | parkour*, freerunning*, +ninja* | sport=parkour | sport: parkour|freerun|ninja
 Kraftsportverein | kraftsport*, gewichtheb*, powerlift*, kraftdreikampf*, bodybuilding* | sport=weightlifting|powerlifting|bodybuilding; ?leisure=fitness_centre | gym+sport: kraftsport|gewichtheb|athletenclub|powerlift|barbell
 Fechtverein | fechten, fechtverein*, fechtclub*, fechtsport*, fechttrain* | sport=fencing | sport: fecht|musketier
 Ringerverein | ringen, ringer, ringerverein*, ringkampf* | sport=wrestling | sport: (^|[^a-zäöüß])ringer(?!berg)|(^|[^a-zäöüß])ringen\b
@@ -541,32 +544,34 @@ Wanderverein | wanderverein*, wanderclub*, wandergruppe*, alpenverein*, naturfre
 Reha-Sport | rehasport*, reha-sport*, herzsportgruppe* | ?healthcare=physiotherapist|rehabilitation; ?leisure=fitness_centre; ?club=sport | health+sport: \breha
 # --- clubs and learning
 Chor | chor, choere, kirchenchor*, gospelchor*, gesangverein*, gesangsverein*, singkreis*, kinderchor*, maennerchor*, frauenchor*, maennergesang* | club=choir|singing; ?club=music | sport+office+fun: (?<!an)chor\b|choral|gesangs?verein|s(ä|ae)nger(heim|bund|verein|schaft|kreis|lust|runde|halle)|liedertafel|liederkranz|singkreis|\bvocal | posaunenchor
+Orchester | orchester, blasorchester*, sinfonieorchester*, kammerorchester*, akkordeonorchester*, jugendorchester*, streichorchester*, philharmonie, +big band*, +bigband* | club=orchestra | office+sport+fun+school: orchester|philharmon|s(i|y)(n|m)(f|ph)oni(e|ker|sch)|big.?band | graben|disco|schmetter
 Karnevalsverein | karnevalsverein*, faschingsverein*, karnevalsgesellsch*, fastnachtsverein*, fasnachtsverein*, narrenzunft*, narrenzuenft* | club=carnival | sport: karneval|fasching|fas(t)?nacht|narren|\bKCV?\b|\bFCV\b ;; office+fun: karneval|fasching|fas(t)?nachts?.?(verein|club|gesell|zunft)|narren | museum
-Theatergruppe | theatergruppe*, laientheater*, theaterverein*, amateurtheater*, laienspiel*, +improtheater*, +improvisationstheater* | club=theatre; ?amenity=theatre | sport+fun+office: theater.?(gruppe|verein|freunde|spiel)|laien(spiel|theater|b(ü|ue)hne)|improvisation
+Theatergruppe | theatergruppe*, laientheater*, theaterverein*, amateurtheater*, laienspiel*, +improtheater*, +improvisationstheater* | club=theatre | sport+fun+office: theater.?(gruppe|verein|freunde|spiel)|laien(spiel|theater|b(ü|ue)hne)|improvisation
 Heimatverein | heimatverein*, geschichtsverein*, +trachtenverein*, heimat- und geschichtsverein* | club=history; ?club=culture; ?office=association | sport+office+fun: heimat(verein|freunde|bund)|geschichtsverein|trachten(verein|gruppe)|brauchtum | museum|stadtheimat
 Naturschutzverein | naturschutzverein*, naturschutzgruppe*, nabu, bund naturschutz, umweltverein*, umweltgruppe*, umweltschutzverein*, vogelschutz* | club=nature|environment_protection; ?office=ngo & ngo=environment | sport+office+fun: \bNABU\b|bund (f(ü|ue)r umwelt|naturschutz)|naturschutz(?!gebiet|station|beh|amt)|vogelschutz|umwelt(verband|verein|gruppe) | landesamt|museum|ministerium|haltestelle
-Imkerverein | imkerverein*, bienenzuchtverein* | club=beekeeping | sport+office+fun: imkerverein|bienenzucht
+Imkerverein | imkerverein*, bienenzuchtverein*, imkerbund* | club=beekeeping | sport+office+fun: imkerverein|bienenzucht
 Kunstschule | kunstschule*, malschule*, malkurs*, zeichenkurs*, zeichenschule*, malen lernen, zeichnen lernen, +aquarellkurs*, jugendkunstschule* | amenity=art_school; ?amenity=arts_centre; ?craft=atelier|artist|painter; ?shop=art|craft | school+fun+shop+office: kunstschul|mal(schule|atelier|studio|werkstatt|ort)|zeichen(schule|atelier)|kreativ(atelier|schule|werkstatt) | florist|blumen|friseur|nagel
 ~Nähkurs | naehkurs*, naehschule*, naehcafe*, naehen lernen, naehtreff* | ?shop=sewing|fabric|craft|wool; ?craft=tailor|dressmaker | shop+fun+office+school: n(ä|ae)h(schul|kurs|caf|treff)
-Schauspielschule | schauspielschule*, schauspielunterricht*, schauspielkurs*, theaterschule*, schauspiel lernen | amenity=drama_school|acting_school | school+fun+office: schauspiel(schul|akad|stud|unterr)|theaterschul|theaterp(ä|ae)dagog|acting
+Schauspielschule | schauspielschule*, schauspielunterricht*, schauspielkurs*, theaterschule*, schauspiel lernen | amenity=drama_school|acting_school | school+fun+office: schauspiel(schul|akad|stud|unterr)|(?<!tanz)theaterschul|theaterp(ä|ae)dagog|\bacting
 Jagdschule | jagdschule*, jagdschein*, jaegerkurs*, jaegerpruefung*, jaegerausbild*, jaegerschaft* | club=hunting; ?shop=hunting|weapons | office+shop+school+sport: jagdschul|j(ä|ae)ger(schul|schaft|kurs|verein|ausbild|vereinig)|jagdverein
 Bootsschule | bootsschule*, bootsfuehrerschein*, sportbootfuehrerschein*, motorbootschule*, bootsschein*, motorbootfuehrerschein* | amenity=boat_school; ?amenity=sailing_school; ?sport=sailing|motorboat | sport+office+shop+school: boot(s)?.?(schule|fahrschule|ausbild)|motorboot.?(schule|club)|segel.?schule|yachtschule|nautic
 Montessorischule | montessorischul*, montessori-schul*, montessori schule, montessori | pedagogy=montessori | school: montessori | kinder(haus|garten|tages|krippe|laden|gruppe)|kita\b
 Montessori-Kinderhaus | montessori-kinderhaus*, montessorikindergarten*, montessori-kindergarten*, montessori kindergarten, montessori-kita*, montessori kita | pedagogy=montessori & amenity=kindergarten | school: montessori | ^(?!.*(kinder|kita)).*schul
-Realschule | realschul* | amenity=school & school:de=.*Realschule.* | school: realschul|regelschul|oberschul | gymnas|abend
+Realschule | realschul* | amenity=school & school:de=.*Realschule.* | school: realschul|regelschul|oberschul | gymnas|abend|seminar|musikschul
 Gesamtschule | gesamtschul*, igs, kgs | amenity=school & school:de=.*Gesamtschule.* | school: gesamtschul|\b[IK]GS\b|gemeinschaftsschul
 Privatschule | privatschul*, private schule*, internationale schule*, international school*, +internat, +internate | amenity=school & operator:type=private|private_non_profit; ?amenity=school | school: privat|international|phorms|internat\b|bilingual|montessori|waldorf|landerziehungsheim | kinder(haus|garten|tages|krippe|laden|gruppe)|kita\b
 Abendschule | abendschul*, abendgymnas*, abendrealschul*, zweiter bildungsweg*, schulabschluss nachholen, abitur nachholen | | school+office: abend.?(schul|gymn|real|haupt)|kolleg f(ü|ue)r erwachsene|zweiter bildungsweg
 Archiv | archiv, archive, stadtarchiv*, landesarchiv*, staatsarchiv*, ahnenforschung* | amenity=archive; office=archive | office+fun: archiv | bar\b|restaurant
 # --- firms and services
-~Limousinenservice | limousine*, limousinenservice*, chauffeur*, hochzeitsauto*, hochzeitswagen*, oldtimer mieten*, oldtimervermiet*, stretchlimo* | ?amenity=car_rental|taxi; ?office=taxi | office+shop+rental: limousine|chauffeur|oldtimer.{0,14}(verm|miet|verleih|fahrt)|hochzeitsauto|stretch
+~Limousinenservice | limousine, limousinen, limousinenservice*, chauffeur*, hochzeitsauto*, hochzeitswagen*, oldtimer mieten*, oldtimervermiet*, stretchlimo* | | office+shop+rental: limousine|chauffeur|oldtimer.{0,14}(verm|miet|verleih|fahrt)|hochzeitsauto|stretch
 ~Motorradvermietung | motorradverleih*, motorradvermiet*, motorrad mieten, motorrad leihen, motorraeder mieten, rollerverleih*, roller mieten, vespa mieten | amenity=motorcycle_rental; ?shop=motorcycle | rental+shop+office: (motorr(a|ä|ae)d|harley|vespa|motorroller|scooter).{0,12}(verleih|vermiet|rent|miet)
 Geldautomat | geldautomat*, bankautomat*, geld abheben | amenity=atm; amenity=bank & atm=yes |
 Packstation | packstation*, paketstation*, paketautomat* | amenity=parcel_locker |
 Krematorium | krematori* | amenity=crematorium | fun+office+shop+site: krematori
 Tierbestattung | tierbestatt*, tierfriedhof*, tierkremator*, haustier bestatten, hund beerdigen, hund einaeschern | amenity=animal_cemetery; shop=funeral_directors & animal=yes; animal=cemetery | shop+office+fun+site: tier.{0,4}(bestatt|fried|kremat)|anubis.{0,3}tier
-Züchter | +hundezuecht*, +katzenzuecht*, +hundezucht*, +katzenzucht*, zuechter*, +pferdezucht*, welpen kaufen, +kaninchenzuecht* | amenity=animal_breeding; club=animal_breeding; shop=animal_breeding | shop+office+site+sport: zwinger (vo[mn]|aus|am)|kennel|(hunde|katzen|pferde|kaninchen).{0,3}z(u|ü|ue)cht | besamung|schmenger|kennelgarten
-Mühle | muehle, muehlen, kornmuehle*, getreidemuehle*, oelmuehle*, mehl kaufen, muehlenladen* | craft=grinding_mill; industrial=grinding_mill; ?man_made=watermill|windmill; ?shop=farm|agrarian | shop+works+office+fun: m(ü|ue)hle(?!n(stra|weg|berg|bach))|mahlwerk
+Züchter | +katzenzuecht*, +katzenzucht*, zuechter*, +pferdezucht*, +kaninchenzuecht* | amenity=animal_breeding; club=animal_breeding; shop=animal_breeding | shop+office+site+sport: zwinger (vo[mn]|aus|am)|kennel|(hunde|katzen|pferde|kaninchen).{0,3}z(u|ü|ue)cht | besamung|schmenger|kennelgarten
+Hundezüchter | hundezuecht*, hundezucht*, welpen kaufen, welpe kaufen, rassehund*, hundezwinger* | animal_breeding=dog; amenity=animal_breeding & animal=dog; ?amenity=animal_breeding | shop+office+site+sport: zwinger|kennel|hunde.{0,3}z(u|ü|ue)cht|(dackel|dogge|pudel|terrier|retriever|labrador|sch(ä|ae)ferhund|schnauzer|spitz|dalmatiner|collie|husky|hovawart|rottweiler|beagle|welpe)n? ?(zucht|vo[mn]\b|aus\b) | besamung|schmenger|kennelgarten|gefl(ü|ue)gel|kaninchen|kleintier|alpaka|gest(ü|ue)t|rinder|truthahn|kapelle|kirche|am zwinger|schloss|burg|turm
+Mühle | muehle, muehlen, kornmuehle*, getreidemuehle*, oelmuehle*, mehl kaufen, muehlenladen* | craft=grinding_mill; industrial=grinding_mill; ?man_made=watermill|windmill; ?shop=farm|agrarian | shop+works+office+fun: m(ü|ue)hle(?!n(stra|weg|berg|bach|damm|platz|park|kamp|hof|feld|teich|see|tor|g(a|ä|ae)rt))|mahlwerk | an der m|park\b|bad\b|kita|m(ü|ue)hlhausen|apotheke|golf
 ~Zerspanungstechnik | cnc*, lohnfertig*, drehteile*, fraesteile*, zerspan*, drehen und fraesen, metallbearbeit*, +laserzuschnitt*, +laserschneid*, +wasserstrahl* | industrial=machine_shop|metal_processing; craft=toolmaker; ?craft=metal_construction; ?man_made=works | works+office+shop: \bcnc\b|zerspan|dreherei|fr(ä|ae)s|pr(ä|ae)zision|metallbearbeit|\blaser.?(tech|schn|zu)|feinmechanik|werkzeugbau
 ~Oberflächentechnik | pulverbeschicht*, verzinkerei*, verzinken*, galvanik*, eloxal*, eloxieren*, sandstrahl*, verchrom*, lohnbeschicht*, oberflaechentechnik* | ?man_made=works; ?industrial=metal_processing | works+office+shop: pulverbeschicht|verzink|galvan|eloxal|oberfl(ä|ae)chen|sandstrahl|beschichtung|verchrom | institut
 ~Gießerei | giesserei*, giessereien, gussteile*, aluguss*, metallguss* | industrial=foundry; ?man_made=works | works+office+shop: gie(ß|ss)erei|(alu|eisen|metall|bronze|fein).?guss
@@ -574,10 +579,10 @@ Mühle | muehle, muehlen, kornmuehle*, getreidemuehle*, oelmuehle*, mehl kaufen,
 ~Leiterplattenhersteller | leiterplatte*, elektronikfertig*, platinen* | ?man_made=works | works+office: leiterplatt|platinen|\bpcb\b|elektronik.?(fertig|produkt|baugr)|baugruppen
 3D-Druck | 3d-druck*, 3d druck*, 3-d-druck* | ?leisure=hackerspace; ?shop=copyshop|printing | shop+office+works: 3.?d.?(druck|print)|additive
 Filmproduktion | filmproduktion*, videoproduktion*, imagefilm*, filmstudio*, filmteam* | amenity=studio & studio=film|video; office=film_production|video_production | office+fun+shop: film(produkt|studio|werk|firma)|video(produkt|studio)|medienproduktion|motion.?picture
-Coach | coach, coaching, coaches, business-coach*, business coach*, life-coach*, life coach*, karriereberat*, karrierecoach*, lebensberat*, +supervision* | office=coaching|coach; healthcare:speciality=coaching; ?office=consulting|therapist|educational_institution; ?healthcare=counselling | office+health: coaching|\bcoach
+Coach | coach, coaching, coaches, business-coach*, business coach*, life-coach*, life coach*, karriereberat*, karrierecoach*, -lebensberat*, +supervision* | office=coaching|coach; healthcare:speciality=coaching; ?office=consulting|therapist|educational_institution; ?healthcare=counselling | office+health: coaching|\bcoach
 =Finanzberater | vermoegensberater*, vermoegensberatung*, finanzberatung*
 =Grafikdesigner | designagentur*, designbuero*, designstudio*, grafikbuero*
-=Sicherheitsdienst | wachdienst*, wachschutz*, security*, objektschutz*
+=Sicherheitsdienst | wachdienst*, wachschutz*, security*, objektschutz*, wach- und schliessgesellschaft* | | | bataillon|kaserne|bundeswehr|polizei|schl(ü|ue)sseldienst
 =Coworking | coworking space*, coworking-space*, co-working*
 =Werkstatt | kfz-werkstatt*, kfz werkstatt*, autowerkstatt*, +klimaanlage auto, +auto klimaanlage*, +autoklima*, +klimaservice*
 =Restaurant | gasthaus, gasthaeuser, wirtshaus, wirtshaeuser
@@ -587,7 +592,7 @@ Coach | coach, coaching, coaches, business-coach*, business coach*, life-coach*,
 =Beratungsstelle | +anonyme alkoholiker
 =Gärtner | gartenpflege*, gartenarbeit*, heckenschnitt*, hecke schneiden*, rasen maehen*, gartendienst*
 Feuerwerk | feuerwerk*, pyrotechnik*, silvesterrakete*, boeller | shop=pyrotechnics|fireworks; craft=pyrotechnician | shop+office: feuerwerk|pyrotech
-Tiefkühlkost | tiefkuehl* | shop=frozen_food; ?shop=supermarket | shop: eismann|bofrost|tiefk(ü|ue)hl
+Tiefkühlkost | -tiefkuehl*, tiefkuehlkost*, tiefkuehlware*, tiefkuehlprodukt*, tiefkuehlmarkt*, tiefkuehlservice* | shop=frozen_food; ?shop=supermarket | shop: ^eismann|bofrost|tiefk(ü|ue)hl
 Bildhauer | bildhauer*, holzbildhauer*, skulpturen kaufen | craft=sculptor; ?craft=stonemason|atelier | shop+office: bildhauer|skulptur
 Kunsthandwerker | kunsthandwerker*, kunsthandwerk, kunsthandwerk kaufen | craft=handicraft; ?shop=gift|art | shop+office: kunsthandwerk|kunstgewerb
 Frauenberatungsstelle | frauenhaus*, frauenhaeuser*, frauenberat*, frauennotruf*, frauenzentrum* | | office+fun+health: frauen.?(haus|berat|notruf|zentrum|b(ü|ue)ro)|frauen helfen frauen|solwodi | liebfrauen|(ä|ae)rzt|arzt

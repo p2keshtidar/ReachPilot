@@ -462,7 +462,7 @@ NAMED: dict[str, tuple[str, str]] = {
     "goldschm": ("shop", r"goldschmied"),
     "baumschul": ("shop", r"baumschul"),
     "baustoff": ("office shop", r"baustoff"),
-    "ofenb": ("office shop", r"\bkamin|ofen(bau|haus|studio)|kachel[öo]fen"),
+    "ofenb": ("office shop", r"\bkamin(?!sk|er|ke|fe)|ofen(bau|haus|studio)|kachel[öo]fen"),
     "markis": ("office shop", r"rolll?[äa]den|markisen"),
     "jobcenter": ("public", r"jobcenter|agentur für arbeit"),
     "volkshochsch": ("public hall", r"volkshochschule|\bvhs\b"),

@@ -29,6 +29,7 @@ from reachpilot.live import CHOSEN, FITS, NAMES, OUT, READ, Board
 from reachpilot.llm.turns import behind
 from reachpilot.me import Me
 from reachpilot.models import Campaign, Contact, Document, Feedback, FitResult, Message, Organisation, Research, Score, Track
+from reachpilot.named import OFFICES, family, kinds_in, may_have
 from reachpilot.occasions import headline
 from reachpilot.opendata import NotYet
 from reachpilot.path import person_of
@@ -56,7 +57,8 @@ from reachpilot.send.policy import ALLOWED_EMAIL_BASIS, check_send, decide_chann
 from reachpilot.services import Services
 from reachpilot.sources.base import Candidate
 from reachpilot.sources.csv_import import CSVSource
-from reachpilot.sources.exact import rules_of
+from reachpilot.sources.exact import EXACT, rules_of
+from reachpilot.sources.own_map import matches
 from reachpilot.web.fetcher import start_url
 from reachpilot.web.site import SHARED_DOMAINS, page_of, registrable_domain
 from reachpilot.writer import write_message
@@ -70,6 +72,18 @@ READERS = 6  # websites read at the same time
 RARE = 5  # with fewer places of a rare kind the search also asks the usual ones
 TRAVELS = 100  # km that a firm drives to a building site, if there is hardly any tender nearby
 NEARBY, FARTHEST = 10, 50  # km around a town. Who asks for less than ten wants something close by and gets nothing farther
+WEEKLY = {"sport", "school", "course", "social"}  # nobody trains that far away: shown only if there is nothing at all, but some trips are worth it
+TRIPS = {"Skigebiet", "Rodelbahn", "Wasserskianlage", "Pferderennbahn", "Kutschfahrten", "Ballonfahrten", "Flugschule", "Ferienlager", "Paintball"}
+ASK_THERE = dict.fromkeys(
+    ("Zulassungsstelle", "Ausländerbehörde", "Jugendamt", "Sozialamt", "Gesundheitsamt", "Veterinäramt", "Jobcenter", "Stadtwerke"), "Rathaus"
+) | {"Bereitschaftspraxis": "Notaufnahme", "Mieterverein": "Verbraucherzentrale"}
+CLOSE_BY = OFFICES | {"Mieterverein", "Bereitschaftspraxis", "Notaufnahme"}  # those of another county are not in charge or too far away
+TOWN_HALL = re.compile(r"rathaus|(?:stadt|gemeinde|kreis)verwaltung|b(?:ü|ue)rger(?:amt|b(?:ü|ue)ro|service)$|landratsamt|kreishaus", re.I)
+IN_TOWN = 15  # km
+FOR_A_CHILD = re.compile(r"\b(?:kind|kinder|kindern|kindes|baby|babys|saeugling\w*|sohn|tochter|enkel\w*|jugendlich\w*|teenager)\b|kinder")
+CHILDREN_ONLY = re.compile(r"kinder(?!wunsch)(?!.*erwachsen)|p(?:ä|ae)diat", re.I)
+ANY_FACTORY = re.compile(r'\["man_made"~"[^"]*\(works\)[^"]*",i\]')  # it may make circuit boards or biscuits
+SCARCE, AFAR = 3, 100  # with fewer places of a kind within fifty km, the nearest ones within a hundred are shown too
 POOL = 400  # candidates taken from each source before the shortlist
 TO_A_FIRM = ("sponsors", "donate", "investors", "suppliers")  # bases of goals where somebody decides for all branches of a firm
 ASKING = 9.0  # seconds within which the map, the job boards and the open data have to answer a quick search
@@ -281,8 +295,15 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
                 found += _proven_farther(session, camp, profile, find, found, progress)
             if src.name in ("ausschreibungen", "vergabe") and len(found) < RARE and NEARBY <= profile.radius_km < TRAVELS and not profile.supply:
                 found += _farther(session, camp, profile, find, found, progress, TRAVELS)
+            if src.name == "openstreetmap":
+                _others_have_to_show_it(profile, found)
             if src.name == "openstreetmap" and len(found) < RARE and (others := _others(camp, profile)):
                 found += _ask_others(session, camp, profile, others, find, found, progress)
+            if hasattr(src, "file") and 2 * NEARBY < profile.radius_km < AFAR:
+                found += _from_afar(session, camp, profile, find, found, progress)
+            if src.name == "openstreetmap" and camp.mode == "inquiry":
+                found += _ask_the_town_hall(session, camp, profile, find, found, progress)
+                found = _for_adults(camp, profile, found)
             if profile.keywords and found and found[0].raw.get("occasion"):
                 found = sort_by_topic(profile.keywords, found, matcher)
                 _log(session, camp, f"{len(found)} davon passen zum Thema {', '.join(profile.keywords[:3])}", progress)
@@ -492,11 +513,15 @@ def shortlist(cands: list[Candidate], profile: TargetProfile, services: Services
 
 
 def _others(camp: Campaign, profile: TargetProfile) -> list[str]:
-    """The usual kinds of places of the goal, when somebody asked for a rarer one by name: a gym may have a court for badminton."""
-    plan = get(camp.concept, camp.mode)
-    rare = [i for i in profile.industries if rules_of(i)]
-    usual = [i for i in plan.industries or usual_places(camp.concept) if i not in profile.industries]
-    return usual if rare and len(rare) == len(profile.industries) and camp.mode == "inquiry" and len(rare) == 1 else []
+    """The usual kinds of places of the goal, when somebody asked for a rarer one by name: a gym may have a court for badminton, and an internist may
+    know about hormones. But no advice centre is an immigration office."""
+    if camp.mode != "inquiry" or len(profile.industries) != 1 or not rules_of(profile.industries[0]):
+        return []
+    rare = EXACT.get(fold(profile.industries[0]))
+    usual = get(camp.concept, camp.mode).industries or usual_places(camp.concept)
+    if rare.name in CLOSE_BY:  # every practice names the doctor on call, and is none
+        return []
+    return [i for i in usual if i not in profile.industries and (may_have(i, rare) or family(i) == "health")]
 
 
 def _ask_others(
@@ -514,6 +539,78 @@ def _ask_others(
         return []
     if more:
         _log(session, camp, f"Auf der Karte stehen nur wenige. Ich frage auch: {', '.join(others)}", progress)
+    for cand in more:
+        cand.raw["_instead"] = thing  # nobody is shown who says nothing about it
+    return more
+
+
+def _for_adults(camp: Campaign, profile: TargetProfile, found: list[Candidate]) -> list[Candidate]:
+    """An adult gets no hormones from a paediatrician, even if the website speaks of endocrinology."""
+    kinds = [k for k in profile.industries if rules_of(k) and family(k) == "health"]
+    if not kinds or FOR_A_CHILD.search(fold(" ".join([camp.description, *profile.industries, *profile.must_have, *profile.nice_to_have]))):
+        return found
+
+    def children_only(c: Candidate) -> bool:
+        fields = {f.strip() for f in str(c.raw.get("healthcare:speciality") or "").split(";")}
+        return bool(CHILDREN_ONLY.search(c.name)) or fields <= {"paediatrics", "pediatrics", "child_psychiatry"}
+
+    return [c for c in found if not children_only(c)]
+
+
+def _others_have_to_show_it(profile: TargetProfile, found: list[Candidate]) -> None:
+    """Hypnosis was asked for, and the psychotherapists come along because some of them offer it: whoever does not say so is left out."""
+    rare = [k for k in profile.industries if rules_of(k)]
+    if profile.mode != "inquiry" or len(rare) != 1:
+        return
+    thing = next((w for w in profile.must_have if any(k == rare[0] for k, _, _ in kinds_in(fold(w)))), "")
+    if thing:
+        rules = [r for r in rules_of(rare[0]) if not ANY_FACTORY.fullmatch(r)]
+        for cand in found:
+            if not any(matches(r, cand.raw) for r in rules):
+                cand.raw["_instead"] = thing
+
+
+def _ask_the_town_hall(session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress) -> list[Candidate]:
+    """The office of the next county is not in charge. If the map knows none here, the town hall knows where it is."""
+    office = profile.industries[0] if len(profile.industries) == 1 else ""
+    if office not in ASK_THERE or profile.must_have or any((c.distance_km or 0) <= IN_TOWN for c in have):
+        return []
+    there = ASK_THERE[office]
+    try:
+        halls = find(profile.model_copy(update={"radius_km": IN_TOWN, "industries": [there]}), POOL)
+    except Exception as e:  # what was found is still good
+        log.warning("%s not asked: %s", there, e)
+        return []
+    known = {c.source_url for c in have}
+    halls = [c for c in halls if there != "Rathaus" or c.raw.get("amenity") == "townhall" or TOWN_HALL.search(c.name)]
+    more = sorted((c for c in halls if c.source_url not in known), key=lambda c: c.distance_km or 0)[:SCARCE]
+    if more:
+        _log(session, camp, f"{office} steht hier nicht auf der Karte. Wer weiterhilft: {there}", progress)
+    return more
+
+
+def _from_afar(session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress) -> list[Candidate]:
+    """Within fifty kilometres the map knows hardly any well driller. The nearest ones beyond are worth more than an empty page."""
+    rare = [k for k in profile.industries if rules_of(k)]
+    if not rare or camp.mode != "inquiry" or any(k in CLOSE_BY for k in rare):
+        return []
+    enough = 1 if any(family(k) in WEEKLY and k not in TRIPS for k in rare) else SCARCE
+    on_the_map = any(knows(w) for w in profile.must_have)
+
+    def right(c: Candidate) -> bool:
+        return map_proof(profile, c) > 0 if on_the_map else "_instead" not in c.raw
+
+    if sum(map(right, have)) >= enough:
+        return []
+    known = {c.source_url for c in have}
+    try:
+        wider = find(profile.model_copy(update={"radius_km": AFAR, "industries": rare}), POOL)
+    except Exception as e:  # what is nearby is still good
+        log.warning("search from afar failed: %s", e)
+        return []
+    more = sorted((c for c in wider if c.source_url not in known and right(c)), key=lambda c: c.distance_km or 0)[:RARE]
+    if more:
+        _log(session, camp, f"Bis {FARTHEST} km gibt es davon kaum etwas, deshalb auch bis {AFAR} km gesucht ({len(more)} weitere)", progress)
     return more
 
 

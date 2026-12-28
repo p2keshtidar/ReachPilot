@@ -423,7 +423,7 @@ def asked(text: str, usual: list[str] = (), town: str = "", known: list[str] = (
             exact = EXACT.get(fold(name))
             others_too = name not in usual and name not in GENERAL and ((usual and not same) or (exact and not exact.alone))
             if others_too or (exact and _possible(exact)):
-                more += [u for u in usual if u not in more and _may_have(u, exact)] if others_too else []  # a pub can have a bowling lane too
+                more += [u for u in usual if u not in more and may_have(u, exact)] if others_too else []  # a pub can have a bowling lane too
                 more_than = bool(exact) and exact.says_more(low[a:b])
                 if not ((again and not more_than) or said.startswith("einen ")):  # "einen Raum für"
                     out.details.append(said if said[:1].isupper() or small else name)
@@ -454,9 +454,11 @@ def _from_where(said: str, kind: str) -> list[str]:
     return [m[1].capitalize()] if m and not fold(kind).startswith(fold(m[1])[:4]) and kitchens_in(f"{m[1]}es Restaurant") else []
 
 
-def _may_have(usual: str, exact) -> bool:
+def may_have(usual: str, exact) -> bool:
     """A restaurant may have a bowling lane, a museum has no indoor playground, and "any shop" is nobody in particular."""
     if usual in ("Einzelhandel", "Museum", "Zoo", "Freizeitpark", "Theater", "Kino"):  # nobody books a balloon at the zoo
+        return False
+    if exact and exact.name in ("Skigebiet", "Rodelbahn", "Stadion", "Pferderennbahn", "Calisthenics"):  # no club has a mountain
         return False
     return (exact and not exact.alone) or usual == "Eventlocation" or family(usual) in ("food", "stay", "sport", "fun")
 
