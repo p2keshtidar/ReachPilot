@@ -44,6 +44,7 @@ from reachpilot.rag import add_document, extract_text
 from reachpilot.said import speaker
 from reachpilot.send.policy import advice, is_legal_person
 from reachpilot.services import user_agent
+from reachpilot.short import in_short
 from reachpilot.social import MAX_POSTS, PLATFORMS, TONES, Brief, missing, suitable
 from reachpilot.sources.base import Candidate
 from reachpilot.spelling import mended
@@ -190,7 +191,8 @@ async def create(
     if mode not in MODES or not description.strip():
         chosen = {"concept": get(concept, mode).id, "description": description}
         return _index(request, session, 422, "Beschreibe bitte kurz, was du anbietest oder suchst.", chosen)
-    concept = micro_goal(mended(description), get(concept, mode).id)  # "Kitaplatz" said more than the goal that was clicked
+    read = mended(description) if mode == "job_application" else in_short(description)  # a job is called "Facharzt für Orthopädie"
+    concept = micro_goal(read, get(concept, mode).id)  # "Kitaplatz" said more than the goal that was clicked
     csv_text = ""
     if csv is not None and csv.filename:
         csv_text = (await csv.read()).decode("utf-8-sig", errors="replace")

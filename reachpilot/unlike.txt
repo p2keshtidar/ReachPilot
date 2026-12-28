@@ -36,16 +36,17 @@ existenzgr: existenzgrundlage
 express: expressi
 fachanwalt: fachanwaltsordnung
 fahr, faehr: =fahren, =fahre, =faehrt, =fahr, allradfahrz
-famili: einfamilienh, mehrfamilienh, zweifamilienh, dreifamilienh, doppelfamilienh, familienbetrieb, familienunternehmen, familiengefuehrt
+famili: einfamilienh, mehrfamilienh, zweifamilienh, dreifamilienh, doppelfamilienh, familienbetrieb, familienunternehmen, familiengefuehrt, familiaer
 fisch: fischer, grafisch
 fluegel: fensterfluegel, tuerfluegel, gefluegel
 flug, flueg: fluegel, flughafen, flughaef
 foerder: befoerder
+forschung: marktforschung
 frau, herr: =frau, =herr, =herrn, bauherr
 fuehr: durchfuehr, ausfuehr, einfuehr, auffuehr, ueberfuehr, vorfuehr, rueckfuehr, fortfuehr, zusammenfuehr, herbeifuehr, geschaeftsfuehr, unternehmensfuehr, buchfuehr
 fug: fugenfrei, fugenlos
-galerie, ausstellung: bildergalerie, fotogalerie, produktgalerie, babygalerie, fliesenausstellung, badausstellung, baederausstellung
-garten: kindergarten, wintergarten, tiergarten, biergarten, palmengarten, gartenarbeit, gartenstrasse, gartenstadt
+galerie, ausstellung: bildergalerie, fotogalerie, produktgalerie, babygalerie, fliesenausstellung, badausstellung, baederausstellung, bildgalerie, themengalerie
+garten: kindergarten, wintergarten, tiergarten, biergarten, palmengarten, gartenarbeit, gartenstrasse, gartenstadt, gartensalat, schlossgarten, weingarten
 gelaend, geland: gelandet, =gelaende
 gemues, gemus: gemuster, verlegemuster, loungemusik
 geruest: ausgeruest, nachgeruest, aufgeruest, umgeruest, klettergeruest
@@ -89,11 +90,13 @@ nachlass, nachlaess: preisnachlaess, nachlaess
 nachweis: fotonachweis, bildnachweis, mediennachweis
 oper: kooperation, cooperation, operation, operativ, operier, operate, operating, operator, operateur
 orthop: kieferorthop, tierorthop
+parkpl: kinderwagenparkpl
 partner: ansprechpartner, vertragspartner, gespraechspartner, ehepartner
-pfleg: =pflegen, =pflegt, =gepflegt
+pfleg: =pflegen, =pflegt, =gepflegt, kontaktpfleg
 polster: schulterpolster
 post: postleitzahl, postanschrift, postadresse, posteingang, postfach, postnatal, postoperativ, posttraumat, postmodern
 produktion: reproduktion, koproduktion
+radfahr: einradfahr
 recht: erbbaurecht
 regional: ueberregional
 reif: begreif, ergreif, greifen, armreif, streif, =reife, =reifer, =reift
@@ -109,8 +112,10 @@ schrank, schraenk: einschraenk, beschraenk, geschraenk
 schreib: stellenausschreib
 schuld: verschuld, umschuld, unschuld, steuerschuld
 sekt: sektion, sektor
+service: terminservice
 sicherheit: sicherheitscode, sicherheitsabfrage, sicherheitsfrage
 skat: skate
+sozial: sozialabgab, sozialversicher
 spiegel: widerspiegel, wiederspiegel, blutzuckerspiegel
 sprach, spraech: absprach, ansprach, aussprach, ruecksprach, gespraech
 spring: ueberspring, anspring, einspring, abspring, entspring, aufspring, boxspring
@@ -124,10 +129,12 @@ tageslicht: tageslichtsensor, tageslichtlampe, tageslichtprojektor
 tanz: stanz
 tasch: maultasch, teigtasch, satteltasch
 tausch, taeusch: austausch, umtausch, vertausch, enttaeusch, ausgetausch, auszutausch
+teilzeit: altersteilzeit
 tennis: tischtennis
 termin: termingerecht, termintreue
 text: textil, textgroess, textvergroess, textfeld, texture, textform
 tisch: tischler, tischtennis
+tourist: touristik
 tracht, traecht: beeintraecht, eintracht, betrachtung, traechtig
 transport: abtransport
 trau: =trauen, =traue, =traut, trauung
@@ -136,13 +143,16 @@ tuev, tuv: tuvalu
 turn: =turn, =turns
 umkleid: traumkleid
 umsatzsteuer: umsatzsteuerid
+umwelt: umweltplakette, umweltzone, umweltpraemie
+unternehm: familienunternehmen, unternehmung, unternehmensberat
 urkund: naturkund
-verein: vereinbar, vereinfach, vereinzel, vereinheit, vereinig, vereinsregister
+verein: vereinbar, vereinfach, vereinzel, vereinheit, vereinig, vereinsregister, =vereint, =vereinte, =vereinten
 vergabe: terminvergabe
 verkauf, verkaeuf: ausverkauf, vorverkauf, meistverkauf, abverkauf, wiederverkaeuf
 verkehr: verkehrsmittel, verkehrsguenst, verkehrsanbind, verkehrsteilnehm
 vertraeg, vertrag: vertraeglich
 video: videoplattform, videoeinbett, videoueberwach
+vorles: vorlesung
 wald: waldorf, waldenbuch, waldeck, waldemar, waldshut, waldstr, waldhausen, waldkirch
 wander: einwander, zuwander, auswander, abwander, weiterwander
 wartung: erwartung, wartungsfrei, wartungsarm, wartungsmodus

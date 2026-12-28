@@ -130,7 +130,7 @@
   * Psychotherapie | Psychotherapy | ind=Psychotherapie; words=Therapeut, Therapieplatz, Depression, Angst, Burnout, Panik, Trauma
   * Hebamme | Midwife | ind=Hebamme; words=Geburt, schwanger, Wochenbett
   * Augenarzt oder Optiker | Eye doctor or optician | ind=Optiker; words=Brille, Augen, Kontaktlinsen, sehe schlecht
-  * Tierarzt | Vet | ind=Tierarzt; words=Hund, Katze, Hamster, Meerschweinchen, Wellensittich, Papagei, Vogel, Schildkröte, Pferd, Kaninchen, Tier, Tierklinik, hinkt; nice=Notdienst, Kleintiere
+  * Tierarzt | Vet | ind=Tierarzt; words=Hund, Katze, Hamster, Meerschweinchen, Wellensittich, Papagei, Vogel, Schildkröte, Pferd, Kaninchen, Tier, Tierklinik, hinkt; nice=Notdienst, Kleintiere; tip=In einem Notfall ruf zuerst in der nächsten Tierklinik an. / In an emergency, call the nearest animal hospital first.
 - Friseur oder Kosmetik finden | Find a hairdresser or beautician > appointment | nice=Termin online; words=Haare, Frisur, Nägel, Massage; ex=Ich suche in Göttingen für Samstag einen Termin zum Schneiden und Färben.; ask=Wann haben Sie einen Termin frei, und was kostet es?
   * Friseur | Hairdresser | ind=Friseur; words=Haarschnitt, Haare, Strähnen, Bart, färben
   * Kosmetik | Beauty | ind=Kosmetikstudio; words=Nägel, Maniküre, Pediküre, Wimpern, Augenbrauen, Gesicht

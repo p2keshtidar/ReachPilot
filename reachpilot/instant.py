@@ -10,6 +10,7 @@ from reachpilot.concepts import Concept, get, usual_places
 from reachpilot.embed import fold
 from reachpilot.food import called, diets_in, is_diet, is_food_word, kitchen_of, kitchens_in, narrowed
 from reachpilot.geo import Point, at_town, is_known_place
+from reachpilot.intent import by_place, place_in
 from reachpilot.named import Asked, asked, family, has_to_show, is_filler, leaving, with_district
 from reachpilot.named import town_in as town_of_request
 from reachpilot.profile import (
@@ -30,6 +31,7 @@ from reachpilot.profile import (
     topics_in,
     trades_in,
 )
+from reachpilot.short import in_short
 from reachpilot.spelling import mended
 from reachpilot.supplies import sold
 from reachpilot.times import times_in, without_times
@@ -261,7 +263,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
     typed, plan = text.strip(), get(concept, mode)
     if mode == "audience" or len(typed) > 600:
         return None
-    text = mended(typed)
+    text = mended(typed) if mode == "job_application" else in_short(typed)  # a job is called "Facharzt für Orthopädie"
     low = fold(text)
     named = places_in(text)
     named.sort(key=lambda p: not is_known_place(p))  # "Nachhilfe in Mathe in Lübeck": a map finds a Mathe too, somewhere
@@ -285,7 +287,9 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
     wish = Asked()
     if (mode == "inquiry" or plan.from_map) and not open_data:
         one_thing = not re.search(r" und | oder |,", plan.micro[0])  # "Kleidung und Teppiche": which of the two is worth knowing
-        wish = asked(text, plan.industries or _addressed(low), town, [*plan.goal, *(plan.micro if one_thing else ()), *plan.must])
+        place = place_in(text) if by_place(text).split("--")[0] == concept.split("--")[0] else ""  # "Polizei in Kassel" chose this goal
+        place = place if mode == "inquiry" else None
+        wish = asked(text, plan.industries or _addressed(low), town, [*plan.goal, *(plan.micro if one_thing else ()), *plan.must], place)
     if "raum-finden" in concept and wish.kinds == ["Eventlocation"] and re.search(r"\beinen (?:raum|saal) fuer", low):
         wish.kinds = plan.industries  # a club that meets every week looks for a parish hall and not for a location
     industries = narrowed(wish.kinds or industries, text, freely=mode == "inquiry")  # "italienisch" + Restaurant
@@ -305,7 +309,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         return None
     lines: list[str] = []
     if plan.own_matter:
-        industries, must, soft, lines = _answered(text, plan, industries)
+        industries, must, soft, lines = _answered(text, plan, wish.named or industries)
         no, when = [], ""
     else:
         must, soft, no = _needs(text, plan, mode, town, [*industries, *titles], wish)
@@ -313,6 +317,8 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         must += [f"Keine {x}" if x[:1].isupper() else f"Ohne {x}" for x in no]
         no = []
     must += both
+    # "Uhrmacher in Mainz": whoever names the trade and no damage wants the shop, and need not see the word "Reparatur" there
+    own = [] if wish.kinds and plan.must == ["Reparatur"] and not (_TROUBLE.search(low) or "repar" in low) else plan.must
     if mode == "inquiry" and not plan.own_matter:
         if plan.base in PROVIDES and _BROUGHT.search(low) and not any("iefer" in m for m in must):
             must.append("Lieferung")
@@ -335,7 +341,7 @@ def instant_profile(text: str, mode: str, concept: str, is_town=lambda name: Tru
         supply=supply,
         keywords=topics,
         regions=[town] if town else [],
-        must_have=list(dict.fromkeys([*must, *plan.must])),
+        must_have=list(dict.fromkeys([*must, *own])),
         nice_to_have=[n for n in dict.fromkeys([*soft, *plan.nice]) if n not in must],
         exclusions=list(dict.fromkeys([*no, *plan.no])),
         details="\n".join(lines),

@@ -45,8 +45,8 @@ _ASIDE = [
         # what a hotel near the fair says about its place
         (
             r"messen?",
-            rf"(?:minuten|naehe|\bnahe\b|entfernt|erreich|bahnhof|flughafen)[^.]{{0,50}}$|\b(?:city|(?:{_FAIRS})(?:er)?)\s+$",
-            rf"^.{{0,30}}(?:minuten|naehe|\bnahe\b|entfernt|erreich|bahnhof|flughafen)|^\s+(?:{_FAIRS})\b",
+            rf"(?:minuten|naehe|\bnahe\b|entfernt|erreich|bahnhof|flughafen)[^.]{{0,50}}$|\b(?:city|ausserhalb von|(?:{_FAIRS})(?:er)?)\s+$",
+            rf"^.{{0,30}}(?:minuten|naehe|\bnahe\b|entfernt|erreich|bahnhof|flughafen)|^\s+(?:{_FAIRS})\b|^-?\s*(?:besucher|gaeste|reisende|aussteller)",
         ),
         # the coffee a guest gets
         (
@@ -57,10 +57,25 @@ _ASIDE = [
         # the imprint of every website
         (
             r"umsatzsteuer",
-            r"\b(?:zuzueglich|zzgl\.?|inklusive|inkl\.?|einschliesslich|gesetzliche\w*)\s+(?:\w+\s+){0,2}$",
+            r"\b(?:zuzueglich|zzgl\.?|inklusive|inkl\.?|einschliesslich|gesetzliche\w*)\s+(?:[\w%,.]+\s+){0,3}$",
             r"^\W*(?:id\w*|nr|nummer)\b",
         ),
-        (r"absaetz\w*|absatz", r"(?!)", r"^\W*\d"),
+        (r"absaetz\w*|absatz", r"\bnull\s+$", r"^\W*\d"),
+        (
+            r"auftragsverarbeitung",
+            r"\b(?:vertrag\w*|abschluss\w*)\s+(?:\w+\s+){0,3}$",
+            r"^.{0,60}\b(?:ab)?geschlossen",
+        ),  # with the host of the website
+        (r"netzwerk\w*", r"\bsozial\w*\s+$", r"(?!)"),
+        (r"autokauf|kaufrecht", r"\bun-?$", r"(?!)"),  # what every shop excludes
+        (
+            r"(?:\w*video|\w*film)\w*",
+            r"\b(?:einbett|eingebett|einbind|eingebunden)\w*\s+(?:\w+\s+){0,2}$",
+            r"^\W+(?:\w+\W+){0,2}(?:einbett|eingebett)",
+        ),
+        (r"(?:betriebs)?fuehrung(?:en)?", r"(?!)", r"^\s+(?:von|eines|einer|des)\b"),  # "Führung von Konten"
+        (r"kultur", r"(?!)", r"^,?\s+in der (?:wir|jede\w*|alle|man|menschen|sich)\b"),  # what a firm says about itself
+        (r"bildung", r"(?!)", r"^\s+(?:von|eines|einer)\s+(?!kinder|jugend|menschen|frauen|maedchen)"),
         # what is free of charge here is not the thing itself
         (
             r"kostenlos\w*|kostenfrei\w*|gratis",
@@ -74,7 +89,7 @@ _ASIDE = [
         (
             r"kueche",
             r"\b(?:warme\w?|unsere\w?|\w+isch\w*|\w*buergerlich\w*|regional\w*|saisonal\w*|international\w*|kreativ\w*|feine\w?|gehobene\w?|leichte\w?|"
-            r"frische\w?)\s+$",
+            r"frische\w?|bodenstaendig\w*)\s+$",
             r"^\W+(?:von|ab|bis|taeglich|geoeffnet|geschlossen)\b|^\W*\d",
         ),
     )
@@ -84,8 +99,11 @@ _EQUIPPED = re.compile(
 )
 # since 2025 every website has a page about how well blind people can read it
 _FOR_THE_BLIND = re.compile(
-    r"^\W*barrierefreiheit\W*$|barrierefreiheits?-?\s?(?:erklaer|assist|tool|menue|einstell|modus|option|funktion|hinweis|widget|gesetz|staerk)|"
-    r"erklaerung zur (?:digitalen )?barrierefreiheit|digitale\w* barrierefreiheit|barrierefreie\w? (?:web|internet|pdf|dokument|version)|"
+    r"^\W*(?:(?:information\w*|hinweis\w*|angaben) zur (?:digitalen )?)?barrierefreiheit\W*$|ueberpruefung der (?:digitalen )?barrierefreiheit|"
+    r"rates barrierefrei|barrierefrei zugaenglich zu machen|inhalte (?:\w+ ){0,3}barrierefrei|"
+    r"barrierefreiheits?-?\s?(?:erklaer|assist|tool|menue|einstell|modus|option|funktion|hinweis|widget|gesetz|staerk)|"
+    r"erklaerung zur (?:digitalen )?barrierefreiheit|digitale\w* barrierefreiheit|"
+    r"barrierefreie\w? (?:web|internet|pdf|dokument|version|text|video|film)|"
     r"barrierefreiheit (?:der|dieser|unserer) (?:web|internet|seite)"
 )
 _LANGUAGE = re.compile(
@@ -112,7 +130,8 @@ _NO = re.compile(
 # what every website or a spoiled one says, whatever it is about: credits of pictures, tools for the blind, gambling
 _NO_CONTENT = re.compile(
     r"cookie|inhalte entsperren|service akzeptieren|personenbezogen|data.mining|ausdruecklich vorbehalten|"
-    r"datenschutzerkl|nachfolgend gemeinsam|epilep|blitze und reduz|startguthaben|casino|sportwett|spielautomat|"
+    r"datenschutzerkl|nachfolgend gemeinsam|epilep|blitze und reduz|startguthaben|casino|sportwett|spielautomat|freispiel|\bspins\b|cashback|"
+    r"identitaet dieser natuerlich|physiologischen, genetisch|"
     r"\bphotos? by\b|low angle|stock.?foto|lizenzfrei|stock\.adobe|shutterstock|unsplash|pixabay|istock|freepik|pexels"
 )
 _OWN_NAMES = re.compile(  # languages as they call themselves: that is how the menu of a website looks, not a list of what somebody speaks
@@ -124,7 +143,7 @@ _SPOKEN = re.compile(r"sprech|spricht|gesprochen|sprachkenntnis|muttersprach|spo
 _EMPTY_END = set(
     """unterricht kurs kurse kursus stunde stunden lehrer lehrerin trainer reparatur reparaturen werkstatt werkstaetten verlag verlage laden laeden
     shop shops geschaeft geschaefte fachgeschaeft haendler handel boutique markt bar bars cafe cafes restaurant restaurants lokal lokale fotograf
-    fotografen fotografin praxis arzt aerzte aerztin behandlung schule schulen studio studios verein club firma firmen""".split()
+    fotografen fotografin pension praxis arzt aerzte aerztin behandlung schule schulen studio studios verein club firma firmen""".split()
 )
 # too much stands under these beginnings: they need any word about teaching behind them
 _WIDE_START = {
@@ -207,9 +226,14 @@ def _bare(phrase: str) -> list[str]:
     return [stem(w) for w in fold(phrase).split() if w not in ("mit", "ein", "eine", "einem", "einer")]
 
 
+_SPECIALIST = re.compile(r"fachanw(?:alt|aelt\w*) fuer (\w+)recht")
+
+
 @lru_cache(maxsize=2000)
 def ways(wish: str) -> re.Pattern:
     """Every way to say it, as one pattern."""
+    if m := _SPECIALIST.fullmatch(fold(wish)):  # "Fachanwältin für Arbeits- und Sozialrecht" is one for both
+        return re.compile(rf"fachanw(?:a|ae)lt\w*[^.!?|\n]{{0,70}}?\b{re.escape(m[1])}(?:recht|-(?=\s*(?:,|und|&|sowie|u\.)))")
     wide = [w[1:] for w in _said(wish) if w[0] == "~"]
     return re.compile("|".join(dict.fromkeys([*(_pattern(w) for w in _said(wish) if w[0] != "~"), *wide])))
 
@@ -325,6 +349,9 @@ class Found:
     behind: str
 
 
+_OF_A_MINISTRY = re.compile(r"ministeri\w*\s+(?:fuer|des)\b[^.;:|]{0,90}$")  # "gefördert vom Bundesministerium für Bildung und Forschung"
+
+
 def _means_something_else(wish: str, x: Found) -> bool:
     """The letters are there, but not the thing."""
     if _NOT.search(x.before[-60:]) or _NOT_AFTER.search(x.after[:70]) or _other(x.word, len(x.begun), x.hit, wish) or _BEFORE.fullmatch(x.begun):
@@ -414,6 +441,8 @@ def _all_told(wish: str, text: str) -> Iterator[str]:
             own = words[at_word].lstrip("\"'„“»«‚(-–•*#/") if at_word < len(words) else ""
             found = Found(line, before, begun, m[0], begun + m[0] + ended, rest[len(ended) :], own, " ".join(words[at_word + 1 : at_word + 4]))
             if _means_something_else(wish, found) or (castle and not _is_the_castle(found.word, before, number < 2)):
+                continue
+            if number > 1 and _OF_A_MINISTRY.search(before):
                 continue
             if _OWN_NAMES.fullmatch(found.word) and _in_a_menu(whole, at + m.start()):
                 continue

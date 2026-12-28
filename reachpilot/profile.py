@@ -60,7 +60,12 @@ class TargetProfile(BaseModel):
     def criteria(self) -> list[str]:
         """Everything a match has to fulfil, in a fixed order. Region is checked by the sources, not by the model."""
         kind = [f"Anstellungsart: {self.employment_type}"] if self.mode == "job_application" and self.employment_type and not self.from_map else []
-        return kind + [m for m in self.must_have if m.strip()]
+        return kind + [self.exactly(m) for m in self.must_have if m.strip()]
+
+    def exactly(self, wish: str) -> str:
+        """Who needs somebody for criminal law and presses 'Fachanwalt' means one for criminal law, and none for inheritance."""
+        fields = [m for m in self.must_have if re.fullmatch(r"[A-ZÄÖÜ][a-zäöüß]+recht", m)]
+        return f"{wish} für {fields[0]}" if wish == "Fachanwalt" and len(fields) == 1 else wish
 
     def own_wishes(self) -> list[str]:
         """What would be nice in the user's own words or chosen in the form, without what the goal adds for everybody."""
@@ -170,22 +175,22 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Kita": r"kitas?|kindergaert\w*|kindergart\w*",
     "Schule": r"(?:grund|real|gesamt|berufs)?schulen?|gymnasi\w*",
     "Club": r"clubs?",
-    "Bank": r"banken",
+    "Bank": r"banken|bank(?= (?:in|bei|nahe|oder)\b| *$)",
     "Anwalt": r"\w*anwaelt\w*|\w*anwalt\w*|kanzlei\w*",
     "Bäckerei": r"baecker\w*",
     "Schreiner": r"schreiner\w*|tischler\w*",
     "Immobilienmakler": r"immobilien\w*|makler\w*",
     "Physiotherapie": r"physio\w*",
-    "Restaurant": r"restaurants?|gaststaett\w*|gasth(?:of|oef|aus|aeus)\w*|wirtsh\w*|lokale?",
+    "Restaurant": r"restaurants?|gaststaett\w*|gasth(?:of|oef|aus|aeus)\w*|wirtsh\w*|lokal(?! (?:ein)?kauf| produz| erzeug)|lokale(?! [a-z]{4,})",
     "Hofladen": r"hofl(?:a|ae)den",
     "Autohaus": r"autoh(?:aus|aeuser)\w*",
-    "Krankenhaus": r"krankenh(?:aus|aeuser)\w*|kliniken?",
-    "Hochschule": r"(?:fach)?hochschul\w*|universitaet\w*",
+    "Krankenhaus": r"krankenh(?:aus|aeuser)\w*|kliniken?|uni(?:versitaets)?-?klini\w*",
+    "Hochschule": r"(?:fach)?hochschul\w*|universitaet(?!sklini|smediz)\w*",
     "Forschungsinstitut": r"forschungsinstitut\w*|instituten?",
     "Fitnessstudio": r"(?:fitness|yoga|sport|tanz)?studios?",
     "Friseur": r"friseur\w*|friseursalon\w*|salons?",
     "Elektronikreparatur": r"elektronikrepar\w*",
-    "Metzgerei": r"metzger\w*|fleischer\w*",
+    "Metzgerei": r"metzger\w*|fleischer(?!satz|zeug)\w*",
     "Eisdiele": r"eisdiele\w*|eiscafes?",
     "Imbiss": r"imbiss\w*|schnellrestaurants?|doener(?:laeden|laden|bude\w*)",
     "Biergarten": r"biergaert\w*|biergarten\w*",
@@ -233,6 +238,40 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Atelier": r"ateliers?",
     "Pension": r"pensionen|gaesteh(?:aus|aeus)\w*",
     "Bauernhof": r"bauernh\w*|landwirte?n?",
+    # nearly the whole name: "Jugendhilfe" is no Jugendherberge, "Sprachstörung" no Sprachschule and "Sportverletzung" no Sportverein
+    "Kosmetikstudio": r"kosmetik\w*",
+    "Pflegeeinrichtung": r"pflegeeinricht\w*",
+    "Steuerberater": r"steuerberat\w*|steuerbuero\w*|steuerkanzlei\w*",
+    "Versicherung": r"versicherung\w*|versicherer\w*",
+    "Fahrschule": r"fahrschul\w*",
+    "Einzelhandel": r"einzelh(?:andel|aendler)\w*",
+    "Supermarkt": r"superm(?:a|ae)rkt\w*",
+    "Bodenleger": r"bodenleg\w*",
+    "Gerüstbau": r"geruest(?!et)\w*",
+    "Raumausstatter": r"raumausstatt\w*",
+    "Schuhmacher": r"schuhmach\w*",
+    "Hausverwaltung": r"hausverwalt\w*",
+    "Psychotherapie": r"psychother\w*",
+    "Ferienwohnung": r"ferienwohn\w*|fewos?",
+    "Jugendherberge": r"jugendherberg\w*",
+    "Großhandel": r"grossh(?:andel|aendler)\w*",
+    "Sportverein": r"sport(?:verein|club)\w*",
+    "Spieleladen": r"spielel(?:a|ae)den",
+    "Musikschule": r"musikschul\w*",
+    "Sprachschule": r"sprachschul\w*",
+    "Übersetzungsbüro": r"uebersetz\w*",
+    "Hundeschule": r"hundeschul\w*",
+    "Zoohandlung": r"zooh(?:andel|andlung|aendler)\w*",
+    "Bootsverleih": r"bootsver(?:leih|miet)\w*",
+    "Campingplatz": r"camping(?:pl(?:atz|aetze)\w*|anlagen?)",
+    "Goldschmied": r"goldschmied\w*",
+    "Heilpraktiker": r"heilpra(?:kt|x)\w*",
+    "Zahntechniker": r"zahntechni\w*",
+    "Gewerkschaft": r"gewerkschaft\w*",
+    "Feuerwehr": r"feuerwehr\w*",
+    "Handwerk": r"handwerk(?:er|ern|erin|erinnen|s|s?betrieb\w*|sfirm\w*)?",
+    "Maler": r"maler(?!isch)\w*",
+    "Behörde": r"behoerden?",
     # the first seven letters of these names are words of their own: Fenster, Beratung, Unternehmen, schneiden
     "Fensterbau": r"fensterbau\w*",
     "Fotograf": r"fotograf(?:en|in|innen|s)?|fotostudio\w*",
@@ -248,7 +287,7 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Museum": r"muse(?:um|en|ums)",
     "Unternehmensberatung": r"unternehmensberat\w*",
     "Buchhandlung": r"buchhand\w*|buchl(?:a|ae)den",
-    "Hersteller": r"hersteller\w*|fabrik\w*|produzenten?",
+    "Hersteller": r"hersteller\w*|fabrik(?:en|ant\w*|verkauf\w*)?|produzenten?",
     "Druckerei": r"druckerei\w*",
     "Personalvermittlung": r"personalverm\w*|zeitarbeit\w*|personaldienst\w*|personalbera\w*|jobvermittl\w*|headhunter\w*",
     "Verein": r"vereinen?|verein",
@@ -265,8 +304,8 @@ _CALLED = {  # how people call them, where the first letters of the official nam
     "Escape-Room": r"escape\w*(?:[- ]rooms?)?",
     "Kletterhalle": r"kletterh\w*|klettern|boulder\w*",
     "Yogastudio": r"yoga\w*",
-    "Reitstall": r"reit(?:st|sch|unterricht|en|kurs)\w*|reiterh\w*|ponyh\w*",
-    "Möbelhaus": r"moebel(?:h|gesch|l)\w*",
+    "Reitstall": r"reit(?:stall|staell|stund|schul(?!zentr)|unterricht|en|kurs|zentr|anlage)\w*|reiterh\w*|ponyh\w*",
+    "Möbelhaus": r"moebel(?:h(?:aus|aeus|andel|aendl)|gesch|l(?:a|ae)den|markt|maerkt|center|discount)\w*",
     "Modegeschäft": r"modegesch\w*|bekleidungsgesch\w*|boutiquen?|kleiderl(?:a|ae)den",
     "Weinhandlung": r"weinhand\w*|weinl(?:a|ae)den",
     "Spielzeugladen": r"spielzeugl\w*|spielwaren\w*",
@@ -329,10 +368,11 @@ def topics_in(text: str) -> list[str]:
 
 def _places(guessed: list[str], description: str, usual: list[str]) -> list[str]:
     """Kinds of businesses the user named win; then the guess of the model or the usual ones for this concept."""
+    from reachpilot.named import SIGHTS  # both need the names of the map source, and that needs the profile
     from reachpilot.sources.kinds import is_known_industry
 
     low = fold(description)
-    named = _addressed(low)
+    named = [n for n in _addressed(low) if n in usual or n not in SIGHTS]
     if named or not usual:  # "Gesundheitswesen" is on no map, "Arztpraxen" are
         return named or [g for g in guessed if is_known_industry(g)] or guessed
     others = re.sub(rf"\b{_THEIRS}\w+", " ", low)  # "unser Sportverein" asks for no sports shops

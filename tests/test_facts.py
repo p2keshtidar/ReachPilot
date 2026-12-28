@@ -75,7 +75,8 @@ def test_a_hotel_with_a_sauna_is_a_hotel():
     assert found.kinds == ["Hotel"] and found.details == ["4 Sterne", "Sauna"]
     found = asked("Weihnachtsfeier mit Bowling in Kassel", ["Restaurant", "Eventlocation"], "Kassel", ["Weihnachtsfeier"])
     assert found.kinds == ["Bowlingbahn", "Restaurant", "Eventlocation"] and found.details == ["Bowling"]
-    assert asked("Lastenrad Werkstatt Freiburg", ["Fahrradladen"], "Freiburg").kinds == []  # the goal knows which workshop
+    found = asked("Lastenrad Werkstatt Freiburg", ["Fahrradladen"], "Freiburg")
+    assert found.kinds == ["Fahrradladen"] and found.details == ["Lastenrad"]  # and no workshop for cars
 
 
 def test_a_family_doctor_is_no_dentist_and_no_test_centre():

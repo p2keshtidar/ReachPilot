@@ -554,7 +554,7 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
         said = ""
     own, nice = profile.own_wishes(), []
     if own and not rejected:  # "am liebsten vegane Küche": whoever has it comes first, but nobody is left out
-        found = {w: known_of(w, body, cand.raw) or {} for w in own}
+        found = {profile.exactly(w): known_of(profile.exactly(w), body, cand.raw) or {} for w in own}
         nice = [{"text": w} | f for w, f in found.items() if f.get("verdict") == "yes"]
     if not advert:
         usual = [w for w in profile.nice_to_have if w not in own]

@@ -60,7 +60,9 @@ class Exact:
 
 @lru_cache(maxsize=4000)
 def _pattern(word: str) -> str:
-    """'tennis' stands alone or bent, 'tennisclub*' has any ending."""
+    """'tennis' stands alone or bent, 'tennisclub*' has any ending, and '=schloss' none: a 'Schlosser' lives in no castle."""
+    if word[0] == "=":
+        return rf"(?<![\w-]){re.escape(word[1:])}(?![\w-])"
     end = r"[\w-]*" if word.endswith("*") else r"(?:e|n|en|s|es|er|ern|in|innen)?"
     return rf"(?<![\w-]){re.escape(word.rstrip('*'))}{end}(?![\w-])"
 

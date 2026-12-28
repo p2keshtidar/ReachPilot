@@ -64,6 +64,8 @@ def test_filler_words_are_ignored_but_not_who_is_speaking():
 def test_somebody_in_need_gets_a_helpline():
     assert notice("Ich will nicht mehr leben") == "crisis" and notice("Mein Mann schlägt mich") == "violence"
     assert notice("Ex-Freundin finden") == "private" and notice("Wo wohnt Max Mustermann") == "private"
+    assert notice("Frauenhaus in Mainz") == notice("Ich brauche dringend einen Platz im Frauenhaus") == "violence"
+    assert notice("Unser Chor sammelt für das Frauenhaus") == ""
     assert notice("Wir suchen einen Anwalt") == "" and notice("Unsere Beratungsstelle hilft bei häuslicher Gewalt") == ""
 
 

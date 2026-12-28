@@ -12,7 +12,7 @@ import numpy as np
 
 from reachpilot.settings import Settings
 
-_FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
+_FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "\u00ad": "", "\u200b": "", "\u2060": "", "\ufeff": ""})  # and hyphens nobody sees
 _TOKEN = re.compile(r"[a-z0-9+#]+")
 _MARKS = re.compile(f"[{''.join(chr(c) for c in range(0x300, 0x10000) if unicodedata.combining(chr(c)))}]+")  # accents that stand alone
 

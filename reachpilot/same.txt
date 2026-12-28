@@ -457,7 +457,7 @@ ehrenamt > ehrenamtlich, =freiwillige gesucht, freiwilligenarbeit, freiwilligend
 krabbelgruppe, spielgruppe > krabbelkreis, krabbeltreff, krabbelgruppen, spielkreis, eltern-kind-gruppe, eltern-kind-kreis, eltern-kind-treff, mutter-kind-gruppe, miniclub, babytreff, zwergentreff
 elterncafe > elterntreff, elternfruehstueck, stillcafe, familiencafe, babycafe, eltern-kind-cafe
 moebel > =sofa, =couch, =schrank, =schraenke, kleiderschrank, kommode, =regal, =regale, =bett, esstisch, sessel, =stuehle
-werkzeug > bohrmaschine, akkuschrauber, stichsaege, schleifmaschine, hochdruckreiniger, =leiter, rasenmaeher, heckenschere
+werkzeug > bohrmaschine, akkuschrauber, stichsaege, schleifmaschine, hochdruckreiniger, =leitern, rasenmaeher, heckenschere
 gefluechtete > fluechtling, =asyl, gefluechteten, migration, ankommen
 obdachlose > wohnungslose, bahnhofsmission, waermestube, tafel, kleiderkammer
 ankauf > an- und verkauf, ankaufen, =wir kaufen, inzahlungnahme, kommission

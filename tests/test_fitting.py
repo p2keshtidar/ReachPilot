@@ -180,10 +180,54 @@ from reachpilot.told import forbidden, told
         ("freie Plätze", "Aktuell sind Plätze frei", True),
         ("unabhängige Beratung", "geprüft von unabhängigen Instituten", False),
         ("unabhängige Beratung", "Ihr unabhängiger Versicherungsmakler", True),
+        # read in the second pass through all forms
+        ("Netzwerk", "Folgen Sie uns: Soziale Netzwerke", False),
+        ("Netzwerk", "Wir planen Ihr Netzwerk", True),
+        ("Familien", "Seit 1920 ein Familien\u00adunternehmen", False),
+        ("Familien", "Familien\u00adfreundliche Zimmer", True),
+        ("Familien", "Geschützt und familiär", False),
+        ("Teilzeit", "Langzeitkonto, Altersteilzeit", False),
+        ("Teilzeit", "Vollzeit oder Teilzeit", True),
+        ("Umsatzsteuer", "360 Euro zuzüglich 19 % Umsatzsteuer", False),
+        ("Garten", "Schnitzel mit Gartensalat", False),
+        ("Garten", "Konzert im Schlossgarten", False),
+        ("Garten", "Kaffee in unserem Garten", True),
+        ("Werkzeug", "Gastronomischer Leiter des Hauses", False),
+        ("Werkzeug", "Leitern und Gerüste zu mieten", True),
+        ("Vorlesen", "Vorlesungen im Sommersemester", False),
+        ("Radfahren", "Einradfahren", False),
+        ("Autokauf", "unter Ausschluss des UN-Kaufrechts", False),
+        ("Forschung", "ein Marktforschungsinstitut", False),
+        ("Pflege", "Kontaktpflege zu Vereinen", False),
+        ("Betriebsführung", "Führung von Konten", False),
+        ("Betriebsführung", "Führungen durch die Brauerei", True),
+        ("Video", "Einbetten von Videos", False),
+        ("Absätze", "Null Absatz. Volle Freiheit.", False),
+        ("Auftragsverarbeitung", "Abschluss eines Vertrages über Auftragsverarbeitung", False),
+        ("Auftragsverarbeitung", "Wir prüfen Verträge zur Auftragsverarbeitung", True),
+        ("Touristen", "Omnibus und Touristik", False),
+        ("Vereine", "Individuell und doch Vereint", False),
+        ("Unternehmen", "ein Familienunternehmen seit 25 Jahren", False),
+        ("Umwelt", "Umweltplakette", False),
+        ("Kultur", "Wir leben eine Kultur, in der wir voneinander lernen", False),
+        ("Bildung", "zur Bildung von Eigentum", False),
+        ("Bildung", "Bildung für alle", True),
+        ("Messen", "Zimmer für Messe-Besucher", False),
+        ("Küche", "gehobener, aber bodenständiger Küche", False),
+        ("kostenlos", "Kostenlose Spins und Cashback", False),
+        ("barrierefrei", "Hinweis zur Barrierefreiheit", False),
+        ("barrierefrei", "Inhalte zunehmend barrierefrei zu gestalten", False),
+        ("barrierefrei", "Unser Haus ist barrierefrei", True),
     ],
 )
 def test_words_that_only_look_like_the_wish(wish, page, yes):
     assert bool(told(wish, page)) == yes
+
+
+def test_the_name_of_a_ministry_says_nothing_about_who_is_paid_by_it():
+    page = "Verein Beispiel\nWillkommen\nGefördert vom Bundesministerium für Familie, Senioren, Frauen und Jugend"
+    assert not told("Senioren", page) and not told("Frauen", page)
+    assert told("Umwelt", "Ministerium für Umwelt\nStartseite")  # its own name does
 
 
 def test_words_of_the_map_are_quoted_as_such():
@@ -568,3 +612,18 @@ def test_what_was_typed_into_the_form_stays_when_a_search_is_read_again():
 )
 def test_a_club_or_a_course_answers_a_hobby(hobby, proof, none):
     assert told(hobby, proof) and not told(hobby, none)
+
+
+def test_a_specialist_for_the_field_that_is_needed():
+    """Somebody with a criminal case pressed "Fachanwalt" and was shown "Ihre Fachanwaltskanzlei für Erbrecht" as proof."""
+    p = TargetProfile(mode="inquiry", offer_summary="Anwalt", industries=["Anwalt"], must_have=["Strafrecht", "Fachanwalt"], regions=["Ulm"])
+    assert p.criteria() == ["Strafrecht", "Fachanwalt für Strafrecht"]
+    lawyer = Candidate(name="Kanzlei Beispiel", source="openstreetmap", source_url="x", raw={"office": "lawyer"})
+
+    def proof(page):
+        return [c["verdict"] for c in check_fit(p, lawyer, page, None).criteria]
+
+    assert proof("Strafrecht und Erbrecht\nIhre Fachanwaltskanzlei für Erbrecht") == ["yes", "unknown"]
+    assert proof("Fachanwältin für Straf- und Verkehrsrecht, Strafrecht seit 1998") == ["yes", "yes"]
+    both = p.model_copy(update={"must_have": ["Mietrecht", "Erbrecht", "Fachanwalt"]})  # for which of the two?
+    assert both.criteria() == ["Mietrecht", "Erbrecht", "Fachanwalt"]
