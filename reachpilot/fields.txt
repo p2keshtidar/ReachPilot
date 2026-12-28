@@ -243,7 +243,7 @@ Was soll geprüft werden? | all | Unfallgutachten > Kfz-Gutachter; Wertgutachten
 # --- the home ------------------------------------------------------------------------------------------------------------------------------
 
 [person-handwerker-finden]
-Welcher Handwerker? | kind | Elektriker; Klempner; Heizungsbau; Maler; Dachdecker; Schreiner; Fliesenleger; Bodenleger; Glaser; Bauunternehmen; Gärtner; Schlüsseldienst; Stuckateur; Trockenbauer; Metallbau; Ofenbauer; Raumausstatter; Gerüstbau; Schornsteinfeger
+Welcher Handwerker? | kind | Elektriker; Klempner; Heizungsbau; Maler; Dachdecker; Schreiner; Fliesenleger; Bodenleger; Glaser; Bauunternehmen; Gärtner; Schlüsseldienst; Stuckateur; Trockenbauer; Metallbau; Ofenbauer; Raumausstatter; Gerüstbau; Schornsteinfeger; Rollladenbauer; Schädlingsbekämpfung
 Was ist dir wichtig? | all | @handwerk
 Was genau soll gemacht werden, und wie groß ist es? | note | Das ist zu tun
 Bis wann, und mit welchem Budget? | note | Zeitrahmen und Budget

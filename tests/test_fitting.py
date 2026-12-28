@@ -14,7 +14,7 @@ from reachpilot.choices import defaults, questions_of
 from reachpilot.concepts import TREE
 from reachpilot.db import init_db
 from reachpilot.instant import instant_profile, own_things
-from reachpilot.intent import micro_goal
+from reachpilot.intent import find_goals, micro_goal
 from reachpilot.models import Campaign, FitResult, Organisation, Score
 from reachpilot.named import kinds_in
 from reachpilot.pipeline import run_campaign
@@ -292,6 +292,29 @@ def test_no_kind_is_found_inside_another_word(kind, tags):
 )
 def test_and_the_real_ones_still_are(kind, tags):
     assert Area([("node", 1, 50.0, 8.0, json.dumps(tags))]).of([kind])
+
+
+@pytest.mark.parametrize(
+    ("text", "goal", "kind", "must", "soft"),
+    [
+        ("Wasserhahn tropft Mainz", "handwerker-finden--klempner", "Klempner", [], ["Wasserhahn"]),
+        ("Heizung ausgefallen Mainz", "handwerker-finden--heizung", "Heizungsbau", [], ["Notdienst"]),
+        ("Klo läuft über Mainz", "handwerker-finden--klempner", "Klempner", [], ["Klo", "Notdienst"]),
+        ("Vermieter zahlt Kaution nicht zurück Mainz", "anwalt-finden--mietrecht", "Anwalt", ["Mietrecht"], ["Vermieter", "Kaution"]),
+        ("Wespennest entfernen Mainz", "handwerker-finden", "Schädlingsbekämpfung", [], []),
+        ("Keller unter Wasser Mainz", "handwerker-finden", "Bautrocknung", [], ["Notdienst"]),
+        ("Kind hat Fieber Mainz", "praxis-finden--facharzt", "Kinderarzt", [], []),
+        ("Blut spenden Mainz", "praxis-finden--facharzt", "Blutspende", [], []),
+        ("Zug verpasst, brauche ein Hotel mit Frühstück in Mainz", "reise-planen--unterkunft", "Hotel", ["Frühstück"], ["Zug"]),
+        ("Dachfenster tauschen in Mainz", "handwerker-finden--dachdecker", "Dachdecker", ["Dachfenster"], []),  # no trouble told, so it counts
+    ],
+)
+def test_whoever_tells_a_trouble_sets_no_conditions(text, goal, kind, must, soft):
+    """Of all plumbers only those were shown who write about water taps, and no heating engineer writes "ausgefallen"."""
+    found = micro_goal(text, find_goals(text)[0].id)
+    p = instant_profile(text, "inquiry", found)
+    assert found == f"firms-person-{goal}" and p.industries == [kind] and p.must_have == must
+    assert set(soft) <= set(p.nice_to_have)
 
 
 def test_a_pizza_delivery_is_no_place_for_live_music():

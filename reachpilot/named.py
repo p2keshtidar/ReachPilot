@@ -34,6 +34,10 @@ FILLER = set(
     gruenden planen besuchen besichtigen feiern heiraten organisieren transportieren entsorgen abholen bringen fahren arbeiten ausstellen
     auftreten anfertigen bauen baue umbauen ausbauen abdichten abschleifen zeigen zeige stellen stelle her liefern beliefern anfragen
     erreichen kennenlernen gewinnen selbst spricht sprechen sprachig liegt steht passt passen einpacken installiert zugefallen kaputt
+    ausgefallen geblieben umgestuerzt umgefallen geplatzt ueberflutet ueberschwemmt tropft leckt klemmt verstopft undicht springt startet
+    fieber husten schnupfen halsschmerzen erkaeltung grippe entfernen entfernt beseitigen loswerden austauschen zahlen zahlt bezahlen
+    abgebrochen zerkratzt eingeschlagen gestohlen geklaut gestorben verstorben quietschen quietscht pfeift klappert leer verpasst vergessen
+    durchgesessen verwildert staendig ploetzlich komisch droht kuehlt heizt
     defekt gesprungen heute morgen uebermorgen gestern jetzt sofort bald spaeter frueh spaet dringend schnell schnellstmoeglich
     kurzfristig spontan immer oft manchmal montag dienstag mittwoch donnerstag freitag samstag sonntag montags dienstags mittwochs
     donnerstags freitags samstags sonntags wochenende wochentag januar februar maerz april mai juni juli august september oktober november

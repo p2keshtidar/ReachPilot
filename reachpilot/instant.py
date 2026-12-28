@@ -170,6 +170,20 @@ def from_anywhere(low: str, town: str) -> bool:
     return bool(re.search(_AT_WORK["Homeoffice"], low)) and (not town or bool(_ANYWHERE.search(low)))
 
 
+# "Wasserhahn tropft": whoever tells what has happened sets no conditions. Any plumber will do, and one who names the tap comes first.
+_TROUBLE = re.compile(
+    r"\b(?:kaputt\w*|defekt\w*|tropft|leckt|verstopft\w*|undicht\w*|ausgefallen|klemmt|gerissen\w*|gebrochen\w*|geplatzt\w*|beschaedigt\w*|geblieben|"
+    r"umgestuerzt\w*|umgefallen\w*|ausgesperrt|ueberflutet\w*|unter wasser|laeuft (?:nicht|ueber|aus)|tut weh|schmerz\w*|\w+schmerzen|krank|fieber|"
+    r"quietsch\w*|klappert|wackelt|pfeift|stinkt|leer|abgebrochen\w*|zerkratzt\w*|eingeschlagen\w*|gesprungen\w*|gestohlen\w*|geklaut|gestorben|"
+    r"verstorben|vergessen|verpasst|verwildert|durchgesessen|beule\w*|zahlt kein\w*|"
+    r"(?:springt|startet|geht|funktioniert|heizt|laedt|zahlt|reagiert|kuehlt|dreht|wird|schliesst)\b[^.,]{0,40}\bnicht|nicht mehr|"
+    r"(?:kuendigung|mahnung|abmahnung|bussgeld\w*|unfall)\b[^.,]{0,20}\b(?:bekommen|erhalten|gehabt))\b"
+)
+_URGENT = re.compile(
+    r"\b(?:ausgefallen|ausgesperrt|ueberflutet|unter wasser|laeuft (?:ueber|aus)|rohrbruch|geplatzt|stromausfall|dringend|sofort|notfall)\b"
+)
+
+
 def _needs(text: str, plan: Concept, mode: str, town: str, named: list[str], wish: Asked) -> tuple[list[str], list[str], list[str]]:
     """What a match has to show, what would be nice, and what must not be. named: the kinds of places or the job titles, which are no wishes."""
     said = [re.sub(rf"\s+{re.escape(town)}$", "", d) if town else d for d in demands(text)]  # "mit Lieferung Mainz"
@@ -177,7 +191,9 @@ def _needs(text: str, plan: Concept, mode: str, town: str, named: list[str], wis
     wanted = [d for d in said if d != town and not _only_repeats(d, [town, *named]) and not is_filler(d)]
     soft = [w for w in wanted if is_soft(w, fold(text))]
     must = [w for w in wanted if w not in soft]
-    no = [_ARTICLE.sub("", m[1]) for m in _NOT.finditer(text)]
+    # "Zug verpasst, brauche ein Hotel": only the half that tells the trouble sets no conditions
+    trouble = [c for c in re.split(r"[,.;]|\bweil\b|\bdenn\b", fold(text)) if mode == "inquiry" and _TROUBLE.search(c)]
+    no = [_ARTICLE.sub("", m[1]) for m in _NOT.finditer(text) if not any(fold(m[0]) in c for c in trouble)]  # "Mein Chef zahlt kein Gehalt"
     if mode == "inquiry" and any(_APPOINTMENT.match(x) for x in no):
         no, must = [x for x in no if not _APPOINTMENT.match(x)], [*must, "Besuch ohne Termin"]
     for detail in wish.details:  # "Zahnarzt für Angstpatienten": every word that is left says what a good match has to show
@@ -188,7 +204,7 @@ def _needs(text: str, plan: Concept, mode: str, town: str, named: list[str], wis
         if only_the_kind or any(fold(detail)[:5] in fold(k) for k in [*must, *soft, *plan.must]):
             continue
         whose = "raum-finden" in plan.id and re.search(rf"\bfuer (?:\w+ ){{0,2}}{re.escape(fold(detail))}", fold(text))
-        if whose or named == ["Wertstoffhof"] or "wohnung-verkaufen" in plan.id:
+        if whose or any(fold(detail) in c for c in trouble) or named == ["Wertstoffhof"] or "wohnung-verkaufen" in plan.id:
             soft.append(detail)  # a house need not name the choir that rehearses there, and a recycling centre seldom lists what it takes
         elif plan.base in PROVIDES and mode == "inquiry":
             must += [] if is_diet(detail) and diets_in(named, text) else [detail]
@@ -197,6 +213,8 @@ def _needs(text: str, plan: Concept, mode: str, town: str, named: list[str], wis
         elif plan.from_map or plan.base in ("partners", "investors", "sponsors"):
             soft.append(detail)
     soft += [w for w in [*wish.soft, *wish.others, *(own_things(text) if _THINGS.search(plan.id) else [])] if w not in soft]
+    if "handwerker-finden" in plan.id and _URGENT.search(fold(text)) and not any("notdienst" in fold(w) for w in must):
+        soft.append("Notdienst")
     if "abschlussarbeit" in plan.id:  # what it is called says nothing that the goal does not say, its subject decides
         soft = [w for w in soft if not re.match(r"(?:master|bachelor|abschluss|diplom)(?:arbeit|thesis)|thesis", fold(w))] or soft
     if mode == "sales" and len(named) == 1 and has_to_show(named[0]):  # the map does not say of every school that it is a primary school

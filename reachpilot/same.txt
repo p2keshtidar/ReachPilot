@@ -559,3 +559,4 @@ schreibwerkstatt > schreibwerkstaetten, schreibkurs, kreatives schreiben, schrei
 drucker > =drucker, laserdrucker, tintenstrahldrucker, druckerreparatur, multifunktionsgeraet, =kopierer
 =fahrer > =fahrern, =fahrerin, =kurierfahrer, =kraftfahrer, =berufskraftfahrer, =busfahrer, =auslieferungsfahrer
 kleid > =kleid, =kleider, =kleidern, brautkleid, abendkleid, sommerkleid, hochzeitskleid, ballkleid
+besohlen > sohlen, neubesohlung, besohlung, neue absaetze

@@ -61,7 +61,7 @@ bottle-with-popping-cork: junggesellenabschied; jubiläum
 chocolate-bar: pralinen; süßwarenladen
 candy: süß*
 honey-pot: honig
-honeybee: imkerei
+honeybee: imkerei; schädlingsbekämpfung
 cheese-wedge: käse*; feinkostladen
 egg: eier
 bread: brot
@@ -114,7 +114,7 @@ high-voltage: strom; elektr*; wallbox; stromerzeuger; energie*; e-check
 light-bulb: beleuchtung; lampen*; lichttechnik; innovation; coaching; energieberatung; strategie; lampengeschäft; gründer*; startups; beratung; *beratung; ideen
 battery: batterie*; akkutausch; stromspeicher; batteriespeicher; ladebuchse
 electric-plug: elektrogeräte; haushaltsgeräte; elektroauto
-window: fenster*; dachfenster; neue fenster; wintergarten; glas*; notverglasung; rollladen; jalousien; balkon; fensterbank; vorhänge
+window: fenster*; dachfenster; neue fenster; wintergarten; glas*; notverglasung; rollladen; jalousien; balkon; fensterbank; vorhänge; rollladenbauer
 mirror: spiegel; badspiegel
 hut: dach*; gaube; holzhaus; berghütte; flachdach; gründach; holzterrasse; sturmschaden; schornsteinfeger; vordach; überdacht
 umbrella-with-rain-drops: bei regen; dachrinne; versicherung*; *versicherung; betriebshaftpflicht; berufshaftpflicht; vorsorge*

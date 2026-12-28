@@ -66,7 +66,7 @@
 = Haus und Wohnen | Home and living
 - Handwerker finden | Find a tradesperson > offers | nice=Reparatur, Privatkunden; words=Reparatur, Renovierung; ex=In meinem Altbau in Koblenz müssen auf 80 Quadratmetern die Leitungen erneuert werden.
   * Elektriker | Electrician | ind=Elektriker; words=Strom, Stromausfall, Steckdose, Sicherung, Lampe, Licht, Kabel, Leitungen, Wallbox
-  * Klempner | Plumber | ind=Klempner; words=Sanitär, Wasserhahn, Rohr, Rohrbruch, Abfluss, verstopft, Toilette, Dusche, Badewanne, tropft, Wasserschaden; nice=Notdienst, Reparatur
+  * Klempner | Plumber | ind=Klempner; words=Sanitär, Klo, WC, Spülkasten, Waschbecken, läuft über, Wasserhahn, Rohr, Rohrbruch, Abfluss, verstopft, Toilette, Dusche, Badewanne, tropft, Wasserschaden; nice=Notdienst, Reparatur
   * Heizung | Heating | ind=Heizungsbau; words=Wärmepumpe, Heizkörper, Therme, Boiler, Warmwasser, warmes Wasser; nice=Notdienst, Wartung
   * Maler | Painter | ind=Maler; words=streichen, tapezieren, Wandfarbe, Fassade
   * Dachdecker | Roofer | ind=Dachdecker; words=Dach, Ziegel, Dachrinne
@@ -126,11 +126,11 @@
   * Hausarzt | GP | ind=Arztpraxis; words=Fieber, Husten, Impfung, Kinderarzt, Krankschreibung
   * Facharzt | Specialist | ind=Arztpraxis; words=Orthopäde, Hautarzt, Augenarzt, Frauenarzt, Gynäkologe, HNO, Kardiologe, Urologe, Radiologe, Neurologe, Facharzttermin
   * Zahnarzt | Dentist | ind=Zahnarzt; words=Zahn, Zähne, Zahnschmerzen, Karies, Zahnspange
-  * Physiotherapie | Physiotherapy | ind=Physiotherapie; words=Rücken, Rückenschmerzen, Knie, Schulter, Nacken, Krankengymnastik
+  * Physiotherapie | Physiotherapy | ind=Physiotherapie; words=Hexenschuss, Bandscheibe, Ischias, Verspannung, Rücken, Rückenschmerzen, Knie, Schulter, Nacken, Krankengymnastik
   * Psychotherapie | Psychotherapy | ind=Psychotherapie; words=Therapeut, Therapieplatz, Depression, Angst, Burnout, Panik, Trauma
   * Hebamme | Midwife | ind=Hebamme; words=Geburt, schwanger, Wochenbett
   * Augenarzt oder Optiker | Eye doctor or optician | ind=Optiker; words=Brille, Augen, Kontaktlinsen, sehe schlecht
-  * Tierarzt | Vet | ind=Tierarzt; words=Hund, Katze, Kaninchen, Tier, Tierklinik, hinkt; nice=Notdienst, Kleintiere
+  * Tierarzt | Vet | ind=Tierarzt; words=Hund, Katze, Hamster, Meerschweinchen, Wellensittich, Papagei, Vogel, Schildkröte, Pferd, Kaninchen, Tier, Tierklinik, hinkt; nice=Notdienst, Kleintiere
 - Friseur oder Kosmetik finden | Find a hairdresser or beautician > appointment | nice=Termin online; words=Haare, Frisur, Nägel, Massage; ex=Ich suche in Göttingen für Samstag einen Termin zum Schneiden und Färben.; ask=Wann haben Sie einen Termin frei, und was kostet es?
   * Friseur | Hairdresser | ind=Friseur; words=Haarschnitt, Haare, Strähnen, Bart, färben
   * Kosmetik | Beauty | ind=Kosmetikstudio; words=Nägel, Maniküre, Pediküre, Wimpern, Augenbrauen, Gesicht

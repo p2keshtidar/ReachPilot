@@ -131,7 +131,8 @@ _NO_VISIT = re.compile(
     + "|".join(
         r"""(?:ver|an|be|ein)(?:kaufen?|biete\w*|liefer\w*) liefern herstell\w* stellen?\s(?:\w+\s){0,3}her vermitt\w* vertreib\w* vermiete\w* jobs?
         (?:arbeits|teilzeit|vollzeit|neben)?stellen? \w*ausbildung\w* (?:pflicht|schueler)?praktik(?:um|a|ant\w*) minijob\w* werkstudent\w* bewerb\w*
-        kunden software auftraege? sponsor\w* spende\w* flyer plakate? mitglied\w* mitarbeiter\w* ausschreib\w* gruenden eroeffnen? partner\w*
+        kunden software auftraege? sponsor\w* (?<!blut\s)spende\w* flyer plakate? mitglied\w* mitarbeiter\w* ausschreib\w*
+        gruenden eroeffnen? partner\w*
         haendler\w* masterarbeit bachelorarbeit ausstellen auftritt\w* auftreten ehrenamt\w* uebernehmen nachfolge\w* fsj bfd bufdi freiwillig\w*
         team(?:tag|event)\w* ich\sbin wir\ssind ansprech\w* \w*zusammenarbeit\w* kooper\w* gewinnen organisier\w* bericht\w* verteil\w*
         schliesst gemeinsam\w* zusammen machen(?!\slassen) handzettel treffen veranstaltung\w* unternehmen firmen auftraggeber""".split()
@@ -168,6 +169,9 @@ _OF_KIND = {
     "Konsulat": "firms-person-uebersetzung-oder-hilfe-bei-aemtern",
     "Gericht": "firms-person-uebersetzung-oder-hilfe-bei-aemtern",
     "Lohnsteuerhilfe": "firms-person-steuerberater-finden",
+    "Schädlingsbekämpfung": "firms-person-handwerker-finden",
+    "Bautrocknung": "firms-person-handwerker-finden",
+    "Rollladenbauer": "firms-person-handwerker-finden",
     **dict.fromkeys(
         ["Tattoostudio", "Massagestudio", "Nagelstudio", "Wimpernstudio", "Sonnenstudio", "Barbershop", "Piercingstudio", "Permanent-Make-up"],
         "firms-person-friseur-oder-kosmetik-finden",

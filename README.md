@@ -95,7 +95,7 @@ All of this is optional. ReachPilot works for private persons, clubs and compani
   is asked too, and both together reach 80 % ([how this was measured](docs/eval.md), including the test that was too kind at first).
   Shrunk to 150 KB, the small model runs in the browser of the online demo.
 - **Every word counts.** A real user typed "persiches Resturant" and got the forty nearest restaurants. So each word of a request is now used up:
-  the town, the kind of place (248 exact ones, from orthodontist to bowling alley), and what is left over has to be shown by a match. Facts that
+  the town, the kind of place (250 exact ones, from orthodontist to bowling alley), and what is left over has to be shown by a match. Facts that
   mappers note (terrace, dogs, stars, opening hours) count as proof, and so do other words for the same thing: a violin teacher answers "Geige".
   Among equals the nearer one comes first, and "gern Homeoffice" is a bonus, not a condition. Tested with 263
   real searches: 50 % of the matches shown first used to fit, now 93 % ([measurement](docs/eval.md)).
@@ -261,7 +261,7 @@ flowchart LR
 ## Tests and numbers
 
 ```bash
-pytest -q        # 3280 tests, fully offline (HTTP mocked with respx, fake language model)
+pytest -q        # 3300 tests, fully offline (HTTP mocked with respx, fake language model)
 ruff check .
 python scripts/evaluate_searches.py             # do the matches fit? 263 requests as real searches, needs the map file and the internet
 python scripts/evaluate_choices.py               # does every answer in the form act on the search?

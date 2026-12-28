@@ -156,13 +156,15 @@ Vermessungsbüro | vermesser*, vermessung* | office=surveyor|geodesist | office:
 ~Garten- und Landschaftsbau | galabau*, gartenbau*, landschaftsbau*, gartengestaltung* | craft=gardener|landscape_gardener | office+shop: garten.{0,20}(bau|gestalt|pfleg)|landschafts|galabau | winterg(a|ä|ae)rten|baumaschinen|baumarkt
 ~Trockenbauer | trockenbau* | craft=drywall; ?craft=plasterer|interior_work | office+shop: trockenbau
 Stuckateur | stuckateur*, stukkateur*, gipser*, verputzer*, putzarbeiten | craft=plasterer | office+shop: stuck|gips|(^|[^a-zäöüß]|ver|innen|au(ß|ss)en|maschinen|edel|bau)putz | reinig|putzmittel|putzfee|putzteufel|putzservice|putzfrau|anwalt|kanzlei|notar|geschenk
+Rollladenbauer | rollladen*, rolladen*, rolllaeden, rollaeden, jalousie*, markise*, raffstore*, sonnenschutz* | craft=sun_protection; shop=window_blind | office+shop: rolll?(a|ä|ae)den|markise|jalousie|sonnenschutz
 ~Treppenbauer | treppenbau* | craft=stairs_builder | office+shop: treppen | fahrtreppen|rolltreppen|treppenlift|reinig
 ~Zaunbauer | zaunbau* | craft=fence_maker | office+shop: zaun|z(ä|ae)une
 Tiefbauunternehmen | tiefbau*, erdarbeiten, erdbau*, baggerarbeiten | craft=earthworks; office=construction_company | office+shop: tiefbau|erdbau|erdarbeit|stra(ß|ss)enbau
 Bauunternehmen | bauunternehm*, baufirma*, baufirmen*, baubetrieb*, bauunternehmer*, maurer* | craft=builder|bricklayer|concrete; office=construction_company | office+shop: bauunter|hochbau|tiefbau|baugesch(ä|ae)ft|baugesellsch(?!.*wohn)|\bbau (gmbh|ag|kg)
 ~Abbruchunternehmen | abbruch*, abriss* | craft=demolition | office+shop: abbruch|abriss
 ~Kellerabdichtung | kellerabdicht*, bautenschutz*, keller trocken* | craft=waterproofing; ?craft=insulation | office+shop: abdicht|bautenschutz|trockenleg|isoliertechnik | verband
-~Bautrocknung | bautrocknung*, wasserschaden* | craft=water_damage | office+shop: trocknung|wassersch(ä|ae)den
+Schädlingsbekämpfung | schaedlingsbekaempf*, kammerjaeger*, wespennest*, wespen, ungeziefer*, bettwanzen*, +ratten, +ratte, +marder*, +kakerlaken*, +schaben, +kleidermotten*, +maus im haus, +maeuse im haus | craft=pest_control; shop=pest_control; office=pest_control | office+shop: sch(ä|ae)dling|kammerj(ä|ae)ger|ungeziefer
+~Bautrocknung | bautrocknung*, wasserschaden*, wasser im keller, keller unter wasser, keller ueberflutet, keller vollgelaufen, ueberschwemmter keller | craft=water_damage | office+shop: trocknung|wassersch(ä|ae)den
 Zimmerei | zimmerei*, zimmerer*, zimmermann*, zimmerleute, holzbau* | craft=carpenter | office+shop: zimmerei|zimmermeister|holzbau | schreiner|tischler|m(ö|oe)bel|raum
 Instrumentenbauer | instrumentenbau*, +geigenbau*, +klavierstimm*, +klavierbau*, +gitarrenbau* | craft=musical_instrument|piano_tuner|organ_builder|luthier | shop+office: geigenbau|klavier(bau|stimm)|instrumentenbau|gitarrenbau|pianos?\b
 Schilderhersteller | schilder, schilderherst*, +leuchtreklame*, +autobeschrift*, +folierung* | craft=signmaker | shop+office: schilder|werbetechnik|beschrift|folier | autoschild|kfz.?schild|nummernschild|zulassung|kennzeichen
@@ -207,7 +209,7 @@ Teppichladen | teppichladen*, teppichhaendler*, teppichgeschaeft*, teppichhaus*,
 Süßwarenladen | suesswaren*, suessigkeit*, +pralinen*, +schokolade*, confiserie*, chocolaterie*, +baklava* | shop=confectionery|chocolate; craft=confectionery | shop: s(ü|ue)(ß|ss)(waren|igkeit)|praline|confiserie|chocolat|schokolad|baklava
 Teeladen | teeladen*, teegeschaeft*, teehandel* | shop=tea | shop: \btee\b|\btee(haus|laden|kontor|handel|gesch(ä|ae)ft)|\btea\b
 Lampengeschäft | lampenladen*, lampengeschaeft*, lampen kaufen, lampen, leuchten, leuchtengeschaeft* | shop=lighting | shop: lampen|leuchten|lichthaus|lichtstudio
-Haushaltswaren | haushaltswaren*, kochgeschirr*, geschirr*, porzellan* | shop=houseware | shop: haushaltswaren|porzellan
+Haushaltswaren | haushaltswaren*, kochgeschirr*, geschirr, geschirrladen*, geschirrgesch*, porzellan* | shop=houseware | shop: haushaltswaren|porzellan
 Farbenfachgeschäft | farbengeschaeft*, farben kaufen, wandfarbe kaufen, tapeten*, farbenfachgesch*, farbengesch*, farbenladen* | shop=paint|wallpaper | shop: farben|tapeten
 ~Haushaltsgeräte | waschmaschine*, kuehlschrank*, haushaltsgeraet*, geschirrspueler*, spuelmaschine*, elektrogeraet* | shop=appliance; ?shop=electronics | shop: haushaltsger|hausger|elektroger|k(ü|ue)chenger
 Selfstorage | lagerraum*, lagerbox*, selfstorage*, self-storage*, self storage, moebel einlagern, moebellager* | shop=storage_rental | shop+office: storage|lagerbox|lagerraum|(^|[^a-zäöüß])einlager
@@ -232,7 +234,7 @@ Sägewerk | saegewerk*, holzhandel*, holzhaendler*, bauholz* | craft=sawmill; sh
 Hundewiese | hundewiese*, hundeauslauf*, hundefreilauf* | leisure=dog_park | fun: hunde(wiese|auslauf|freilauf)
 Touristinformation | touristinfo*, touristeninfo*, tourist-info*, tourist info*, tourismusbuero*, fremdenverkehrsamt* | tourism=information & information=office | office+fun: tourist.{0,12}(info|service|zentrum|b(ü|ue)ro|center)|tourismus|fremdenverkehr
 Yachthafen | yachthafen*, bootsliegeplatz*, sportboothafen*, bootshafen* | leisure=marina | sport+fun: marina|yachthafen|bootshafen
-Blutspende | blutspende* | healthcare=blood_donation|blood_bank | health+office: blutspende
+Blutspende | blutspende*, blut spenden* | healthcare=blood_donation|blood_bank | health+office: blutspende
 Labor | blutlabor*, medizinisches labor, labordiagnostik* | healthcare=laboratory | health: \blabor
 Pfadfinder | pfadfinder* | club=scout | sport+office+fun: pfadfind
 Angelverein | angelverein*, anglerverein*, angelclub*, fischereiverein* | club=fishing; sport=fishing | sport: angel(verein|sport|club)|angler|fischerei
@@ -270,7 +272,9 @@ Kinder- und Jugendpsychiater | kinderpsychiat*, jugendpsychiat*, kinder- und jug
 ~Werkzeugverleih | werkzeugverleih*, werkzeugvermiet*, werkzeugmiet*, werkzeug leihen, werkzeug mieten, maschinenverleih*, geraeteverleih* | shop=tool_hire|plant_hire; shop=rental & rental=tool|tools|machine|machines|construction|construction_machines|construction_equipment; ?shop=rental | shop+office: werkzeug.{0,3}(verleih|vermiet|miet)|(maschinen|ger(ä|ae)te).{0,3}(verleih|vermiet)|mietstation|mietpark|boels | swapfiets|fahrrad|bike|\brad|zweirad|cycle|pedal|\bski|boot|kanu|\bSUP\b|scooter|strandkorb|camper|kleid|kost(ü|ue)m
 =Psychotherapie | | | | ^(?!.*erwachsen).*(kinder|jugend)
 =Psychiater | | | | ^(?!.*erwachsen).*(kinder|jugend)
-=Kinderarzt | | | | ^(?!.*(kinder.{0,3}(arzt|(ä|ae)rzt)|jugendmedizin)).*(psychiat|psychoth|zahn|\bdent|kardiolog|neurolog|neurop|chirurg|sozialp|ergother|logop|physio|heilp)
+=Hautarzt | +nagelpilz*, +hautausschlag*, +akne*, +neurodermitis*, +muttermal*, +warzen*, +schuppenflechte*, hautkrebsscreening*
+=Hörakustiker | hoergeraet*, hoerakustik*, hoertest*
+=Kinderarzt | kind hat fieber, kind hat husten, kind ist krank, kind krank, krankes kind, baby hat fieber, baby ist krank, baby krank |  |  | ^(?!.*(kinder.{0,3}(arzt|(ä|ae)rzt)|jugendmedizin)).*(psychiat|psychoth|zahn|\bdent|kardiolog|neurolog|neurop|chirurg|sozialp|ergother|logop|physio|heilp)
 =Frauenarzt | | | | naturheil|heilprakt|hebamme|beratungsstelle|pro ?familia|kinderklinik
 =Personalvermittlung | | | | job.?(center|com)|agentur f(ü|ue)r arbeit|arbeitsagentur|arbeitsamt|kommunales|amazon|berufsinformation|\bBIZ\b
 =Spedition | | | | amazon|picnic|flaschenpost|gorillas|\bflink|melde|radkurier|taxi|\bDPD\b|hermes|\bGLS\b|\bUPS\b|\bDHL\b|post\b|abhol|musik|paket
