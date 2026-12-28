@@ -5,16 +5,16 @@
 {% block main %}
 <h1 class="page">{{ t('door_' ~ kind) }}</h1>
 {% if kind == 'code' %}
-<div class="panel narrow door">
+<div class="panel narrow entry">
   <p>{{ t('door_code_help') }}</p>
   <p class="door-code" id="door-code-text">{{ code }}</p>
   <div class="actions last"><a class="button go" href="/">{{ t('door_code_kept') }}</a> <button type="button" class="secondary" data-copy="#door-code-text" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div>
 </div>
 {% elif kind == 'register' and not may %}
-<div class="panel narrow door"><p>{{ t('door_first_here' if first else 'door_closed') }}</p><p><a href="/login">{{ t('door_to_login') }}</a></p></div>
+<div class="panel narrow entry"><p>{{ t('door_first_here' if first else 'door_closed') }}</p><p><a href="/login">{{ t('door_to_login') }}</a></p></div>
 {% else %}
 {% if kind == 'register' and first %}<p class="lead">{{ t('door_first') }}</p>{% elif kind == 'register' %}<p class="lead">{{ t('door_register_help') }}</p>{% elif kind == 'recover' %}<p class="lead">{{ t('door_recover_help') }}</p>{% endif %}
-<form class="panel narrow door" method="post" action="/{{ kind }}">
+<form class="panel narrow entry" method="post" action="/{{ kind }}">
   {% if error %}<p class="error" role="alert">{{ own(error) }}</p>{% endif %}
   {% if next is defined %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
   {% if kind == 'register' %}{{ line('name', auto='name', value=person|default('')) }}{% endif %}

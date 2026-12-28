@@ -77,8 +77,8 @@ class Gate:
         return spaces.open_now(user) or await run_in_threadpool(spaces.of, user)
 
     def _refuse(self, request: Request) -> Response:
-        if request.method == "GET" and not request.url.path.startswith("/api") and "text/html" in request.headers.get("accept", ""):
-            target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        if not request.url.path.startswith("/api") and "text/html" in request.headers.get("accept", ""):
+            target = request.url.path + (f"?{request.url.query}" if request.url.query else "") if request.method == "GET" else "/"
             first = request.app.state.spaces.users.many() == 0
             return RedirectResponse("/register" if first else f"/login?next={quote(target)}" if target != "/" else "/login", 303)
         return JSONResponse({"detail": "Bitte logge dich ein."}, 401)

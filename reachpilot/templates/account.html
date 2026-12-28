@@ -21,7 +21,7 @@
 </form>
 
 <h2 id="code">{{ t('door_code') }}</h2>
-{% if code %}<div class="panel narrow door"><p>{{ t('door_code_help') }}</p><p class="door-code" id="door-code-text">{{ code }}</p><div class="actions last"><button type="button" class="secondary" data-copy="#door-code-text" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div></div>
+{% if code %}<div class="panel narrow entry"><p>{{ t('door_code_help') }}</p><p class="door-code" id="door-code-text">{{ code }}</p><div class="actions last"><button type="button" class="secondary" data-copy="#door-code-text" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div></div>
 {% else %}<form class="panel narrow" method="post" action="/account/code#code"><p>{{ t('account_code_help') }}</p>{{ proof('code') }}<div class="actions last"><button class="secondary">{{ t('account_code_new') }}</button></div></form>{% endif %}
 
 <h2 id="delete">{{ t('account_delete') }}</h2>

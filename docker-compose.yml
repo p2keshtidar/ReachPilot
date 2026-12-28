@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    ports: ["127.0.0.1:8000:8000"]  # only this computer: the app has no login
+    ports: ["127.0.0.1:8000:8000"]  # only this computer; for others put https in front
     env_file: [.env]
     environment:
       REACHPILOT_OLLAMA_URL: http://ollama:11434

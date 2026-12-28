@@ -261,11 +261,15 @@ def search_in_turn(session: Session, campaign_id: int, app) -> None:
     try:
         with app.state.turns.turn(getattr(app.state, "who", ""), wait):
             if session.get(Campaign, campaign_id):  # it may have been deleted while it waited
+                session.expire_on_commit = False  # every line of the log is a commit, and nobody else changes what is being found right now
                 run_campaign(session, campaign_id, app.state.services)
     except Busy as e:
         camp = session.get(Campaign, campaign_id)
         camp.status = "failed"
         _log(session, camp, str(e), None)
+    finally:
+        session.expire_on_commit = True
+        session.expire_all()  # from here on the user may have written something in between
 
 
 class _Abort(Exception):

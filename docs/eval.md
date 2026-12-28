@@ -135,6 +135,32 @@ board had already searched by the same words, which helps the word comparison. T
 same work, such as "Pflegefachkraft" for "Krankenschwester". What is lost: a quick search judges a criterion of several words only by
 sentences that contain or resemble it. For that there is the switch "Check thoroughly" in the form, which works as before.
 
+## Several people at once
+
+28 December 2026, laptop with 32 threads and the place file of Germany. Every account starts a different search in a different town within the same
+second. First the way there, each arrangement measured once with twelve accounts:
+
+| Version | Searches side by side | Last list after | Wrongly empty |
+|---|---|---|---|
+| Before | 12 | 11 s | 12 of 12 |
+| Before | 6 | 29 s | 10 of 12 |
+| Before | 3 | 33 s | 3 of 12 |
+| Map read in one piece | 12 | 31 s | 0 |
+| Map read in one piece | 6 | 32 s | 0 |
+
+The map file was read row by row, and Python hands over to another thread at every row: 0.2 seconds became more than nine, and the search went on
+without the map. Then all searches fetched websites through one connection pool, which looks through all its connections for every page. Now there
+are 32. Every page also loaded all matches of the account only to count the open ones. The result, six searches side by side, three rounds each:
+
+| People at once | First list after | Last list after |
+|---|---|---|
+| 6 | 9 s | 11 s |
+| 8 | 10 to 12 s | 15 to 16 s |
+| 12 | 15 s | 23 to 24 s |
+
+So the limit of 20 seconds holds for eight searches started in the same second, not for twelve. What is left is Python itself, which uses little more
+than one of the 32 threads. The language model improves the texts one after the other in the background, which takes minutes with many users.
+
 ## Is the website of a company found, and is it the right one?
 
 The open data name companies with their town, but a website only for every fourth. `reachpilot/homepage.py` builds likely addresses from the

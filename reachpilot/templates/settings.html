@@ -20,9 +20,9 @@
   <div class="site-picks">{% for a in sites %}<label class="check"><input type="checkbox" name="site" value="{{ a.id }}"{% if a.id in mine %} checked{% endif %}> {{ a.name }}</label>{% endfor %}</div>
   <div class="actions last"><button class="go">{{ t('save') }}</button>{% if saved == 'sites' %} <span role="status">{{ t('saved') }}</span>{% endif %}</div>
 </form>
-{% if logins %}<div class="panel narrow beside"><p><strong>{{ t('sites_login') }}</strong></p><p class="hint first">{{ t('sites_login_help') }}</p>
+{% if logins %}<div class="panel narrow login-links"><p><strong>{{ t('sites_login') }}</strong></p><p class="hint first">{{ t('sites_login_help') }}</p>
   <p class="logins">{% for name, url in logins %}<a class="button secondary" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ name }}</a> {% endfor %}</p></div>{% endif %}
-{% if can_linkedin or linkedin %}<div class="panel narrow beside">
+{% if can_linkedin or linkedin %}<div class="panel narrow login-links">
   {% if linkedin %}<form method="post" action="/connect/linkedin/off"><p><strong>{{ t('li_connected')|format(linkedin) }}</strong></p><button class="secondary">{{ t('li_off') }}</button></form>
   {% else %}{% if saved == 'no-linkedin' %}<p class="error" role="alert">{{ t('li_failed') }}</p>{% endif %}<p><a class="button go" href="/connect/linkedin">{{ t('li_connect') }}</a></p>{% endif %}</div>{% endif %}
 
