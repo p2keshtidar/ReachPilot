@@ -217,6 +217,21 @@ def test_two_names_with_one_website_are_asked_once(settings):
     assert [c["value"] for c in data["organisations"][0]["contacts"] if c["kind"] == "email"] == ["info@neue-bank.example"]
 
 
+def test_a_club_asks_a_bank_for_support_once_and_not_each_of_its_branches(settings):
+    raw = [{"_place": {"lat": 51.3 + i / 100, "lon": 9.5, "km": i}, "brand": "Kreditus"} for i in range(3)]
+    banks = [Candidate(name=f"Kreditus {n}", source="openstreetmap", source_url=n, raw=r) for n, r in zip(("Mitte", "", "Nord"), raw, strict=True)]
+    for goal, names in (("firms-group-sponsoren-finden", 2), ("firms-group-raum-finden", 3)):  # a room is looked for in every house
+        services = make_services()
+        services.sources = {"openstreetmap": ListSource("openstreetmap", banks)}
+        profile = TargetProfile(mode="inquiry", concept=goal, offer_summary="Turnier", industries=["Bank"], regions=["Kassel"]).model_dump()
+        with TestClient(create_app(settings, services=services)) as client:
+            asked = {"mode": "inquiry", "concept": goal, "description": "Turnier in Kassel", "profile": profile}
+            cid = client.post("/api/campaigns", json=asked).json()["id"]
+            client.post(f"/api/campaigns/{cid}/run")
+            data = client.get(f"/api/campaigns/{cid}").json()
+        assert len(data["organisations"]) == names, goal
+
+
 def test_a_source_that_hangs_does_not_hold_up_the_search(settings, monkeypatch):
     class Hangs(ListSource):
         def search(self, profile, limit):

@@ -71,6 +71,7 @@ RARE = 5  # with fewer places of a rare kind the search also asks the usual ones
 TRAVELS = 100  # km that a firm drives to a building site, if there is hardly any tender nearby
 NEARBY, FARTHEST = 10, 50  # km around a town. Who asks for less than ten wants something close by and gets nothing farther
 POOL = 400  # candidates taken from each source before the shortlist
+TO_A_FIRM = ("sponsors", "donate", "investors", "suppliers")  # bases of goals where somebody decides for all branches of a firm
 ASKING = 9.0  # seconds within which the map, the job boards and the open data have to answer a quick search
 LOOKING = 11.0  # seconds after which a quick search stops looking behind start pages: reading and checking has to fit into twenty
 DONE = 16.0  # and after which nobody waits for a website any more. Who has not answered by then would hardly have answered in time
@@ -324,7 +325,7 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
     pool = [c for c in shortlist(cands, profile, services) if not (all_keys(c) & existing)]
     with_reason = [c for c in pool if c.raw.get("occasion")]
     pool = [c for c in pool if not c.raw.get("occasion")]
-    if camp.mode == "sales" or profile.from_map:
+    if camp.mode == "sales" or profile.from_map or get(camp.concept, camp.mode).base in TO_A_FIRM:
         pool = every_firm_once(pool)
     if len(pool) > limit and any(c.source == "openstreetmap" for c in pool):
         _log(session, camp, "Ich überfliege die Startseiten und suche nach dem, was dir wichtig ist", progress)
