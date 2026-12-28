@@ -19,7 +19,8 @@ _FORBIDDEN = re.compile(
     r"unerwuenscht|not allowed|not permitted)\b"
 )
 _BEFORE = re.compile(r"(?:ge|be|ver|er|ent|zer)$")  # "gegruendet" is no "Gruendung"
-_ALSO_VERBS = {"locken", "wolle", "reifen", "band", "sucht"}  # "locken neue Kunden": as things they are written with a capital letter
+# "locken neue Kunden", "vereint Lösungen": as things they are written with a capital letter
+_ALSO_VERBS = {"locken", "wolle", "reifen", "band", "sucht", "vereine", "verein"}
 _CASTLE = re.compile(r"schloss|burg|schloesser|burgen")  # "zehn Minuten vom Schloss" is no feast in the castle: it has to be the place itself
 _CASTLE_ITSELF = re.compile(
     r"schloss(?:hotel|saal|hof|garten|restaurant|kapelle|keller|gut|cafe|gastronom)|(?:wasser|jagd)schloss|burg(?:hof|saal|hotel|restaurant|kapelle|"
@@ -36,13 +37,65 @@ _ELSEWHERE = re.compile(r"^(?:\W+\w+){0,2}?\W+(?:vorbei|entfernt|entfernung)\b|^
 _IN_A_TOWN = re.compile(r"^\W*in\s+(?!\w*(?:qualität|größe|regie|lage)\b)[A-ZÄÖÜ][a-zäöüß]{3,}")
 _PAST_IT = re.compile(r"\b(?:vorbei an|vorbei am|entlang|neben|hinter|gegenueber|eintritt\w* (?:in|ins|zum|fuer))\b[^.]{0,30}$")
 _PUBLIC = re.compile(r"(?:bad|pool|sauna|platz|bahn) in (?!\w*(?:qualität|größe|regie|lage)\b)[A-ZÄÖÜ][a-zäöüß]{3,}")
-_A_FAIR_NEARBY = re.compile(  # what a hotel near the fair says about its place
-    r"minuten|naehe|\bnahe\b|entfernt|erreich|bahnhof|flughafen|messegelaende|"
-    r"messe (?:frankfurt|hannover|koeln|leipzig|muenchen|stuttgart|nuernberg|duesseldorf|essen|berlin|hamburg|dortmund)|"
-    r"(?:frankfurter|hannover|koelner|leipziger|nuernberger|stuttgarter) messe"
+_FAIRS = "frankfurt|hannover|koeln|leipzig|muenchen|stuttgart|nuernberg|duesseldorf|essen|berlin|hamburg|dortmund"
+# The word is there, but the words around it say that something else is meant. The wish, then what stands in front of it or behind it.
+_ASIDE = [
+    (re.compile(wish), re.compile(before), re.compile(behind))
+    for wish, before, behind in (
+        # what a hotel near the fair says about its place
+        (
+            r"messen?",
+            rf"(?:minuten|naehe|\bnahe\b|entfernt|erreich|bahnhof|flughafen)[^.]{{0,50}}$|\b(?:city|(?:{_FAIRS})(?:er)?)\s+$",
+            rf"^.{{0,30}}(?:minuten|naehe|\bnahe\b|entfernt|erreich|bahnhof|flughafen)|^\s+(?:{_FAIRS})\b",
+        ),
+        # the coffee a guest gets
+        (
+            r"kaffee|tee",
+            r"\b(?:tassen?|auf ein\w*|bei ein\w*|gratis|kostenlos\w*|leckere\w*|heisse\w*)\s+(?:\w+\s+)?$",
+            r"^(?:\W+(?:und|oder)?\s*(?:tee|kuchen|snacks|kaltgetraenke\w*)){0,2}\W+(?:kostenlos|gratis|inklusive|kuchen)",
+        ),
+        # the imprint of every website
+        (
+            r"umsatzsteuer",
+            r"\b(?:zuzueglich|zzgl\.?|inklusive|inkl\.?|einschliesslich|gesetzliche\w*)\s+(?:\w+\s+){0,2}$",
+            r"^\W*(?:id\w*|nr|nummer)\b",
+        ),
+        (r"absaetz\w*|absatz", r"(?!)", r"^\W*\d"),
+        # what is free of charge here is not the thing itself
+        (
+            r"kostenlos\w*|kostenfrei\w*|gratis",
+            r"\b(?:abonnier\w*|newsletter)\b[^.!?]{0,30}$",
+            r"^(?:[ ,:-]+[\w-]+){0,3}?[ -]+"
+            r"(?:\w*app|nummer|hotline|parkpl\w*|parken|wlan|w-lan|wifi|internet\w*|newsletter|\w*eintrag|download\w*|rueckruf\w*)\b",
+        ),
+        (r"sozial\w*", r"(?!)", r"^\W+(?:netzwerk\w*|medien|media|profile?|kanaele\w*|plattform\w*)\b"),
+        (r"anonym", r"(?!)", r"^\W+(?:\w+\W+)?(?:statisti\w*|auswertung\w*|nutzung\w*|daten\w*)"),
+        # the kitchen of a restaurant is none to cook in
+        (
+            r"kueche",
+            r"\b(?:warme\w?|unsere\w?|\w+isch\w*|\w*buergerlich\w*|regional\w*|saisonal\w*|international\w*|kreativ\w*|feine\w?|gehobene\w?|leichte\w?|"
+            r"frische\w?)\s+$",
+            r"^\W+(?:von|ab|bis|taeglich|geoeffnet|geschlossen)\b|^\W*\d",
+        ),
+    )
+]
+_EQUIPPED = re.compile(
+    r"\bherd|backofen|kuehlschrank|geschirrspuel|spuelmaschine|ausgestattet|zum kochen|mikrowelle|waschmaschine|schlafzimmer|benutz"
 )
-_DRUNK = re.compile(r"\b(?:tassen?|auf ein\w*|bei ein\w*|gratis|kostenlos\w*|leckere\w*|heisse\w*)\s+(?:\w+\s+)?$")  # the coffee a guest gets
-_DRUNK_TOO = re.compile(r"^(?:\W+(?:und|oder)?\s*(?:tee|kuchen|snacks|kaltgetraenke\w*)){0,2}\W+(?:kostenlos|gratis|inklusive|kuchen)")
+# since 2025 every website has a page about how well blind people can read it
+_FOR_THE_BLIND = re.compile(
+    r"^\W*barrierefreiheit\W*$|barrierefreiheits?-?\s?(?:erklaer|assist|tool|menue|einstell|modus|option|funktion|hinweis|widget|gesetz|staerk)|"
+    r"erklaerung zur (?:digitalen )?barrierefreiheit|digitale\w* barrierefreiheit|barrierefreie\w? (?:web|internet|pdf|dokument|version)|"
+    r"barrierefreiheit (?:der|dieser|unserer) (?:web|internet|seite)"
+)
+_LANGUAGE = re.compile(
+    r"(?:Türkisch|Arabisch|Ukrainisch|Russisch|Polnisch|Rumänisch|Bulgarisch|Kroatisch|Serbisch|Persisch|Englisch|Französisch|Spanisch|Italienisch|"
+    r"Portugiesisch|Griechisch|Chinesisch|Vietnamesisch|Kurdisch|Ungarisch|Albanisch)"
+)
+# "in türkischer Sprache" and "türkische Spezialitäten", but not "türkische Geschäftspartner": the same word asks for a language or for a kitchen
+_IN_THAT_LANGUAGE = re.compile(
+    r"^(?:\W+\w+){0,5}?\W+\w*(?:sprach|kueche|spezialit|gericht|speise|restaurant|essen\b|weine?\b|feinkost|lebensmittel|delikatess|genuss|flair|ambiente)"
+)
 _FREE_OF = re.compile(r"(?:haustier|tier|hunde|katzen|auto)frei(?:e[nrsm]?)?")  # but "schmerzfrei" is what a cure for pain promises
 # "Darf ich meinen Hund mitbringen?" is no yes. The line below says it.
 _ASKED = re.compile(
@@ -82,7 +135,7 @@ _TEACHING = r"\w*[\s-]*(?:kurs|unterricht|stunde|lehr|schul|training|lern|coach)
 _EMPTY_START = set(
     """abend morgen wochenend ferien einzel gruppen eltern kinder senioren firmen online probe schnell intensiv kompakt grund gesamt hoch haupt real
     berufs volks foerder integration regional umwelt ruecken roll laden leih work gross super fach meister privat haus tier akutsprech naeh foto
-    toepfer schnupper gesicht wurzel selbsthilfe praevention floh kletter videosprech""".split()
+    ruder toepfer schnupper gesicht wurzel selbsthilfe praevention floh kletter videosprech""".split()
 )
 _TEACH_END = set("unterricht kurs kurse kursus stunde stunden lehrer lehrerin trainer schule schulen studio studios".split())
 # their vowel stays as it is: "Kuchen" is baked in a "Küche", and "Gründer" stand in no "Grundbuch"
@@ -216,7 +269,8 @@ def _other(word: str, start: int, hit: str, wish: str) -> bool:
     said = [w.lstrip("=") for w in _said(wish)]
     if f"={word}" in looked_for and word not in said and mistaken(f"={word}"):
         return True
-    longer = (m for m in pieces.finditer(word) if m.start() < start < m.end(1) or (m.start() == start and len(m[1]) > len(hit)))
+    end = start + len(hit)
+    longer = (m for m in pieces.finditer(word) if m.start() < end and start < m.end(1) and (m.start() < start or m.end(1) > end))
     return any(mistaken(m[1]) and not any(m[1] in w for w in said) for m in longer)
 
 
@@ -287,10 +341,13 @@ def _means_something_else(wish: str, x: Found) -> bool:
         return True
     if low == "bad" and x.word == "bad" and (spa := re.match(r"[\s-]+(\w+)", x.after)) and spa[1] in _spas():  # "Bad Vilbel"
         return True
-    if low in ("messe", "messen") and _A_FAIR_NEARBY.search(f"{x.before[-60:]}{x.word}{x.after[:40]}"):
+    if any(about.fullmatch(low) and (before.search(x.before) or behind.search(x.after)) for about, before, behind in _ASIDE):
+        return low != "kueche" or not _EQUIPPED.search(fold(x.line))
+    if low.startswith("barrierefrei") and _FOR_THE_BLIND.search(fold(x.line)):
         return True
-    if low in ("kaffee", "tee") and (_DRUNK.search(x.before) or _DRUNK_TOO.search(x.after)):
-        return True
+    if _LANGUAGE.fullmatch(wish) and x.own[:1].islower() and x.word != low and x.word.startswith(low) and "sprach" not in x.word:
+        if not x.before.endswith("-") and not _IN_THAT_LANGUAGE.search(x.after):
+            return True
     if not _OF_A_HOUSE.fullmatch(low):
         return False
     return bool(_ELSEWHERE.search(x.after) or _IN_A_TOWN.search(x.behind) or _PAST_IT.search(x.before) or _PUBLIC.search(x.line))
@@ -349,5 +406,7 @@ def _all_told(wish: str, text: str) -> Iterator[str]:
                 continue
             if _OWN_NAMES.fullmatch(found.word) and _in_a_menu(whole, at + m.start()):
                 continue
-            quote = " ".join([*words[max(0, first - 7) : first + 8], *more.split()[:9]]).strip(" -•·|,;:")
+            start = max(0, first - 7)
+            source = ["Laut Karte: …"] if start and line.startswith("Laut Karte: ") else []
+            quote = " ".join([*source, *words[start : first + 8], *more.split()[:9]]).strip(" -•·|,;:")
             yield quote if len(quote) <= 160 else quote[:157].rsplit(" ", 1)[0] + " …"

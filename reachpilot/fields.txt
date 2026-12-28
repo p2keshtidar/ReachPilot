@@ -70,7 +70,7 @@ Bei welchen Häusern? | kind | Krankenhaus; Seniorenheim; Pflegedienst; Tagespfl
 
 [person-initiativ-bewerben--in-der-gastronomie]
 Bei welchen Betrieben? | kind | Restaurant; Cafe; Hotel; Bar; Bäckerei; Konditorei; Catering; Biergarten; Eisdiele; Imbiss
-Was ist dir wichtig? | nice | vegane Küche; regionale Küche; Fine Dining; sucht gerade Leute = wir suchen; Ausbildung; Unterkunft
+Was ist dir wichtig? | nice | vegane Küche; regionale Küche; Fine Dining; sucht gerade Leute = wir suchen; Ausbildung; Unterkunft = Personalunterkunft
 
 [person-initiativ-bewerben--in-buero-und-it]
 Bei welchen Betrieben? | kind | Software; Werbeagentur; Ingenieurbüro; Architekt; Steuerberater; Anwalt; Webdesigner; Unternehmensberatung; Bank; Versicherung
@@ -116,7 +116,7 @@ Welcher Tanz? | any | Standardtanz; Salsa; Tango; Hip-Hop; Ballett; Discofox; Ba
 Was ist dir wichtig? | all | Anfänger; Kinder; Singles; Senioren; Einzelunterricht; Probestunde
 
 [person-freiwilliges-jahr-machen]
-Was suchst du? | nice | FSJ; Bundesfreiwilligendienst; Praktikum; Ehrenamt; Unterkunft
+Was suchst du? | nice | FSJ; Bundesfreiwilligendienst; Praktikum; Ehrenamt; Unterkunft = Personalunterkunft
 Ab wann, und wie lange? | note | Beginn und Dauer
 Was machst du gern? | note | Das mache ich gern
 
@@ -506,7 +506,7 @@ Welche Praxis? | kind | Physiotherapie; Osteopath; Ergotherapie; Logopädie; Chi
 Was brauchst du? | all | Lymphdrainage; manuelle Therapie; Krankengymnastik; Beckenboden; Kinder = Bobath; Sport = Sportphysiotherapie; Kiefer = CMD; Fango; Rückenschule; Rehasport > Reha
 
 [person-praxis-finden--psychotherapie]
-Was brauchst du? | all | Verhaltenstherapie; Tiefenpsychologie; Jugendliche; Paartherapie; Trauma; ADHS; Depression; Gruppentherapie; Kassenzulassung; Selbstzahler
+Was brauchst du? | all | Verhaltenstherapie; Tiefenpsychologie; Kinder und Jugendliche = Jugendliche > Kinder- und Jugendlichenpsychotherapeut; Paartherapie; Trauma; ADHS; Depression; Gruppentherapie; Kassenzulassung; Selbstzahler
 Was ist dir wichtig? | all | Videosprechstunde; barrierefrei; Akutsprechstunde; freie Plätze
 
 [person-praxis-finden--hebamme]
@@ -588,7 +588,7 @@ An welchen Tagen passt es dir? | note | Passende Tage
 
 [person-tier-versorgen--tierpension]
 Welches Tier? | any | Hund; Katze; Kaninchen; Vögel; Pferd
-Was ist dir wichtig? | all | Familienanschluss; Auslauf; Einzelzimmer; Abholservice; Tagesbetreuung; Medikamente
+Was ist dir wichtig? | all | Familienanschluss; Auslauf; Einzelzimmer; Abholservice = Hol- und Bringdienst; Tagesbetreuung; Medikamente
 
 [person-tier-versorgen--fellpflege]
 - Von wann bis wann?
@@ -903,7 +903,7 @@ Was machst du? | nice | Jazz; Rock; Klassik; Singer-Songwriter; Kabarett; Zauber
 
 [person-eigene-produkte-in-laeden-bringen]
 In welche Läden? | kind | Geschenkeladen; Einzelhandel; Galerie; Hofladen; Buchhandlung; Blumenladen; Modegeschäft; Museum; Touristinformation; Cafe
-Was ist ein guter Laden für dich? | nice | regional; handgemacht; Kommission; fair; nachhaltig; Bio
+Was ist ein guter Laden für dich? | nice | regional; handgemacht; Kommission; fair = fair gehandelt; nachhaltig; Bio
 Was kostet dein Produkt im Laden, und was bekommt der Händler? | note | Preis im Laden und Ihr Anteil
 Wie viel kannst du liefern? | note | Liefermenge
 
@@ -954,7 +954,7 @@ Was hat ein idealer Kunde? | nice | digitale Buchhaltung; DATEV; sucht gerade Le
 
 [company-kunden-gewinnen--einzelhandel]
 Wen möchtet ihr gewinnen? | kind | Modegeschäft; Schuhgeschäft; Supermarkt; Bioladen; Buchhandlung; Spielzeugladen; Blumenladen; Juwelier; Möbelhaus; Sportgeschäft; Fahrradladen; Drogerie; Geschenkeladen; Weinhandlung; Zoohandlung; Elektronikmarkt
-Was hat ein idealer Kunde? | nice | Onlineshop; mehrere Standorte; Gutschein; Lieferung; Bio; fair; regional; sucht gerade Leute = wir suchen
+Was hat ein idealer Kunde? | nice | Onlineshop; mehrere Standorte; Gutschein; Lieferung; Bio; fair = fair gehandelt; regional; sucht gerade Leute = wir suchen
 
 [company-kunden-gewinnen--hersteller]
 Wen möchtet ihr gewinnen? | kind | Hersteller; Maschinenbau; Metallbau; Druckerei; Brauerei; Sägewerk; Bauunternehmen; Großhandel
@@ -966,7 +966,7 @@ Was hat ein idealer Kunde? | nice | Förderverein; Projekte; Ganztag; Vermietung
 
 [company-haendler-und-vertriebspartner]
 In welche Läden passt euer Produkt? | kind | Einzelhandel; Supermarkt; Bioladen; Feinkostladen; Geschenkeladen; Drogerie; Baumarkt; Zoohandlung; Sportgeschäft; Spielzeugladen; Großhandel; Hofladen; Apotheke; Möbelhaus; Elektronikmarkt; Modegeschäft
-Was hat ein idealer Händler? | nice | regionale Produkte; Bio; Onlineshop; mehrere Standorte; Manufaktur; fair; vegan
+Was hat ein idealer Händler? | nice | regionale Produkte; Bio; Onlineshop; mehrere Standorte; Manufaktur; fair = fair gehandelt; vegan
 Was verdient der Händler daran? | note | Ihr Anteil
 Gibt es Muster, und wie schnell könnt ihr liefern? | note | Muster und Lieferzeit
 

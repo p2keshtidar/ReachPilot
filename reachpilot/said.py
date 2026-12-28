@@ -137,6 +137,7 @@ _RULES = [
     (r"Außerhalb deiner Region", "Outside your region"),
     (r"Sucht aktuell Personal", "Is hiring at the moment"),
     (r"(\d+) Standorte in der Nähe", r"\1 locations nearby"),
+    (r"Laut Karte: (.*)", r"According to the map: \1"),
     (r"Kontaktadresse vorhanden", "Contact address available"),
     (r"Enthält ein Ausschluss-Stichwort", "Contains one of your exclusions"),
     (r"Inhaltlich ähnlich zu deinem Angebot \((.*)\)", r"Similar to what you describe (\1)"),

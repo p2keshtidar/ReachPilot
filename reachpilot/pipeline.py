@@ -236,7 +236,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
             profile.reading = READING
             camp.profile_json = profile.model_dump_json()
         _log(session, camp, f"Zielprofil: {profile.offer_summary}", progress)
-        said = " , ".join([profile.offer_summary if camp.mode == "inquiry" else "", *profile.must_have, *profile.keywords, *profile.nice_to_have])
+        # what would only be nice narrows nothing: whoever introduces themselves to the neighbours does not mean cafés with regional food
+        said = " , ".join([profile.offer_summary if camp.mode == "inquiry" else "", *profile.must_have, *profile.keywords])
         if (kinds := narrowed(profile.industries, said, freely=camp.mode == "inquiry")) != profile.industries:
             profile.industries = kinds  # whoever writes "persisches Restaurant" among the needs wants no other restaurants at all
             camp.profile_json = profile.model_dump_json()

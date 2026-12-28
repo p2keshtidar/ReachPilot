@@ -417,7 +417,7 @@ def clearness(check: dict, name: str, body: str) -> float:
     """1 if the map or the name of the place says it, less for a word that stands on the page once."""
     if check["verdict"] != "yes" or not check["evidence"]:
         return 1.0
-    if re.match(r"Karte: |Website: |\w+=", check["evidence"]) or norm(check["evidence"]) in norm(name) or told(check["text"], name):
+    if re.match(r"(?:Laut )?Karte: |Website: ", check["evidence"]) or norm(check["evidence"]) in norm(name) or told(check["text"], name):
         return 1.0
     return ONCE + (1 - ONCE) * min(how_often(check["text"].split(":")[-1], body) - 1, 4) / 4
 
@@ -472,7 +472,8 @@ def check_fit(profile: TargetProfile, cand: Candidate, text: str, llm: LLMProvid
     if word:
         return Fit(value=0.0, rejected=True, reason=f"Ausschluss: {word}")
     criteria = profile.criteria()
-    tags = "; ".join(f"{k}={v}" for k, v in cand.raw.items() if k in TAGS and isinstance(v, str) and v)
+    noted = [v for k, v in cand.raw.items() if k in TAGS and isinstance(v, str) and v]
+    tags = "\n".join(f"Laut Karte: {re.sub(r' *; *', ', ', v).replace('_', ' ')}" for v in noted)
     occasion = cand.raw.get("occasion") or {}
     said = f"{occasion['title']}\n{cand.raw.get('about', '')}\n" if occasion else ""  # from the open data
     body = f"{cand.title or ''}\n{cand.name}, {cand.city}\n{tags}\n{said}{text}"

@@ -19,11 +19,11 @@ from reachpilot.choices import defaults, questions_of, state_of
 from reachpilot.concepts import TREE, Concept
 from reachpilot.db import init_db
 from reachpilot.intake import filled
-from reachpilot.models import Campaign
+from reachpilot.models import Campaign, Organisation
 from reachpilot.profile import DEFAULT_RADIUS, TargetProfile, from_goal
 from reachpilot.services import make_services
 from reachpilot.settings import Settings
-from reachpilot.sources.own_map import OwnMap
+from reachpilot.sources.own_map import Area, OwnMap
 from reachpilot.start import read_everything
 from reachpilot.views import campaign_view
 
@@ -99,16 +99,19 @@ def main() -> None:
                 pipeline.run_campaign(s, camp.id, services)
                 hits = [o for o in campaign_view(s, camp.id)["organisations"] if not (o["fit"] or {}).get("rejected")]
                 wanted = {w for words in pressed.values() for w in words if w not in profile.industries}
+                kinds = [w for words in pressed.values() for w in words if w in profile.industries]
                 shown = []
                 for o in hits[:SHOWN]:
                     checks = [k for k in (o["fit"] or {}).get("criteria", []) if k["text"] in wanted or not wanted]
                     nice = [k for k in (o["fit"] or {}).get("nice", []) if k["text"] in wanted]
                     met = [k for k in [*checks, *nice] if k["verdict"] == "yes"]
+                    asked = [k["verdict"] == "yes" for k in (o["fit"] or {}).get("criteria", []) if k["text"] in kinds]  # it has to say so itself
+                    on_map = o["source"] != "openstreetmap" or Area([("", 0, 0.0, 0.0, s.get(Organisation, o["id"]).raw_json)]).of(kinds)
                     shown.append(
                         {
                             "name": o["name"],
                             "km": (o["place"] or {}).get("km"),
-                            "all": len(met) >= len(wanted),
+                            "all": len(met) >= len(wanted) and (not kinds or bool(any(asked) if asked else on_map)),
                             "quotes": [k["evidence"] for k in met],
                         }
                     )

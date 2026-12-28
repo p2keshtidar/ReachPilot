@@ -2,17 +2,24 @@
 # Found by reading every word on 3,125 real websites that one of the 1,866 answers of the forms was found in.
 # In front of the colon stands the piece that was looked for, behind it the longer pieces that mean something else: whoever wants "Text" gets no
 # "Textilien", but the "Textilreinigung" is a "Reinigung" all the same. = before a word: only the whole word. Everybody can add a line.
+absatz, absaetz: nullabsatz
+afr: suedafrika
 aktion: redaktion, interaktion, reaktion, transaktion, fraktion, attraktion
 anonym: anonymisier, anonymous, anonymiz
 anzug, aufzug, umzug: anzugeb, anzugeh, aufzugeb, aufzuglied, umzugeh
+apple, aepple: aeppler
+automat: automatis, automation
 bad: badenstedt
 band, baend: bandbreit, bandage, bandscheib, =baender
+barf: barfuss, barfuess, barfenster
 bart: bartels, barthel, barthol, bartsch, bartosz, bartkie, bartend
+bass: bassett
 bett: bettina, betterplace, betterman
 bild: =bilden, =bilde, =bildet, ausbilder, vorbild, krankheitsbild, bildergalerie
 bildung: ausbildung, weiterbildung, fortbildung, abbildung, rueckbildung, einbildung, neubildung, umbildung
 bindung: anbindung, einbindung, verbindung
 bio: biografi, biolog
+boule: boulevard
 brot: =brother, =brothers
 buch, buech: =buchen, =buche, =bucht, =gebucht
 buehn: hebebuehn
@@ -21,43 +28,53 @@ chines: machines
 deutsch: deutschland, ostdeutsch, westdeutsch, norddeutsch, sueddeutsch, altdeutsch
 dokument: tondokument
 druck, drueck: druckversion, druckansicht, druckluft, druckmind, =druecken, =drueckt, =druecke
+ein: einander
 eis: =eisen
 elektro: elektronisch
 estrich: gestrich, bestrich
 existenzgr: existenzgrundlage
 express: expressi
+fachanwalt: fachanwaltsordnung
 fahr, faehr: =fahren, =fahre, =faehrt, =fahr, allradfahrz
 famili: einfamilienh, mehrfamilienh, zweifamilienh, dreifamilienh, doppelfamilienh, familienbetrieb, familienunternehmen, familiengefuehrt
 fisch: fischer, grafisch
+fluegel: fensterfluegel, tuerfluegel, gefluegel
 flug, flueg: fluegel, flughafen, flughaef
 foerder: befoerder
 frau, herr: =frau, =herr, =herrn, bauherr
 fuehr: durchfuehr, ausfuehr, einfuehr, auffuehr, ueberfuehr, vorfuehr, rueckfuehr, fortfuehr, zusammenfuehr, herbeifuehr, geschaeftsfuehr, unternehmensfuehr, buchfuehr
+fug: fugenfrei, fugenlos
 galerie, ausstellung: bildergalerie, fotogalerie, produktgalerie, babygalerie, fliesenausstellung, badausstellung, baederausstellung
-garten: kindergarten
+garten: kindergarten, wintergarten, tiergarten, biergarten, palmengarten, gartenarbeit, gartenstrasse, gartenstadt
 gelaend, geland: gelandet, =gelaende
 gemues, gemus: gemuster, verlegemuster, loungemusik
 geruest: ausgeruest, nachgeruest, aufgeruest, umgeruest, klettergeruest
 gesang: tagesangebot
 geschenk: eingeschenkt, ausgeschenkt, nachgeschenkt
+gestaltung: mitgestaltung, freizeitgestaltung, vertragsgestaltung, preisgestaltung, abendgestaltung
 getriebe: angetrieben, vorangetrieben
 glas: glasfaser, glashuette, =glasses
+glut: glutamat
 gruppe: zielgruppe, altersgruppe, muskelgruppe, warengruppe, baugruppe
 handel: handelsregister, handelskammer, handelsueblich, handelsblatt, handelsrecht, handelsgesetz, handelsgericht
 handelsmark: handelsmarkt
 handwerk: handwerkskammer
+herd: herdecke, herden, herder
 hund: hundert
+inschrift: steinschrift
 internet: internetseite, internetdienst, internetpraesenz, internetauftritt, internetangebot, internetbrowser, internetadresse
 java: javascript
 kaese, kase: kasern
 kaffee: kaffeepause, kaffeemaschin, kaffeetasse
+kick, kell, bann, lock, train: =kick, =kelle, =bann, =lock, =locker, =train
 klassik: klassiker
-fluegel: fensterfluegel, tuerfluegel, gefluegel
 kleidung: verkleidung
+klimaschutz: chemklimaschutz
 kombi: kombinat, kombinier
 krimi: kriminalstat, kriminalitaet, kriminalpol, kriminalpraev, kriminell
+kueche: kuechenchef, kuechenteam, kuechenzeit, kuechenmeister, kuechenschluss, kuechenbrigade
 kuendig: ankuendig, abkuendig, aufkuendig
-kultur: bankkultur, unternehmenskultur, firmenkultur, arbeitskultur, fuehrungskultur, fehlerkultur, lernkultur
+kultur: bankkultur, unternehmenskultur, firmenkultur, arbeitskultur, fuehrungskultur, fehlerkultur, lernkultur, kulturbeutel
 kunst, kuenst: kunststoff, kunstleder, kunstrasen, kunstharz, kunstfehler, kunststein, kunstlicht, kunstduenger, eiskunst, kuenstlich
 lagerung: ablagerung, verlagerung, wassereinlagerung
 late, plat: =late, =plate, =plates
@@ -67,20 +84,23 @@ maler: malerisch
 markt: handelsmarkt, arbeitsmarkt, supermarkt, baumarkt, immobilienmarkt, finanzmarkt, aktienmarkt, kapitalmarkt, verbrauchermarkt, neumarkt, vermarkt, marktplatz, marktstrasse, marktfuehr, marktkenntnis, marktwert, marktanalyse, marktforschung
 maschin: maschinken
 mess: messenger, messergebnis, messerwelle, =mess, =messer
+messe: messegelaende, messestadt
+nachlass, nachlaess: preisnachlaess, nachlaess
 nachweis: fotonachweis, bildnachweis, mediennachweis
 oper: kooperation, cooperation, operation, operativ, operier, operate, operating, operator, operateur
 orthop: kieferorthop, tierorthop
 partner: ansprechpartner, vertragspartner, gespraechspartner, ehepartner
+pfleg: =pflegen, =pflegt, =gepflegt
+polster: schulterpolster
 post: postleitzahl, postanschrift, postadresse, posteingang, postfach, postnatal, postoperativ, posttraumat, postmodern
 produktion: reproduktion, koproduktion
 recht: erbbaurecht
 regional: ueberregional
 reif: begreif, ergreif, greifen, armreif, streif, =reife, =reifer, =reift
 reinig: vereinig, verunreinig
-wander: einwander, zuwander, auswander, abwander, weiterwander
 rock, roeck: roeck
-roman: romant, romani
-roman: romanag
+roman: romanag, romant, romani
+ruder: rudergeraet, ruderergometer, rudermaschine
 russi: borussia
 schach, schaech: schacht, schaecht
 scheid, trennung: unterscheid, entscheid, abtrennung, durchtrennung
@@ -89,18 +109,18 @@ schrank, schraenk: einschraenk, beschraenk, geschraenk
 schreib: stellenausschreib
 schuld: verschuld, umschuld, unschuld, steuerschuld
 sekt: sektion, sektor
+sicherheit: sicherheitscode, sicherheitsabfrage, sicherheitsfrage
 skat: skate
-polster: schulterpolster
 spiegel: widerspiegel, wiederspiegel, blutzuckerspiegel
 sprach, spraech: absprach, ansprach, aussprach, ruecksprach, gespraech
 spring: ueberspring, anspring, einspring, abspring, entspring, aufspring, boxspring
 strick: verstrick
-strom, stroem: stroem
+strom, stroem: stroem, stromausfall
 studi: studier, studiengang, studiengaeng, studieninteress, studienberat, studienaufent, studienplatz, studienabschl
 stuhl, stuehl: rollstuhl, rollstuehl, dachstuhl, dachstuehl, fahrstuhl, fahrstuehl, lehrstuhl, lehrstuehl, stuhltest
-afr: suedafrika
 sup: =super
 tablet: tablette, tabletop
+tageslicht: tageslichtsensor, tageslichtlampe, tageslichtprojektor
 tanz: stanz
 tasch: maultasch, teigtasch, satteltasch
 tausch, taeusch: austausch, umtausch, vertausch, enttaeusch, ausgetausch, auszutausch
@@ -115,6 +135,7 @@ treff: treffsicher, treffend, trefflich
 tuev, tuv: tuvalu
 turn: =turn, =turns
 umkleid: traumkleid
+umsatzsteuer: umsatzsteuerid
 urkund: naturkund
 verein: vereinbar, vereinfach, vereinzel, vereinheit, vereinig, vereinsregister
 vergabe: terminvergabe
@@ -123,18 +144,11 @@ verkehr: verkehrsmittel, verkehrsguenst, verkehrsanbind, verkehrsteilnehm
 vertraeg, vertrag: vertraeglich
 video: videoplattform, videoeinbett, videoueberwach
 wald: waldorf, waldenbuch, waldeck, waldemar, waldshut, waldstr, waldhausen, waldkirch
-wartung: erwartung
+wander: einwander, zuwander, auswander, abwander, weiterwander
+wartung: erwartung, wartungsfrei, wartungsarm, wartungsmodus
 werkzeug: werkzeugleiste
 widerruf: widerrufsbelehr, widerrufsformular, widerrufsrecht, widerrufsfrist, widerrufshinweis, widerrufsvorbehalt
 wirtschaft: landwirtschaft, hauswirtschaft, forstwirtschaft, abfallwirtschaft, betriebswirtschaft
 zeichn: aufzeichn, auszeichn, unterzeichn, verzeichn, kennzeichn, bezeichn, ausgezeichn, gekennzeichn
 zeugnis: erzeugnis
 zieh: verzieh, ueberzieh, alleinerzieh
-ein: einander
-nachlass, nachlaess: preisnachlaess, nachlaess
-apple, aepple: aeppler
-kick, kell, bann, lock, train: =kick, =kelle, =bann, =lock, =locker, =train
-automat: automatis, automation
-barf: barfuss, barfuess, barfenster
-boule: boulevard
-herd: herdecke, herden, herder

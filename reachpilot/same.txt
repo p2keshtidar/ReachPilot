@@ -124,6 +124,7 @@ instagram, facebook, tiktok, social media > -instagram, -facebook, -tiktok, -soc
 lagerhalle, gewerbehalle, lagerflaeche, logistikflaeche
 cyberversicherung, cyber-versicherung, cyberrisiko, cyberschutz
 monteurzimmer, monteurunterkunft, monteure, handwerkerzimmer, monteurwohnung
+personalunterkunft, mitarbeiterunterkunft, personalwohnung, mitarbeiterwohnung, personalzimmer, mitarbeiterzimmer, personalhaus, dienstwohnung, wohnmoeglichkeit, kost und logis, unterkunft fuer mitarbeiter, unterkunft wird gestellt, unterkunft und verpflegung, hilfe bei der wohnungssuche, unterstuetzung bei der wohnungssuche
 kueche, kuechenzeile, selbstversorger, kochgelegenheit, kitchenette
 kuendigungsschutzklage, kuendigungsschutz, kuendigung
 scheidung, scheidungsrecht, familienrecht, ehescheidung
@@ -198,7 +199,7 @@ sauna, saunen > saunalandschaft, saunabereich, saunaclub
 freibad, waldbad, naturbad, strandbad, aussenbecken
 schwimmunterricht, schwimmkurs
 schimmel gutachter, schimmelgutachter, schimmelgutachten, schimmelpilz, schimmelanalyse, schimmelschaeden, schimmelschaden, schimmelbefall, schimmelsanierung
-besuch ohne termin > ohne termin, ohne voranmeldung, ohne anmeldung, ohne terminvereinbarung, keine terminvereinbarung, keine voranmeldung, walk-in, walk in, walk-ins, laufkundschaft, spontan vorbei, termin nicht noetig, termin nicht erforderlich
+besuch ohne termin > ohne termin, ohne voranmeldung, ohne anmeldung, ohne terminvereinbarung, keine terminvereinbarung noetig, keine terminvereinbarung erforderlich, keine terminvereinbarung notwendig, keine voranmeldung, walk-in, walk in, walk-ins, laufkundschaft, spontan vorbei, termin nicht noetig, termin nicht erforderlich
 separater raum, eigener raum, nebenraum, nebenzimmer, gesellschaftsraum, veranstaltungsraum, separee, extra raum, clubraum, private dining > festsaal, gesellschaftszimmer, bankettsaal, bankettraum
 hausbesuch, hausbesuche, hausbesuchen, kommen zu ihnen nach hause
 lieferung, lieferservice, lieferdienst, wir liefern, heimservice, bringdienst > blumenversand, fleurop
@@ -245,7 +246,7 @@ wohnungseigentumsrecht > wohnungseigentum, =weg-recht, wohnungseigentuemer
 gewerbemietrecht > gewerbliches mietrecht, gewerberaummiete, gewerberaummietrecht, gewerbemiete
 digitale buchhaltung > digitale buchfuehrung, digitale kanzlei, digitale finanzbuchhaltung, unternehmen online, digitale belege, papierlose, papierlos, belegaustausch, lexoffice, lexware office, sevdesk, digitalisierung der buchhaltung
 kryptowaehrungen > krypto, bitcoin, kryptowerte
-unabhaengige beratung > unabhaengig, ungebunden, versicherungsmakler, honorarberatung
+unabhaengige beratung > unabhaengiger makler, unabhaengiger versicherungsmakler, unabhaengiger berater, unabhaengig von versicherungen, unabhaengig von banken, unabhaengig von gesellschaften, bankenunabhaengig, produktunabhaengig, anbieterunabhaengig, konzernunabhaengig, mandanten unabhaengig, beraten unabhaengig, beraten sie unabhaengig, ungebunden, versicherungsmakler, honorarberatung
 feuchtigkeit > feuchteschaeden, feuchteschaden, feuchte waende, nasse waende, feuchtemessung
 bauabnahme > bauabnahmen, baubegleitung, abnahmebegleitung, qualitaetskontrolle
 hauskaufberatung > kaufberatung, immobilienkaufberatung, hauskauf, beratung beim hauskauf, ankaufspruefung
@@ -266,6 +267,7 @@ moeblierte wohnung > moeblierte, moebliert, moeblierte apartments, wohnen auf ze
 haushaltshilfe > haushaltshilfen, putzhilfe, reinigungshilfe, haushaltsreinigung, wohnungsreinigung, privathaushalt, privathaushalte, privatreinigung
 umzugsreinigung > endreinigung, auszugsreinigung, einzugsreinigung, wohnungsuebergabe, grundreinigung
 abholservice > abholung, holen ab, abhol- und, hol- und bring, abhol- und lieferservice
+hol- und bringdienst > hol- und bringservice, bring- und holservice, bring- und holdienst, bring- und abholservice, abhol- und bringservice, abholservice, abholdienst, tiertaxi, hundetaxi, shuttleservice
 ohne kaution > keine kaution, kautionsfrei, kautionsfreie
 erdwaerme > geothermie, sole-wasser, sole/wasser, erdsonden, erdsonde
 luft-wasser-waermepumpe > luftwaermepumpe, luft/wasser, luft-waermepumpe, waermepumpen, waermepumpe
@@ -274,7 +276,7 @@ schmiedeeisen > schmiedeeisern, kunstschmiede, geschmiedet, schmiedearbeiten
 umweltpapier > recyclingpapier, klimaneutral drucken, klimaneutraler druck, klimaneutral gedruckt, =fsc, blauer engel, nachhaltig drucken, nachhaltiger druck, oekologisch drucken
 kassenzulassung > kassenpatienten, kassensitz, alle kassen, alle krankenkassen, gesetzlich versicherte, gesetzliche krankenkassen, gesetzlichen krankenkassen, kassenaerztlich
 akutsprechstunde > psychotherapeutische sprechstunde, akutbehandlung, erstgespraech, sprechstunde
-freie plaetze > freie therapieplaetze, freier therapieplatz, freie kapazitaeten, plaetze frei, kurzfristige termine, warteliste
+freie plaetze > freie therapieplaetze, freier therapieplatz, freie kapazitaeten, =plaetze frei, kurzfristige termine
 augenlasern > augenlaser, =lasik, laserbehandlung, laserkorrektur, =smile
 tierphysiotherapie > physiotherapie, hundephysiotherapie
 schwangerschaftsmassage > schwangerenmassage, massage in der schwangerschaft, massage fuer schwangere
@@ -289,7 +291,7 @@ mediensucht > medienabhaengigkeit, computerspielsucht, internetsucht, onlinesuch
 anerkennungsberatung > anerkennung auslaendischer, anerkennung von abschluessen, anerkennung von zeugnissen, berufsanerkennung, anerkennung im ausland
 treppenlift > treppenlifte, treppenaufzug, plattformlift, homelift
 haltegriffe > haltegriff, stuetzgriffe, stuetzklappgriff, barrierefrei
-breitere tueren > tuerverbreiterung, barrierefreie tueren, schwellenlos, schwellenfrei, barrierefrei
+breitere tueren > tuerverbreiterung, barrierefreie tueren, schwellenlos, schwellenfrei, barrierefreier umbau, barrierefreies bauen, barrierefreies wohnen, wohnraumanpassung
 zuschuss der pflegekasse > pflegekasse, pflegekassen, wohnumfeldverbesser, zuschuesse, foerdermittel
 badewannentuer > wannentuer, badewanneneinstieg, wanne zur dusche, badewanne zur dusche, wanne raus
 reiterferien > ferienkurs, ferienkurse, ferienprogramm, ferienlager, ferienangebot
@@ -307,6 +309,7 @@ ausruestung leihen > leihausruestung, ausruestung ausleihen, leihschuhe, leihmat
 westernreiten > =western, westernreitunterricht, westernreiter, westernreitstall
 brazilian jiu jitsu > =bjj, brazilian jiu-jitsu, brasilianisches jiu jitsu, grappling, luta livre
 faire mode > fair fashion, nachhaltige mode, faire kleidung, fair gehandelt, fairtrade, =gots, slow fashion
+fair gehandelt > fairtrade, fair trade, fairer handel, fairen handel, fair produziert, fair hergestellt, faire mode, fair fashion, faire kleidung, weltladen, weltlaeden, =gepa, =gots
 arbeitsschuhe > sicherheitsschuhe, berufsschuhe
 wanderschuhe > trekkingschuhe, outdoorschuhe, bergschuhe, wander- und trekking, wanderstiefel
 designermode > =designer, markenkleidung, markenmode, luxusmode, markenware
@@ -412,7 +415,7 @@ mobilitaet > mobility, transport, vehicle, vehicles, automotive
 wasserstoff > hydrogen, h2, electrolys
 it-sicherheit > cybersecurity, cyber security, cyber-security, informationssicherheit, cybersicherheit
 sensoren > sensor, sensors, sensorik
-softwareentwicklung > software, softwareentwickler, individualsoftware
+softwareentwicklung > software-entwicklung, softwareentwickler, software-entwickler, software development, software engineer, softwarehaus, softwareloesungen, individualsoftware, app-entwicklung, programmierung
 nachhaltigkeit > nachhaltig, sustainability, sustainable, umweltschutz
 digitalisierung > digitalisation, digitalization, digital transformation, digitale transformation, digitaler wandel, digitalisiert, digitale verwaltung, online-dienste, serviceportal, e-government
 pharma > pharmaceutical, pharmazeutisch, drug, arzneimittel, medicines
@@ -421,6 +424,8 @@ unverbindliches angebot, kostenloses angebot > =unverbindlich, unverbindliche be
 alles aus einer hand > =komplettanbieter, komplettservice, rundum-service, =rundumservice, aus einer hand
 =angeln > angelverein, anglerverein, angelclub, angelsport, sportangler, =angler, angelgewaesser, fischereiverein
 =rudern > ruderclub, ruderverein, rudergesellschaft, rudergemeinschaft, rudersport, ruderkurs
+ruderclub > ruderverein, rudergesellschaft, rudergemeinschaft, ruderriege, ruderabteilung, rudersport, rudern lernen
+=transporter, =transporters, =transportern, kleintransporter, kastenwagen, nutzfahrzeug, =sprinter
 =reiten > =reiter, reitverein, reiterverein, reitclub, reitstall, reiterhof, reitschule, reitunterricht, reitanlage, reithalle, reitsport, reitstunde, ausritt
 =segeln > segelclub, segelverein, segelschule, segelsport, segelkurs, =segler, yachtclub
 =wandern > =wandert, wanderverein, wandergruppe, =wanderung, =wanderungen, wandertour, wanderfreunde, wanderfuehrer, =alpenverein
@@ -475,7 +480,7 @@ foerdermittel > foerdermittelberatung, foerderberatung, foerderprogramme, foerde
 betriebsunterbrechung > betriebsunterbrechungsversicherung, betriebsausfall, ertragsausfall, betriebsschliessung
 beteiligung > beteiligungskapital, eigenkapital, private equity, venture capital, minderheitsbeteiligung, mehrheitsbeteiligung
 regionale produkte > produkte aus der region, lebensmittel aus der region, spezialitaeten aus der region, zutaten aus der region, gemuese aus der region, alles aus der region, regionale lebensmittel, regionale spezialitaeten, regional erzeugt, regionale erzeuger, regionale waren, regionalitaet
-firmenkunden > geschaeftskunden, unternehmenskunden, gewerbekunden, businesskunden, fuer unternehmen, fuer firmen, =b2b, gewerbliche kunden
+firmenkunden > geschaeftskunden, unternehmenskunden, gewerbekunden, businesskunden, =fuer unternehmen, =fuer firmen, =b2b, gewerbliche kunden
 startups, start-ups > =startup, start-up, start-ups, =gruender, =gruenderinnen, existenzgruend, junge unternehmen
 handelsmarke > private label, eigenmarken, eigenmarke, lohnherstellung, white label
 reinigungsmittel > reinigungsbedarf, hygieneartikel, putzmittel, reinigungschemie, hygienebedarf, reinigungsprodukte

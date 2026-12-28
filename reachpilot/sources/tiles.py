@@ -57,7 +57,7 @@ GROUPS = {  # where a name says enough, see NAMED in kinds.py
     "hall": {"community_centre", "townhall", "public_building", "arts_centre", "hotel", "events_venue"},
 }
 _CONDITION = re.compile(r'\["([\w:]+)"(?:(=|~)"([^"]*)"(,i)?)?\]')
-_VALUES = re.compile(r"\^?\(?([\w|]+)\)?\$?")
+_VALUES = re.compile(r"(?:\(\^\|;\) \?|\^)?\(?([\w|]+)\)?(?: \?\(;\|\$\)|\$)?")  # 'a|b', '^(a|b)$' or one of several: '(^|;) ?(a|b) ?(;|$)'
 
 _SORTS = {"n": "node", "w": "way", "r": "relation"}
 Test = Callable[[str, str, str], bool]

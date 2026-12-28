@@ -19,11 +19,12 @@ from reachpilot.models import Campaign, FitResult, Organisation, Score
 from reachpilot.named import kinds_in
 from reachpilot.pipeline import run_campaign
 from reachpilot.profile import TargetProfile, missing_fields
+from reachpilot.said import in_english
 from reachpilot.services import make_services
 from reachpilot.settings import Settings
 from reachpilot.sources.base import Candidate
-from reachpilot.sources.exact import is_other
-from reachpilot.sources.own_map import OwnMap, write
+from reachpilot.sources.exact import EXACT, is_other
+from reachpilot.sources.own_map import Area, OwnMap, matches, write
 from reachpilot.told import forbidden, told
 
 
@@ -133,10 +134,64 @@ from reachpilot.told import forbidden, told
         ("mit Fahrer", "wir fahren mit dem Rad", False),
         ("Keyboard", "keyboard_arrow_down", False),
         ("Messen", "Die Messe Frankfurt ist in zehn Minuten zu erreichen", False),
+        ("Messen", "Hotel Beispiel Frankfurt Messe", False),
+        ("Messen", "Messen und Kongresse", True),
+        # the word is there, but the words around it speak of something else
+        ("Vereine", "Unser Portfolio vereint Lösungen für Büros", False),
+        ("Vereine", "Sportvereinen helfen wir gern", True),
+        ("Soziales", "Folgen Sie uns: Soziale Netzwerke", False),
+        ("Soziales", "Soziale Projekte in der Stadt", True),
+        ("kostenlos", "Abonniere hier kostenlos unseren Newsletter", False),
+        ("kostenlos", "Die Teilnahme ist kostenlos. Parkplätze sind am Haus", True),
+        ("barrierefrei", "Barrierefreiheit", False),  # the page every website has since 2025
+        ("barrierefrei", "Erklärung zur Barrierefreiheit", False),
+        ("barrierefrei", "Barrierefreiheit: Der Eingang ist ebenerdig", True),
+        ("barrierefrei", "Der Zugang ist barrierefrei", True),
+        ("Umsatzsteuer", "Umsatzsteuer-Identifikationsnummer: DE000000000", False),
+        ("Umsatzsteuer", "80 Euro zuzüglich Umsatzsteuer", False),
+        ("Umsatzsteuer", "Wir übernehmen Ihre Umsatzsteuervoranmeldung", True),
+        ("Fachanwalt", "Fachanwaltsordnung (FAO)", False),
+        ("Fachanwalt", "Fachanwältin für Mietrecht", True),
+        ("Absätze", "Verantwortlich gemäß § 10 Absatz 3", False),
+        ("Absätze", "Neue Absätze und Sohlen", True),
+        ("kostenlos", "Kostenlose Parkplätze vor dem Haus", False),
+        ("kostenlos", "Laden Sie die kostenlose Zoom-App", False),
+        ("kostenlos", "Unsere Beratung ist kostenlos", True),
+        ("anonym", "zu anonymen statistischen Zwecken", False),
+        ("anonym", "auf Wunsch auch anonym", True),
+        ("Küche", "Warme Küche von 12 bis 21 Uhr", False),
+        ("Küche", "Unsere Küche setzt auf frische Zutaten", False),
+        ("Küche", "Unsere Küche ist voll ausgestattet", True),
+        ("Küche", "Ferienwohnung mit Küche und Bad", True),
+        ("Türkisch", "für türkische Geschäftspartner", False),
+        ("Italienisch", "Genießen Sie unsere italienischen Spezialitäten", True),  # the same word asks for a kitchen
+        ("Messen", "Direkt am Messegelände", False),
+        ("Türkisch", "Beratung in türkischer, arabischer und englischer Sprache", True),
+        ("Türkisch", "Wir sprechen türkisch", True),
+        ("glutenfrei", "Selbstverständlich ohne Glutamat", False),
+        ("glutenfrei", "auf Wunsch ohne Gluten", True),
+        ("Garten", "Wohnung mit Wintergarten", False),
+        ("Garten", "Garten und Terrasse", True),
+        ("Ruderclub", "Laufband und Rudergerät", False),
+        ("Ruderclub", "Ruderverein Beispielstadt", True),
+        ("Transporter", "Behindertentransport", False),
+        ("Transporter", "Kleintransporter ab 60 Euro", True),
+        ("freie Plätze", "sobald ein Platz frei wird", False),
+        ("freie Plätze", "Aktuell sind Plätze frei", True),
+        ("unabhängige Beratung", "geprüft von unabhängigen Instituten", False),
+        ("unabhängige Beratung", "Ihr unabhängiger Versicherungsmakler", True),
     ],
 )
 def test_words_that_only_look_like_the_wish(wish, page, yes):
     assert bool(told(wish, page)) == yes
+
+
+def test_words_of_the_map_are_quoted_as_such():
+    p = TargetProfile(mode="inquiry", offer_summary="Anwalt", industries=["Anwalt"], must_have=["Arbeitsrecht"], regions=["Ulm"])
+    raw = {"office": "lawyer", "description": "Familienrecht;Verkehrsrecht;Strafrecht;Arbeitsrecht", "operator": "Kanzlei Beispiel"}
+    fit = check_fit(p, Candidate(name="Kanzlei Beispiel", source="openstreetmap", source_url="x", raw=raw), "Herzlich willkommen", None)
+    assert fit.criteria[0]["evidence"] == "Laut Karte: Familienrecht, Verkehrsrecht, Strafrecht, Arbeitsrecht"
+    assert in_english(fit.criteria[0]["evidence"]).startswith("According to the map: ")
 
 
 def test_every_look_alike_contains_what_it_is_mistaken_for():
@@ -170,10 +225,66 @@ def test_a_no_to_the_question_is_an_answer_too():
         ("Kinderarzt", {"name": "Kinderarztpraxis und Kinderkardiologie", "amenity": "doctors"}, False),
         ("Rathaus", {"name": "Finanzamt Beispielstadt", "office": "government"}, True),
         ("Bäckerei", {"name": "Finanzamt", "office": "government"}, False),
+        ("Studentenwohnheim", {"name": "Corps Beispielia", "building": "dormitory"}, True),
+        ("Studentenwohnheim", {"name": "Männerwohnheim am Hafen", "building": "dormitory"}, True),
+        ("Studentenwohnheim", {"name": "Haus C", "building": "dormitory"}, False),
     ],
 )
 def test_places_that_only_look_like_the_kind(kind, tags, other):
     assert is_other([kind], tags) == other
+
+
+@pytest.mark.parametrize(
+    ("kind", "tags"),
+    [
+        # the letters of one word inside another one: found by reading the names of 2.35 million places
+        ("Urologe", {"name": "Praxis für Neurologie", "amenity": "doctors", "healthcare:speciality": "neurology"}),
+        ("Orthopäde", {"name": "Praxis für Kieferorthopädie", "amenity": "dentist"}),
+        ("Lungenarzt", {"name": "Nibelungen-Praxis", "amenity": "doctors"}),
+        ("Ruderclub", {"name": "Schützenbruderschaft Beispielstadt", "club": "sport"}),
+        ("Eishalle", {"name": "Kreissporthalle", "leisure": "sports_hall"}),
+        ("Tanzschule", {"name": "Repräsentanz Konstanz", "office": "company"}),
+        ("Stoffladen", {"name": "Beispiel Baustoffe", "shop": "trade"}),
+        ("Wimpernstudio", {"name": "Glashaus", "shop": "florist"}),
+        ("Autolackierer", {"name": "Black Label", "shop": "clothes"}),
+        ("Schachverein", {"name": "SV Fischach", "club": "sport"}),
+        ("Gemüseladen", {"name": "Yobsti", "shop": "ice_cream"}),
+        ("Unverpacktladen", {"name": "Klose", "shop": "bakery"}),
+        ("Dessousladen", {"name": "Schmieder", "shop": "shoes"}),
+        ("Waldorfschule", {"name": "Georg-Kerschensteiner-Schule", "amenity": "school"}),
+        # a value of the map inside another one
+        ("Kneipe", {"name": "Bücherschrank", "amenity": "public_bookcase"}),
+        ("Wellness", {"name": "Hackspace", "leisure": "hackerspace"}),
+        ("Werkzeugverleih", {"name": "Lagerboxen", "shop": "storage_rental"}),
+        ("Fotograf", {"name": "Sonnenstrom", "shop": "photovoltaic"}),
+        ("Psychiater", {"name": "Praxis", "amenity": "doctors", "healthcare:speciality": "child_psychiatry"}),
+    ],
+)
+def test_no_kind_is_found_inside_another_word(kind, tags):
+    assert not Area([("node", 1, 50.0, 8.0, json.dumps(tags))]).of([kind])
+
+
+@pytest.mark.parametrize(
+    ("kind", "tags"),
+    [
+        ("Urologe", {"name": "Dr. Beispiel", "amenity": "doctors", "healthcare:speciality": "surgery;urology"}),
+        ("Urologe", {"name": "Urologische Praxis", "amenity": "doctors"}),
+        ("Ruderclub", {"name": "Beispielstädter Rudergesellschaft", "club": "sport"}),
+        ("Eishalle", {"name": "Kunsteisbahn", "leisure": "sports_centre"}),
+        ("Tanzschule", {"name": "ADTV-Tanzschule Beispiel", "leisure": "sports_centre"}),
+        ("Kneipe", {"name": "Zum Eck", "amenity": "pub"}),
+        ("Schreiner", {"name": "Beispiel", "craft": "joiner;carpenter"}),
+        ("Förderschule", {"name": "Schule mit dem Förderschwerpunkt Lernen", "amenity": "school"}),
+    ],
+)
+def test_and_the_real_ones_still_are(kind, tags):
+    assert Area([("node", 1, 50.0, 8.0, json.dumps(tags))]).of([kind])
+
+
+def test_a_pizza_delivery_is_no_place_for_live_music():
+    named = [r for r in EXACT["musikclub"].rules if '"name"' in r]
+    assert not any(matches(r, {"name": "Pizza Hut Delivery", "amenity": "fast_food"}) for r in named)
+    assert any(matches(r, {"name": "Live am Markt", "amenity": "bar"}) for r in named)
 
 
 @pytest.mark.parametrize(
@@ -306,6 +417,24 @@ def test_a_bar_without_a_website_is_a_bar_all_the_same(tmp_path):
         run_campaign(s, camp.id, services)
         score = {o.name: x.value for o, x in s.exec(select(Organisation, Score).join(Score, Score.organisation_id == Organisation.id))}
     assert max(score, key=score.get) == "Nah" and score["Nah"] > 0.6 and score["Shisha 2"] > score["Shisha 5"]
+
+
+def test_what_would_only_be_nice_narrows_no_kinds(tmp_path):
+    """The goal wishes for "regional" partners by itself, and only cafés with regional food were left."""
+    rows = [("node", n, 50.0 + n / 500, 8.27, {"name": f"Cafe {n}", "amenity": "cafe"}) for n in range(1, 9)]
+    rows.append(("node", 9, 50.02, 8.27, {"name": "Cafe 9", "amenity": "cafe", "cuisine": "regional"}))
+    write(tmp_path / "cafes.db", rows, [("Mainz", 50.0, 8.27, 200_000)])
+    services = make_services(Settings(data_dir=str(tmp_path), demo=False))
+    services.sources["openstreetmap"], services.llm = OwnMap(tmp_path / "cafes.db"), None
+    goal = "firms-company-mit-firmen-in-der-nachbarschaft-arbeiten"
+    p = TargetProfile(mode="inquiry", concept=goal, offer_summary="Nachbarn", industries=["Cafe"], nice_to_have=["regional"], regions=["Mainz"])
+    with Session(init_db(f"sqlite:///{tmp_path}/x.db")) as s:
+        camp = Campaign(mode="inquiry", concept=goal, description="Nachbarn in Mainz", profile_json=p.model_dump_json(), status="running")
+        s.add(camp)
+        s.commit()
+        run_campaign(s, camp.id, services)
+        assert TargetProfile.model_validate_json(camp.profile_json).industries == ["Cafe"]
+        assert len(s.exec(select(Organisation)).all()) == 9
 
 
 def test_the_page_shows_the_users_own_wish_with_its_proof(tmp_path):
