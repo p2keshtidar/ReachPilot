@@ -41,6 +41,10 @@ _OFFERS = re.compile(  # "Ich bin Facharzt für", "unser Studio für", "Stelle a
     r"\b(?:als|bin|sind|ist|waere|wird|werden|heisst|unser\w*|mein\w*|euer|eure\w*|fuer|an|von|vom)\s+(?:(?:ein\w*|de[rmn]|die|das|\w+e[nrsm]?)\s+)?$"
 )
 _AND = re.compile(r"\b([^\W\d_][^\W\d_]+)- (und|&|oder|sowie) ([^\W\d_]{5,})")  # "Straf- und Verkehrsrecht" is Strafrecht too
+_ENDS_IT = """werkstatt werkstätten laden geschäft geschaeft shop studio schule verein club verleih vermietung praxis arzt ärztin aerztin händler
+    haendler markt haus platz bahn halle bar reparatur reinigung service dienst bau bauer berater beratung agentur makler hof park bad
+    garten""".split()
+_TWO = re.compile(rf"(?<![\w-])([^\W\d_]{{3,}}) ((?:{'|'.join(_ENDS_IT)})\b)", re.I)  # written apart: "Fahrrad Werkstatt", "Haus Arzt"
 _SHARED = tuple(  # what two words can share at their end
     """recht krankheiten medizin heilkunde laden geschaeft markt handel haendler praxis arzt therapie bau technik betrieb reinigung reparatur
     werkstatt schule kurs unterricht verein club verleih vermietung pflege beratung berater betreuung versicherung waren arbeiten installation
@@ -88,11 +92,22 @@ def _both(m: re.Match) -> str:
     return f"{m[1]}{own} {m[2]} {m[3]}" if own else m[0]
 
 
+def _in_one(m: re.Match) -> str:
+    """'fahrrad werkstatt' -> 'fahrradwerkstatt', if that is a kind of place and the two words are none already."""
+    from reachpilot.named import VAGUE, kinds_in
+
+    one, two = fold(m[1] + m[2]), f"{fold(m[1])} {fold(m[2])}"
+    known = any(k not in VAGUE and a == 0 and b == len(one) for k, a, b in kinds_in(one))
+    if not known or any(k not in VAGUE and a == 0 and b == len(two) for k, a, b in kinds_in(two)):
+        return m[0]
+    return m[1] + m[2].lower()
+
+
 def short(text: str) -> str:
     """The same request with the short name, where there is one. Whoever offers something or looks for a job keeps the own words."""
     from reachpilot.named import EXACT, MORE_WORDS, VAGUE, has_to_show, kinds_in
 
-    text = _AND.sub(_both, text)
+    text = _TWO.sub(_in_one, _AND.sub(_both, text))
     m = _FOR.search(text)
     head = fold(m[1]) if m else ""
     if head not in _END_OF or _OFFERS.search(fold(text[: m.start()])):

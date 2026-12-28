@@ -9,7 +9,7 @@ from reachpilot.concepts import BY_ID
 from reachpilot.instant import instant_profile
 from reachpilot.intent import _OF_KIND, _begins_with_it, by_place, find_goals, micro_goal
 from reachpilot.named import kinds_in
-from reachpilot.short import short
+from reachpilot.short import in_short, short
 from reachpilot.sources.kinds import INDUSTRY_NAMES
 from reachpilot.sources.own_map import Area
 
@@ -145,6 +145,13 @@ def test_words_that_name_no_place(words):
 def test_a_second_place_only_says_where(text, kinds, must, nice):
     _, p = understood(text)
     assert p.industries == kinds and p.must_have == must and p.nice_to_have[: len(nice)] == nice
+
+
+def test_names_written_apart():
+    for text, name in {"fahrad werkstat Mainz": "fahrradwerkstatt Mainz", "Haus Arzt in Mainz": "Hausarzt in Mainz", "Wein Bar": "Weinbar"}.items():
+        assert in_short(text) == name
+    for text in ("alte Schule", "in Bar zahlen", "Sushi Bar", "Sport Verein", "ein Haus Platz"):  # no kind of place, or known as two words
+        assert in_short(text) == text
 
 
 def test_who_asks_and_what_a_sentence_is_about():

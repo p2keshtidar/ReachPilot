@@ -71,6 +71,8 @@ def test_what_the_map_knows_nowhere_nearby(tmp_path):
     assert shown(tmp_path, ["Brunnenbauer"], goal, [(drills, 0.75)]) == {drills["name"]}  # 83 km
     assert shown(tmp_path, ["Brunnenbauer"], goal, [(drills, 1.0)]) == set()  # 111 km
     assert shown(tmp_path, ["Brunnenbauer"], goal, [(drills, 0.75)], km=10) == set()  # whoever says "10 km" means it
+    may = [{"name": f"Autohaus {n}, Brunnenbau", "craft": "builder"} for n in range(1, 5)]  # enough nearby, by their names
+    assert drills["name"] not in shown(tmp_path, ["Brunnenbauer"], goal, [*may, (drills, 0.75)])
     club = {"name": "Baseballclub Beispiel e.V.", "club": "sport", "sport": "baseball"}  # nobody trains so far away
     here = {"name": "Baseballverein Mainz e.V.", "club": "sport", "sport": "baseball"}
     assert shown(tmp_path, ["Baseballverein"], "firms-person-sportangebot-finden", [here, (club, 0.75)]) == {here["name"]}

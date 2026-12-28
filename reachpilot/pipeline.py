@@ -82,6 +82,7 @@ TOWN_HALL = re.compile(r"rathaus|(?:stadt|gemeinde|kreis)verwaltung|b(?:ü|ue)rg
 IN_TOWN = 15  # km
 FOR_A_CHILD = re.compile(r"\b(?:kind|kinder|kindern|kindes|baby|babys|saeugling\w*|sohn|tochter|enkel\w*|jugendlich\w*|teenager)\b|kinder")
 CHILDREN_ONLY = re.compile(r"kinder(?!wunsch)(?!.*erwachsen)|p(?:ä|ae)diat", re.I)
+NEAR_ENOUGH = "Weiter weg als nötig: In der Nähe gibt es genug"
 ANY_FACTORY = re.compile(r'\["man_made"~"[^"]*\(works\)[^"]*",i\]')  # it may make circuit boards or biscuits
 SCARCE, AFAR = 3, 100  # with fewer places of a kind within fifty km, the nearest ones within a hundred are shown too
 POOL = 400  # candidates taken from each source before the shortlist
@@ -406,6 +407,8 @@ def _run(session: Session, camp: Campaign, services: Services, limit: int | None
         except Exception as e:  # one organisation must not stop the run
             session.rollback()
             _log(session, camp, f"✗ {cand.name}: {type(e).__name__}: {e}", progress)
+    if any(c.raw.get("_afar") for c in cands):
+        _no_farther_than_needed(session, camp)
     rescore_campaign(session, camp.id)
 
     to_write = sorted(to_write, key=lambda x: -x[0])[: None if fast else profile.max_drafts]  # without the model a text costs nothing
@@ -608,10 +611,30 @@ def _from_afar(session, camp: Campaign, profile: TargetProfile, find, have: list
     except Exception as e:  # what is nearby is still good
         log.warning("search from afar failed: %s", e)
         return []
-    more = sorted((c for c in wider if c.source_url not in known and right(c)), key=lambda c: c.distance_km or 0)[:RARE]
+    more = sorted((c for c in wider if c.source_url not in known and right(c)), key=lambda c: c.distance_km or 0)[:SCARCE]
+    for cand in more:
+        cand.raw["_afar"] = True
     if more:
         _log(session, camp, f"Bis {FARTHEST} km gibt es davon kaum etwas, deshalb auch bis {AFAR} km gesucht ({len(more)} weitere)", progress)
     return more
+
+
+def _no_farther_than_needed(session: Session, camp: Campaign) -> None:
+    """The websites nearby have been read, and some of them offer it although the map did not say so: then nobody has to drive eighty kilometres."""
+    both = select(Organisation, FitResult).join(FitResult, FitResult.organisation_id == Organisation.id)
+    near, afar = 0, []
+    for org, fit in session.exec(both.where(Organisation.campaign_id == camp.id)).all():
+        judged = Fit.model_validate_json(fit.data_json) if fit.data_json else None
+        if not judged or judged.rejected:
+            continue
+        if '"_afar": true' in org.raw_json:
+            afar.append((judged.value, fit, judged))
+        elif all(c["verdict"] in ("yes", "likely") for c in judged.criteria):
+            near += 1
+    for _, fit, judged in sorted(afar, key=lambda x: -x[0])[max(0, SCARCE - near) :]:
+        fit.data_json = judged.model_copy(update={"rejected": True, "value": 0.1, "reason": NEAR_ENOUGH}).model_dump_json()
+        session.add(fit)
+    session.commit()
 
 
 def _farther(session, camp: Campaign, profile: TargetProfile, find, have: list[Candidate], progress, most: int = 0) -> list[Candidate]:

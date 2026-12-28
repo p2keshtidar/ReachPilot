@@ -685,3 +685,4 @@ holzhaus > holzhaus, holzhaeuser, blockhaus, holzrahmenbau
 =ihk, industrie- und handelskammer, handelskammer > =ihk, industrie- und handelskammer, handelskammer
 handwerkskammer > handwerkskammer, =hwk
 tierphysiotherapie, hundephysiotherapie > physiotherapie fuer hunde, physiotherapie fuer tiere, pferdephysiotherapie, =physiotherapie, tierosteopath, hundeosteopath
+parkett abschleifen, parkett schleifen, dielen abschleifen, dielen schleifen > parkettschleif, parkettboden abschleifen, abschleifen, schleifen und versiegeln, parkettrenovierung, parkettsanierung, parkettaufarbeitung, parkettveredelung, dielenschleif, bodenschleif, schleifen von parkett

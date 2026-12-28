@@ -132,6 +132,7 @@ _RULES = [
     (r"Ausschluss: (.*)", r"Excluded: \1"),
     (r"Nicht erfüllt: (.*)", r"Not met: \1"),
     (r"Nicht belegt: (.*)", r"Not shown: \1"),
+    (r"Weiter weg als nötig: In der Nähe gibt es genug", r"Farther away than needed: there are enough nearby"),
     (r"Nicht überprüfbar: kein lesbarer Text gefunden", "Could not be checked: no readable text found"),
     (r"In deiner Region", "In your region"),
     (r"Außerhalb deiner Region", "Outside your region"),

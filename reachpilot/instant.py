@@ -206,7 +206,9 @@ def _needs(text: str, plan: Concept, mode: str, town: str, named: list[str], wis
         if only_the_kind or any(fold(detail)[:5] in fold(k) for k in [*must, *soft, *plan.must]):
             continue
         whose = "raum-finden" in plan.id and re.search(rf"\bfuer (?:\w+ ){{0,2}}{re.escape(fold(detail))}", fold(text))
-        if whose or any(fold(detail) in c for c in trouble) or named == ["Wertstoffhof"] or "wohnung-verkaufen" in plan.id:
+        # any plumber mends a tap, but not every repair shop a phone
+        broken = any(fold(detail) in c for c in trouble) and not any(has_to_show(k) for k in named)
+        if whose or broken or named == ["Wertstoffhof"] or "wohnung-verkaufen" in plan.id:
             soft.append(detail)  # a house need not name the choir that rehearses there, and a recycling centre seldom lists what it takes
         elif plan.base in PROVIDES and mode == "inquiry":
             must += [] if is_diet(detail) and diets_in(named, text) else [detail]
