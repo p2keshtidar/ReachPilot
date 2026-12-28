@@ -239,6 +239,15 @@ def test_answers_from_the_form_stand_in_the_message_with_their_name():
     assert "wir bauen Solaranlagen.\n\nDas können wir belegen: 120 Anlagen seit 2019.\n" in d.body
 
 
+def test_a_new_sentence_begins_with_a_capital_letter():
+    """After the quote stood a full stop, and then: "ich habe eine Anfrage"."""
+    goal = "firms-person-handwerker-finden--schreiner"
+    profile = TargetProfile(mode="inquiry", concept=goal, offer_summary="Schreiner für einen Einbauschrank", must_have=["Einbauschrank"])
+    page = "Wir fertigen nach Ihren Angaben jeden Einbauschrank genau nach Maß an."
+    d = write_message(profile, Candidate(name="A", source="openstreetmap", source_url="u"), None, [], FakeLLM(), "Alex Beispiel", text=page)
+    assert "genau nach Maß an“.\n\nIch habe eine Anfrage: Schreiner für einen Einbauschrank." in d.body
+
+
 def test_an_application_on_own_initiative_says_who_writes_and_when():
     care = "firms-person-initiativ-bewerben--in-der-pflege"
     answers = ("Das bringe ich mit: drei Jahre im Pflegeheim", "Beginn und Stunden pro Woche: ab März")

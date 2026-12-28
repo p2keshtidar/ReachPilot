@@ -289,11 +289,17 @@ def about_the_offer(documents: str, offer: str) -> str:
     return "\n".join(x for i, x in enumerate(parts) if hit[i] or (i and hit[i - 1]))
 
 
+# a line for applicants is no reason to write to somebody as a customer: "Werde auch du Teil unserer Familie"
+_FOR_APPLICANTS = re.compile(
+    r"\bwerde\w* (?:auch )?(?:du |sie )?(?:ein )?teil\b|\bbewirb|bewerb|karriere|\bwir suchen\b|verstärkung|\bm/w/d\b|stellenangebot|\bjobs?\b", re.I
+)
+
+
 def telling_quote(text: str, wish: str, industries: list[str], least: int = 1) -> str:
     """The sentence of the organisation that has most to do with what the user offers or needs."""
     kinds = fold(" ".join(industries))  # that a restaurant calls itself one says nothing, nor "Praxen" on the page of an "Arztpraxis"
     want = {w for w in _terms(wish) if w[:4] not in kinds}
-    ranked = sorted(passages(text), key=lambda x: -len(_terms(x) & want))
+    ranked = sorted((x for x in passages(text) if not _FOR_APPLICANTS.search(x)), key=lambda x: -len(_terms(x) & want))
     return ranked[0] if ranked and len(_terms(ranked[0]) & want) >= least else ""
 
 
@@ -532,8 +538,7 @@ def finish(
     shown = pairs and len(_tokens(pairs[0].proof) & _tokens(core)) >= 0.7 * len(_tokens(pairs[0].proof))
     if job and pairs and not shown and len(core.split()) < 18:  # too much had to be cut: let the documents speak for themselves
         core = f"{core} Dazu passt aus meinem Lebenslauf: „{pairs[0].proof.rstrip(' .;,')}“.".strip()
-    if not first:
-        core = _after_comma(core)
+    core = f"{core[:1].upper()}{core[1:]}" if first else _after_comma(core)
     core = "\n\n".join(x for x in (first, core, "\n".join(map(_ended, answers)), ask_for) if x)
     hello = "Sehr geehrte Damen und Herren," if job else greet(person)
     bye = "\n".join(["Mit freundlichen Grüßen", *([sender] if sender else []), *(reach or [])])

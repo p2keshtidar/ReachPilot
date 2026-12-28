@@ -86,6 +86,8 @@ def test_a_request_quotes_only_what_it_is_about():
     text = "Von der ersten Beratung bis zur erfolgreichen Durchsetzung Ihrer Ansprüche.\nWir beraten Mieter und Vermieter im Mietrecht seit 1990."
     assert "Mietrecht" in telling_quote(text, "Mietrecht", ["Anwalt"])
     assert telling_quote(text, "Ich brauche Beratung, bevor die Frist abläuft", ["Anwalt"], 2) == ""
+    slogan = "Egal ob im Verkauf oder in der Produktion: Werde auch du Teil unserer Familie"
+    assert telling_quote(slogan, "Wir verkaufen Kassen für den Verkauf", ["Bäckerei"]) == ""  # that is for applicants
 
 
 def test_what_stands_on_the_page_about_the_team_is_found_too():
