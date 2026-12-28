@@ -22,10 +22,10 @@ export const openCity = (stage, data) => {
   const mix = (a, b, t) => a + (b - a) * t;
 
   // --- the drawing can wear the photo of the land survey ---------------------------------------------------------------------------------------------
-  let photo = Boolean(data.air), shown = 0; // wished for, and how much of it is to be seen
+  let photo = Boolean(data.air && window.OffscreenCanvas), shown = 0; // wished for, and how much of it is to be seen
   try { photo &&= localStorage.getItem("reachpilot-photo") !== "off"; } catch { /* a private window */ }
   const credit = stage.querySelector("[data-air]");
-  const air = data.air ? openAir(gl, { url: data.air.url, home, side: SIDE, changed: (offices) => { if (credit) credit.textContent = `${offices.map((o) => data.air.by[o]).join(", ")}, `; } }) : null;
+  const air = data.air && window.OffscreenCanvas ? openAir(gl, { url: data.air.url, home, side: SIDE, changed: (offices) => { if (credit) credit.textContent = `${offices.map((o) => data.air.by[o]).join(", ")}, `; } }) : null;
 
   // --- programs ---------------------------------------------------------------------------------------------------------------------------------
   const LIGHT = `uniform vec3 uSun, uSunColour, uSky, uFog, uEye; uniform float uNight, uFar, uTime, uSnow;

@@ -783,14 +783,12 @@ STRINGS: dict[str, tuple[str, str]] = {
         "The app shows free street photos by itself. For Google Street View to appear inside the app as well it needs a key from your Google "
         "account. Google does not charge for this view, but asks for an account with a payment method.",
     ),
-    "street_step_1": (
-        "In der Google Cloud Console ein Projekt anlegen und die „Maps Embed API“ einschalten.",
-        "Create a project in the Google Cloud Console and enable the “Maps Embed API”.",
-    ),
+    "street_step_1": ("Bei Google ein Projekt anlegen und einschalten:", "Create a project at Google and enable the"),
     "street_step_2": (
-        "Unter „Schlüssel und Anmeldedaten“ einen API-Schlüssel erstellen und auf die Maps Embed API beschränken.",
-        "Create an API key under “Keys & Credentials” and restrict it to the Maps Embed API.",
+        "Dort einen API-Schlüssel erstellen und auf die Maps Embed API beschränken:",
+        "Create an API key there and restrict it to the Maps Embed API:",
     ),
+    "street_keys_link": ("Schlüssel und Anmeldedaten", "Keys & Credentials"),
     "street_step_3": (
         "Als erlaubte Website http://localhost:8000/* eintragen und den Schlüssel hier einfügen.",
         "Enter http://localhost:8000/* as the allowed website and paste the key here.",
