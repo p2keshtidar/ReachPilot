@@ -21,6 +21,17 @@
   <div class="actions last"><button class="go">{{ t('save') }}</button>{% if saved == 'sites' %} <span role="status">{{ t('saved') }}</span>{% endif %}</div>
 </form>
 
+<h2 id="streets">{{ t('street_set_title') }}</h2>
+<form class="panel narrow" method="post" action="/settings/street">
+  <p class="hint first">{{ t('street_set_help') }}</p>
+  <label class="field" for="street-key">{{ t('street_key') }}</label>
+  <input type="text" id="street-key" name="key" maxlength="80" value="{{ google_key }}" autocomplete="off" spellcheck="false" placeholder="AIza…">
+  {% if saved == 'no-key' %}<p class="error" role="alert">{{ t('street_no_key') }}</p>{% endif %}
+  <p class="muted small">{{ t('street_privacy') }}</p>
+  <div class="actions last"><button class="go">{{ t('save') }}</button>{% if saved == 'street' %} <span role="status">{{ t('saved') }}</span>{% endif %}</div>
+  <details class="known-how"><summary>{{ t('street_how') }}</summary><ol><li>{{ t('street_step_1') }} <a href="https://console.cloud.google.com/google/maps-apis/api-list" rel="noopener noreferrer" target="_blank">console.cloud.google.com</a></li><li>{{ t('street_step_2') }}</li><li>{{ t('street_step_3') }}</li></ol></details>
+</form>
+
 <h2 id="contacts">{{ t('known_title') }}</h2>
 <div class="panel narrow">
   <p class="hint first">{{ t('known_help') }}</p>

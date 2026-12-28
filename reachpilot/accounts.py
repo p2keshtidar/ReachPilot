@@ -59,6 +59,19 @@ def possible() -> list[Account]:
     return sorted(found.values(), key=lambda a: a.name.lower())
 
 
+def google_key(session: Session) -> str:
+    """The key somebody has made in a Google account of their own, for Street View inside the app."""
+    row = session.get(Setting, "google")
+    return row.value if row else ""
+
+
+def save_google_key(session: Session, key: str) -> None:
+    row = session.get(Setting, "google") or Setting(key="google")
+    row.value = key
+    session.add(row)
+    session.commit()
+
+
 def load_mine(session: Session) -> set[str]:
     row = session.get(Setting, "accounts")
     return set(json.loads(row.value)) if row and row.value else set()

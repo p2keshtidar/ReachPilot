@@ -24,7 +24,8 @@ def city(campaign_id: int, request: Request, session: Session = Depends(get_sess
     if not data:
         raise HTTPException(404, "Bei dieser Suche kennt die Karte keine Orte.")
     camp = session.get(Campaign, campaign_id)
-    return render(request, "city.html", page="campaign", c=view, city=data, door=get(camp.concept, camp.mode).door)
+    photos = request.app.state.services.street is not None
+    return render(request, "city.html", page="campaign", c=view, city=data, door=get(camp.concept, camp.mode).door, street_photos=photos)
 
 
 @router.get("/api/city/{x}/{y}")

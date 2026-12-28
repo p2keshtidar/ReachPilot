@@ -18,7 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData
 
 from reachpilot import watch
-from reachpilot.accounts import contacts_state, is_mine, load_mine, possible
+from reachpilot.accounts import contacts_state, google_key, is_mine, load_mine, possible
 from reachpilot.again import is_outdated
 from reachpilot.api import draft_in_background, fill_at_once, plan_posts, prepare_in_background, run_in_background
 from reachpilot.choices import OPEN_DAYS, OPEN_HOURS, defaults, in_english, moved, questions_of, state_of
@@ -241,6 +241,7 @@ def campaign(campaign_id: int, request: Request, session: Session = Depends(get_
         "around": radar(hits),
         "more": _unread(camp.progress) if camp.status != "running" else 0,
         "town": (town(request, hits) or {}) | {"part": True} if camp.status != "running" else None,
+        "street_photos": request.app.state.services.street is not None,
         "phones": len(has["phone"]) if camp.mode != "job_application" else 0,
         "outdated": camp.status == "ready" and bool(hits) and is_outdated(view["profile"]),
         "letters": sum(1 for o in has["address"] if o["message"] and o["message"]["body"] and o["message"]["channel"] == "letter"),
@@ -562,6 +563,7 @@ def org(org_id: int, request: Request, session: Session = Depends(get_session)):
         "place": first.get("address", ""),
         "phone": first.get("phone", ""),
         "form": first.get("form", ""),
+        "street_photos": request.app.state.services.street is not None,
         "entries": (entries := history(session, org_id)),
         # who was only connected with has seen no offer yet: there the next step says what to write
         "again": ""
@@ -613,6 +615,7 @@ def show_settings(request: Request, session: Session, saved: str = "", contacts_
         "saved": saved,
         "contacts_error": contacts_error,
         "blocked": list(shown.values()),
+        "google_key": google_key(session),
         "can_backup": ":memory:" not in s.db_url and s.db_url != "sqlite://",
     }
     return render(request, "settings.html", 422 if contacts_error else 200, page="settings", s=s, usage=services.llm.usage, ua=user_agent(s), **extra)

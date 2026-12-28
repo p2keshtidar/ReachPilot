@@ -462,8 +462,9 @@ export const openCity = (stage, data) => {
     panel.querySelector("[data-rank]").textContent = m.rank;
     panel.querySelector("strong").textContent = m.name;
     panel.querySelector("[data-sub]").textContent = [m.sub, m.why].filter(Boolean).join(". ");
-    const link = panel.querySelector("a"), wish = panel.querySelector("[data-wish]");
+    const link = panel.querySelector("a"), wish = panel.querySelector("[data-wish]"), door = panel.querySelector("[data-street]");
     if (link) link.href = m.href;
+    if (door) door.href = door.dataset.street + m.id;
     if (wish) wish.value = wish.dataset.wish.replace("{near}", m.name && !/ \d$/.test(m.name) ? (document.documentElement.lang === "de" ? `, am liebsten nahe ${m.name}` : `, ideally near ${m.name}`) : "");
     panel.querySelector("[data-count]").textContent = m.i < stops.length ? `${m.i + 1}/${stops.length}` : "";
     stage.querySelectorAll("[data-show]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.show === m.i));

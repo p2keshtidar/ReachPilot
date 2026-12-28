@@ -352,14 +352,14 @@ class City:
 
     def square(self, x: int, y: int) -> bytes:
         """The drawing of one square as JSON."""
-        return self._made(f"town8-{x}-{y}.json", x, y, drawing)
+        return self.made(f"town8-{x}-{y}.json", x, y, drawing)
 
     def facts(self, squares: list[tuple[int, int]]) -> Iterator[tuple[int, int, dict]]:
         """Houses, streets and places of several squares, loaded side by side."""
         from reachpilot.spots import WANTED
 
         with ThreadPoolExecutor(6) as pool:
-            made = pool.map(lambda s: self._made(f"spot2-{s[0]}-{s[1]}.json", *s, lambda data: facts(data, WANTED)), squares)
+            made = pool.map(lambda s: self.made(f"spot2-{s[0]}-{s[1]}.json", *s, lambda data: facts(data, WANTED)), squares)
             for (x, y), raw in zip(squares, made, strict=True):
                 yield x, y, json.loads(raw)
 
@@ -368,7 +368,7 @@ class City:
 
         def one(square: tuple[int, int]) -> list[list]:
             try:
-                return json.loads(self._made(f"places/{square[0]}-{square[1]}.json", *square, places))
+                return json.loads(self.made(f"places/{square[0]}-{square[1]}.json", *square, places))
             except (httpx.HTTPError, ValueError, KeyError, IndexError):
                 return []
 
@@ -376,7 +376,7 @@ class City:
             for (x, y), found in zip(squares, pool.map(one, squares), strict=True):
                 yield x, y, found
 
-    def _made(self, name: str, x: int, y: int, make: Callable[[bytes], dict | list]) -> bytes:
+    def made(self, name: str, x: int, y: int, make: Callable[[bytes], dict | list]) -> bytes:
         file = self.folder / name
         try:
             if time.time() - file.stat().st_mtime < KEEP_DAYS * 86400:

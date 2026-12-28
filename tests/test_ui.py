@@ -93,8 +93,10 @@ def test_only_the_3d_town_stops_the_page_from_scrolling():
     css = (static / "app.css").read_text(encoding="utf-8")
     rules = re.findall(r"([^{}]+)\{[^{}]*overflow(?:-y)?: hidden", css)
     still = [rule for rule in rules if re.search(r"(?:^|[\s,])(?:html|body)[^\s,]*\s*$", rule.strip())]
-    assert [rule.strip().split("\n")[-1] for rule in still] == ["body:has(#city)"]
+    assert [rule.strip().split("\n")[-1] for rule in still] == ["body:has(#city), body:has(#street)"]
     assert 'id="city"' not in (static / "scene.js").read_text(encoding="utf-8")
+    pages = {p.name: p.read_text(encoding="utf-8") for p in (static.parent / "templates").glob("*.html")}
+    assert [name for name, page in sorted(pages.items()) if 'id="city"' in page or 'id="street"' in page] == ["city.html", "spot.html", "street.html"]
 
 
 def test_only_the_light_of_the_town_makes_the_page_dark():
