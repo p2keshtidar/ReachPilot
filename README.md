@@ -101,7 +101,6 @@ All of this is optional. ReachPilot works for private persons, clubs and compani
 - **Two models, each for what it does well.** Finding the goal behind a sentence looks like work for a language model. A linear model that
   learns in half a second is just as good (68 % on unseen sentences, Llama 3.1 8B 69 %) and 2,000 times faster. Only when it is unsure, Llama
   is asked too, and both together reach 80 % ([how this was measured](docs/eval.md), including the test that was too kind at first).
-  Shrunk to 150 KB, the small model runs in the browser of the online demo.
 - **Every word counts.** A real user typed "persiches Resturant" and got the forty nearest restaurants. So each word of a request is now used up:
   the town, the kind of place (almost 500 exact ones, from orthodontist to bowling alley), and what is left over has to be shown by a match. Facts that
   mappers note (terrace, dogs, stars, opening hours) count as proof, and so do other words for the same thing: a violin teacher answers "Geige".
@@ -161,12 +160,6 @@ tick "Check thoroughly".
    model then writes what is in between, unless you have edited the text already.
 7. **Follow up.** Print, call or send, file what happened, get reminded, paste the answer. A search can also repeat itself once a day and
    tell only what is new.
-
-## Online demo
-
-`python scripts/build_demo.py` builds a static demo in `dist/`: invented businesses, real answers of Llama 3.1 that were recorded once
-(`--record`, or `--missing` for new answers only), and the goal finder running live in the browser. No server, nothing stored, nothing loaded from third parties.
-`.github/workflows/demo.yml` publishes it on GitHub Pages once Pages is switched on and the repository variable `DEMO` is `on`.
 
 ## Quick start (demo, no API key, no internet)
 

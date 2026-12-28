@@ -1,8 +1,5 @@
 """One sentence on the start page has to lead to the right goal, without a language model."""
 
-import json
-import shutil
-import subprocess
 import time
 from pathlib import Path
 
@@ -14,7 +11,7 @@ from fastapi.testclient import TestClient
 from reachpilot.agent.goals import NAMES, Pick, together
 from reachpilot.app import create_app
 from reachpilot.embed import OllamaEmbedder
-from reachpilot.intent import GOALS, clean, find_goals, for_browser, model, notice
+from reachpilot.intent import GOALS, clean, find_goals, model, notice
 from reachpilot.meaning import Meaning, make_meaning, weights
 from reachpilot.textmodel import read_examples
 from tests.test_pipeline import make_services
@@ -79,25 +76,6 @@ def test_api_answers_fast(settings):
         assert client.post("/api/goals", json={"text": "x" * 601}).status_code == 422
         page = client.get("/").text
         assert "start.js" in page and "116 123" in page
-
-
-@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
-def test_the_small_version_for_browsers_agrees(tmp_path):
-    (tmp_path / "goals.json").write_text(json.dumps(for_browser()), encoding="utf-8")
-    script = """
-      const { rankGoals } = require(process.argv[1]);
-      const model = JSON.parse(require("fs").readFileSync(process.argv[2]));
-      console.log(JSON.stringify(JSON.parse(process.argv[3]).map((t) => rankGoals(model, t).slice(0, 3).map((g) => g.id))));
-    """
-    texts = [text for text, _, _ in ROWS]
-    run = subprocess.run(
-        ["node", "-e", script, str(ROOT / "demo_site/goals.js"), str(tmp_path / "goals.json"), json.dumps(texts)],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    answers = json.loads(run.stdout)
-    assert sum(a[0] in ids.split("|") for a, (_, ids, _) in zip(answers, ROWS, strict=True)) / len(ROWS) >= 0.85
 
 
 def test_the_language_model_helps_only_when_the_small_one_is_unsure(settings):
