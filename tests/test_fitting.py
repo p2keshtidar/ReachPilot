@@ -252,6 +252,15 @@ def test_places_that_only_look_like_the_kind(kind, tags, other):
         ("Unverpacktladen", {"name": "Klose", "shop": "bakery"}),
         ("Dessousladen", {"name": "Schmieder", "shop": "shoes"}),
         ("Waldorfschule", {"name": "Georg-Kerschensteiner-Schule", "amenity": "school"}),
+        ("Hifi-Geschäft", {"name": "Tommy Hilfiger", "shop": "clothes"}),
+        ("Schwimmschule", {"name": "Stadtmuseum Bad Beispiel", "tourism": "museum"}),
+        ("Angelladen", {"name": "Beauty Angels", "shop": "beauty"}),
+        ("Indoorspielplatz", {"name": "Waldspielpark", "leisure": "park"}),
+        # a name that is also a trade
+        ("Nagelstudio", {"name": "Nagel Karosserie und Lack", "shop": "car_repair"}),
+        ("Steinmetz", {"name": "Buchhandlung Steinmetz", "shop": "books"}),
+        ("Weingut", {"name": "Friseursalon Winzer-Beispiel", "shop": "hairdresser"}),
+        ("Dessousladen", {"name": "Wäsche König", "shop": "laundry"}),
         # a value of the map inside another one
         ("Kneipe", {"name": "Bücherschrank", "amenity": "public_bookcase"}),
         ("Wellness", {"name": "Hackspace", "leisure": "hackerspace"}),
@@ -274,6 +283,10 @@ def test_no_kind_is_found_inside_another_word(kind, tags):
         ("Tanzschule", {"name": "ADTV-Tanzschule Beispiel", "leisure": "sports_centre"}),
         ("Kneipe", {"name": "Zum Eck", "amenity": "pub"}),
         ("Schreiner", {"name": "Beispiel", "craft": "joiner;carpenter"}),
+        ("Hifi-Geschäft", {"name": "Hi-Fi Beispiel", "shop": "electronics"}),
+        ("Steinmetz", {"name": "Steinmetz- und Bildhauermeister Beispiel", "office": "company"}),
+        ("Nagelstudio", {"name": "Nageldesign Beispiel", "shop": "beauty"}),
+        ("Konditorei", {"name": "Konditorei Beispiel", "shop": "confectionery"}),
         ("Förderschule", {"name": "Schule mit dem Förderschwerpunkt Lernen", "amenity": "school"}),
     ],
 )

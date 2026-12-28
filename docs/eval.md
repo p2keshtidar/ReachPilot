@@ -273,16 +273,16 @@ looks for the pattern in the ten matches the page shows first: in the name, in t
 
 | | Before (f4e9012) | Now |
 |---|---|---|
-| Matches shown first that show what was asked for | 1,286 of 2,551 (50 %) | 1,751 of 1,881 (93 %) |
-| Requests with at least eight of ten right | 92 of 259 (36 %) | 240 of 263 (91 %) |
-| Matches marked as proven that are right | not marked | 902 of 916 (98 %) |
-| Way to the first three matches, median | 2.6 km | 2.8 km |
-| Median time of a search | 6 s | 9 s |
+| Matches shown first that show what was asked for | 1,286 of 2,551 (50 %) | 1,778 of 1,905 (93 %) |
+| Requests with at least eight of ten right | 92 of 259 (36 %) | 241 of 263 (92 %) |
+| Matches marked as proven that are right | not marked | 925 of 939 (98.5 %) |
+| Way to the first three matches, median | 2.6 km | 2.7 km |
+| Median time of a search | 6 s | 8 s, the slowest 16 s |
 
-"Now" is 28 December 2026: the same laptop and map file, three searches side by side over the hotspot of a phone. On the network at home the same requests
-took 8 seconds, and since then a page is judged in 3 milliseconds instead of 18 to 36. One search had to download an archive first and took 28 seconds; nobody
-waits for that any more. The old version was measured with the first, kinder patterns, so its true value is lower still. Four requests it could not
-run, because it needed the language model to read them. What the numbers do not say:
+"Now" is 28 December 2026: the same laptop and map file, three searches side by side. An hour earlier the same run had gone over the hotspot of a phone: 1,751
+of 1,881, a median of 9 seconds, and one search took 28, because it had to download an archive first. Nobody waits for that any more. The old version was
+measured with the first, kinder patterns, so its true value is lower still. Four requests it could not run, because it needed the language model to read them.
+What the numbers do not say:
 
 - The patterns are from the author of the app. After three runs eleven of them were widened, because they called right matches wrong ("Schildkröten"
   for reptiles). The run after that reached 95 %. Reading all of its 1,961 matches by eye found about a hundred wrong ones the patterns had let pass:

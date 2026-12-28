@@ -12,6 +12,7 @@ WHERE = {  # where a name is worth something: 'Tennis' in the name of a car park
     "gym": ['["club"]', '["leisure"~"^(sports_centre|sports_hall|fitness_centre|club|dance)$"]', '["shop"]'],
     "grocer": ['["shop"~"^(supermarket|convenience|deli|greengrocer|grocery|food|general|spices|seafood|butcher|variety_store|yes)$"]'],
     "shop": ['["shop"]', '["craft"]'],
+    "wear": ['["shop"~"^(clothes|boutique|fashion|fashion_accessories|underwear|lingerie|wedding|department_store|second_hand|general|yes)$"]'],
     "office": ['["office"]', '["craft"]'],
     "health": ['["amenity"~"^(doctors|clinic|dentist|hospital)$"]', '["healthcare"]'],
     "food": ['["amenity"~"^(restaurant|cafe|bar|pub|fast_food|biergarten|nightclub|hookah_lounge)$"]'],
