@@ -273,15 +273,16 @@ looks for the pattern in the ten matches the page shows first: in the name, in t
 
 | | Before (f4e9012) | Now |
 |---|---|---|
-| Matches shown first that show what was asked for | 1,286 of 2,551 (50 %) | 1,744 of 1,873 (93 %) |
+| Matches shown first that show what was asked for | 1,286 of 2,551 (50 %) | 1,751 of 1,881 (93 %) |
 | Requests with at least eight of ten right | 92 of 259 (36 %) | 240 of 263 (91 %) |
-| Matches marked as proven that are right | not marked | 891 of 911 (98 %) |
-| Way to the first three matches, median | 2.6 km | 2.7 km |
-| Median time of a search | 6 s | 7 to 9 s |
+| Matches marked as proven that are right | not marked | 902 of 916 (98 %) |
+| Way to the first three matches, median | 2.6 km | 2.8 km |
+| Median time of a search | 6 s | 9 s |
 
-Both versions ran in the same night on the same laptop and with the same map file, half of the last run on battery. The old version was measured with
-the first, kinder patterns, so its true value is lower still. Four requests it could not run, because it needed the language model to read them.
-What the numbers do not say:
+"Now" is 28 December 2026: the same laptop and map file, three searches side by side over the hotspot of a phone. On the network at home the same requests
+took 8 seconds, and since then a page is judged in 3 milliseconds instead of 18 to 36. One search had to download an archive first and took 28 seconds; nobody
+waits for that any more. The old version was measured with the first, kinder patterns, so its true value is lower still. Four requests it could not
+run, because it needed the language model to read them. What the numbers do not say:
 
 - The patterns are from the author of the app. After three runs eleven of them were widened, because they called right matches wrong ("Schildkröten"
   for reptiles). The run after that reached 95 %. Reading all of its 1,961 matches by eye found about a hundred wrong ones the patterns had let pass:
@@ -307,23 +308,42 @@ Each search asks its own questions (`reachpilot/fields.txt`), and an answer that
 checked: how many of about 7,000 real websites of the right kind say them at all? 25 of 685 tradespeople promise a fixed price, 161 an offer without
 obligation. So the first is gone and the second is there. Rare words stay where they decide everything, such as a lawyer who speaks Romanian.
 
-Then `scripts/evaluate_choices.py` presses buttons: for every goal one answer, two at once or another kind of place, chosen by chance, in ten towns, and
-runs the search for real, without a language model. Counted are the ten matches the page shows first.
+Then `scripts/evaluate_choices.py` presses buttons: for each of the 554 goals that search one answer, two at once or another kind of place, chosen by
+chance, in ten towns, and runs the search for real, without a language model. Counted are the ten matches the page shows first.
 
-| Goals, 26 and 27 December 2026 | Searches | Kind of place chosen | An answer a match has to show | An answer that puts matches first | Median time |
-|---|---|---|---|---|---|
-| Private persons looking for firms, first part, before the last changes | 159 | 230 of 230 | 383 of 1,107 (35 %) | 55 of 230 (24 %) | 8 s |
-| Goals about people (friends, hobby, volunteers, staff ...) | 151 | 323 of 323 | 58 of 141 (41 %) | 612 of 1,030 (59 %) | 11 s |
-| Clubs, and a part of the goals for companies | 134 | 473 of 473 | 149 of 280 (53 %) | 216 of 544 (40 %) | 10 s |
+| Pressed, 28 December 2026 | Searches | Matches that show it | Searches in which at least one does |
+|---|---|---|---|
+| Another kind of place | 214 | 1,994 of 2,079 (96 %) | 213 |
+| An answer that a match has to show | 311 | 1,148 of 3,084 (37 %) | 225 |
+| An answer that only puts matches first | 280 | 1,167 of 2,708 (43 %) | 227 |
 
-A third sounds poor and is mostly the truth: hardly any lawyer in Kassel says on a website that Romanian is spoken. In 113 of the 155 searches with such an
-answer at least one of the first ten shows it, and it stands first. For the others the app says that nobody shows it and opens a web search with exactly these
-words. What an employer offers stands on the page about jobs, so that page is read now: "Bachelorarbeit" in Stuttgart went from 1 to 6 of ten.
+The median was 11 seconds, over the hotspot of a phone. After all quotes had been read the rules became stricter, and 129 matches the run itself had counted
+are left out here. An earlier version of this table said that every kind of place was right. That was no check: the script asked whether the form had chosen
+it. Now the map or the website has to say so.
+
+A third sounds poor and is mostly the truth: hardly any lawyer in Kassel says on a website that Romanian is spoken. Where nobody shows it the app says so and
+opens a web search with exactly these words. What an employer offers stands on the page about jobs, so that page is read now: "Bachelorarbeit" in Stuttgart
+went from 1 to 6 of ten.
 
 Again reading was worth more than counting. The quotes of the first run about people showed "Stellenausschreibung" as proof for a writing workshop, "AStA-nahe
 Gruppen" for sewing, "It's all about visibility" for IT and a youth club for people over 60. And typed sentences were misread as a whole: "Unsere Bäckerei
 sucht eine Verkäuferin" looked for bakeries, "wir wollen Vorbestellungen sammeln" for a wool shop ("Wolle"). For goals about the user's own matter only what
 their own questions know counts now (`tests/test_people.py`).
+
+### Reading what counted as proof
+
+Three checks without any request found more than the searches themselves:
+
+- **Every word that counted.** For each of the 1,866 answers in the forms all words were listed by which 3,125 stored websites had proven it. About 56,000 of
+  292,000 were wrong: "Workshops" by "maintenance work", "Tagungen" by "24 Stunden am Tag", "Kuchen" by "Küche". They are gone, and `unlike.txt` keeps the
+  pairs.
+- **Every name a pattern matches inside a word.** The 245 kinds of places were held against the names and values of 2.35 million places. The rule for the 886
+  urologists also caught 972 neurologists, because "neurology" contains "urology". 77 brotherhoods of marksmen ("Schützenbruderschaft") were rowing clubs, 83
+  district gyms ("Kreissporthalle") ice rinks, more than 700 building suppliers ("Baustoffe") fabric shops, and 1,607 public bookcases pubs.
+- **Every website that several places share.** 8 of 21 swimming pools around Frankfurt had vanished, because one company runs most of them and one website
+  counted as one organisation.
+
+None of the 263 requests above asks for a urologist, a rowing club or an ice rink. A test only finds what somebody has thought of.
 
 ## Who needs what a customer sells?
 
