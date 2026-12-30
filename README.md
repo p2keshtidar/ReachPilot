@@ -8,9 +8,9 @@ own computer.
 
 [![CI](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml)
 
-[![The film: one sentence, checked matches in a 3D town, a quote as proof, a letter, the reply, and a flight from match to match](docs/reachpilot.webp)](docs/reachpilot.mp4)
+![The film: one sentence, checked matches in a 3D town, a quote as proof, a letter, the reply, and a flight from match to match](docs/reachpilot.webp)
 
-*[Watch the film in full size](docs/reachpilot.mp4), one minute, without sound. It shows the real app with invented businesses. With real sources, ReachPilot searches OpenStreetMap, the German federal job board and official open
+*One minute, without sound, also [in full size to download](https://github.com/p2keshtidar/ReachPilot/raw/main/docs/reachpilot.mp4). It shows the real app with invented businesses. With real sources, ReachPilot searches OpenStreetMap, the German federal job board and official open
 data about public contracts and research projects.*
 
 ## What you can do with it
