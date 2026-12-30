@@ -8,9 +8,9 @@ own computer.
 
 [![CI](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/p2keshtidar/ReachPilot/actions/workflows/ci.yml)
 
-![One sentence, and the town above rebuilds itself: the goal, four short stops, the search, checked matches](docs/demo.gif)
+[![The film: one sentence, checked matches in a 3D town, a quote as proof, a letter, the reply, and a flight from match to match](docs/reachpilot.webp)](docs/reachpilot.mp4)
 
-*The demo uses invented businesses. With real sources, ReachPilot searches OpenStreetMap, the German federal job board and official open
+*[Watch the film in full size](docs/reachpilot.mp4), one minute, without sound. It shows the real app with invented businesses. With real sources, ReachPilot searches OpenStreetMap, the German federal job board and official open
 data about public contracts and research projects.*
 
 ## What you can do with it
