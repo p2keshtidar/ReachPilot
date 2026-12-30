@@ -11,8 +11,7 @@ oder sucht. ReachPilot macht daraus ein Zielprofil, findet passende Organisation
 Quellen, recherchiert jede einzelne, bewertet sie, schreibt eine persönliche Nachricht und
 verschickt sie über einen **erlaubten** Kanal.
 
-Gleichzeitig ist es das KI-Portfolio-Projekt von Pouria Keshtidar (Zielrollen: AI/LLM Engineer,
-Data/ML). Es muss deshalb zeigen: Agent mit Werkzeugen, strukturierte LLM-Ausgaben, RAG,
+Gleichzeitig ist es ein Portfolio-Projekt. Es muss deshalb zeigen: Agent mit Werkzeugen, strukturierte LLM-Ausgaben, RAG,
 ein selbst trainiertes Ranking-Modell mit messbarer Qualität, umschaltbare Modell-Anbieter,
 saubere Architektur, Tests.
 
